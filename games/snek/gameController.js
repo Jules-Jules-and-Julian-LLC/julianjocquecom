@@ -74,6 +74,11 @@ function GameController() {
 			chosenDisappointment = disappointments[getRandomInt(0, disappointments.length-1)];
 
 			textSize(32);
+			// Shrink the longer messages so they fit on narrow screens
+			var roomForText = width - 20;
+			if(textWidth(chosenDisappointment) > roomForText) {
+				textSize(32 * roomForText / textWidth(chosenDisappointment));
+			}
 			fill(0);
 			textAlign(CENTER);
 			text(chosenDisappointment, width/2, height/2);
