@@ -1,0 +1,72 @@
+<head>
+<script>if(!/\/$|\.html?$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)</script>
+<meta name="review" content="R-60">
+</head>
+<body>
+	<div id="gameWindow" style="width: 512px; 
+															height: 512px;
+															margin: auto;
+															border: 3px solid green;
+															padding: 10px;">
+		<div id='score'>0</div>
+		<div id="dot" onmouseleave="document.getElementById('dot').attributes['mouseIn'] = false;" onmouseenter="document.getElementById('dot').attributes['mouseIn'] = true;" 
+		style=" height: 128px;
+					  width: 128px;
+					  background-color: #bbb;
+					  border-radius: 50%;
+					  display: inline-block;
+					  position: absolute;
+					  margin-left: 128px;
+						margin-top: 128px;" />
+	</div>
+</body>
+
+
+<script type="text/javascript">
+	gameWidth = 512;
+	gameHeight = 512;
+	radius = 128;
+	score = 0;
+
+	function getPxValue(element) {
+		return parseInt(element.split('px')[0])
+	}
+
+	function getVariance(variance, negativeBias = 1.0, positiveBias = 1.0) {
+		const coinFlip = Math.random() < 0.5;
+		return (coinFlip ? (-1 * negativeBias) : positiveBias) * Math.random() * variance;
+	}
+
+	function moveDot(maxX, maxY) {
+		const dot = document.getElementById('dot');
+		if(dot.attributes['mouseIn'] === true) {
+			// alert(JSON.stringify(dot))
+			// alert('left: ' + dot.style.marginLeft + ', top: ' + dot.style.marginTop + ', split: ' + JSON.stringify(dot.style.marginTop.split('px')))
+			
+			//Update position
+			randomizedX = getPxValue(dot.style.marginLeft) + getVariance(5)
+			randomizedY = getPxValue(dot.style.marginTop) + getVariance(5)
+			finalX = randomizedX < radius ? radius : randomizedX > (gameWidth - radius) ? (gameWidth - radius) : randomizedX
+			finalY = randomizedY < radius ? radius : randomizedY > (gameWidth - radius) ? (gameWidth - radius) : randomizedY
+			dot.style.marginLeft = finalX + 'px';
+			dot.style.marginTop = finalY + 'px';
+
+			//Update width/height
+			randomizedWidth = getPxValue(dot.style.width) + getVariance(5, 1, 1.4)
+			// randomizedHeight = getPxValue(dot.style.height) + getVariance(5)
+			randomizedHeight = randomizedWidth
+			finalWidth = randomizedWidth < 5 ? 5 : ((randomizedWidth/2) + finalX) > gameWidth ? (gameWidth - randomizedWidth) : randomizedWidth
+			finalHeight = randomizedHeight < 5 ? 5 : ((randomizedHeight/2) + finalX) > gameHeight ? (gameHeight - randomizedHeight) : randomizedHeight
+			dot.style.width = finalWidth + 'px';
+			dot.style.height = finalHeight + 'px';
+			score = score + 1;
+			document.getElementById('score').innerText = score;
+			
+			// alert('left: ' + dot.style.marginLeft + ', top: ' + dot.style.marginTop)
+		}			
+		setTimeout(() => moveDot(maxX, maxY), 1)
+	};
+
+	moveDot(gameWidth - radius, gameHeight - radius);
+</script>
+

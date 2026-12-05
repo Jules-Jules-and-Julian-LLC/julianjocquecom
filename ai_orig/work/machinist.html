@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machinist · Julian Jocque</title>
+<meta name="description" content="Machinist, an unreleased puzzle game about writing G-code in a sheet-metal shop, designed and directed by Julian and built with AI coding agents.">
+<meta name="review" content="R-20">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Machinist · Julian Jocque">
+<meta property="og:description" content="Machinist, an unreleased puzzle game about writing G-code in a sheet-metal shop, designed and directed by Julian and built with AI coding agents.">
+<meta property="og:image" content="https://julianjocque.com/ai_orig/img/site/og.png">
+<meta property="og:url" content="https://julianjocque.com/ai_orig/work/machinist.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/site.js" defer></script>
+<style>
+  /* Page-specific: "Working title." sits tight under the name. Tokens only. */
+  h1 + .caption { margin: calc(-1 * var(--s3)) 0 var(--s3); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header wrap">
+  <a class="site-name" href="../index.html">Julian Jocque</a>
+  <nav class="site-nav" aria-label="Site">
+    <ul>
+      <li><a href="index.html" aria-current="page">Work</a></li>
+      <li><a href="../play/index.html">Play</a></li>
+      <li><a href="../words.html">Words</a></li>
+      <li><a href="../about.html">About</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main" class="wrap">
+
+  <h1>Machinist</h1>
+  <p class="caption">Working title.</p>
+  <p class="label"><time datetime="2026">2026</time> · Designed and directed by Julian, built with AI coding agents · Prototype, unreleased</p>
+  <p class="lede">A puzzle game set in a small sheet-metal shop. The player writes real G-code for a turret punch and a laser cutter and watches the machine cut it. Every job is scored three ways, on time, lines of code and cost, and each client prices the same drawing differently.</p>
+
+  <figure class="figure figure--wide">
+    <img src="../img/games/machinist-job-board.webp" width="1600" height="900" alt="Machinist’s job board: nine paper job tickets pinned to a corkboard, each with a part drawing and a fictional client." decoding="async">
+    <figcaption>The job board: each ticket is a part for a client.</figcaption>
+  </figure>
+
+  <h2>Where it started</h2>
+  <div class="spread">
+    <div class="spread__main">
+      <p>The idea began as a question to a chatbot in October 2026, and the repository started within the week.</p>
+    </div>
+    <div class="spread__aside">
+      <figure class="note">
+        <blockquote class="his" data-src="10-projects-games.md#n594"><p>What exists in the CNC programming as a game or simulator or job trainer field? […] What is G Code? Can it be simplified? Is this a good idea?</p></blockquote>
+        <figcaption>Julian, the first message about the idea, October 2026</figcaption>
+      </figure>
+      <figure class="note">
+        <blockquote class="his" data-src="01-PROFILE-person.md#n594"><p>You have to follow the fun.</p></blockquote>
+        <figcaption>Julian, later in the same conversation</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <h2>The game</h2>
+  <div class="spread">
+    <div class="spread__main">
+      <p>Native C++, with an integer-only simulation, so a run plays out the same way every time, and sound that is synthesised rather than recorded. Crashes are physical and explained: the machine shows what hit what.</p>
+    </div>
+    <div class="spread__aside">
+      <figure class="note">
+        <blockquote class="his" data-src="00-PROFILE-work.md#machinist-sound"><p>The machines are like an organ playing: they should have hums and whines but be harmonious, without being too obvious.</p></blockquote>
+        <figcaption>Julian, in the game’s sound notes</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <figure class="figure figure--wide">
+    <img src="../img/games/machinist-laser-midcut.webp" width="1600" height="900" alt="Machinist in play: a low-poly laser cutter over a steel sheet, with the G-code editor, instruction cards and a score pane reading PASS beside it." loading="lazy" decoding="async">
+    <figcaption>The laser cell mid-cut, beside the program, the instruction cards and a passing score.</figcaption>
+  </figure>
+
+  <figure class="figure figure--wide">
+    <img src="../img/games/machinist-crash-alarm.webp" width="1600" height="900" alt="A crash in Machinist: ‘ALARM 104 TOOL COLLISION’, a red mark on the sheet where the head hit a tipped part, and the hint text." loading="lazy" decoding="async">
+    <figcaption>ALARM 104: a cut part has tipped, and the head ran into it.</figcaption>
+  </figure>
+
+  <figure class="figure figure--wide">
+    <video class="loop" controls muted loop playsinline preload="none" width="660" height="370" poster="../vid/games/machinist-trailer-poster.webp">
+      <source src="../vid/games/machinist-trailer.webm" type="video/webm">
+      <source src="../vid/games/machinist-trailer.mp4" type="video/mp4">
+    </video>
+    <figcaption>The game’s trailer, silent</figcaption>
+  </figure>
+
+  <h2>How it was made</h2>
+  <p>Julian’s idea, brief and decisions; the code was written by AI coding agents working under Julian’s direction.</p>
+  <p>The work ran in separate lanes, one agent and one working copy each. Tests and interfaces were protected as the grading rubric: no test, no merge. After Julian’s first hands-on playtest, at the end of October 2026, a new rule said that no level may have a single best answer, and a script now checks every level for it. Some test cases are kept outside the repository so that the agents cannot tune to them; blind agent playtesters see only the in-game briefing; long runs happen overnight and end in a written readout, ordered by what to play first.</p>
+  <p>130 of the 134 commits carry an AI co-author line (November 2026).</p>
+
+  <h2>Where it stands</h2>
+  <p>A playable prototype with a release candidate of nine contracts. Nothing has been uploaded anywhere, and the title is not final.</p>
+  <dl class="facts">
+    <div><dt>Made</dt><dd>Designed and directed by Julian, built with AI coding agents</dd></div>
+    <div><dt>When</dt><dd>October to November 2026</dd></div>
+    <div><dt>Built with</dt><dd>C++20</dd></div>
+    <div><dt>State</dt><dd>Prototype, unreleased</dd></div>
+    <div><dt>Links</dt><dd>None public</dd></div>
+  </dl>
+
+  <nav class="more-work" aria-label="More work">
+    <h2 class="kicker">More work</h2>
+    <ul>
+      <li data-review="R-20"><span aria-current="page">Machinist</span></li>
+      <li data-review="R-21"><a href="evil-melee.html">Micro Melee and Evil Melee</a></li>
+      <li><a href="nanocrick.html">nanocrick</a></li>
+      <li><a href="research.html">Research</a></li>
+      <li><a href="write-shite.html">Write Shite</a></li>
+      <li><a href="pixel-matcher.html">pixel-matcher</a></li>
+      <li><a href="videos.html">Videos</a></li>
+      <li><a href="index.html">All work, and everything else by year</a></li>
+    </ul>
+  </nav>
+
+</main>
+<footer class="site-footer wrap">
+  <ul class="profiles">
+    <li><a href="https://github.com/okiyama" rel="noopener">GitHub</a></li>
+    <li><a href="https://www.linkedin.com/in/julian-jocque-52095655/" rel="noopener">LinkedIn</a></li>
+    <li><a href="https://www.youtube.com/@julian1000" rel="noopener">YouTube</a></li>
+  </ul>
+  <p class="colophon">Text on yellow is Julian’s own, exactly as written. The rest of this site was written by AI coding agents at Julian’s request, from Julian’s files and public profiles, in November 2026. <a href="../about.html#colophon">Colophon</a></p>
+</footer>
+</body>
+</html>

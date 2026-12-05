@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tail:*)",
+      "Bash(head:*)",
+      "Bash(git add:*)",
+      "Bash(curl:*)",
+      "WebSearch",
+      "WebFetch(domain:javalin.io)",
+      "Bash(xargs -I{} jar tf {})",
+      "WebFetch(domain:mvnrepository.com)",
+      "Bash(chmod +x:*)",
+      "Bash(git commit:*)"
+    ]
+  }
+}

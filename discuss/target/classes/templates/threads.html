@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>julianjocque.com/discuss</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" type="application/rss+xml" title="discuss" href="/rss">
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>julianjocque.com/discuss</h1>
+    <nav>
+      <a href="/discuss" class="active">threads</a>
+      <a th:unless="${mobile}" href="/submit">submit</a>
+      <a href="/about">about</a>
+      <span class="spacer"></span>
+      <a href="/discuss?stumble" class="stumble">stumble</a>
+    </nav>
+  </header>
+
+  <div th:if="${param.submitted != null}" class="submitted-notice">
+    submitted. it's in the queue. be patient.
+  </div>
+
+  <ul class="thread-list">
+    <li th:each="post : ${posts}" class="thread-item">
+      <div class="thread-meta">
+        <span th:if="${post.pinned == 1}" class="pinned-tag">[pinned]</span>
+        <span th:if="${post.author == ownerName && post.color1 == null}" class="owner-name" th:text="${post.author}">julian</span>
+        <span th:if="${post.color1 != null}" class="gradient-name"
+              th:style="'background:linear-gradient(90deg,' + ${post.color1} + ',' + ${post.color2} + ')'"
+              th:text="${post.author}">user</span>
+        <span th:if="${post.author != ownerName && post.color1 == null}" class="comment-author" th:text="${post.author}">anon</span>
+        · <span th:text="${post.date()}">2025-02-23</span>
+      </div>
+      <div class="thread-title">
+        <a th:href="@{/thread/{id}(id=${post.id})}" th:text="${post.title}">thread title</a>
+      </div>
+      <div th:if="${post.url != null}" class="thread-url">
+        <a th:href="${post.url}" th:text="${post.url}">url</a>
+      </div>
+      <div class="thread-stats">
+        <span th:text="${replyCounts[post.id]}">0</span> replies
+      </div>
+    </li>
+  </ul>
+
+  <div th:if="${totalPages > 1}" class="pagination">
+    <a th:if="${page > 0}" th:href="@{/discuss(page=${page - 1}, stumble=${stumble ? '' : null})}">prev</a>
+    <th:block th:each="p : ${#numbers.sequence(0, totalPages - 1)}">
+      <span th:if="${p == page}" class="current" th:text="${p + 1}">1</span>
+      <a th:unless="${p == page}" th:href="@{/discuss(page=${p}, stumble=${stumble ? '' : null})}" th:text="${p + 1}">1</a>
+    </th:block>
+    <a th:if="${page < totalPages - 1}" th:href="@{/discuss(page=${page + 1}, stumble=${stumble ? '' : null})}">next</a>
+  </div>
+
+  <div class="rss-link"><a href="/rss">rss</a></div>
+
+  <footer th:if="${!mobile}">ascii only · be interesting or be quiet</footer>
+  <footer th:if="${mobile}">read only · discuss on a real machine</footer>
+</div>
+</body>
+</html>

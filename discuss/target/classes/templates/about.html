@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>about — discuss</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>julianjocque.com/discuss</h1>
+    <nav>
+      <a href="/discuss">threads</a>
+      <a th:unless="${mobile}" href="/submit">submit</a>
+      <a href="/about" class="active">about</a>
+      <span class="spacer"></span>
+      <a href="/discuss?stumble" class="stumble">stumble</a>
+    </nav>
+  </header>
+
+  <div class="about-page">
+    <h2>what this place is</h2>
+
+    <p>This is my reading room. I collect links to things I find
+interesting and think about them here, sometimes out loud.
+You're welcome to sit down and join the conversation.</p>
+
+    <p>I built this because the internet used to have places
+where you could think slowly about interesting things
+with strangers who cared about the same stuff. Most
+of those places are gone or have been swallowed by
+engagement metrics, rage bait, and infinite scroll.
+This is not that.</p>
+
+    <p>There is no algorithm. The front page shuffles daily
+so nothing decays and nothing trends. Old threads sit
+next to new ones. Everything here was interesting enough
+to post; nothing expires.</p>
+
+    <div class="separator">* * *</div>
+
+    <p>I am the sole curator. Every post and comment passes
+through me before it appears. This is not a democracy
+and not a platform. It is one person's judgment about
+what's worth reading and discussing. If that sounds
+authoritarian -- it is, in the same way a bookshelf is
+authoritarian. Someone has to choose what goes on it.</p>
+
+    <p>When I remove something, you'll see why. The reason
+is always visible. This is how the site teaches you
+what it values -- not through a rules page, but through
+the accumulation of editorial decisions. Read the
+removals. They're part of the content.</p>
+
+    <p>Comments that aren't bad but aren't great get collapsed.
+Still there, just quieter. Think of it as me tilting my
+head and saying "eh."</p>
+
+    <div class="separator">* * *</div>
+
+    <div>
+      <div class="principle">
+        <div class="principle-name">be interesting or be quiet</div>
+        <div class="principle-text">This is the only rule. "Interesting" means you engaged
+with the material, thought about it, and have something
+to add. Agreement is not interesting. Disagreement without
+substance is not interesting. A link to a related paper
+with two sentences about why it matters is interesting.</div>
+      </div>
+
+      <div class="principle">
+        <div class="principle-name">ascii only</div>
+        <div class="principle-text">No emoji, no unicode tricks, no formatting beyond line
+breaks. If you can't make your point in plain text,
+the problem is the point, not the medium.</div>
+      </div>
+
+      <div class="principle">
+        <div class="principle-name">withered technology</div>
+        <div class="principle-text">This site runs on SQLite, Java, HTML, and CSS. No
+JavaScript on the forum. No frameworks. No analytics.
+No cookies except one, mine. It will outlive whatever
+you're reading this on.</div>
+      </div>
+
+      <div class="principle">
+        <div class="principle-name">discuss on a real machine</div>
+        <div class="principle-text">You can read the forum on your phone. You cannot post
+from it. Thoughtful writing happens at a keyboard, not
+a touchscreen. The chat is different -- chat from
+wherever you want.</div>
+      </div>
+
+      <div class="principle">
+        <div class="principle-name">no identity required</div>
+        <div class="principle-text">Post as anon. Or pick a name and two colors. Your name
+renders as a gradient -- it won't be cryptographic
+proof of anything, but regulars become recognizable
+at a glance. Nobody needs to know who you are. What
+you say is enough.</div>
+      </div>
+    </div>
+
+    <div class="separator">* * *</div>
+
+    <p>If you have a link worth sharing, submit it. Tell me
+why it's interesting. I'll read it. If I agree, it goes
+up. If I don't, it doesn't. Nothing personal.</p>
+
+    <p style="margin-top: 20px; color: var(--fg-dim);">-- julian</p>
+  </div>
+
+  <div class="rss-link"><a href="/rss">rss</a></div>
+  <footer>ascii only · be interesting or be quiet</footer>
+</div>
+</body>
+</html>

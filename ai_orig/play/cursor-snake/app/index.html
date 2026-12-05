@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>if(!/\/$|\.html?$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)</script>
+    <meta name="review" content="R-61">
+    <meta charset="UTF-8">
+    <title>Cursor Snake Game</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            cursor: none;
+        }
+        canvas {
+            display: block;
+        }
+        .score {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            font-family: Arial, sans-serif;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div class="score">Length: <span id="scoreValue">0</span></div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const scoreValue = document.getElementById('scoreValue');
+
+    let snake = [];
+    let fruit = {};
+    let powerUp = null;
+    let score = 0;
+
+    const snakeSize = 20;
+    const fruitSizeRange = [10, 30];
+    const powerUpSize = 30;
+
+    const cursorData = [
+        {
+            type: 'default',
+            colors: ['#4CAF50'],
+            particleShape: 'square'
+        },
+        {
+            type: 'rainbow',
+            colors: ['#ff0000', '#ff7f00', '#ffff00', '#00ff00', '#0000ff', '#4b0082', '#9400d3'],
+            particleShape: 'circle'
+        },
+        {
+            type: 'mouse',
+            colors: ['#a0522d', '#d2691e', '#f5deb3'],
+            particleShape: 'mouseFace'
+        },
+        {
+            type: 'dragon',
+            colors: ['#ff0000', '#ffa500', '#ffff00', '#008000', '#0000ff'],
+            particleShape: 'dragonFace'
+        },
+        {
+            type: 'poop',
+            colors: ['#8B4513'],
+            particleShape: 'poopEmoji'
+        },
+        {
+            type: 'fractalLeaves',
+            colors: ['#006400', '#228B22', '#32CD32', '#7FFF00', '#ADFF2F'],
+            particleShape: 'fractalLeaf'
+        },
+        {
+            type: 'neonSpiral',
+            colors: ['#FF00FF', '#00FFFF', '#FFFF00'],
+            particleShape: 'neonSpiral'
+        },
+        {
+            type: 'bubbles',
+            colors: ['#00FFFF', '#87CEFA', '#ADD8E6'],
+            particleShape: 'bubble'
+        },
+        {
+            type: 'hearts',
+            colors: ['#FF0000', '#FF69B4', '#FFC0CB'],
+            particleShape: 'heart'
+        },
+        {
+            type: 'stars',
+            colors: ['#FFD700', '#FFA500', '#FFFF00'],
+            particleShape: 'star'
+        },
+        {
+            type: 'fire',
+            colors: ['#FFFF00', '#FFA500', '#FF0000'],
+            particleShape: 'flame'
+        },
+        {
+            type: 'caterpillar',
+            colors: ['#00FF00', '#00CC00', '#009900'],
+            particleShape: 'caterpillarBody'
+        }
+    ];
+
+    let activeCursor = cursorData[0];
+    let cursorX = 0;
+    let cursorY = 0;
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    function resetGame() {
+        snake = [{x: cursorX, y: cursorY}];
+        fruit = getRandomPosition();
+        powerUp = null;
+        score = 0;
+        scoreValue.textContent = score;
+    }
+
+    function getRandomPosition() {
+        const x = Math.floor(Math.random() * (canvas.width - fruitSizeRange[1]));
+        const y = Math.floor(Math.random() * (canvas.height - fruitSizeRange[1]));
+        const size = Math.floor(Math.random() * (fruitSizeRange[1] - fruitSizeRange[0] + 1)) + fruitSizeRange[0];
+        return {x, y, size};
+    }
+
+    function update() {
+        const head = {x: cursorX, y: cursorY};
+
+        if (distance(head, fruit) < (snakeSize + fruit.size) / 2) {
+            score++;
+            scoreValue.textContent = score;
+            fruit = getRandomPosition();
+            snake.push({...head});
+        }
+
+        if (powerUp && distance(head, powerUp) < (snakeSize + powerUpSize) / 2) {
+            activatePowerUp();
+            powerUp = null;
+        }
+
+        snake.unshift(head);
+        if (snake.length > score) {
+            snake.pop();
+        }
+    }
+
+    function distance(p1, p2) {
+        const dx = p1.x - p2.x;
+        const dy = p1.y - p2.y;
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < snake.length; i++) {
+            const cell = snake[i];
+
+            switch (activeCursor.particleShape) {
+                case 'square':
+                    ctx.fillStyle = activeCursor.colors[i % activeCursor.colors.length];
+                    ctx.fillRect(cell.x, cell.y, snakeSize, snakeSize);
+                    break;
+                case 'circle':
+                    ctx.fillStyle = activeCursor.colors[i % activeCursor.colors.length];
+                    ctx.beginPath();
+                    ctx.arc(cell.x, cell.y, snakeSize / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                case 'mouseFace':
+                    drawMouseFace(cell.x, cell.y, snakeSize);
+                    break;
+                case 'dragonFace':
+                    drawDragonFace(cell.x, cell.y, snakeSize);
+                    break;
+                case 'poopEmoji':
+                    drawPoopEmoji(cell.x, cell.y, snakeSize);
+                    break;
+                case 'fractalLeaf':
+                    drawFractalLeaf(cell.x, cell.y, snakeSize);
+                    break;
+                case 'neonSpiral':
+                    drawNeonSpiral(cell.x, cell.y, snakeSize);
+                    break;
+                case 'bubble':
+                    drawBubble(cell.x, cell.y, snakeSize);
+                    break;
+                case 'heart':
+                    drawHeart(cell.x, cell.y, snakeSize);
+                    break;
+                case 'star':
+                    drawStar(cell.x, cell.y, snakeSize);
+                    break;
+                case 'flame':
+                    drawFlame(cell.x, cell.y, snakeSize);
+                    break;
+                case 'caterpillarBody':
+                    drawCaterpillarBody(cell.x, cell.y, snakeSize);
+                    break;
+            }
+
+            if (activeCursor.type === 'vine') {
+                drawVineLeaf(cell.x, cell.y, snakeSize);
+            }
+        }
+
+        ctx.fillStyle = '#FF0000';
+        ctx.beginPath();
+        ctx.arc(fruit.x + fruit.size / 2, fruit.y + fruit.size / 2, fruit.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (powerUp) {
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(powerUp.x + powerUpSize / 2, powerUp.y + powerUpSize / 2, powerUpSize / 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            const powerUpCursor = cursorData.find(cursor => cursor.type === powerUp.type);
+            drawPowerUpPreview(powerUp.x, powerUp.y, powerUpSize, powerUpCursor);
+        }
+    }
+
+    function drawMouseFace(x, y, size) {
+        ctx.fillStyle = activeCursor.colors[0];
+        ctx.beginPath();
+        ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(x - size / 4, y - size / 4, size / 6, 0, Math.PI * 2);
+        ctx.arc(x + size / 4, y - size / 4, size / 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.arc(x - size / 4, y - size / 4, size / 12, 0, Math.PI * 2);
+        ctx.arc(x + size / 4, y - size / 4, size / 12, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    function drawDragonFace(x, y, size) {
+        const angle = Math.sin(Date.now() * 0.01) * Math.PI / 8;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        ctx.fillStyle = activeCursor.colors[0];
+        ctx.beginPath();
+        ctx.moveTo(0, -size / 2);
+        ctx.lineTo(size / 2, 0);
+        ctx.lineTo(0, size / 2);
+        ctx.lineTo(-size / 2, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(-size / 4, -size / 4, size / 6, 0, Math.PI * 2);
+        ctx.arc(size / 4, -size / 4, size / 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.arc(-size / 4, -size / 4, size / 12, 0, Math.PI * 2);
+        ctx.arc(size / 4, -size / 4, size / 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    function drawPoopEmoji(x, y, size) {
+        ctx.fillStyle = activeCursor.colors[0];
+        ctx.beginPath();
+        ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x - size / 4, y - size / 4);
+        ctx.lineTo(x + size / 4, y - size / 4);
+        ctx.moveTo(x - size / 4, y);
+        ctx.lineTo(x + size / 4, y);
+        ctx.moveTo(x - size / 4, y + size / 4);
+        ctx.lineTo(x + size / 4, y + size / 4);
+        ctx.stroke();
+    }
+
+    function drawFractalLeaf(x, y, size) {
+        ctx.fillStyle = activeCursor.colors[Math.floor(Math.random() * activeCursor.colors.length)];
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + size / 4, y - size / 2);
+        ctx.lineTo(x + size / 2, y);
+        ctx.lineTo(x + size / 4, y + size / 2);
+        ctx.closePath();
+        ctx.fill();
+
+        if (size > 5) {
+            drawFractalLeaf(x + size / 4, y - size / 2, size / 2);
+            drawFractalLeaf(x + size / 4, y + size / 2, size / 2);
+        }
+    }
+
+    function drawNeonSpiral(x, y, size) {
+        ctx.strokeStyle = activeCursor.colors[Math.floor(Math.random() * activeCursor.colors.length)];
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+
+        for (let i = 0; i < 3; i++) {
+            const angle = i * (Math.PI * 2 / 3);
+            const radius = size / 2;
+            const spiralX = x + Math.cos(angle) * radius;
+            const spiralY = y + Math.sin(angle) * radius;
+            ctx.lineTo(spiralX, spiralY);
+        }
+
+        ctx.stroke();
+    }
+
+    function drawBubble(x, y, size) {
+        ctx.fillStyle = activeCursor.colors[Math.floor(Math.random() * activeCursor.colors.length)];
+        ctx.beginPath();
+        ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x + size / 4, y - size / 4, size / 8, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+
+    function drawHeart(x, y, size) {
+        ctx.fillStyle = activeCursor.colors[Math.floor(Math.random() * activeCursor.colors.length)];
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.bezierCurveTo(x, y - size / 2, x - size / 2, y - size / 2, x - size / 2, y);
+        ctx.bezierCurveTo(x - size / 2, y + size / 3, x, y + size / 3, x, y + size);
+        ctx.bezierCurveTo(x, y + size / 3, x + size / 2, y + size / 3, x + size / 2, y);
+        ctx.bezierCurveTo(x + size / 2, y - size / 2, x, y - size / 2, x, y);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    function drawStar(x, y, size) {
+        const numPoints = 5;
+        const outerRadius = size / 2;
+        const innerRadius = size / 4;
+
+        ctx.fillStyle = activeCursor.colors[Math.floor(Math.random() * activeCursor.colors.length)];
+        ctx.beginPath();
+        ctx.moveTo(x, y - outerRadius);
+
+        for (let i = 0; i < numPoints; i++) {
+            const angle = i * (Math.PI * 4 / numPoints);
+            const radius = i % 2 === 0 ? outerRadius : innerRadius;
+            const pointX = x + Math.cos(angle) * radius;
+            const pointY = y + Math.sin(angle) * radius;
+            ctx.lineTo(pointX, pointY);
+        }
+
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    function drawFlame(x, y, size) {
+        const colors = ['#FFFF00', '#FFA500', '#FF0000'];
+        const jitterRange = 2;
+
+        for (let i = 0; i < 3; i++) {
+            ctx.fillStyle = colors[i];
+            const jitterX = x + (Math.random() - 0.5) * jitterRange;
+            const jitterY = y + (Math.random() - 0.5) * jitterRange;
+            ctx.beginPath();
+            ctx.moveTo(jitterX, jitterY - size / 2);
+            ctx.quadraticCurveTo(jitterX, jitterY, jitterX - size / 4, jitterY + size / 4);
+            ctx.quadraticCurveTo(jitterX, jitterY + size / 2, jitterX + size / 4, jitterY + size / 4);
+            ctx.closePath();
+            ctx.fill();
+        }
+    }
+
+    function drawCaterpillarBody(x, y, size) {
+        const segmentSize = size / 3;
+        const angle = Math.sin(Date.now() * 0.02) * Math.PI / 6;
+
+        for (let i = 0; i < 3; i++) {
+            ctx.fillStyle = activeCursor.colors[i];
+            ctx.beginPath();
+            ctx.arc(x + i * segmentSize, y + Math.sin(angle + i * Math.PI / 4) * segmentSize / 2, segmentSize / 2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function drawVineLeaf(x, y, size) {
+        ctx.fillStyle = '#00FF00';
+        ctx.beginPath();
+        ctx.moveTo(x, y - size / 2);
+        ctx.quadraticCurveTo(x + size / 4, y - size / 4, x + size / 2, y);
+        ctx.quadraticCurveTo(x + size / 4, y + size / 4, x, y + size / 2);
+        ctx.quadraticCurveTo(x - size / 4, y + size / 4, x - size / 2, y);
+        ctx.quadraticCurveTo(x - size / 4, y - size / 4, x, y - size / 2);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    function drawPowerUpPreview(x, y, size, cursor) {
+        const previewSize = size / 2;
+
+        switch (cursor.particleShape) {
+            case 'square':
+                ctx.fillStyle = cursor.colors[0];
+                ctx.fillRect(x + size / 4, y + size / 4, previewSize, previewSize);
+                break;
+            case 'circle':
+                ctx.fillStyle = cursor.colors[0];
+                ctx.beginPath();
+                ctx.arc(x + size / 2, y + size / 2, previewSize / 2, 0, Math.PI * 2);
+                ctx.fill();
+                break;
+            case 'mouseFace':
+                drawMouseFace(x + size / 2, y + size / 2, previewSize);
+                break;
+            case 'dragonFace':
+                drawDragonFace(x + size / 2, y + size / 2, previewSize);
+                break;
+            case 'poopEmoji':
+                drawPoopEmoji(x + size / 2, y + size / 2, previewSize);
+                break;
+            case 'fractalLeaf':
+                drawFractalLeaf(x + size / 2, y + size / 2, previewSize);
+                break;
+            case 'neonSpiral':
+                drawNeonSpiral(x + size / 2, y + size / 2, previewSize);
+                break;
+            case 'bubble':
+                drawBubble(x + size / 2, y + size / 2, previewSize);
+                break;
+            case 'heart':
+                drawHeart(x + size / 2, y + size / 2, previewSize);
+                break;
+            case 'star':
+                drawStar(x + size / 2, y + size / 2, previewSize);
+                break;
+            case 'flame':
+                drawFlame(x + size / 2, y + size / 2, previewSize);
+                break;
+            case 'caterpillarBody':
+                drawCaterpillarBody(x + size / 2, y + size / 2, previewSize);
+                break;
+        }
+    }
+
+    function activatePowerUp() {
+        const randomCursor = cursorData[Math.floor(Math.random() * cursorData.length)];
+        activeCursor = randomCursor;
+    }
+
+    function spawnPowerUp() {
+        const randomCursor = cursorData[Math.floor(Math.random() * cursorData.length)];
+        powerUp = {
+            x: Math.floor(Math.random() * (canvas.width - powerUpSize)),
+            y: Math.floor(Math.random() * (canvas.height - powerUpSize)),
+            type: randomCursor.type
+        };
+    }
+
+    function loop() {
+        update();
+        draw();
+
+        // Spawn power-ups more frequently
+        if (!powerUp && Math.random() < 0.02) {
+            spawnPowerUp();
+        }
+
+        // Gradually increase the snake's length over time
+        if (Math.random() < 0.01) {
+            snake.push({...snake[snake.length - 1]});
+        }
+
+        requestAnimationFrame(loop);
+    }
+
+    function onMouseMove(event) {
+        cursorX = event.clientX;
+        cursorY = event.clientY;
+    }
+
+    // Touch support for mobile devices
+    function onTouchMove(event) {
+        event.preventDefault();
+        cursorX = event.touches[0].clientX;
+        cursorY = event.touches[0].clientY;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('touchmove', onTouchMove);
+
+    resizeCanvas();
+    resetGame();
+    loop();
+</script>
+</body>
+</html>

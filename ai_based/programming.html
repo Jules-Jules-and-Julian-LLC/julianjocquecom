@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Programming Projects - Julian Jocque</title>
+  <meta name="description" content="Projects by Julian Jocque, from a 2013 Chrome extension to a 2026 Rust library.">
+  <meta name="robots" content="noindex">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Programming Projects - Julian Jocque">
+  <meta property="og:description" content="Projects by Julian Jocque, from a 2013 Chrome extension to a 2026 Rust library.">
+  <meta property="og:image" content="https://julianjocque.com/assets/305529360_191387453261470_7049477229401748293_n.jpg">
+  <meta property="og:image:width" content="150">
+  <meta property="og:image:height" content="150">
+  <meta property="og:image:alt" content="A portrait dissolved into tie-dye speckle by Julian's own image program.">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
+  <style>
+    .external-link {
+      font-size: 0.9em;
+      margin-bottom: 2em;
+      color: #666;
+    }
+  </style>
+  <style>
+    hr { border: none; border-top: 1px solid var(--faint); margin: 3em 0; }
+  </style>
+  <script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<span id="who" hidden></span>
+<main id="main" class="prose">
+<div class="external-link">
+  <a href="index.html" aria-label="Home" data-added>🏠</a> <a href="https://github.com/okiyama" rel="noopener">GitHub</a> <a href="research.html" data-by="agent" data-added>Research</a>
+</div>
+
+<h1>Machine Configurations I Take Particular Pride In</h1>
+
+<h2 id="srl"><a href="https://chromewebstore.google.com/detail/speedrunslive-stream-view/nphaihpdpkboplhbcdpmlaibainbnjio" rel="noopener">SpeedRunsLive Chrome Extension </a> <a href="https://github.com/okiyama/SRLChromeExtension" rel="noopener">[src]</a></h2>
+<p>In undergrad I got it in my head that the best way to find a job post-graduation was to have a strong portfolio piece,
+ideally with real users. I spent the better part of a summer making this extension, letting myself and users be able to quickly
+glance at who is streaming on SpeedRunsLive.com.</p>
+<p>At its peak, I had over 1,000 monthly active users, and a 5 star rating across 15 reviews.</p>
+<p>The part of this project I'm most proud of is the marketing. The extension itself was relatively easy to get put
+together, but getting people to use it took effort. I would go into speedrunning chats, ask if I can advertise, then post about the extension.
+The majority of users came from this direct, targeted outreach.</p>
+<p>Working on this website showed me this has actually been off the store for a few months now! I went and fixed it up,
+and it should be usable by the time you're reading this :)</p>
+
+
+<h2 id="pixel-matcher"><a href="https://github.com/okiyama/pixel-matcher" rel="noopener">Pixel Matcher</a></h2>
+<div data-added>
+<p class="his" data-src="13-projects-archive.md">Multi file image differ, with the intent of producing art rather than being technically useful. I'll write up how the algorithm works later.</p>
+<blockquote class="his" data-src="repo:blogs.html">
+  <p>
+    Many years ago I had a thought as I was falling asleep, "Could I pick apart a bunch of images to recreate a particular target?"
+    This thought lead to one of my most successful projects yet, <a href="https://github.com/okiyama/pixel-matcher" rel="noopener">pixel-matcher</a>.
+    Once I had it in a good state, I posted to Reddit
+    which made it to the frontpage, and resulted in quite a bit of discussion.
+  </p>
+  <p>
+    One post that jumped out was someone who had <span>recreated the effect in ShaderToy</span>.
+    To my astonishment, this in-browser implementation was able to run in real-time with multiple video feeds.
+    In contrast, my program took seconds per frame, many thousands of times slower.
+  </p>
+  <p>
+    I immediately got to work implementing the algorithm in OpenCL to parallelize the work, and see if I could get close to real-time.
+    This wasn't a huge issue, I've done a bit of GLSL work in the past so I was familiar with the implementation.
+    However, once I ran it, the results were completely different and not just that, <a href="https://github.com/okiyama/pixel-matcher/commit/146318291df3f3d6df175643d75105b4a631f9b5" rel="noopener">they were utterly boring</a>!
+    Whereas my CPU native version would twist and pulse as it made its way to the final image, this new version was bizarrely
+    utilitarian. It grabbed exactly the pixels it needed, only ever working towards the optimum solution.
+  </p>
+  <p>
+    After a huge amount of debugging, I finally found the issue, or rather, lack of issue!
+    It turned out that the CPU native version had the distances calculated using an unsigned 8-bit integer, because of how I initialized the Numpy array.
+    8-bits gets you 0-255, so if the difference found was negative, or if it went over 255, the value would either overflow or underflow.
+  </p>
+  <p>
+    With this knowledge in hand, I <a href="https://github.com/okiyama/pixel-matcher/commit/cac279cc15d45acc9970e94146281ef224d478bd" rel="noopener">intentionally introduced the overflow and underflow bug</a> and all of a sudden,
+    everything was back how it was before. Pulsing, twisting, ripping and rending, constantly evolving, and ever hypnotizing.
+  </p>
+  <footer data-by="agent">From the blog post "A Beautiful Bug".</footer>
+</blockquote>
+<figure>
+  <a class="facade" href="https://www.youtube.com/watch?v=GHuxR-u9X2U" data-yt="GHuxR-u9X2U" data-title="It's Raining Bits!" rel="noopener" aria-label="Play “It's Raining Bits!” here (loads YouTube)"><img src="img/projects/yt-its-raining-bits.webp" width="640" height="360" loading="lazy" alt=""><span class="play" aria-hidden="true">▶ play</span></a>
+  <figcaption><span class="his" data-src="url:https://www.youtube.com/watch?v=GHuxR-u9X2U">Trying out running the proportional audio corruption against a video of a thunderstorm I took.</span> <span data-by="agent">From the description of "It's Raining Bits!", August 2021.</span></figcaption>
+</figure>
+</div>
+
+<h3 id="audio-matcher"><a href="https://github.com/okiyama/audio-matcher" rel="noopener">Audio Matcher</a></h3>
+<p>As a simple follow-up, I applied the same principles to MIDI audio data. The results are these eerie, Lavender Town style corruptions.</p>
+<audio controls preload="none" src="../assets/out_0_65535_1.mp3"></audio>
+
+<h2 id="animal-crossing"><a href="https://github.com/okiyama/Animal-Crossing-Code-Optimizer" rel="noopener">Animal Crossing Code Optimizer</a></h2>
+<p>I've been involved with speedrunning for many years, my primary contributions have been in glitch finding and route optimizations.
+  This idea came when I was watching an Animal Crossing 100% speedrun. The run was 20ish hours long and
+  a huge portion of it is entering item codes to complete the in-game catalogue. These codes are long, complex
+  strings based off of the chosen town name.</p>
+<p>The concept is to calculate the number of inputs needed to input all the codes for each one character long town name.
+  Once we have that information, we can find the town name which minimizes cursor travel distance when entering codes.</p>
+<p>Writing this out inspired me to dust this off and find out what the best and words towns and codes are. The results are in!</p>
+<p>Max combo player: N, max combo town: », min combo player: ), min combo town: M, max combo: 183571, min combo: 164397<br/>
+  Max cost: 216, max item: DkvZM2pz9%ysMQrP%9VpCUsYP%O#, min cost: 67, min item: ewwEEGGw@wdxSccr6m635GY6mgfH</p>
+<p>That means that if you pick the player name "N" and town name "»", you will have to do 183,571 inputs versus 164,397 for ")" and "M", a difference of 19,175 inputs.
+  At 2 inputs per second, that's a 2 minute 40 second improvement!</p>
+<p>Sadly, this project was never used in a run because I could never get a solid list of items that would need to be entered.</p>
+<p class="note" data-added><span data-by="agent">The repository's readme opens:</span> <q class="his" data-src="00-PROFILE-work.md">This is NOT my code, I am working from a base of code written by Gary Kertopermono who ported their PHP code from a C version originally written by Ryan Holtz (@TheMogMiner)</q></p>
+<p></p>
+<hr data-added>
+<section data-added>
+<h2 id="write-shite"><a href="https://github.com/Jules-Jules-and-Julian-LLC/writeshite.com" rel="noopener">WriteShite</a> <a href="https://web.archive.org/web/20250418162406/https://writeshite.com/" rel="noopener">[archived copy]</a></h2>
+<p class="his" data-src="00-PROFILE-work.md">My friends and I used to play this game in person (with pen! and paper! like the cavemen did), but COVID made that impossible so I made this website so we could play remotely.</p>
+<p class="note" data-by="agent">From the game's About page. A pass-the-story party game for friends on a call. Built 2019 to 2020, revived in 2024. Online by late 2020, last archived April 2025, offline as of November 2026.</p>
+<figure>
+  <img src="img/projects/write-game-lobby-2020.webp" width="590" height="419" loading="lazy" alt="The lobby of 'WRITE!', the first version of Write Shite: a hand-lettered orange title, one player named 'Julio Richardo III of France' and the round settings.">
+  <figcaption data-by="agent">The lobby in 2020.</figcaption>
+</figure>
+
+<h2 id="ptatotp"><a href="https://ptatotp.clickclickclickclickclickclickclickclickclickclickclick.click/" rel="noopener">PTATOTP</a> <a href="https://podcasts.apple.com/us/podcast/ptatotp/id1816068898" rel="noopener">[Apple Podcasts]</a> <a href="https://open.spotify.com/show/6N0v1lZSzFGky7FjbcjUld" rel="noopener">[Spotify]</a></h2>
+<p class="note" data-by="agent">A two-episode comedy podcast, May and June 2025.</p>
+
+<h2 id="nanocrick"><a href="https://github.com/okiyama/nanocrick" rel="noopener">nanocrick</a></h2>
+<p class="his" data-src="00-PROFILE-work.md">nanocrick is a "micro Apache Flink" type thing with insane performance and ultra tight error handling characteristics</p>
+<p class="note" data-by="agent">A Rust library for stream processing on one machine. About two weeks of commits in October and November 2026, public on GitHub and not yet released as a crate. Directed by Julian, built with AI coding agents.</p>
+
+<h2 id="link-bot"><a href="https://github.com/okiyama/link-bot" rel="noopener">Link Bot</a></h2>
+<p class="his" data-src="url:https://www.youtube.com/watch?v=eTEpS-OgUQs">I wrote a small bot that uses Majora's Mask to play MIDI files. The functionality is a bit limited and the MIDI files need to be setup in a pretty particular way, but it's working pretty well.</p>
+<p class="note" data-by="agent">From the video's description, August 2018. A Lua script for the BizHawk emulator.</p>
+<figure>
+  <a class="facade" href="https://www.youtube.com/watch?v=eTEpS-OgUQs" data-yt="eTEpS-OgUQs" data-title="Link bot playing Tetris theme on ocarina" rel="noopener" aria-label="Play “Link bot playing Tetris theme on ocarina” here (loads YouTube)"><img src="img/projects/yt-link-bot-tetris-theme.webp" width="640" height="480" loading="lazy" alt=""><span class="play" aria-hidden="true">▶ play</span></a>
+  <figcaption><span class="his" data-src="40-online-presence.md">Link bot playing Tetris theme on ocarina</span><span data-by="agent">, August 2018.</span></figcaption>
+</figure>
+
+<h2 id="tixy"><a href="https://github.com/okiyama/tixy-rpi-led-panel" rel="noopener">tixy-rpi-led-panel</a></h2>
+<p class="his" data-src="00-PROFILE-work.md">I started out this project using a Pi 2 and it got less than 1 FPS. Upgraded to the Pi 4 and it gets 120+ FPS.</p>
+<p class="note"><span data-by="agent">From the readme, 2020. Runs tixy.land, a tiny code-art site by another author, on an LED panel. Video:</span> <a href="https://www.youtube.com/watch?v=K96_a7d0ClA" rel="noopener" data-src="url:https://www.youtube.com/watch?v=K96_a7d0ClA">The Most Dramatic Zoom Into an LED Panel You'll See All Day</a>.</p>
+
+<h2 id="printer-olympics"><a href="https://github.com/okiyama/extreme-printer-olympics" rel="noopener">Extreme Printer Olympics</a></h2>
+<p class="his" data-src="00-PROFILE-work.md">Little script to try to put printers to the absolute limit of precision</p>
+<p class="note" data-by="agent">2022. Pages of single dots with growing gaps, at rising resolution. The script that works is named pythoniseasier.py.</p>
+
+<h2 id="okivements"><a href="https://github.com/okiyama/Okivements" rel="noopener">Okivements</a></h2>
+<p class="his" data-src="url:https://github.com/okiyama/Okivements">A mod for Outer Wilds that replicates the Steam achievements for Epic users, as well as adding additional custom achievements</p>
+<p class="note" data-by="agent">2020 to 2021, built on a community mod template.</p>
+
+<h2 id="research" data-by="agent"><a href="research.html">Research</a></h2>
+<p class="note" data-by="agent">Two 2014 conference papers, a 2015 thesis and a 2026 null result.</p>
+
+<h2 id="older" data-by="agent">Older Repositories</h2>
+<ul class="entries">
+  <li><a href="https://github.com/okiyama/Baconbits-Moviebot" rel="noopener">Baconbits-Moviebot</a> <span class="date">2011</span><p class="his" data-src="45-verified-claims.md">An IRC bot to be used for syncing remote movie viewing of users</p></li>
+  <li><a href="https://github.com/okiyama/Kid-Bleach-Archive" rel="noopener">Kid-Bleach-Archive</a> <span class="date">2011</span><p class="his" data-src="url:https://github.com/okiyama/Kid-Bleach-Archive">Archiving tool for http://kidbleach.com/ so that the images never become unavailable</p></li>
+  <li><a href="https://github.com/okiyama/Union-College-Trolley-Tracker" rel="noopener">Union-College-Trolley-Tracker</a> <span class="date">2012</span><p class="his" data-src="url:https://github.com/okiyama/Union-College-Trolley-Tracker">Android app for displaying the position of the Union College trolley</p></li>
+  <li><a href="https://github.com/okiyama/ScatterPlotter" rel="noopener">ScatterPlotter</a> <span class="date">2013</span><p class="his" data-src="url:https://github.com/okiyama/ScatterPlotter">Scatter Plotting software to learn Swing, JUnit and Document-View.</p></li>
+  <li><a href="https://github.com/okiyama/PyAutoClicker" rel="noopener">PyAutoClicker</a> <span class="date">2014</span><p class="his" data-src="url:https://github.com/okiyama/PyAutoClicker">A Python auto clicker with GUI. Currently Linux only, planning to expand to Windows and Mac</p></li>
+  <li><a href="https://github.com/okiyama/Poker-Hand-Strength-Estimator" rel="noopener">Poker-Hand-Strength-Estimator</a> <span class="date">2014</span><p class="his" data-src="url:https://github.com/okiyama/Poker-Hand-Strength-Estimator">A parallelized poker hand simulator that uses monte carlo estimation and OpenMPI</p></li>
+  <li><a href="https://github.com/okiyama/Frogal" rel="noopener">Frogal</a> <span class="date">2015</span><p class="his" data-src="url:https://github.com/okiyama/Frogal">An economy-focused game, not well defined at the moment</p></li>
+  <li><a href="https://github.com/okiyama/ThePlaylistWebsite" rel="noopener">ThePlaylistWebsite</a> <span class="date">2018</span><p class="his" data-src="url:https://github.com/okiyama/ThePlaylistWebsite">A simple website for hosting a shared MP3 playlist. No security.</p></li>
+</ul>
+</section>
+</main>
+<nav class="nav-line" aria-label="Site">
+<p><a href="index.html" aria-label="Home">🏠</a></p>
+</nav>
+<footer>
+<script src="footer.js"></script>
+<noscript><div class="other-creations"><a href="programming.html#write-shite" class="writeshite-logo-link" title="WriteShite - Collaborative Writing Game" aria-label="Write Shite"><span class="writeshite-text">Write</span><span class="writeshite-poop" role="img" aria-label="smiling poop">💩</span></a><a href="https://ptatotp.clickclickclickclickclickclickclickclickclickclickclick.click/" target="_blank" rel="noopener noreferrer" class="ptatotp-link" title="PTATOTP" aria-label="PTATOTP"><span class="ptatotp-mini"><span>P</span><span>T</span><span>A</span><span>T</span><span>O</span><span>T</span><span>P</span></span></a></div></noscript>
+</footer>
+</body>
+</html>
