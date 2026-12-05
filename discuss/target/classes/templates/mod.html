@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mod queue — discuss</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>julianjocque.com/discuss</h1>
+    <nav>
+      <a href="/discuss">threads</a>
+      <a href="/submit">submit</a>
+      <a href="/about">about</a>
+      <span class="spacer"></span>
+      <a href="/mod" class="active">queue</a>
+    </nav>
+  </header>
+
+  <h2 class="section-title">queue</h2>
+  <div class="queue-count" th:text="${#lists.size(queue)} + ' pending'">0 pending</div>
+
+  <div th:if="${#lists.isEmpty(queue)}" style="color: var(--fg-faint); font-style: italic; padding: 20px 0;">
+    nothing in the queue. go outside.
+  </div>
+
+  <div th:each="post : ${queue}" class="queue-item">
+    <div class="queue-context">
+      <span th:if="${post.isTopLevel()}">new thread</span>
+      <span th:unless="${post.isTopLevel()}">reply to thread</span>
+      · <span th:text="${post.ip()}">0.0.0.0</span>
+    </div>
+
+    <div class="comment-meta">
+      <span th:if="${post.color1() != null}" class="gradient-name"
+            th:style="'background:linear-gradient(90deg,' + ${post.color1()} + ',' + ${post.color2()} + ')'"
+            th:text="${post.author()}">user</span>
+      <span th:if="${post.color1() == null}" class="comment-author" th:text="${post.author()}">anon</span>
+      · <span th:text="${post.datetime()}">2025-02-24 09:12</span>
+    </div>
+
+    <div th:if="${post.title() != null}" style="font-weight: 500; margin-bottom: 4px;" th:text="${post.title()}">title</div>
+    <div th:if="${post.url() != null}" class="comment-url" style="margin-bottom: 8px;">
+      <a th:href="${post.url()}" th:text="${post.url()}">url</a>
+    </div>
+    <div class="comment-body" style="margin-bottom: 4px;" th:text="${post.body()}">body</div>
+
+    <div class="mod-actions">
+      <form method="POST" th:action="@{/mod/{id}(id=${post.id()})}" style="display:inline">
+        <button type="submit" name="action" value="approve" class="btn-approve">approve</button>
+      </form>
+      <form method="POST" th:action="@{/mod/{id}(id=${post.id()})}" style="display:inline">
+        <button type="submit" name="action" value="collapse" class="btn-collapse">collapse</button>
+      </form>
+      <form method="POST" th:action="@{/mod/{id}(id=${post.id()})}" style="display:inline">
+        <input type="text" name="reason" placeholder="reason (required)"
+               style="width:200px; display:inline; font-family:var(--mono); font-size:12px; padding:4px 8px; border:1px solid var(--border);">
+        <button type="submit" name="action" value="remove" class="btn-remove">remove</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>ascii only · be interesting or be quiet</footer>
+</div>
+</body>
+</html>

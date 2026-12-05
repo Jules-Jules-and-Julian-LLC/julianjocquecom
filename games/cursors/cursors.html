@@ -2,387 +2,1124 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Nyan Cursor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursors That Are Cool</title>
+    <link rel="icon" type="image/x-icon" href="../../assets/favicon.ico">
     <style>
-        body {
+        :root {
+            --panel: rgba(16, 14, 28, 0.72);
+            --panel-border: rgba(255, 255, 255, 0.1);
+            --text: #ecebf5;
+            --muted: #9d9ab3;
+            --chip: rgba(255, 255, 255, 0.06);
+            --chip-hover: rgba(255, 255, 255, 0.12);
+            --accent: #b197fc;
+        }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        html, body {
             margin: 0;
+            height: 100%;
             overflow: hidden;
-            cursor: none;
+            background: #07060d;
+            color: var(--text);
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
         }
         canvas {
             display: block;
+            cursor: none;
+            touch-action: none;
         }
-        .controls {
+        .panel {
             position: fixed;
-            top: 20px;
-            left: 20px;
-            background-color: rgba(0, 0, 0, 0.8);
-            color: #fff;
-            padding: 10px;
-            font-family: Arial, sans-serif;
-            font-size: 14px;
-            z-index: 9999;
+            top: 16px;
+            left: 16px;
+            width: 340px;
+            max-width: calc(100vw - 32px);
+            padding: 12px;
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            user-select: none;
         }
-        .controls label {
-            display: block;
-            margin-bottom: 5px;
+        .top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
         }
-        .controls select {
-            width: 100%;
-            padding: 5px;
-            font-size: 14px;
+        h1 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 650;
+            letter-spacing: 0.01em;
+        }
+        a.back {
+            color: var(--muted);
+            font-size: 13px;
+            text-decoration: none;
+        }
+        a.back:hover { color: var(--text); }
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        button {
+            font: inherit;
+            color: var(--text);
+            background: var(--chip);
+            border: 1px solid transparent;
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        button:hover { background: var(--chip-hover); }
+        button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        button.on {
+            border-color: var(--accent);
+            background: rgba(177, 151, 252, 0.18);
+        }
+        .row {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .hint {
+            margin: 10px 0 0;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+        .hint .touch { display: none; }
+        @media (hover: none) {
+            .hint .mouse { display: none; }
+            .hint .touch { display: inline; }
+        }
+        kbd {
+            font: inherit;
+            padding: 0 4px;
+            border: 1px solid var(--panel-border);
+            border-radius: 4px;
+        }
+        .hud {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            padding: 8px 14px;
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 999px;
+            font-size: 15px;
+            font-variant-numeric: tabular-nums;
+            pointer-events: none;
+        }
+        .hud .best { color: var(--muted); font-size: 13px; }
+        #show {
+            position: fixed;
+            left: 16px;
+            bottom: 16px;
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            opacity: 0.6;
+        }
+        #show:hover { opacity: 1; }
+        @media (max-width: 520px) {
+            .chips {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scrollbar-width: none;
+                margin: 0 -12px;
+                padding: 0 12px;
+            }
+            .chips::-webkit-scrollbar { display: none; }
+            .hud { top: auto; bottom: 16px; }
         }
     </style>
 </head>
 <body>
-<canvas id="canvas"></canvas>
-<div class="controls">
-    <label for="cursorStyle">Cursor Style:</label>
-    <select id="cursorStyle"></select>
+<canvas id="c"></canvas>
+
+<div id="ui" class="panel">
+    <div class="top">
+        <h1>Cursors That Are Cool</h1>
+        <a class="back" href="../../games.html">← games</a>
+    </div>
+    <div id="chips" class="chips" aria-label="Cursor style"></div>
+    <div class="row">
+        <button id="feed" aria-pressed="false">🍎 Feed it</button>
+        <button id="hide">Hide</button>
+    </div>
+    <p class="hint">
+        <span class="mouse">Move to draw · click to burst · <kbd>←</kbd><kbd>→</kbd> switch · <kbd>F</kbd> feed · <kbd>H</kbd> hide</span>
+        <span class="touch">Drag to draw · tap to burst · swipe the styles above</span>
+    </p>
 </div>
 
+<div id="hud" class="hud" hidden>🍎 <b id="score">0</b> <span class="best">· best <span id="best">0</span></span></div>
+<button id="show" hidden aria-label="Show controls">☰</button>
+
 <script>
-    const canvas = document.getElementById('canvas');
+    const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
-    const cursorStyleSelect = document.getElementById('cursorStyle');
+    const ui = document.getElementById('ui');
+    const hud = document.getElementById('hud');
+    const showBtn = document.getElementById('show');
+    const feedBtn = document.getElementById('feed');
 
-    let cursorX = 0;
-    let cursorY = 0;
-    let targetX = 0;
-    let targetY = 0;
+    const TAU = Math.PI * 2;
+    const MAX_PARTICLES = 1800;
+    const IDLE_MS = 4000;
+    const FRUIT_LIFE = 9000;
+    const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    const FRUITS = ['🍎', '🍓', '🍒', '🍌', '🍇', '🍑', '🍉', '🍍'];
+    const AUTUMN = ['#e8590c', '#f08c00', '#fab005', '#c92a2a', '#a9e34b', '#d9480f'];
+    const RAINBOW = ['#ff3b3b', '#ff9a1f', '#ffe53b', '#3bdc5a', '#3b8bff', '#8f4bff'];
 
-    const config = {
-        easingFunction: easeOutBack,
-        trailLength: 20,
-        size: 30,
-        particleShape: 'square'
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const pick = arr => arr[Math.random() * arr.length | 0];
+    const store = {
+        get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
     };
 
-    const cursorData = [
+    let W = 0, H = 0, bg = null;
+    const pointer = { x: innerWidth / 2, y: innerHeight / 2 };
+    const head = { x: pointer.x, y: pointer.y, px: pointer.x, py: pointer.y };
+    let lastInput = -Infinity;
+    let lastAngle = 0;
+    let particles = [];
+    let segs = [];
+    let emitAcc = 0;
+    let time = 0;
+    let styleIdx = 0;
+    let style;
+    const feed = { on: false, fruits: [], score: 0, best: +store.get('cursors.best') || 0, growth: 0, nextSpawn: 0 };
+
+    // ---------- drawing helpers ----------
+    function circle(c, x, y, r) {
+        c.beginPath();
+        c.arc(x, y, Math.max(r, 0), 0, TAU);
+        c.fill();
+    }
+    function ell(c, x, y, rx, ry) {
+        c.beginPath();
+        c.ellipse(x, y, Math.max(rx, 0), Math.max(ry, 0), 0, 0, TAU);
+        c.fill();
+    }
+    function starPath(c, n, ro, ri) {
+        c.beginPath();
+        for (let i = 0; i < n * 2; i++) {
+            const r = i % 2 ? ri : ro;
+            const a = i * Math.PI / n - Math.PI / 2;
+            c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        c.closePath();
+    }
+    function leafPath(c, s) {
+        c.beginPath();
+        c.moveTo(-s, 0);
+        c.quadraticCurveTo(0, -s * 0.7, s, 0);
+        c.quadraticCurveTo(0, s * 0.7, -s, 0);
+        c.closePath();
+    }
+    const fadeInOut = (t, inn = 0.1, out = 0.2) => Math.min(t < inn ? t / inn : 1, t > 1 - out ? (1 - t) / out : 1);
+
+    // ---------- particle kinds ----------
+    const K = {
+        star: {
+            blend: 'lighter',
+            draw(c, p, t) {
+                const r = p.size * (1 - t) * (0.75 + 0.25 * Math.sin(p.age * 0.6 + p.seed));
+                c.globalAlpha = 1 - t * 0.4;
+                c.fillStyle = p.color;
+                c.translate(p.x, p.y);
+                c.rotate(p.rot);
+                starPath(c, 5, r, r * 0.45);
+                c.fill();
+            }
+        },
+        glow: {
+            blend: 'lighter',
+            draw(c, p, t) {
+                const a = 1 - t;
+                c.fillStyle = p.color;
+                c.globalAlpha = a * 0.22;
+                circle(c, p.x, p.y, p.size * 2.6);
+                c.globalAlpha = a;
+                circle(c, p.x, p.y, p.size * (1 - t * 0.6));
+            }
+        },
+        spark: {
+            blend: 'lighter',
+            draw(c, p, t) {
+                c.strokeStyle = p.color;
+                c.globalAlpha = 1 - t;
+                c.lineWidth = Math.max(p.size * (1 - t), 0.5);
+                c.lineCap = 'round';
+                c.beginPath();
+                c.moveTo(p.x - p.vx * 3, p.y - p.vy * 3);
+                c.lineTo(p.x, p.y);
+                c.stroke();
+            }
+        },
+        flame: {
+            blend: 'lighter',
+            draw(c, p, t) {
+                c.fillStyle = `hsl(${52 - 50 * t},100%,${58 - 28 * t}%)`;
+                c.globalAlpha = 0.85 * (1 - t);
+                circle(c, p.x, p.y, p.size * Math.sin(Math.PI * (0.15 + 0.85 * t)));
+            }
+        },
+        bubble: {
+            update(p, k) { p.vx += Math.sin(p.age * 0.07 + p.seed) * 0.02 * k; },
+            draw(c, p, t) {
+                const r = p.size * Math.min(t * 10, 1);
+                c.lineWidth = 1.5;
+                c.strokeStyle = `hsla(${p.hue},90%,78%,0.85)`;
+                c.fillStyle = `hsla(${p.hue},90%,70%,0.12)`;
+                c.beginPath();
+                c.arc(p.x, p.y, r, 0, TAU);
+                c.fill();
+                c.stroke();
+                c.fillStyle = 'rgba(255,255,255,0.8)';
+                circle(c, p.x - r * 0.35, p.y - r * 0.35, r * 0.18);
+            },
+            die(p) {
+                for (let i = 0; i < 6; i++) {
+                    const a = i / 6 * TAU;
+                    spawn(K.glow, {
+                        x: p.x + Math.cos(a) * p.size, y: p.y + Math.sin(a) * p.size,
+                        vx: Math.cos(a) * 1.2, vy: Math.sin(a) * 1.2,
+                        life: 14, size: 1.2, color: `hsl(${p.hue},90%,80%)`
+                    });
+                }
+            }
+        },
+        leaf: {
+            update(p, k) { p.vx += Math.sin(p.age * 0.05 + p.seed) * 0.04 * k; },
+            draw(c, p, t) {
+                c.globalAlpha = fadeInOut(t, 0.02, 0.2);
+                c.translate(p.x, p.y);
+                c.rotate(p.rot);
+                c.fillStyle = p.color;
+                leafPath(c, p.size);
+                c.fill();
+                c.strokeStyle = 'rgba(0,0,0,0.25)';
+                c.lineWidth = 1;
+                c.beginPath();
+                c.moveTo(-p.size, 0);
+                c.lineTo(p.size * 0.8, 0);
+                c.stroke();
+            }
+        },
+        butterfly: {
+            update(p, k) {
+                p.vx += rand(-0.25, 0.25) * k;
+                p.vy += (rand(-0.25, 0.2) - 0.01) * k;
+                let d = Math.atan2(p.vy, p.vx) + Math.PI / 2 - p.rot;
+                d = Math.atan2(Math.sin(d), Math.cos(d));
+                p.rot += d * 0.1 * k;
+            },
+            draw(c, p, t) {
+                const s = p.size;
+                const flap = 0.2 + 0.8 * Math.abs(Math.sin(p.age * 0.35 + p.seed));
+                c.globalAlpha = fadeInOut(t, 0.05, 0.15);
+                c.translate(p.x, p.y);
+                c.rotate(p.rot);
+                c.save();
+                c.scale(flap, 1);
+                c.fillStyle = `hsl(${p.hue},85%,62%)`;
+                ell(c, -s * 0.55, -s * 0.3, s * 0.55, s * 0.45);
+                ell(c, s * 0.55, -s * 0.3, s * 0.55, s * 0.45);
+                c.fillStyle = `hsl(${p.hue + 35},85%,70%)`;
+                ell(c, -s * 0.45, s * 0.35, s * 0.38, s * 0.32);
+                ell(c, s * 0.45, s * 0.35, s * 0.38, s * 0.32);
+                c.restore();
+                c.fillStyle = '#222';
+                ell(c, 0, 0, s * 0.1, s * 0.55);
+            }
+        },
+        ghost: {
+            update(p) { p.vx = Math.sin(p.age * 0.05 + p.seed) * 0.6; },
+            draw(c, p, t) {
+                const r = p.size;
+                c.globalAlpha = fadeInOut(t, 0.1, 0.4) * 0.9;
+                c.translate(p.x, p.y);
+                c.fillStyle = '#f1f3ff';
+                c.beginPath();
+                c.arc(0, 0, r, Math.PI, 0);
+                c.lineTo(r, r * 1.2);
+                const bumps = 3, w = 2 * r / bumps;
+                for (let i = 0; i < bumps; i++) {
+                    const x0 = r - i * w;
+                    const ph = Math.sin(p.age * 0.2 + i) * r * 0.15;
+                    c.quadraticCurveTo(x0 - w / 2, r * 1.55 + ph, x0 - w, r * 1.2);
+                }
+                c.closePath();
+                c.fill();
+                c.fillStyle = '#1a1a2e';
+                ell(c, -r * 0.35, -r * 0.1, r * 0.16, r * 0.24);
+                ell(c, r * 0.35, -r * 0.1, r * 0.16, r * 0.24);
+                ell(c, 0, r * 0.4, r * 0.12, r * 0.16);
+            }
+        },
+        note: {
+            update(p, k) { p.x += Math.sin(p.age * 0.08 + p.seed) * 0.8 * k; },
+            draw(c, p, t) {
+                c.globalAlpha = fadeInOut(t, 0.1, 0.5);
+                c.translate(p.x, p.y);
+                c.rotate(Math.sin(p.age * 0.1 + p.seed) * 0.3);
+                c.fillStyle = `hsl(${p.hue},90%,70%)`;
+                c.font = `bold ${p.size}px serif`;
+                c.textAlign = 'center';
+                c.textBaseline = 'middle';
+                c.fillText(p.ch, 0, 0);
+            }
+        },
+        pixel: {
+            draw(c, p, t) {
+                const g = p.size;
+                c.fillStyle = p.color;
+                c.globalAlpha = Math.ceil((1 - t) * 4) / 4;
+                c.fillRect(Math.round(p.x / g) * g, Math.round(p.y / g) * g, g, g);
+            }
+        },
+        emoji: {
+            update(p) {
+                const floor = H - p.size * 0.5;
+                if (p.y > floor) {
+                    p.y = floor;
+                    p.vy = Math.abs(p.vy) > 1 ? p.vy * -0.5 : 0;
+                    p.vx *= 0.85;
+                    p.vr *= 0.7;
+                }
+            },
+            draw(c, p, t) {
+                c.globalAlpha = fadeInOut(t, 0.02, 0.2);
+                c.translate(p.x, p.y);
+                c.rotate(p.rot);
+                c.font = `${p.size}px ${EMOJI_FONT}`;
+                c.textAlign = 'center';
+                c.textBaseline = 'middle';
+                c.fillText(p.ch, 0, 0);
+            }
+        },
+        orb: {
+            blend: 'lighter',
+            update(p, k) {
+                p.ang += p.w * k;
+                p.rad += p.dr * k;
+                p.x = p.cx + Math.cos(p.ang) * p.rad;
+                p.y = p.cy + Math.sin(p.ang) * p.rad;
+            },
+            draw(c, p, t) { K.glow.draw(c, p, t); }
+        },
+        ring: {
+            blend: 'lighter',
+            draw(c, p, t) {
+                const e = 1 - Math.pow(1 - t, 3);
+                c.strokeStyle = p.color;
+                c.globalAlpha = (1 - t) * 0.6;
+                c.lineWidth = 3 * (1 - t) + 0.5;
+                c.beginPath();
+                c.arc(p.x, p.y, p.size + p.grow * e, 0, TAU);
+                c.stroke();
+            }
+        }
+    };
+
+    function spawn(kind, o) {
+        if (particles.length >= MAX_PARTICLES) return;
+        particles.push(Object.assign({
+            kind, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 60, size: 4,
+            rot: 0, vr: 0, drag: 0.98, grav: 0, color: '#fff', hue: 0, seed: Math.random() * 100
+        }, o));
+    }
+
+    // ---------- chain creatures ----------
+    function headAngle() {
+        if (segs.length > 2) {
+            const a = segs[0], b = segs[2];
+            if (Math.hypot(a.x - b.x, a.y - b.y) > 1) return Math.atan2(a.y - b.y, a.x - b.x);
+        }
+        return lastAngle;
+    }
+
+    function drawRainbow(c) {
+        const n = segs.length, bw = 4;
+        c.lineCap = 'round';
+        c.lineWidth = bw + 0.6;
+        for (let i = n - 2; i >= 0; i--) {
+            const a = segs[i], b = segs[i + 1];
+            const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+            if (len < 0.01) continue;
+            const nx = -dy / len, ny = dx / len;
+            const wa = Math.sin(i * 0.5 - time * 0.25) * 2;
+            const wb = Math.sin((i + 1) * 0.5 - time * 0.25) * 2;
+            c.globalAlpha = 1 - i / n;
+            for (let k = 0; k < RAINBOW.length; k++) {
+                const off = (k - 2.5) * bw;
+                c.strokeStyle = RAINBOW[k];
+                c.beginPath();
+                c.moveTo(a.x + nx * (off + wa), a.y + ny * (off + wa));
+                c.lineTo(b.x + nx * (off + wb), b.y + ny * (off + wb));
+                c.stroke();
+            }
+        }
+        c.globalAlpha = 1;
+        c.globalCompositeOperation = 'lighter';
+        c.translate(head.x, head.y);
+        c.fillStyle = 'rgba(255,240,180,0.12)';
+        circle(c, 0, 0, 13);
+        c.rotate(time * 0.05);
+        c.fillStyle = '#fff';
+        starPath(c, 5, 10, 4.5);
+        c.fill();
+    }
+
+    function drawNeon(c) {
+        const n = segs.length;
+        c.globalCompositeOperation = 'lighter';
+        c.lineCap = 'round';
+        for (let pass = 0; pass < 2; pass++) {
+            for (let i = n - 2; i >= 0; i--) {
+                const a = segs[i], b = segs[i + 1], f = 1 - i / n;
+                c.strokeStyle = `hsl(${(time * 2 + i * 5) % 360},100%,${pass ? 75 : 55}%)`;
+                c.globalAlpha = pass ? f : f * 0.18;
+                c.lineWidth = pass ? 1 + 3 * f : 4 + 14 * f;
+                c.beginPath();
+                c.moveTo(a.x, a.y);
+                c.lineTo(b.x, b.y);
+                c.stroke();
+            }
+        }
+        c.fillStyle = `hsl(${(time * 2) % 360},100%,75%)`;
+        c.globalAlpha = 0.3;
+        circle(c, head.x, head.y, 12);
+        c.globalAlpha = 1;
+        circle(c, head.x, head.y, 4);
+    }
+
+    function drawSnake(c) {
+        const n = segs.length;
+        for (let i = n - 1; i > 0; i--) {
+            const s = segs[i], f = 1 - i / n, r = 3 + 8 * f;
+            c.fillStyle = i % 4 < 2 ? '#2b8a3e' : '#40c057';
+            circle(c, s.x, s.y, r);
+            if (i % 4 === 0) {
+                c.fillStyle = '#ffd43b';
+                circle(c, s.x, s.y, r * 0.35);
+            }
+        }
+        c.translate(segs[0].x, segs[0].y);
+        c.rotate(headAngle());
+        if (Math.sin(time * 0.12) > 0.2) {
+            c.strokeStyle = '#e03131';
+            c.lineWidth = 1.6;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.moveTo(10, 0);
+            c.lineTo(20, 0);
+            c.lineTo(24, -3);
+            c.moveTo(20, 0);
+            c.lineTo(24, 3);
+            c.stroke();
+        }
+        c.fillStyle = '#37b24d';
+        ell(c, 0, 0, 13, 10);
+        c.fillStyle = '#fff';
+        circle(c, 4, -5, 3.2);
+        circle(c, 4, 5, 3.2);
+        c.fillStyle = '#111';
+        circle(c, 5, -5, 1.6);
+        circle(c, 5, 5, 1.6);
+    }
+
+    function drawDragon(c) {
+        const n = segs.length;
+        for (let i = n - 1; i > 0; i--) {
+            const s = segs[i], p = segs[i - 1], f = 1 - i / n, r = 3 + 9 * f;
+            const ang = Math.atan2(p.y - s.y, p.x - s.x);
+            if (i % 2 === 0) {
+                c.save();
+                c.translate(s.x, s.y);
+                c.rotate(ang);
+                c.fillStyle = '#ffd43b';
+                c.beginPath();
+                c.moveTo(-r * 0.6, -r * 0.7);
+                c.lineTo(0, -r * 1.7);
+                c.lineTo(r * 0.6, -r * 0.7);
+                c.fill();
+                c.restore();
+            }
+            c.fillStyle = i % 2 ? '#c92a2a' : '#e03131';
+            circle(c, s.x, s.y, r);
+            c.fillStyle = '#ffd43b';
+            circle(c, s.x + Math.cos(ang + Math.PI / 2) * r * 0.45, s.y + Math.sin(ang + Math.PI / 2) * r * 0.45, r * 0.4);
+        }
+        c.translate(segs[0].x, segs[0].y);
+        c.rotate(headAngle());
+        c.lineCap = 'round';
+        for (const side of [-1, 1]) {
+            c.strokeStyle = '#ffd43b';
+            c.lineWidth = 1.5;
+            c.beginPath();
+            c.moveTo(12, side * 4);
+            c.quadraticCurveTo(-5, side * (14 + Math.sin(time * 0.1) * 4), -24, side * (8 + Math.sin(time * 0.1 + 1) * 6));
+            c.stroke();
+            c.strokeStyle = '#ffe066';
+            c.lineWidth = 3;
+            c.beginPath();
+            c.moveTo(-2, side * 6);
+            c.lineTo(-14, side * 13);
+            c.stroke();
+        }
+        c.fillStyle = '#e03131';
+        ell(c, 0, 0, 14, 10);
+        ell(c, 10, 0, 8, 7);
+        c.fillStyle = '#5c0a0a';
+        circle(c, 16, -2.5, 1.2);
+        circle(c, 16, 2.5, 1.2);
+        c.fillStyle = '#ffe066';
+        ell(c, 2, -5.5, 3.5, 2.5);
+        ell(c, 2, 5.5, 3.5, 2.5);
+        c.fillStyle = '#111';
+        ell(c, 2.5, -5.5, 1, 2.2);
+        ell(c, 2.5, 5.5, 1, 2.2);
+    }
+
+    function drawMouse(c) {
+        const n = segs.length, a = headAngle(), h = segs[0];
+        let px = h.x - Math.cos(a) * 22, py = h.y - Math.sin(a) * 22;
+        c.strokeStyle = '#f3a6b8';
+        c.lineCap = 'round';
+        for (let i = 5; i < n; i++) {
+            const s = segs[i];
+            c.lineWidth = 3.2 * (1 - (i - 5) / (n - 5)) + 0.6;
+            c.beginPath();
+            c.moveTo(px, py);
+            c.lineTo(s.x, s.y);
+            c.stroke();
+            px = s.x;
+            py = s.y;
+        }
+        c.translate(h.x, h.y);
+        c.rotate(a);
+        c.fillStyle = '#adb5bd';
+        ell(c, -10, 0, 14, 10);
+        circle(c, -1, -9, 6.5);
+        circle(c, -1, 9, 6.5);
+        c.fillStyle = '#f3a6b8';
+        circle(c, -1, -9, 3.8);
+        circle(c, -1, 9, 3.8);
+        c.fillStyle = '#ced4da';
+        ell(c, 6, 0, 10, 7.5);
+        c.fillStyle = '#f06595';
+        circle(c, 15.5, 0, 2.2);
+        c.fillStyle = '#111';
+        circle(c, 8, -3.5, 1.7);
+        circle(c, 8, 3.5, 1.7);
+        c.strokeStyle = 'rgba(255,255,255,0.7)';
+        c.lineWidth = 0.8;
+        c.beginPath();
+        for (const side of [-1, 1]) {
+            c.moveTo(13, side * 2);
+            c.lineTo(23, side * 6);
+            c.moveTo(13, side * 2);
+            c.lineTo(23, side * 1);
+        }
+        c.stroke();
+    }
+
+    // ---------- styles ----------
+    // emit(x, y, vx, vy): spawn one particle at (x, y), inheriting velocity (vx, vy).
+    // rate = particles per pixel moved, idle = particles per frame while still.
+    const STYLES = [
         {
-            type: 'nyanCat',
-            colors: ['#ff0000', '#ff7f00', '#ffff00', '#00ff00', '#0000ff', '#4b0082', '#9400d3'],
-            size: 30,
-            particleShape: 'square'
+            id: 'rainbow', name: 'Rainbow', icon: '🌈', chain: { n: 50, gap: 5 }, drawChain: drawRainbow, rate: 0.06,
+            emit(x, y, vx, vy) {
+                spawn(K.star, {
+                    x: x + rand(-18, 18), y: y + rand(-18, 18), vx: vx + rand(-0.4, 0.4), vy: vy + rand(-0.4, 0.4),
+                    life: rand(25, 55), size: rand(3, 7), color: pick(['#fff', '#fff7b0', '#ffd8f0']), vr: rand(-0.1, 0.1), drag: 0.95
+                });
+            }
         },
         {
-            type: 'rainbow',
-            colors: ['#ff0000', '#ff7f00', '#ffff00', '#00ff00', '#0000ff', '#4b0082', '#9400d3'],
-            size: 20,
-            particleShape: 'circle'
+            id: 'neon', name: 'Neon', icon: '💡', chain: { n: 70, gap: 4 }, drawChain: drawNeon, rate: 0.05,
+            emit(x, y, vx, vy) {
+                spawn(K.spark, {
+                    x, y, vx: vx + rand(-1.5, 1.5), vy: vy + rand(-1.5, 1.5),
+                    life: rand(20, 40), size: 2, color: `hsl(${(time * 2) % 360},100%,65%)`, drag: 0.94
+                });
+            }
         },
         {
-            type: 'starTrail',
-            colors: ['#ffffff', '#ffff00'],
-            size: 40,
-            particleShape: 'star'
+            id: 'snake', name: 'Snake', icon: '🐍', chain: { n: 26, gap: 7 }, drawChain: drawSnake, rate: 0,
+            emit(x, y, vx, vy) {
+                spawn(K.glow, { x, y, vx, vy, life: rand(25, 45), size: rand(1.5, 3), color: pick(['#69db7c', '#b2f2bb', '#ffe066']), drag: 0.93 });
+            }
         },
         {
-            type: 'cuteMouse',
-            colors: ['#a0522d', '#d2691e', '#f5deb3'],
-            size: 30,
-            particleShape: 'mouseTail'
+            id: 'dragon', name: 'Dragon', icon: '🐉', chain: { n: 34, gap: 9 }, drawChain: drawDragon, rate: 0.12, idle: 0.25,
+            emit(x, y, vx, vy) {
+                const a = headAngle();
+                spawn(K.flame, {
+                    x: x + Math.cos(a) * 18 + rand(-3, 3), y: y + Math.sin(a) * 18 + rand(-3, 3),
+                    vx: vx + Math.cos(a) * 1.5 + rand(-0.8, 0.8), vy: vy + Math.sin(a) * 1.5 + rand(-0.8, 0.8),
+                    grav: -0.03, life: rand(18, 32), size: rand(4, 8), drag: 0.95
+                });
+            }
         },
         {
-            type: 'chineseDragon',
-            colors: ['#ff0000', '#ffa500', '#ffff00', '#008000', '#0000ff'],
-            size: 40,
-            particleShape: 'dragonTail'
+            id: 'mouse', name: 'Mouse', icon: '🐭', chain: { n: 30, gap: 5 }, drawChain: drawMouse, rate: 0, burstN: 12,
+            emit(x, y, vx, vy) {
+                spawn(K.emoji, {
+                    x, y, vx: vx * 0.8, vy: vy * 0.8 - 2, grav: 0.25, life: rand(80, 120),
+                    size: rand(14, 22), ch: '🧀', vr: rand(-0.15, 0.15), drag: 0.99
+                });
+            }
         },
         {
-            type: 'snakeTail',
-            colors: ['#00ff00', '#00cc00', '#009900', '#006600', '#003300'],
-            size: 20,
-            particleShape: 'snakeBody'
+            id: 'stars', name: 'Stardust', icon: '⭐', rate: 0.25,
+            emit(x, y, vx, vy) {
+                spawn(K.star, {
+                    x, y, vx: vx + rand(-1, 1), vy: vy + rand(-1, 1), life: rand(35, 70), size: rand(4, 10),
+                    color: pick(['#fff', '#ffe066', '#ffd43b', '#fff3bf']), vr: rand(-0.12, 0.12), drag: 0.96
+                });
+            }
         },
         {
-            type: 'fairyDust',
-            colors: ['#ff69b4', '#ff1493', '#ff00ff', '#9400d3', '#4b0082'],
-            size: 15,
-            particleShape: 'circle'
+            id: 'fairy', name: 'Fairy Dust', icon: '🧚', rate: 0.5, idle: 0.15,
+            emit(x, y, vx, vy) {
+                spawn(K.glow, {
+                    x: x + rand(-6, 6), y: y + rand(-6, 6), vx: vx + rand(-0.6, 0.6), vy: vy + rand(-0.8, 0.3),
+                    grav: 0.025, life: rand(50, 90), size: rand(1, 2.6),
+                    color: pick(['#ff8cc6', '#f783ac', '#da77f2', '#b197fc', '#fff']), drag: 0.97
+                });
+            }
         },
         {
-            type: 'flameTail',
-            colors: ['#ff0000', '#ff7f00', '#ffff00'],
-            size: 30,
-            particleShape: 'flame'
+            id: 'fire', name: 'Fire', icon: '🔥', rate: 0.6, idle: 0.8,
+            emit(x, y, vx, vy) {
+                spawn(K.flame, {
+                    x: x + rand(-5, 5), y: y + rand(-5, 5), vx: vx + rand(-0.6, 0.6), vy: vy + rand(-1.6, -0.4),
+                    grav: -0.04, life: rand(28, 48), size: rand(7, 15), drag: 0.96
+                });
+            }
         },
         {
-            type: 'bubbleTrail',
-            colors: ['#00ffff', '#00ffcc', '#00ff99', '#00ff66', '#00ff33'],
-            size: 25,
-            particleShape: 'circle'
+            id: 'bubbles', name: 'Bubbles', icon: '🫧', rate: 0.07, idle: 0.02,
+            emit(x, y, vx, vy) {
+                spawn(K.bubble, {
+                    x, y, vx: vx + rand(-0.5, 0.5), vy: vy + rand(-1, -0.2), grav: -0.008,
+                    life: rand(80, 170), size: rand(4, 15), hue: rand(160, 320), drag: 0.985
+                });
+            }
         },
         {
-            type: 'unicornSparkle',
-            colors: ['#ff00ff', '#ff33cc', '#ff6699', '#ff9966', '#ffcc33'],
-            size: 35,
-            particleShape: 'star'
+            id: 'leaves', name: 'Leaves', icon: '🍂', rate: 0.06,
+            emit(x, y, vx, vy) {
+                spawn(K.leaf, {
+                    x, y, vx: vx + rand(-1, 1), vy: vy + rand(-1, 0.5), grav: 0.035, life: rand(110, 180),
+                    size: rand(6, 11), color: pick(AUTUMN), rot: rand(0, TAU), vr: rand(-0.08, 0.08), drag: 0.97
+                });
+            }
         },
         {
-            type: 'rainbowButterfly',
-            colors: ['#ff0000', '#ff7f00', '#ffff00', '#00ff00', '#0000ff', '#4b0082', '#9400d3'],
-            size: 30,
-            particleShape: 'butterfly'
+            id: 'butterflies', name: 'Butterflies', icon: '🦋', rate: 0.012, burstN: 10,
+            emit(x, y, vx, vy) {
+                spawn(K.butterfly, {
+                    x, y, vx: vx + rand(-1, 1), vy: vy + rand(-1.5, -0.3),
+                    life: rand(150, 240), size: rand(9, 15), hue: rand(0, 360), drag: 0.95
+                });
+            }
         },
         {
-            type: 'phoenixTail',
-            colors: ['#ff0000', '#ff7f00', '#ffff00'],
-            size: 40,
-            particleShape: 'flame'
+            id: 'ghosts', name: 'Ghosts', icon: '👻', rate: 0.02, burstN: 8,
+            emit(x, y, vx, vy) {
+                spawn(K.ghost, { x, y, vy: vy * 0.3 + rand(-1, -0.5), life: rand(90, 140), size: rand(10, 18), drag: 0.99 });
+            }
         },
         {
-            type: 'mysticOrbs',
-            colors: ['#9400d3', '#4b0082', '#0000ff', '#00008b', '#000000'],
-            size: 20,
-            particleShape: 'circle'
+            id: 'music', name: 'Music', icon: '🎵', rate: 0.035, burstN: 14,
+            emit(x, y, vx, vy) {
+                spawn(K.note, {
+                    x, y, vx: vx * 0.3, vy: rand(-1.4, -0.6), life: rand(70, 110), size: rand(18, 30),
+                    hue: rand(200, 330), ch: pick(['♪', '♫', '♩', '♬']), drag: 0.99
+                });
+            }
         },
         {
-            type: 'fractalLeaves',
-            colors: ['#006400', '#228b22', '#32cd32', '#7fff00', '#adff2f'],
-            size: 25,
-            particleShape: 'leaf'
+            id: 'fireworks', name: 'Fireworks', icon: '🎆', rate: 0.12,
+            emit(x, y, vx, vy) {
+                spawn(K.spark, {
+                    x, y, vx: vx + rand(-1, 1), vy: vy + rand(-1, 1), grav: 0.04,
+                    life: rand(25, 45), size: 2, color: `hsl(${(time * 3) % 360},100%,65%)`, drag: 0.96
+                });
+            },
+            burst(x, y) {
+                const h = rand(0, 360);
+                for (let i = 0; i < 90; i++) {
+                    const a = rand(0, TAU), s = rand(1, 7);
+                    spawn(K.spark, {
+                        x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, grav: 0.06, life: rand(40, 70),
+                        size: rand(1.5, 3), color: `hsl(${h + rand(-20, 20)},100%,${rand(55, 75)}%)`, drag: 0.96
+                    });
+                }
+            }
         },
         {
-            type: 'pixieDust',
-            colors: ['#ff00ff', '#ff33cc', '#ff6699', '#ff9966', '#ffcc33'],
-            size: 15,
-            particleShape: 'circle'
+            id: 'pixels', name: 'Pixels', icon: '👾', rate: 0.3,
+            emit(x, y, vx, vy) {
+                spawn(K.pixel, {
+                    x, y, vx: vx + rand(-1, 1), vy: vy + rand(-2, 0), grav: 0.08, life: rand(35, 65), size: 8,
+                    color: pick(['#ff4d6d', '#ffb703', '#fff275', '#52d273', '#4cc9f0', '#c77dff']), drag: 0.98
+                });
+            }
+        },
+        {
+            id: 'poop', name: 'Poop', icon: '💩', rate: 0.025, burstN: 16,
+            emit(x, y, vx, vy) {
+                spawn(K.emoji, {
+                    x, y, vx: vx * 0.6 + rand(-1, 1), vy: vy * 0.6 + rand(-3, -1), grav: 0.3,
+                    life: rand(180, 260), size: rand(22, 34), ch: '💩', vr: rand(-0.12, 0.12), drag: 0.99
+                });
+            }
+        },
+        {
+            id: 'orbs', name: 'Mystic Orbs', icon: '🔮', rate: 0.12, idle: 0.12,
+            emit(x, y) {
+                spawn(K.orb, {
+                    x, y, cx: x, cy: y, ang: rand(0, TAU), rad: rand(0, 4), dr: rand(0.3, 0.8),
+                    w: rand(0.04, 0.1) * pick([-1, 1]), life: rand(60, 100), size: rand(1.5, 3.5),
+                    color: pick(['#9775fa', '#748ffc', '#4dabf7', '#e599f7', '#66d9e8'])
+                });
+            }
         }
     ];
 
-    let activeCursor = cursorData[0];
-    let trailPoints = [];
-
-    function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+    // ---------- core ----------
+    function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = innerWidth;
+        H = innerHeight;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bg = ctx.createRadialGradient(W / 2, H * 0.4, 0, W / 2, H * 0.4, Math.max(W, H) * 0.75);
+        bg.addColorStop(0, '#1a1530');
+        bg.addColorStop(1, '#07060d');
     }
 
-    function easeOutBack(t) {
-        const c1 = 1.70158;
-        const c3 = c1 + 1;
-        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    function syncChain() {
+        const c = style.chain;
+        if (!c) { segs = []; return; }
+        const n = Math.min(c.n + feed.growth * 2, c.n * 3);
+        while (segs.length < n) {
+            const l = segs[segs.length - 1] || head;
+            segs.push({ x: l.x, y: l.y });
+        }
+        segs.length = n;
     }
 
-    function easeOutElastic(t) {
-        const c4 = (2 * Math.PI) / 3;
-        return t === 0 ? 0 : t === 1 ? 1 :
-            Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * c4) + 1;
-    }
-
-    function updateCursor() {
-        const dx = targetX - cursorX;
-        const dy = targetY - cursorY;
-        cursorX += dx * config.easingFunction(0.1);
-        cursorY += dy * config.easingFunction(0.1);
-
-        trailPoints.push({ x: cursorX, y: cursorY });
-        if (trailPoints.length > config.trailLength) {
-            trailPoints.shift();
+    function updateChain() {
+        const gap = style.chain.gap;
+        segs[0].x = head.x;
+        segs[0].y = head.y;
+        for (let i = 1; i < segs.length; i++) {
+            const a = segs[i - 1], b = segs[i];
+            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+            if (d > gap) {
+                b.x = a.x + dx / d * gap;
+                b.y = a.y + dy / d * gap;
+            }
         }
     }
 
-    function drawCursor() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function burst(x, y) {
+        spawn(K.ring, { x, y, size: 4, grow: 60, life: 30, color: '#fff' });
+        if (style.burst) return style.burst(x, y);
+        const n = style.burstN || 40;
+        for (let i = 0; i < n; i++) {
+            const a = rand(0, TAU), s = rand(1.5, 6);
+            style.emit(x, y, Math.cos(a) * s, Math.sin(a) * s);
+        }
+    }
 
-        for (let i = 0; i < trailPoints.length; i++) {
-            const point = trailPoints[i];
-            const progress = i / (trailPoints.length - 1);
-            const size = activeCursor.size * (1 - progress);
-            const angle = Math.atan2(point.y - cursorY, point.x - cursorX);
-            const x = point.x - size / 2;
-            const y = point.y - size / 2;
+    // ---------- feed mode ----------
+    function uiCovers(x, y) {
+        for (const el of [ui, hud]) {
+            if (el.hidden) continue;
+            const r = el.getBoundingClientRect();
+            if (x > r.left - 30 && x < r.right + 30 && y > r.top - 30 && y < r.bottom + 30) return true;
+        }
+        return false;
+    }
 
-            ctx.save();
-            ctx.translate(point.x, point.y);
-            ctx.rotate(angle);
-            ctx.fillStyle = activeCursor.colors[i % activeCursor.colors.length];
+    function spawnFruit(now) {
+        for (let tries = 0; tries < 12; tries++) {
+            const x = rand(40, W - 40), y = rand(40, H - 40);
+            if (uiCovers(x, y) || Math.hypot(x - head.x, y - head.y) < 120) continue;
+            feed.fruits.push({ x, y, born: now, golden: Math.random() < 0.12, ch: pick(FRUITS) });
+            return;
+        }
+    }
 
-            switch (activeCursor.particleShape) {
-                case 'square':
-                    ctx.fillRect(-size / 2, -size / 4, size, size / 2);
-                    break;
-                case 'circle':
-                    ctx.beginPath();
-                    ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
-                    ctx.fill();
-                    break;
-                case 'star':
-                    drawStar(ctx, 0, 0, 5, size / 2, size / 4);
-                    break;
-                case 'mouseTail':
-                    drawMouseTail(ctx, 0, 0, size);
-                    break;
-                case 'dragonTail':
-                    drawDragonTail(ctx, 0, 0, size);
-                    break;
-                case 'snakeBody':
-                    drawSnakeBody(ctx, 0, 0, size);
-                    break;
-                case 'flame':
-                    drawFlame(ctx, 0, 0, size);
-                    break;
-                case 'butterfly':
-                    drawButterfly(ctx, 0, 0, size);
-                    break;
-                case 'leaf':
-                    drawLeaf(ctx, 0, 0, size);
-                    break;
+    function eat(i) {
+        const f = feed.fruits[i];
+        feed.fruits.splice(i, 1);
+        feed.score++;
+        feed.growth++;
+        if (feed.score > feed.best) {
+            feed.best = feed.score;
+            store.set('cursors.best', feed.best);
+        }
+        spawn(K.note, { x: f.x, y: f.y - 10, vy: -1.2, life: 50, size: 20, hue: 50, ch: '+1', drag: 1 });
+        if (f.golden) {
+            let j;
+            do { j = Math.random() * STYLES.length | 0; } while (j === styleIdx);
+            setStyle(j);
+            burst(f.x, f.y);
+        } else {
+            spawn(K.ring, { x: f.x, y: f.y, size: 10, grow: 30, life: 22, color: '#ffd43b' });
+            for (let k = 0; k < 12; k++) {
+                const a = rand(0, TAU), s = rand(1, 3.5);
+                spawn(K.glow, { x: f.x, y: f.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(20, 35), size: rand(1.5, 3), color: '#ffe066', drag: 0.93 });
             }
+            syncChain();
+        }
+        updateHud();
+    }
 
+    function updateFeed(now) {
+        if (!feed.on) return;
+        if (now > feed.nextSpawn && feed.fruits.length < 5) {
+            spawnFruit(now);
+            feed.nextSpawn = now + rand(700, 1600);
+        }
+        for (let i = feed.fruits.length - 1; i >= 0; i--) {
+            const f = feed.fruits[i];
+            if (Math.hypot(f.x - head.x, f.y - head.y) < 26) {
+                eat(i);
+            } else if (now - f.born > FRUIT_LIFE) {
+                feed.fruits.splice(i, 1);
+                spawn(K.ring, { x: f.x, y: f.y, size: 6, grow: 20, life: 20, color: '#868e96' });
+            }
+        }
+    }
+
+    function drawFruits(c, now) {
+        c.font = `30px ${EMOJI_FONT}`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        for (const f of feed.fruits) {
+            const age = now - f.born;
+            const s = Math.max(Math.min(age / 250, 1), 0.01);
+            c.save();
+            c.globalAlpha = FRUIT_LIFE - age < 2500 ? 0.35 + 0.65 * Math.abs(Math.cos(age * 0.012)) : 1;
+            c.translate(f.x, f.y + Math.sin(age * 0.004 + f.x) * 3);
+            c.scale(s, s);
+            if (f.golden) {
+                c.globalCompositeOperation = 'lighter';
+                c.fillStyle = 'rgba(255,212,59,0.25)';
+                circle(c, 0, 0, 24 + Math.sin(age * 0.01) * 4);
+                c.globalCompositeOperation = 'source-over';
+            }
+            c.fillText(f.golden ? '🌟' : f.ch, 0, 0);
+            c.restore();
+        }
+    }
+
+    function updateHud() {
+        document.getElementById('score').textContent = feed.score;
+        document.getElementById('best').textContent = feed.best;
+    }
+
+    function toggleFeed() {
+        feed.on = !feed.on;
+        feed.fruits = [];
+        feed.score = 0;
+        feed.growth = 0;
+        feed.nextSpawn = 0;
+        feedBtn.classList.toggle('on', feed.on);
+        feedBtn.setAttribute('aria-pressed', feed.on);
+        hud.hidden = !feed.on;
+        syncChain();
+        updateHud();
+    }
+
+    // ---------- UI ----------
+    const chipsEl = document.getElementById('chips');
+    const chips = STYLES.map((s, i) => {
+        const b = document.createElement('button');
+        b.textContent = `${s.icon} ${s.name}`;
+        b.title = i < 9 ? `${s.name} (${i + 1})` : s.name;
+        b.addEventListener('click', () => setStyle(i));
+        chipsEl.appendChild(b);
+        return b;
+    });
+
+    function setStyle(i) {
+        styleIdx = (i + STYLES.length) % STYLES.length;
+        style = STYLES[styleIdx];
+        segs = [];
+        syncChain();
+        emitAcc = 0;
+        chips.forEach((b, j) => {
+            b.classList.toggle('on', j === styleIdx);
+            b.setAttribute('aria-pressed', j === styleIdx);
+        });
+        chips[styleIdx].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        store.set('cursors.style', style.id);
+        try { history.replaceState(null, '', '#' + style.id); } catch (e) { /* ignore */ }
+    }
+
+    function toggleUI() {
+        ui.hidden = !ui.hidden;
+        showBtn.hidden = !ui.hidden;
+    }
+
+    feedBtn.addEventListener('click', toggleFeed);
+    document.getElementById('hide').addEventListener('click', toggleUI);
+    showBtn.addEventListener('click', toggleUI);
+
+    addEventListener('keydown', e => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const k = e.key;
+        if (k === 'ArrowRight' || k === 'ArrowDown') { setStyle(styleIdx + 1); e.preventDefault(); }
+        else if (k === 'ArrowLeft' || k === 'ArrowUp') { setStyle(styleIdx - 1); e.preventDefault(); }
+        else if (k === 'h' || k === 'H') toggleUI();
+        else if (k === 'f' || k === 'F') toggleFeed();
+        else if (k === ' ') { burst(head.x, head.y); e.preventDefault(); }
+        else if (/^[1-9]$/.test(k)) setStyle(+k - 1);
+    });
+
+    addEventListener('pointermove', e => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        lastInput = performance.now();
+    }, { passive: true });
+
+    canvas.addEventListener('pointerdown', e => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        // Fingers jump around; snap the head there instead of streaking across the screen.
+        if (e.pointerType !== 'mouse') {
+            head.x = head.px = pointer.x;
+            head.y = head.py = pointer.y;
+        }
+        lastInput = performance.now();
+        burst(e.clientX, e.clientY);
+    });
+
+    document.addEventListener('mouseout', e => {
+        if (!e.relatedTarget) lastInput = Math.min(lastInput, performance.now() - IDLE_MS + 800);
+    });
+
+    addEventListener('resize', resize);
+
+    // ---------- loop ----------
+    let last = performance.now();
+    function frame(now) {
+        const dt = Math.min(now - last, 50);
+        last = now;
+        const k = dt / 16.667;
+        time += k;
+
+        // Where should the head go? The pointer, or a lazy figure-eight when nobody's around.
+        let tx = pointer.x, ty = pointer.y;
+        if (!feed.on && now - lastInput > IDLE_MS) {
+            const t = now / 1000;
+            tx = W / 2 + Math.cos(t * 0.63) * W * 0.32;
+            ty = H / 2 + Math.sin(t * 1.07) * H * 0.28 + Math.sin(t * 2.3) * 20;
+        }
+        head.px = head.x;
+        head.py = head.y;
+        const sm = 1 - Math.pow(0.65, k);
+        head.x += (tx - head.x) * sm;
+        head.y += (ty - head.y) * sm;
+
+        if (style.chain) updateChain();
+
+        const dx = head.x - head.px, dy = head.y - head.py, d = Math.hypot(dx, dy);
+        if (d > 0.5) lastAngle = Math.atan2(dy, dx);
+        const intensity = 1 + Math.min(feed.growth, 40) * 0.04;
+        emitAcc += ((d < 400 ? style.rate * d : 0) + (style.idle || 0) * k) * intensity;
+        let n = Math.floor(emitAcc);
+        emitAcc -= n;
+        n = Math.min(n, 60);
+        const ivx = dx / k * 0.15, ivy = dy / k * 0.15;
+        for (let j = 0; j < n; j++) {
+            const f = (j + Math.random()) / n;
+            style.emit(head.px + dx * f, head.py + dy * f, ivx, ivy);
+        }
+
+        updateFeed(now);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.age += k;
+            if (p.age >= p.life) {
+                particles[i] = particles[particles.length - 1];
+                particles.pop();
+                if (p.kind.die) p.kind.die(p);
+                continue;
+            }
+            const dr = Math.pow(p.drag, k);
+            p.vx *= dr;
+            p.vy = p.vy * dr + p.grav * k;
+            p.x += p.vx * k;
+            p.y += p.vy * k;
+            p.rot += p.vr * k;
+            if (p.kind.update) p.kind.update(p, k);
+        }
+
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        if (feed.on) drawFruits(ctx, now);
+
+        for (const p of particles) {
+            ctx.save();
+            ctx.globalCompositeOperation = p.kind.blend || 'source-over';
+            p.kind.draw(ctx, p, p.age / p.life);
             ctx.restore();
         }
-    }
 
-    function drawStar(ctx, x, y, numPoints, outerRadius, innerRadius) {
-        ctx.beginPath();
-        ctx.moveTo(x, y - outerRadius);
-        for (let i = 0; i < numPoints * 2; i++) {
-            const radius = i % 2 === 0 ? outerRadius : innerRadius;
-            const angle = i * Math.PI / numPoints - Math.PI / 2;
-            ctx.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+        ctx.save();
+        if (style.chain && segs.length) {
+            style.drawChain(ctx);
+        } else {
+            // Particle styles get a small glowing dot so you can see where you are.
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = '#fff';
+            ctx.globalAlpha = 0.15;
+            circle(ctx, head.x, head.y, 9);
+            ctx.globalAlpha = 0.9;
+            circle(ctx, head.x, head.y, 2.5);
         }
-        ctx.closePath();
-        ctx.fill();
+        ctx.restore();
+
+        requestAnimationFrame(frame);
     }
 
-    function drawMouseTail(ctx, x, y, size) {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x - size / 2, y + size / 4);
-        ctx.lineTo(x - size / 2, y - size / 4);
-        ctx.closePath();
-        ctx.fill();
-    }
-
-    function drawDragonTail(ctx, x, y, size) {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x - size / 2, y + size / 4);
-        ctx.lineTo(x - size / 4, y);
-        ctx.lineTo(x - size / 2, y - size / 4);
-        ctx.closePath();
-        ctx.fill();
-    }
-
-    function drawSnakeBody(ctx, x, y, size) {
-        ctx.beginPath();
-        ctx.ellipse(x, y, size / 2, size / 4, 0, 0, Math.PI * 2);
-        ctx.fill();
-    }
-
-    function drawFlame(ctx, x, y, size) {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x - size / 2, y - size / 4);
-        ctx.quadraticCurveTo(x - size / 4, y - size / 2, x, y - size);
-        ctx.quadraticCurveTo(x + size / 4, y - size / 2, x + size / 2, y - size / 4);
-        ctx.lineTo(x, y);
-        ctx.closePath();
-        ctx.fill();
-    }
-
-    function drawButterfly(ctx, x, y, size) {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.bezierCurveTo(x - size / 2, y - size / 4, x - size, y - size / 2, x - size / 2, y - size);
-        ctx.bezierCurveTo(x, y - size / 2, x + size / 2, y - size, x + size / 2, y - size / 4);
-        ctx.bezierCurveTo(x + size, y - size / 2, x + size / 2, y, x, y);
-        ctx.closePath();
-        ctx.fill();
-    }
-
-    function drawLeaf(ctx, x, y, size) {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.quadraticCurveTo(x - size / 4, y - size / 2, x - size / 2, y - size / 4);
-        ctx.quadraticCurveTo(x - size / 2, y, x, y - size / 4);
-        ctx.quadraticCurveTo(x + size / 2, y, x + size / 2, y - size / 4);
-        ctx.quadraticCurveTo(x + size / 4, y - size / 2, x, y);
-        ctx.closePath();
-        ctx.fill();
-    }
-
-    function loop() {
-        updateCursor();
-        drawCursor();
-        requestAnimationFrame(loop);
-    }
-
-    function createParticle(x, y) {
-        const size = activeCursor.size;
-        ctx.fillStyle = activeCursor.colors[Math.floor(Math.random() * activeCursor.colors.length)];
-
-        switch (activeCursor.particleShape) {
-            case 'square':
-                ctx.fillRect(x - size / 2, y - size / 2, size, size);
-                break;
-            case 'circle':
-                ctx.beginPath();
-                ctx.arc(x, y, size / 2, 0, Math.PI * 2);
-                ctx.fill();
-                break;
-            case 'star':
-                drawStar(ctx, x, y, 5, size / 2, size / 4);
-                break;
-            case 'mouseTail':
-                drawMouseTail(ctx, x, y, size);
-                break;
-            case 'dragonTail':
-                drawDragonTail(ctx, x, y, size);
-                break;
-            case 'snakeBody':
-                drawSnakeBody(ctx, x, y, size);
-                break;
-            case 'flame':
-                drawFlame(ctx, x, y, size);
-                break;
-            case 'butterfly':
-                drawButterfly(ctx, x, y, size);
-                break;
-            case 'leaf':
-                drawLeaf(ctx, x, y, size);
-                break;
-        }
-    }
-
-    function onClick(event) {
-        createParticle(event.clientX, event.clientY);
-    }
-
-    function onMouseMove(event) {
-        targetX = event.clientX;
-        targetY = event.clientY;
-    }
-
-    function onSelectChange() {
-        const selectedType = cursorStyleSelect.value;
-        activeCursor = cursorData.find(cursor => cursor.type === selectedType);
-        config.trailLength = activeCursor.trailLength || config.trailLength;
-        config.size = activeCursor.size || config.size;
-        config.particleShape = activeCursor.particleShape || config.particleShape;
-        trailPoints = [];
-    }
-
-    function initCursorStyleSelect() {
-        cursorData.forEach(cursor => {
-            const option = document.createElement('option');
-            option.value = cursor.type;
-            option.textContent = cursor.type;
-            cursorStyleSelect.appendChild(option);
-        });
-        cursorStyleSelect.value = activeCursor.type;
-        cursorStyleSelect.addEventListener('change', onSelectChange);
-    }
-
-    window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('click', onClick);
-
-    initCursorStyleSelect();
-    resizeCanvas();
-    loop();
+    // ---------- start ----------
+    resize();
+    const wanted = location.hash.slice(1) || store.get('cursors.style');
+    setStyle(Math.max(0, STYLES.findIndex(s => s.id === wanted)));
+    updateHud();
+    requestAnimationFrame(frame);
 </script>
 </body>
 </html>

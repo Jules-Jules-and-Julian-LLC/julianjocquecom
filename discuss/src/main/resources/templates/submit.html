@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>submit — discuss</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>julianjocque.com/discuss</h1>
+    <nav>
+      <a href="/discuss">threads</a>
+      <a href="/submit" class="active">submit</a>
+      <a href="/about">about</a>
+      <span class="spacer"></span>
+      <a href="/discuss?stumble" class="stumble">stumble</a>
+    </nav>
+  </header>
+
+  <div style="max-width: 480px;">
+    <h2 class="section-title">submit</h2>
+    <form method="POST" action="/submit">
+      <div class="form-row">
+        <label for="author">name</label>
+        <input type="text" id="author" name="author" placeholder="anon" maxlength="32" pattern="[!-~]*">
+      </div>
+
+      <div class="color-picker-group">
+        <span class="color-picker-label">colors (optional)</span>
+        <div class="color-picker-row">
+          <span class="color-picker-row-label">1</span>
+          <div class="color-grid">
+            <th:block th:each="color,iter : ${palette}">
+              <input type="radio" name="color1" th:value="${color}" th:id="'s1-' + ${iter.index}">
+              <label th:for="'s1-' + ${iter.index}" th:style="'background:' + ${color}"></label>
+            </th:block>
+          </div>
+        </div>
+        <div class="color-picker-row">
+          <span class="color-picker-row-label">2</span>
+          <div class="color-grid">
+            <th:block th:each="color,iter : ${palette}">
+              <input type="radio" name="color2" th:value="${color}" th:id="'s2-' + ${iter.index}">
+              <label th:for="'s2-' + ${iter.index}" th:style="'background:' + ${color}"></label>
+            </th:block>
+          </div>
+        </div>
+        <div class="form-hint">
+          pick two colors for your name gradient ·
+          <a th:href="@{/submit(cseed=${now})}">refresh palette</a>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label for="title">title</label>
+        <input type="text" id="title" name="title" maxlength="128" required>
+      </div>
+
+      <div class="form-row">
+        <label for="url">url</label>
+        <input type="url" id="url" name="url" maxlength="512">
+        <div class="form-hint">optional — self-posts welcome</div>
+      </div>
+
+      <div class="form-row">
+        <label for="body">why is this interesting?</label>
+        <textarea id="body" name="body" maxlength="4096" rows="6" required></textarea>
+        <div class="form-hint">ascii only · 4096 chars</div>
+      </div>
+
+      <button type="submit">submit</button>
+      <div class="form-hint" style="margin-top: 8px;">goes to the queue. be patient, be interesting.</div>
+    </form>
+  </div>
+
+  <footer>ascii only · be interesting or be quiet</footer>
+</div>
+</body>
+</html>

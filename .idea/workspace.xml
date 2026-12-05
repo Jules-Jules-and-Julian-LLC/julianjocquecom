@@ -4,8 +4,305 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e78bf4a9-838f-42d3-92b5-6643cc3bcc46" name="Changes" comment="Cleanup poetry">
+    <list default="true" id="e78bf4a9-838f-42d3-92b5-6643cc3bcc46" name="Changes" comment="physics and ai dump">
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/libraries/dedalus-dedlee.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/libraries/dedalus-web.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/libraries/dedalus.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/libraries/doT.min.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/libraries/jquery.min.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/story-dedlee.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/story.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/allyann/background.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/allyann/frame.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/allyann/inventory-bg.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/allyann/story.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/copycat/story.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/fantasty/background.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/fantasty/interaction.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/fantasty/lilium.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/fantasty/scroll.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/fantasty/small-scroll-2.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/fantasty/small-scroll.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/fantasty/story.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/fantasty/title.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/lilcandy/background.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/lilcandy/interaction-border.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/lilcandy/interaction.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/lilcandy/story.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/modern/story.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/nix/column.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/nix/cursor.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/nix/interaction.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/nix/story.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/plain/story.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/rlyeh/background.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/rlyeh/bug.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/rlyeh/octopus.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/rlyeh/skull.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/rlyeh/story.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/rlyeh/text-separator-2.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/rlyeh/text-separator.gif" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/scriptorium/background.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/scriptorium/interaction-bg.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/scriptorium/letter-e.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/scriptorium/link.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/scriptorium/miniature.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/scriptorium/restart.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/scriptorium/restore.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/scriptorium/save.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/scriptorium/story.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/scriptorium/undo.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/thewriter/background.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/thewriter/coffee.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/thewriter/interaction.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Ladder Warrior/themes/thewriter/story.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/about.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/ai-art.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/art.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/blogs.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/ceramics.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/contact.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/fonts/dancing-script-700-latin.woff2" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/fonts/ofl.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/footer.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/games.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/dalle-zoom-1.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/dalle-zoom-2.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/dalle-zoom-3.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/dalle-zoom-4.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/dalle-zoom-5.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/dalle-zoom-6.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/flower-field-1.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/flower-field-2.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/flower-field-3.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/sd-black-disc-dots.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/sd-liquid-ribbons.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/sd-neon-spiral.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/sd-rainbow-nebula.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/sd-sweep-a-cfg1.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/sd-sweep-a-cfg2.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/sd-sweep-a-cfg3.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/sd-sweep-a-cfg4.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/sd-sweep-c-cfg1.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/sd-sweep-c-cfg2.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/sd-sweep-c-cfg3.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/sd-sweep-c-cfg4.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/vqgan-funny-feeling-frame.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/vqgan-tutorial-thumbnail.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/ai-art/yt-12gb-vram-universe.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/projects/write-game-lobby-2020.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/projects/yt-its-raining-bits.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/projects/yt-link-bot-tetris-theme.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/research/ff-screening-scatter.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/research/yt-tensegrity-robot-path.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/videos/yt-dancing-pixels.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/videos/yt-epona-hopping-a-fence.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/videos/yt-link-bot-tetris-theme.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/videos/yt-mario-64-castle-roof.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/videos/yt-smash-di-tas.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/workshop/evilmelee-fight-mid.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/workshop/evilmelee-win.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/workshop/fphex-boon-cards.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/workshop/fphex-cursed-through-wall.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/workshop/fphex-enemy-cast.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/workshop/machinist-crash-alarm.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/workshop/machinist-job-board.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/workshop/machinist-laser-midcut.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/workshop/murmuration-day.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/img/workshop/murmuration-night.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/media/workshop/machinist-trailer-poster.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/media/workshop/machinist-trailer.mp4" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/media/workshop/machinist-trailer.webm" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/media/workshop/micromelee-one-button-edge-poster.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/media/workshop/micromelee-one-button-edge.mp4" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/media/workshop/micromelee-one-button-edge.webm" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/programming.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/research.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/site.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/soda.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/style.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/videos.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_based/workshop.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/about.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/apple-touch-icon.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/css/site.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/favicon-32.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/favicon.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/fonts/atkinson-hyperlegible-bold.woff2" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/fonts/atkinson-hyperlegible-italic.woff2" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/fonts/atkinson-hyperlegible-mono.woff2" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/fonts/atkinson-hyperlegible-regular.woff2" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/fonts/ofl-atkinson-hyperlegible-mono.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/fonts/ofl-atkinson-hyperlegible.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/archive/cpu-carry-lookahead-adder-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/archive/cpu-carry-lookahead-adder.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/brand/ptatotp-cover-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/brand/ptatotp-cover.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/drawings/writeshite-lamp-lobby-mockup-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/drawings/writeshite-lamp-lobby-mockup.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/evilmelee-fight-haymaker-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/evilmelee-fight-haymaker.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/evilmelee-fight-mid-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/evilmelee-fight-mid.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/evilmelee-fight-tap-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/evilmelee-fight-tap.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/evilmelee-ladder-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/evilmelee-ladder.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/fphex-cursed-through-wall-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/fphex-cursed-through-wall.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/machinist-crash-alarm-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/machinist-crash-alarm.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/machinist-job-board-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/machinist-job-board.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/machinist-laser-midcut-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/games/machinist-laser-midcut.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/photos/photo-finches-on-railing-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/photos/photo-finches-on-railing.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/photos/photo-leo-in-the-skyscrapers-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/photos/photo-leo-in-the-skyscrapers.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/photos/photo-steel-curves-skyline-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/photos/photo-steel-curves-skyline.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/play/cursor-snake.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/play/evil-melee-portrait.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/play/evil-melee.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/play/idle-game.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/play/murmuration.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/play/ooo-colorful.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/play/snek.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/research/ff-pipeline-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/research/ff-pipeline.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/research/ff-screening-scatter-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/research/ff-screening-scatter.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/sims/murmuration-day-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/sims/murmuration-day.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/sims/murmuration-fan-of-futures-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/sims/murmuration-fan-of-futures.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/sims/murmuration-night-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/sims/murmuration-night.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/sims/petri-full-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/sims/petri-full.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/sims/petri-rings-1m-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/sims/petri-rings-1m.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/site/og.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/video-thumbs/yt-12gb-vram-universe-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/video-thumbs/yt-12gb-vram-universe.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/video-thumbs/yt-dancing-pixels-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/video-thumbs/yt-dancing-pixels.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/video-thumbs/yt-its-raining-bits-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/video-thumbs/yt-its-raining-bits.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/video-thumbs/yt-led-panel-zoom-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/video-thumbs/yt-led-panel-zoom.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/video-thumbs/yt-tensegrity-robot-direction-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/video-thumbs/yt-tensegrity-robot-direction.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/video-thumbs/yt-vqgan-clip-tutorial-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/video-thumbs/yt-vqgan-clip-tutorial.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/web/printer-olympics-parabola-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/web/printer-olympics-parabola.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/web/write-game-lobby-2020-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/web/write-game-lobby-2020.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/web/writeshite-home-2024-build-thumb.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/img/web/writeshite-home-2024-build.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/js/site.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/cursor-snake/app/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/cursor-snake/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/evil-melee/app/app.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/evil-melee/app/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/evil-melee/app/pkg/em_web.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/evil-melee/app/pkg/em_web_bg.wasm" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/evil-melee/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/idle-game/app/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/idle-game/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/app/assets/fork-worker-CnUWcCuG.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/app/assets/index-BAwZ6hlb.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/app/assets/nc_zoo.wasm-90cuSEh-.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/app/assets/nc_zoo.wasm-DuZvMu34.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/app/assets/shallot_audio-VLgxRqlS.wasm" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/app/assets/sim-worker-D3tZ1TB4.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/app/fonts/plex/IBMPlexSans-Regular-Latin1.woff2" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/app/fonts/plex/OFL.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/app/icon.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/app/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/app/startup.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/app/third-party-licenses.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/murmuration/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/ooo-colorful/app/board.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/ooo-colorful/app/gameController.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/ooo-colorful/app/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/ooo-colorful/app/license.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/ooo-colorful/app/p5-license.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/ooo-colorful/app/p5.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/ooo-colorful/app/rectangle.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/ooo-colorful/app/sketch.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/ooo-colorful/app/utils.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/ooo-colorful/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/snek/app/fruitManager.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/snek/app/gameController.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/snek/app/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/snek/app/license.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/snek/app/p5-license.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/snek/app/p5.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/snek/app/point.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/snek/app/sketch.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/snek/app/snek.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/snek/app/utils.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/play/snek/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/vid/games/machinist-trailer-poster.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/vid/games/machinist-trailer.mp4" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/vid/games/machinist-trailer.webm" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/vid/games/micromelee-one-button-edge-poster.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/vid/games/micromelee-one-button-edge.mp4" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/vid/games/micromelee-one-button-edge.webm" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/vid/sims/petri-timelapse-poster.webp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/vid/sims/petri-timelapse.mp4" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/vid/sims/petri-timelapse.webm" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/words.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/work/evil-melee.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/work/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/work/machinist.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/work/nanocrick.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/work/pixel-matcher.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/work/research.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/work/videos.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai_orig/work/write-shite.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/.claude/settings.local.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/discuss.db" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/pom.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/src/main/java/discuss/App.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/src/main/java/discuss/ColorPalette.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/src/main/java/discuss/Post.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/src/main/resources/schema.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/src/main/resources/seed.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/src/main/resources/static/style.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/src/main/resources/templates/about.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/src/main/resources/templates/mod.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/src/main/resources/templates/submit.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/src/main/resources/templates/thread.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/src/main/resources/templates/threads.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/classes/discuss/App.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/classes/discuss/ColorPalette.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/classes/discuss/Db.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/classes/discuss/Post.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/classes/schema.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/classes/seed.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/classes/static/style.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/classes/templates/about.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/classes/templates/mod.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/classes/templates/submit.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/classes/templates/thread.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/classes/templates/threads.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/discuss/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/julianjocquecom.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/physics.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/stories/do_you_mind.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/blogs.html" beforeDir="false" afterPath="$PROJECT_DIR$/blogs.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/games/cursors/cursors.html" beforeDir="false" afterPath="$PROJECT_DIR$/games/cursors/cursors.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -22,8 +319,9 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GithubDefaultAccount">
-    <option name="defaultAccountId" value="7f0c4dca-30ba-49ca-9b94-5f95372f1cdd" />
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 8
@@ -47,10 +345,12 @@
     &quot;JavaScript Debug.index.html (1).executor&quot;: &quot;Run&quot;,
     &quot;JavaScript Debug.poetry.html.executor&quot;: &quot;Run&quot;,
     &quot;JavaScript Debug.textChallenge.html.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/Users/Julian/WebstormProjects/julianjocquecom&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
@@ -63,14 +363,14 @@
 }</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\Julian\WebstormProjects\julianjocquecom\assets\cats" />
       <recent name="C:\Users\Julian\WebstormProjects\julianjocquecom" />
+      <recent name="C:\Users\Julian\WebstormProjects\julianjocquecom\assets\cats" />
       <recent name="C:\Users\Julian\WebstormProjects\julianjocquecom\drive_poetry" />
       <recent name="C:\Users\Julian\WebstormProjects\julianjocquecom\assets" />
       <recent name="C:\Users\Julian\WebstormProjects\julianjocquecom\games" />
     </key>
   </component>
-  <component name="RunManager" selected="JavaScript Debug.poetry.html">
+  <component name="RunManager" selected="JavaScript Debug.blog.html">
     <configuration name="blog.html" type="JavascriptDebugType" temporary="true" nameIsGenerated="true" uri="http://localhost:63342/julianjocquecom/blog.html" useBuiltInWebServerPort="true">
       <method v="2" />
     </configuration>
@@ -86,20 +386,11 @@
     <configuration name="textChallenge.html" type="JavascriptDebugType" temporary="true" nameIsGenerated="true" uri="http://localhost:63342/julianjocquecom/bill/textChallenge.html" useBuiltInWebServerPort="true">
       <method v="2" />
     </configuration>
-    <recent_temporary>
-      <list>
-        <item itemvalue="JavaScript Debug.poetry.html" />
-        <item itemvalue="JavaScript Debug.blogs.html" />
-        <item itemvalue="JavaScript Debug.cats.html" />
-        <item itemvalue="JavaScript Debug.textChallenge.html" />
-        <item itemvalue="JavaScript Debug.blog.html" />
-      </list>
-    </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-9b0f141eb926-JavaScript-WS-253.31033.133" />
+        <option value="bundled-js-predefined-d6986cc7102b-09060db00ec0-JavaScript-WS-251.29188.71" />
       </set>
     </attachedChunks>
   </component>
@@ -141,6 +432,7 @@
       <workItem from="1775262450559" duration="419000" />
       <workItem from="1775409636639" duration="1903000" />
       <workItem from="1788019937501" duration="59000" />
+      <workItem from="1796494358444" duration="961000" />
     </task>
     <task id="LOCAL-00001" summary="Update I guess to prod why not">
       <option name="closed" value="true" />
@@ -365,6 +657,7 @@
     <MESSAGE value="don't push yet" />
     <MESSAGE value="minor fixes" />
     <MESSAGE value="Cleanup poetry" />
-    <option name="LAST_COMMIT_MESSAGE" value="Cleanup poetry" />
+    <MESSAGE value="physics and ai dump" />
+    <option name="LAST_COMMIT_MESSAGE" value="physics and ai dump" />
   </component>
 </project>

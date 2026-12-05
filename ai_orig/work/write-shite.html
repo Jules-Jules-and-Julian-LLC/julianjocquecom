@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write Shite · Julian Jocque</title>
+<meta name="description" content="Write Shite, a pass-the-story party game for friends on a call, built 2019 to 2020 and revived in 2024.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Write Shite · Julian Jocque">
+<meta property="og:description" content="Write Shite, a pass-the-story party game for friends on a call, built 2019 to 2020 and revived in 2024.">
+<meta property="og:image" content="https://julianjocque.com/ai_orig/img/site/og.png">
+<meta property="og:url" content="https://julianjocque.com/ai_orig/work/write-shite.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/site.js" defer></script>
+<style>
+  .pair { display: grid; gap: var(--s4); align-items: start; max-width: var(--wide); margin: var(--s4) 0 var(--s5); }
+  .pair > .figure { margin: 0; }
+  @media (min-width: 48rem) { .pair { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header wrap">
+  <a class="site-name" href="../index.html">Julian Jocque</a>
+  <nav class="site-nav" aria-label="Site">
+    <ul>
+      <li><a href="index.html" aria-current="page">Work</a></li>
+      <li><a href="../play/index.html">Play</a></li>
+      <li><a href="../words.html">Words</a></li>
+      <li><a href="../about.html">About</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main" class="wrap">
+
+  <h1>Write Shite</h1>
+  <p class="label"><time datetime="2019">2019</time> to <time datetime="2026">2026</time> · By Julian · Offline</p>
+
+  <div class="spread">
+    <div class="spread__main">
+      <p class="lede">A browser party game for friends on a voice call. Everyone starts a story, writes a little and passes it on; at the end the group reads the results aloud, and the stories go to a gallery.</p>
+    </div>
+    <div class="spread__aside">
+      <figure class="note">
+        <blockquote class="his" data-src="12-projects-web.md#about"><p>My friends and I used to play this game in person (with pen! and paper! like the cavemen did), but COVID made that impossible so I made this website so we could play remotely.</p></blockquote>
+        <figcaption>Julian, the game’s About page, 2020</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <figure class="figure figure--wide">
+    <img src="../img/web/writeshite-home-2024-build.webp" width="800" height="450" alt="The Write Shite home page: ‘Write’ in black script beside a smiling poop emoji, a Lobby Name box, blue ‘Join Lobby’ and ‘Open Gallery’ buttons and Help and About links on an orange gradient." decoding="async">
+    <figcaption>The home page, from the 2024 build.</figcaption>
+  </figure>
+
+  <h2>How it went</h2>
+  <p>Kotlin and Spring Boot over WebSockets, with a React front end. Built 2019 to 2020, revived in 2024. The first commit is from June 2019; the game became <q class="his" data-src="12-projects-web.md#playable">Playable!</q> in May 2020, and online by late 2020; last archived April 2025. In 2024 most of the work was moving it between hosts, and the commit messages narrate that:</p>
+  <figure class="note">
+    <blockquote class="his" data-src="12-projects-web.md#2024"><p>Dear god I may have done it</p></blockquote>
+    <figcaption>Julian, a commit message, August 2024</figcaption>
+  </figure>
+  <p>The logo is the word “Write” and a poop emoji that spins on hover; a fart sound plays if a round starts while the tab is in the background.</p>
+
+  <h2>Two lobbies from 2020</h2>
+  <div class="pair">
+    <figure class="figure figure--line">
+      <img src="../img/web/write-game-lobby-2020.webp" width="590" height="419" alt="The 2020 lobby of ‘WRITE!’, the first version of Write Shite: hand-lettered orange title, one player named ‘Julio Richardo III of France’ and round settings." loading="lazy" decoding="async">
+      <figcaption>The 2020 lobby, when the game was called WRITE!</figcaption>
+    </figure>
+    <figure class="figure">
+      <img src="../img/drawings/writeshite-lamp-lobby-mockup.webp" width="595" height="603" alt="Paint-program sketch for Write Shite: a lamp whose yellow light holds ‘Enter Lobby ID’, whose pull cord is the Join button, with Julian’s note on how it should animate." loading="lazy" decoding="async">
+      <figcaption>A 2020 sketch for the lobby; the pull cord is the Join button.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Where it stands</h2>
+  <p>Offline today. The source is public, and an archived copy from April 2025 survives.</p>
+  <dl class="facts">
+    <div><dt>Made</dt><dd>By Julian</dd></div>
+    <div><dt>When</dt><dd>2019 to 2020, revived in 2024</dd></div>
+    <div><dt>Built with</dt><dd>Kotlin, Spring Boot, WebSockets, React</dd></div>
+    <div><dt>State</dt><dd>Offline (November 2026)</dd></div>
+    <div><dt>Links</dt><dd><a href="https://github.com/Jules-Jules-and-Julian-LLC/writeshite.com" rel="noopener">Source on GitHub</a></dd></div>
+  </dl>
+
+  <nav class="more-work" aria-label="More work">
+    <h2 class="kicker">More work</h2>
+    <ul>
+      <li data-review="R-20"><a href="machinist.html">Machinist</a></li>
+      <li data-review="R-21"><a href="evil-melee.html">Micro Melee and Evil Melee</a></li>
+      <li><a href="nanocrick.html">nanocrick</a></li>
+      <li><a href="research.html">Research</a></li>
+      <li><span aria-current="page">Write Shite</span></li>
+      <li><a href="pixel-matcher.html">pixel-matcher</a></li>
+      <li><a href="videos.html">Videos</a></li>
+      <li><a href="index.html">All work, and everything else by year</a></li>
+    </ul>
+  </nav>
+
+</main>
+<footer class="site-footer wrap">
+  <ul class="profiles">
+    <li><a href="https://github.com/okiyama" rel="noopener">GitHub</a></li>
+    <li><a href="https://www.linkedin.com/in/julian-jocque-52095655/" rel="noopener">LinkedIn</a></li>
+    <li><a href="https://www.youtube.com/@julian1000" rel="noopener">YouTube</a></li>
+  </ul>
+  <p class="colophon">Text on yellow is Julian’s own, exactly as written. The rest of this site was written by AI coding agents at Julian’s request, from Julian’s files and public profiles, in November 2026. <a href="../about.html#colophon">Colophon</a></p>
+</footer>
+</body>
+</html>
