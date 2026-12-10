@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Julian Jocque</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <style>
+    main { max-width: 680px; margin: 0 auto; }
+    #web {
+      font-family: inherit;
+      font-size: 20px;
+      line-height: 1.9;
+      color: #333;
+      white-space: pre-wrap;
+      margin: 30px 0;
+    }
+    #web .line { display: block; padding: 0 8px; border-radius: 4px; transition: background .2s; }
+    #web .line.lit { background: #fff3c4; }
+    #web .line:target { background: #fff3c4; }
+    #web a.term { color: inherit; border-bottom: 2px solid #ddd; cursor: pointer; }
+    #web a.term:hover { border-color: #666; }
+  </style>
+</head>
+<body>
+<main>
+<p><a href="index.html">🏠</a> · <a href="wisdom.html">Wisdom</a></p>
+<!-- <h1>YOUR TITLE</h1> -->
+
+<!--
+  HOW TO EDIT: one thought per line, inside the <pre> below. Write it like
+      X is Y
+      Y is Z
+  Any line shaped "X is Y" (also "are", "isn't", "becomes") gets wired up:
+  if Y shows up somewhere else as an X, it becomes a link to that line, and
+  clicking any linked word lights up every line that mentions it.
+  Lines that aren't shaped like that just show up as they are. Blank lines are fine.
+  Capitals and "a"/"an"/"the" at the start don't matter for matching.
+-->
+<pre id="web">
+</pre>
+
+<p><a href="index.html">🏠</a></p>
+</main>
+<script>
+(function () {
+  const pre = document.getElementById("web");
+  const VERB = /^(.+?)\s+(is|are|isn't|aren't|becomes|become)\s+(.+?)[.!]?\s*$/i;
+  const norm = (s) => s.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/^(a|an|the)\s+/, "").replace(/\s+/g, " ").trim();
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const slug = (s) => "t-" + norm(s).replace(/ /g, "-");
+
+  const lines = pre.textContent.replace(/^\n+|\n+$/g, "").split("\n");
+  const parsed = lines.map((l) => { const m = l.match(VERB); return m ? { x: m[1], v: m[2], y: m[3] } : null; });
+  // a word gets linked only if it's an X somewhere and shows up on at least two lines
+  const seen = {};
+  parsed.filter(Boolean).forEach((p) => [norm(p.x), norm(p.y)].forEach((k) => (seen[k] = (seen[k] || 0) + 1)));
+  const subjects = new Set(parsed.filter(Boolean).map((p) => norm(p.x)).filter((k) => seen[k] > 1));
+  const firstLineOf = {};
+  parsed.forEach((p, i) => { if (p && !(norm(p.x) in firstLineOf)) firstLineOf[norm(p.x)] = i; });
+
+  const term = (text) => {
+    const k = norm(text);
+    if (!subjects.has(k)) return esc(text);
+    return `<a class="term" data-k="${esc(k)}" href="#${slug(text)}">${esc(text)}</a>`;
+  };
+
+  pre.innerHTML = lines.map((l, i) => {
+    const p = parsed[i];
+    const id = p && firstLineOf[norm(p.x)] === i ? ` id="${slug(p.x)}"` : "";
+    const keys = p ? [norm(p.x), norm(p.y)].join("|") : "";
+    const body = p ? `${term(p.x)} ${esc(p.v)} ${term(p.y)}` : esc(l);
+    return `<span class="line"${id} data-keys="${esc(keys)}">${body || " "}</span>`;
+  }).join("");
+
+  pre.addEventListener("click", (e) => {
+    const a = e.target.closest("a.term");
+    if (!a) return;
+    const k = a.dataset.k;
+    pre.querySelectorAll(".line").forEach((ln) => ln.classList.toggle("lit", ln.dataset.keys.split("|").includes(k)));
+  });
+})();
+</script>
+<script src="footer.js"></script>
+</body>
+</html>

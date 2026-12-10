@@ -1,0 +1,2 @@
+# One link per line. YouTube and Vimeo links get embedded; anything else becomes a link.
+# Lines starting with # are ignored.

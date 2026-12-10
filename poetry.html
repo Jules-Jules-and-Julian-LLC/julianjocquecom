@@ -52,6 +52,28 @@
 .toc a:hover {
     color: #000;
 }
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 2em 0;
+    position: sticky;
+    top: 0;
+    background: #f8f8f8;
+    padding: 10px 0;
+    z-index: 5;
+}
+.tabs a {
+    padding: 8px 18px;
+    border: 2px solid #ddd;
+    border-radius: 20px;
+    background: #fff;
+    color: #555;
+}
+.tabs a:hover { border-color: #999; }
+.tabs a.on { border-color: #444; color: #222; font-weight: 600; }
+.js-tabs section[hidden] { display: none; }
+.js-tabs .section-divider { display: none; }
 .back-to-top {
     text-align: right;
     margin: 1em 0;
@@ -68,12 +90,14 @@
 </style>
 </head>
 <body id="top">
-<table class="toc">
-    <tr><td><a href="#collected">Collected poems</a></td></tr>
-    <tr><td><a href="#drive-poems">Drive poems</a></td></tr>
-    <tr><td><a href="#poetic-scraps">Poetic scraps</a></td></tr>
-</table>
-<h1 id="collected" class="section-header">Collected poems</h1>
+<!-- One tab per <section>. To add a tab: add a link here whose href is the new section's id. -->
+<nav class="tabs" id="tabs">
+    <a href="#best-of">Best Of</a>
+    <a href="#drive-poems">Drive poems</a>
+    <a href="#poetic-scraps">Poetic scraps</a>
+</nav>
+<section class="best-of" id="best-of">
+<h1 class="section-header">Best Of</h1>
 <h1>Everybody Needs a Break Sometimes</h1>
 Inspired by this photograph<br/>
 <img src="assets/jackiechan.jpg"/>
@@ -279,6 +303,7 @@ An acorn falls<br/>
 Strikes me square on the head<br/>
 Fucking squirrels
 <div class="back-to-top"><a href="#top">↑ Back to top</a></div>
+</section>
 
 <hr class="section-divider"/>
 <section class="drive-poems" id="drive-poems">
@@ -2123,6 +2148,25 @@ Old garbage couch steeped in pain<br/>
 Delivers news of a favorable rejection<br/>
 <div class="back-to-top"><a href="#top">↑ Back to top</a></div>
 </section>
+<script>
+(function () {
+  // Show one section at a time. Without JavaScript every section just shows, one after another.
+  const tabs = [...document.querySelectorAll("#tabs a")];
+  const ids = tabs.map((a) => a.getAttribute("href").slice(1));
+  document.body.classList.add("js-tabs");
+  function show(scroll) {
+    let id = location.hash.slice(1);
+    if (id === "collected") id = "best-of"; // old link
+    if (!ids.includes(id)) { if (show.cur) return; id = ids[0]; }
+    show.cur = id;
+    ids.forEach((x) => (document.getElementById(x).hidden = x !== id));
+    tabs.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
+    if (scroll) window.scrollTo(0, 0);
+  }
+  addEventListener("hashchange", () => show(true));
+  show(false);
+})();
+</script>
 <script src="footer.js"></script>
 
 <div class="home-link"><a href="https://julianjocque.com">🏠 Home</a></div>

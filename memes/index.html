@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memes - Julian Jocque</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
+  <style>
+    .dump { columns: 300px; column-gap: 16px; margin-top: 24px; }
+    .m { break-inside: avoid; margin: 0 0 16px; background: #fff; border: 1px solid #e4e4e4; border-radius: 6px; overflow: hidden; }
+    .m a { border: none; }
+    .m img, .m video { display: block; width: 100%; height: auto; }
+    .m.embed { aspect-ratio: 16 / 9; }
+    .m.embed iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .m.link a { display: block; padding: 14px 16px; font-size: 17px; color: #555; }
+  </style>
+</head>
+<body>
+<p><a href="../index.html">🏠</a></p>
+<h1>Memes</h1>
+<!--
+  Put pictures, gifs and videos in this folder, and links in links.txt (one per line).
+  Then run:  python3 tools/build_memes.py   (or ask Claude to "update the memes page").
+-->
+<div class="dump">
+<!-- MEMES:START (made by tools/build_memes.py, edits here get overwritten) -->
+<!-- MEMES:END -->
+</div>
+<p><a href="../index.html">🏠</a></p>
+<script src="../footer.js"></script>
+</body>
+</html>
