@@ -229,3 +229,23 @@ a:hover {
     75% { transform: translate(0.5px, 0.5px) skewX(-3deg); color: var(--ptatotp-accent); }
     100% { transform: translate(0,0); color: var(--ptatotp-text); }
 }
+/* Homepage changelog, down the right side */
+.changelog {
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    width: 250px;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    text-align: left;
+    font-size: 14px;
+    color: #666;
+    border-left: 2px solid #ddd;
+    padding-left: 16px;
+}
+.changelog h3 { margin: 0 0 10px; font-size: 15px; color: #888; font-weight: normal; letter-spacing: 0.05em; }
+.changelog li { margin-bottom: 12px; line-height: 1.45; }
+.changelog time { display: block; font-family: 'Courier New', monospace; font-size: 12px; color: #aaa; }
+@media (max-width: 1000px) {
+    .changelog { position: static; width: auto; max-width: 420px; max-height: none; margin: 30px auto 80px; }
+}
