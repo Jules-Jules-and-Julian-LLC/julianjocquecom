@@ -74,7 +74,7 @@
 <tbody>
 <tr>
 <td>Claude (Anthropic), model Claude Fable 5.2, in the Claude mobile app</td>
-<td>Concept discussion, script drafting and revision, storyboard sketches, this log</td>
+<td>Concept discussion, script drafting and revision, storyboards, audio editing, compositing and animation code, this log</td>
 <td>7 December 2026</td>
 </tr>
 </tbody>
@@ -382,8 +382,9 @@
 </table></div>
 <p>These AI-written lines and beats were cut by Julian: "It's inventory", "I face you" / "I know. It's a lot", the gumballs that had been in there since June, "She knew your name", Julia's line about people looking until they notice they are looking, and the night scene with the skirt.</p>
 <h2>Images, video and audio</h2>
-<p>Claude has made three visual pieces, all drawn as SVG code that it wrote: a four-frame storyboard sketch, the 27-shot storyboard page, and an animatic of 1 minute 51 seconds rendered with Python and ffmpeg. In the animatic Claude set the captions, the shot timing at 2.9 words a second, the framing and the gumball counts, working from Julian's script. Claude also placed Julia on the left and Red on the right in the wide shot, and gave Julia 12 gumballs where the storyboard had 7. The animatic's sound is room tone and two effects computed in code, with no audio model. No voice, music, image model or video model has been used.</p>
+<p>Claude has made three visual pieces, all drawn as SVG code that it wrote: a four-frame storyboard sketch, the 27-shot storyboard page, and an animatic of 1 minute 51 seconds rendered with Python and ffmpeg. In the animatic Claude set the captions, the shot timing at 2.9 words a second, the framing and the gumball counts, working from Julian's script. Claude also placed Julia on the left and Red on the right in the wide shot, and gave Julia 12 gumballs where the storyboard had 7. The animatic's sound is room tone and two effects computed in code, with no audio model. The storyboards and both animatics used no image model, video model, voice model or music model.</p>
 <p>Julian performed every voice himself in a single phone recording of 2 minutes 32 seconds. Claude edited it to 1 minute 30 seconds: it removed a false start, Julian's read-aloud stage directions and his remarks to himself, shortened the gaps between lines, and kept his pauses in Red's "Oh. Sorry." run as performed. To find the lines, Claude ran the recording through Whisper (the small English model, via faster-whisper), an AI speech-recognition model. The voice itself is unaltered apart from a high-pass filter, light compression and a level change. Captions in the second animatic follow the words Julian said, including his changes to the script, and every shot is timed to the edited audio.</p>
+<p>On 11 December 2026 Claude made an animation pass of 1 minute 30 seconds from the same voice edit, and this pass uses AI-generated images. Claude ran DreamShaper 8 LCM, an open Stable Diffusion 1.5 model by Lykon under the CreativeML OpenRAIL-M licence, on a CPU in its own workspace. Stable Diffusion models are trained on images collected from the web. Claude generated seven images and used four: a wide office, a desk background for each machine, and one arm in a grey sweater. The second arm is the first one mirrored and recoloured in code, and the close-up backgrounds are the desk backgrounds enlarged. The machines, the crank and gumball motion, the camera moves, the subtitles and the sound are drawn or computed in code. No video model was used, so nothing in the backgrounds moves and the arms slide in as cut-outs.</p>
 <h2>Human review</h2>
 <p>Nobody other than Julian has read the script yet. Julian writes Julia from his own experience of being perceived as a woman by other people. Claude recommended a read by a trans woman before publication, and Julian has not adopted that as a plan.</p>
 <h2>Corrections</h2>
