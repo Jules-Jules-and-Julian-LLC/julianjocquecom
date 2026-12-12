@@ -15,7 +15,13 @@ Every page is plain HTML. Each list page has a comment at the top showing exactl
 | A blog post | `blogs/index.html` | An `<h2>` and paragraphs. Ideas live in the TODO comment. |
 | A feeling | `feelings.html` | An `<h2>` and whatever under it. |
 | Next year's resolutions | `resolutions/` | Copy `2027.html` to `2028.html`, change the year, link it from `thoughts.html`. |
+| Whitespace in a poem or story | right in the text | `some text<gap=64/>oh<gap=256/>my` puts gaps sideways (a line is 1024 wide, so 512 is half; scales with the screen). `<gap=2>` alone on a line is 2 blank lines (never scales). Works on `poetry.html`, the Vane page and anything made from `_template.html`; other pages need `<script src="gap.js"></script>` before `</body>`. |
 | A whole new page | `_template.html` | Copy it; instructions are inside. |
-| The Vane bible | `vane/index.html` | It's a snapshot of the Claude doc. Ask Claude to refresh it. |
+| A Vane seed (poem, video, idea) | `vane/index.html` | Copy a block from the comment at the top. Whatever is on this page is the truest canon. |
+| A Vane short story, novella or game | `vane/_piece.html` | Copy it, write in the copy, then add a line to the right list at the bottom of `vane/index.html` (the lists are hidden until first used; each says how to switch it on). |
+| A fact about Vane's world | `vane/bible.html` | Edit it by hand; how-to is in the comment at the top. |
+| Vane AI session notes | `vane/working-with-ai.html` | Prompts are at the bottom. It has to stay in sync with the bible, so let the AI update it (the repo prompt on that page). |
 
 Big videos eat the hosting's bandwidth allowance, so they're better on r2.julianjocque.com and linked from `memes/links.txt`.
+
+The site is dark by default with a light toggle on the homepage. For colors in a page's own `<style>`, use the variables at the top of `style.css` (`var(--bg)`, `var(--card)`, `var(--line)`, `var(--text)` and friends) instead of hard-coded grays, or the page will only look right in one theme.

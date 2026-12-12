@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How am I making Vane? - Julian Jocque</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="vane.css">
+  <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
+</head>
+<body>
+<main>
+<p><a href="index.html">Vane</a> · <a href="../index.html">🏠</a></p>
+<h1>How am I making this?</h1>
+<p>With AI as a collaborator on the world; the prose is mine. This page is the process half of Vane: the rules I gave the AI, what I shot down, what is still open, and the prompts that start and end a session. It is mostly useful to me, for carrying on conversations I already have going.</p>
+<nav class="toc">
+  <ul>
+    <li><a href="#how-to-use-this">How to use this</a></li>
+    <li><a href="#working-rules">Working rules for the collaborator</a></li>
+    <li><a href="#decisions-log">Decisions log (rejected ideas; do not re-pitch)</a></li>
+    <li><a href="#open-questions">Open questions and next-session agenda</a></li>
+    <li><a href="#drafted-scenes">Drafted scenes on record (Novella 2 and early Novella 1)</a></li>
+    <li><a href="#prompts">Prompts</a></li>
+    <li><a href="#sync-log">Sync log</a></li>
+  </ul>
+</nav>
+
+<h2 id="how-to-use-this">How to use this</h2>
+<p>Vane lives on three pages, and they have a pecking order.</p>
+<ol>
+  <li><strong><a href="index.html">The main Vane page</a> is the truest canon of all.</strong> The prose of what Julian creates, and anything else on that page (poems, stories, videos, ideas), outranks everything below. No AI edits it. If a piece there contradicts the bible, the bible is what changes.</li>
+  <li><strong><a href="bible.html">The world bible</a></strong> ("what is vane?") is the source of truth for everything the pieces don't cover: physics, society, terminology, setting, both novellas. It is written for a reader who has never heard of Vane, and Julian edits it by hand.</li>
+  <li><strong>This page</strong> is the source of truth for the process only: working rules, the decisions log, open questions, drafted scenes, the prompts. It holds no world facts of its own; where it needs one it links to the bible.</li>
+</ol>
+<p>Every fact in the bible carries one of three tags:</p>
+<ul>
+  <li><strong>LOCKED</strong> — Julian stated it, or explicitly approved it. A collaborator may not change it without asking.</li>
+  <li><strong>PROPOSED</strong> — Gemini pitched it and Julian did not object, but did not explicitly ratify it either. Treat as the current default; Julian may overrule.</li>
+  <li><strong>GAP</strong> — a hole both parties have agreed exists. Fill these together; never fill them unilaterally.</li>
+</ul>
+<p>Anything Julian types into the bible by hand is LOCKED whether he tags it or not.</p>
+
+<h3 id="keeping-in-sync">Keeping the bible and this page in sync</h3>
+<p>The two are entwined: nearly every open question here is a GAP there, and nearly every rejected idea here was replaced by something there. So they only ever change together.</p>
+<ol>
+  <li><strong>Higher page wins.</strong> Pieces over bible, bible over this page. A disagreement means the lower page is stale.</li>
+  <li><strong>World changes land in the bible first</strong>, in the section they belong to, with a tag and a date.</li>
+  <li><strong>The same pass updates this page.</strong> An answered open question gets ticked (<code>&lt;li class="done"&gt;</code>) and points at the bible section that answers it. A replaced idea gets a row in the decisions log. A new hole gets an open question. A new standing instruction goes in the working rules.</li>
+  <li><strong>Every pass adds one row to the <a href="#sync-log">sync log</a>.</strong></li>
+  <li><strong>Julian edits the top two pages by hand between sessions and does not touch this one.</strong> So every session starts by reading them fresh and listing where the lower pages lag, and fixes that before anything else.</li>
+  <li><strong>Update, never regenerate.</strong> Edit the sentence that changed. Keep the HTML plain so it stays hand-editable.</li>
+</ol>
+
+<h3 id="maintenance-loop">The loop</h3>
+<ol>
+  <li><strong>Start a session</strong> in any chat model: paste the <a href="#session-start-prompt">session-start prompt</a>, with the three pages pasted in where it says.</li>
+  <li><strong>Play.</strong> Most of the world is built. What is left is detail that reveals itself through playing with it: a game, joint storytelling, solo storytelling, writing. What surfaces in play is PROPOSED until Julian ratifies it.</li>
+  <li><strong>End the session</strong> with the <a href="#session-end-prompt">session-end prompt</a>. It returns two lists: bible changes and working-doc changes.</li>
+  <li><strong>Back in the repo</strong>, either hand both lists to Claude Code with the <a href="#repo-prompt">repo prompt</a>, or make the bible edits by hand and let the next session catch this page up.</li>
+</ol>
+
+<p><strong>Provenance.</strong> v1 (2026-11-06) was built from a 22-page export that turned out to hold only the final 12 turns of the Gemini chat "Designing Complicity in Video Games." <strong>v2 (2026-11-07)</strong> is built from the full 66-page, 66-turn export, read end to end, plus Julian's two review passes. Everything from the chat is now in here; where v1 guessed, v2 corrects. Page numbers in brackets, e.g. [p. 34], refer to the 66-page export. v3 (2026-11-10) folds in the first bible-anchored Gemini session, "Setting the Vane Duology Rules" (16 pages, 16 turns), cited as [S2 p. N]. Gemini's final reply in that session (five recommendations for Novella 1) went unanswered, so everything in it is PROPOSED.</p>
+<p><strong>The split (2026-12-12).</strong> Until this date the bible, these rules and the prompts were one Claude doc, with a snapshot of it on the site. That snapshot was split into the bible and this page, and the HTML in the site's repo is now the source, not the Claude doc. Nothing was rewritten in the split: sections moved whole. The single-page version is in the repo's git history.</p>
+
+<h2 id="working-rules">Working rules for the collaborator</h2>
+<p>These are standing instructions Julian gave Gemini. They apply to any model continuing the work. Above all (LOCKED, 2026-11-07): Julian writes every word of the prose himself. The AI's job is world-building, bible-keeping, character work and broad-strokes narrative direction; it produces rough-draft material at most, never finished creative text. Priority for now is world and characters; beat sheets and scene lists come only when drafting begins, because everything else falls out of those two.</p>
+<ol>
+  <li><strong>Do not invent beats.</strong> Consolidate what exists, mark gaps, then collaborate. Julian: the model "will suck at" inventing beats alone.</li>
+  <li><strong>Do not repeat Julian's ideas back to him.</strong> Incorporate and expand them into something new he can consider and shoot down. Parroting (the literal NICU after he said "metaphorical floor under the NICU") is a failure [p. 52].</li>
+  <li><strong>Hobbies, props and details must be born from Vane, not from Julian's profile.</strong> Pottery was cut for this [p. 58].</li>
+  <li><strong>Magical realism, not fantasy body horror.</strong> A golem has clay flaking off, dusty hair and clothes; it does not stop breathing air. "The WORLD is agony"; never add literal pain on top. Characters are the last vestiges of ontology but, under 100 years in, still mostly people, slightly warped [p. 43].</li>
+  <li><strong>No heroes, no martyrs.</strong> Nobody suffers nobly to hold a room together. The Velvet Hiss is exactly where it wants to be.</li>
+  <li><strong>Do not personify phenomena.</strong> The Hiss cannot argue over a mug or nudge things with its mind.</li>
+  <li><strong>Consensus reality and physical reality are not a hierarchy.</strong> Nobody ascends. Leaving consensus is falling out of solution; Julian's verb is <em>ambiguify</em>.</li>
+  <li><strong>Math is a hazard, not a key.</strong> The page-swaps are a koan that reveals there is no solution (compare <em>Contact</em>). Never a cheat code or a map.</li>
+  <li><strong>The narrator never learns to manipulate the anomaly.</strong> Leaning into power is "a different story" [p. 33].</li>
+  <li><strong>The machine is not malicious and not suspicious.</strong> It keeps order through psychological manipulation and robotic HR empathy. It never interrogates; it worries about your health [p. 34].</li>
+  <li><strong>Clandestine for the entire Novella 2.</strong> Outwitting the surveillance state is excruciating, careful, slow, planned. No spy-thriller shortcuts.</li>
+  <li><strong>Not an allegory.</strong> The capitalism parallel arose naturally and may be leaned into, but "the LAMEST BOOK that can exist right now is one where capitalism bad." If it becomes an obvious metaphor, it automatically sucks [p. 21]. Novella 1 is not a "Mamdani would save the world" story either [p. 48].</li>
+  <li><strong>Vane is not Earth.</strong> No Marilyn Monroe, no real people or brands; it is Earth-equivalent only in basic geographic facts [p. 21]. Updated in session 2: Julian now wants the setting to be real Earth, roughly 2100–2150 at the Worldquake, with the mid-century look being the ontology rather than the date [S2 pp. 3, 10]. The no-real-people, no-real-brands rule for the page is assumed to stand; confirm. Scrub Gemini's stray Chicago, Logan Square, Ann Arbor and Eisenhower references.</li>
+  <li><strong>Lore stays in a locked drawer.</strong> No lore dump in the novellas; the Kurvitz/Joyce Messier rule. The physics dictates sensory texture and never gets explained on the page [p. 54]. Depth target, corrected by Julian [S2 p. 8]: Kurvitz said that on a good day he knows 75% of the rules of the pale. The target is that the author himself knows only about 75%. The world should be deep enough to hold real mysteries even for Julian; parts of the vacuum state, the Worldquake and the physics are deliberately never mapped. The earlier "author 100%, reader 75%" reading was Gemini's mistake.</li>
+  <li><strong>Novella 2 is not a romance.</strong> Friendship, found family, a ragtag gang of weirdos. Novella 1's partner is a man; no f/f romance [pp. 45, 49].</li>
+  <li><strong>Silt-Drinkers are never villainized.</strong> They are the beacon of what individual freedom gets you; the narrative empathizes with the choice [p. 19].</li>
+  <li><strong>Characters are built Disco-Elysium-alive, one at a time</strong>, with morphology that drives personality and action. Corrected by Julian [S2 p. 8]: the Fatal Contradiction is not a Kurvitz method and not the goal. It is a filter for getting past the most obvious tropes to "a person that has had at least one experience in their life." Disco Elysium works because it is some of the best character writing ever done; the aim is a process that leads in that direction. One tool Julian introduced: ask what you would talk about over a coffee with the character at different points of the story, and what they would be thinking but not saying [S2 p. 1]. Gemini's first attempts were "all cliché"; the physiological-adaptation versions were accepted [pp. 39–40].</li>
+  <li><strong>Format.</strong> Two novellas, ~30,000 words total, split any way. Suggested reading order 1 then 2, but fully independent. Written for NaNoWriMo 2026. Novellas first, RPG later. <strong>Updated by Julian, 2026-12-12:</strong> the realistic goal, instead of those two novellas, is a short story chapbook. The path is seeds (poems, videos, ideas), then short stories, then longer ones, eventually the novellas, and an RPG of some sort. All of it lives on <a href="index.html">the main Vane page</a>.</li>
+  <li><strong>The model's own context is unreliable.</strong> When Julian says "you forgot X," he is right. Check this bible first.</li>
+</ol>
+<p>Added in session 2 (all Julian, LOCKED):</p>
+<ul>
+  <li><strong>No superpowers.</strong> Being Feral is not a power and confers no extra "ontological weight" by right. Scrap the word "powers" [S2 pp. 10–12].</li>
+  <li><strong>Nobody gets saved.</strong> No "she needs saving" trope, no Marty Sue, no emotionally stable hunky dream boy, no pick-me girl [S2 p. 6].</li>
+  <li><strong>Not everyone is likeable.</strong> Too many characters so far are pleasant. A loving father figure who brings her safely into the world is too convenient [S2 p. 4].</li>
+  <li><strong>No love at first sight</strong>, but keep the pacing up [S2 p. 9].</li>
+  <li><strong>Novella 1 needs levity and may be a bit tropey</strong>, because people like what they already know; but this is a drab place, so less "buddy" in the buddy cop [S2 p. 5].</li>
+  <li><strong>Mechanic and janitor metaphors are for the notes only.</strong> In-world they are just Fixers; Julian likes the generality [S2 p. 3].</li>
+</ul>
+<p>Added 2026-12-12 (Julian, LOCKED):</p>
+<ul>
+  <li><strong>Find the image.</strong> One <em>really</em> good image is worth more than endless weak prose. The touchstone: a hand-picked flower in an empty glass Coke bottle, which says "loving upbringing among poverty" better than the essay around it did. Each book ends on one. Novella 2 has its own already: the leap into the portal.</li>
+</ul>
+
+<h2 id="decisions-log">Decisions log (rejected ideas; do not re-pitch)</h2>
+<div class="tablewrap"><table>
+  <thead>
+  <tr>
+    <th>Rejected</th>
+    <th>Why</th>
+    <th>Replaced by</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr>
+    <td>"The Redaction Window" game concept</td>
+    <td>"That's just Papers Please" [p. 2]</td>
+    <td>"The Retconist," then the novellas</td>
+  </tr>
+  <tr>
+    <td>State machines, DAGs and UI before worldbuilding</td>
+    <td>"Running before we walk"; "this needs world building first, days worth of it" [pp. 3–4]</td>
+    <td>Days of worldbuilding</td>
+  </tr>
+  <tr>
+    <td>Gemini's "twenty years ago" decay timeline</td>
+    <td>Superseded by Julian's ~100 years and the Worldquake</td>
+    <td>Worldquake chronology</td>
+  </tr>
+  <tr>
+    <td>Ancestral Dyson-swarm civilisation solving physics</td>
+    <td>Superseded by LISA reading the previous aeon's message</td>
+    <td>How Vane came to exist</td>
+  </tr>
+  <tr>
+    <td>Time-travel reading of the Ministry's patches</td>
+    <td>Wheeler–DeWitt: no tape to rewind (Julian [p. 15])</td>
+    <td>Re-collapse of the present projection</td>
+  </tr>
+  <tr>
+    <td>Famous people as ageless immortals</td>
+    <td>Breaks thermodynamics</td>
+    <td>Strained, asynchronous aging; public perception wins</td>
+  </tr>
+  <tr>
+    <td>Silt-Drinkers as saboteurs</td>
+    <td>Square-rectangle; never villainize them [p. 19]</td>
+    <td>Radical passivity; some sabotage, most do not</td>
+  </tr>
+  <tr>
+    <td>The casual "Silt Path": walk out into the fog</td>
+    <td>Border control would process you as a Feral [p. 21]</td>
+    <td>Underground, clandestine</td>
+  </tr>
+  <tr>
+    <td>The desk/Form 12-A scene as the opener</td>
+    <td>"Processing is the opener" [p. 22]</td>
+    <td>Collared into the paddy wagon</td>
+  </tr>
+  <tr>
+    <td>Slipping the wagon or abandoning the desk</td>
+    <td>A manhunt starts the moment you are untracked [p. 24]</td>
+    <td>Bureaucratic ghost-making, trust earned inside</td>
+  </tr>
+  <tr>
+    <td>A spouse to lie to in Novella 2</td>
+    <td>He is single; found family, not a family left behind [p. 27]</td>
+    <td>Outwitting the surveillance state</td>
+  </tr>
+  <tr>
+    <td>The Retconist-style trip to Sector 9 with a quick excuse</td>
+    <td>Not excruciating enough; touching the anomaly would set off alarms; relief not allowed to breathe [p. 27]</td>
+    <td>The months-long constitutional and the relief beat</td>
+  </tr>
+  <tr>
+    <td>The misrouted exception (Queue 9-Delta) dropping the clue on his desk</td>
+    <td>Paper pushers do not investigate, but he <em>does</em> go, by changing his habits [p. 29]</td>
+    <td>Evening walks</td>
+  </tr>
+  <tr>
+    <td>Caught red-handed in Room 304 (static fingers, erasure stamp)</td>
+    <td>Breaks the clandestine narrative; the machine saw a nervous man, nothing more [p. 36]</td>
+    <td>Wellness remediation; the sub-basement</td>
+  </tr>
+  <tr>
+    <td>The "guest list" of flagged citizens in the ledgers</td>
+    <td>Superseded by the page-swaps when Julian redirected to content and secrecy [p. 37]</td>
+    <td>Page-swaps</td>
+  </tr>
+  <tr>
+    <td>Page-swaps as navigational vectors</td>
+    <td>Math is not the solution</td>
+    <td>Koan</td>
+  </tr>
+  <tr>
+    <td>Gemini's first character pillars (dead-eyed stare, chicory cough, ink-stained hands, phantom guilt, resort-sector savings)</td>
+    <td>"All those are cliché" [p. 39]</td>
+    <td>Physiological adaptations to Vane's physics</td>
+  </tr>
+  <tr>
+    <td>The Velvet Hiss as a sulky man with a mug; then as a martyr dampener in agony</td>
+    <td>Ego implies mass; no heroes; no literal agony [pp. 42–43]</td>
+    <td>A person 99.9999% ambiguified, exactly where they want to be</td>
+  </tr>
+  <tr>
+    <td>The Marginalia as tragic predecessor waiting to be read so they can die</td>
+    <td>Julian wanted the kooky office ghost, not the ghost begging to be haunted [p. 43]</td>
+    <td>Sole line of socialization and sanity</td>
+  </tr>
+  <tr>
+    <td>Fantasy body horror (ink for blood, breathing dust, brass hinges)</td>
+    <td>Magical realism: dusty clothes, flaking clay [p. 43]</td>
+    <td>The genasi as written</td>
+  </tr>
+  <tr>
+    <td>Romance in Novella 2</td>
+    <td>Pure friendship [p. 45]</td>
+    <td>Found family</td>
+  </tr>
+  <tr>
+    <td>A pre-sanitized sensor report as the final text</td>
+    <td>The machine would never admit the void on paper [p. 46]</td>
+    <td>The sanitized memo</td>
+  </tr>
+  <tr>
+    <td>Moral-hostage recruitment; paramedic boyfriend; three calls across five years; the rookie at the end</td>
+    <td>"That recruitment is all wrong"; she is kidnapped as a genuine threat [p. 49]</td>
+    <td>Feral capture; Fixer track</td>
+  </tr>
+  <tr>
+    <td>Quiet, profound reverence for Fixers</td>
+    <td>Too much; "thanks for your service" and a wave [p. 49]</td>
+    <td>Firefighter-level regard</td>
+  </tr>
+  <tr>
+    <td>Mags</td>
+    <td>Needed respect; a 22-year-old's girl-best-friend name; overcorrection to women [p. 51]</td>
+    <td>Vance, to be merged and enriched</td>
+  </tr>
+  <tr>
+    <td>Leo the greenhouse worker</td>
+    <td>Julian preferred a baker [p. 52]</td>
+    <td>Leo the baker</td>
+  </tr>
+  <tr>
+    <td>The literal NICU floor</td>
+    <td>Julian said <em>metaphorical</em>; do not parrot [p. 52]</td>
+    <td>The Hydro-Cistern</td>
+  </tr>
+  <tr>
+    <td>Pottery as the Feral's hobby</td>
+    <td>From Julian's profile, not from Vane [p. 58]</td>
+    <td>Letterpress</td>
+  </tr>
+  <tr>
+    <td>Total memory wipe at capture</td>
+    <td>Removes agency [p. 59]</td>
+    <td>Compression of an intact self</td>
+  </tr>
+  <tr>
+    <td>An apartment before capture</td>
+    <td>Caught at the edge the moment she trips surveillance [p. 58]</td>
+    <td>Edge capture</td>
+  </tr>
+  <tr>
+    <td>Promotion to the big leagues; Mags turning it down</td>
+    <td>Pacing; served only that plot [p. 58]</td>
+    <td>Complacency: a Nail where Screws were needed</td>
+  </tr>
+  <tr>
+    <td>The lake simply "unrendering"</td>
+    <td>Nothing becomes nothing; feedback loops [p. 59]</td>
+    <td>Visible nail blow-out, panic, water rejecting its mass</td>
+  </tr>
+  <tr>
+    <td>Memories of a civilisation 50 billion years ago</td>
+    <td>Only massless information crosses an eon; and it is the Pale's trick [p. 56]</td>
+    <td>Forward slippage only</td>
+  </tr>
+  <tr>
+    <td>"Ascend" and higher beings</td>
+    <td>Realities are not ranked</td>
+    <td>ambiguify</td>
+  </tr>
+  <tr>
+    <td>Characters saying "render"; "unrendering" as a word</td>
+    <td>Authorial jargon; implies fading to nothing</td>
+    <td>"anomaly"; vacuum state</td>
+  </tr>
+  <tr>
+    <td>Street-level Fixers permanently solving chronic cases</td>
+    <td>Cops are bandaids</td>
+    <td>Hardware tiers; many gadgets</td>
+  </tr>
+  </tbody>
+</table></div>
+<p>Added 2026-11-07 from Julian's review:</p>
+<ul>
+  <li>Sending chronic cases to a higher facility (the dementia patient to an institution) → nixed; it only served the dropped promotion plot.</li>
+  <li>Leo's bakery in the cistern's blast radius → too main-character; dropped.</li>
+  <li>Digital terminals in the Ministry → too ontologically dense; all paper, sodium lamps.</li>
+  <li>Treating "Silt-Drinker" as wrong → corrected: Silt-Drinker is neutral, Silt Sucker is the slur.</li>
+  <li>Radiant / Unbound → superseded by Julian's ambiguify.</li>
+  <li>The Hiss as "someone who finished dissolving" → wrong; the Hiss is unfinished and chose to stay.</li>
+  <li>Line-level staging (how much of the Oven-Mitt protocol to show, etc.) → not the AI's job; Julian writes the prose.</li>
+</ul>
+<p>Added 2026-11-10 from session 2:</p>
+<ul>
+  <li>Vance as lightning rod absorbing her exhaust → a martyr; "that's just 'he's a good guy'" [S2 p. 4].</li>
+  <li>Vance as loving father figure → too convenient; he embodies the machine's "power for safety every time" [S2 p. 4]. This reverses the father-daughter direction recorded in v2.</li>
+  <li>Leo as stoic dream boy who rescues her → Marty Sue; "she needs saving" cannot be suffered [S2 p. 6].</li>
+  <li>Love at first sight in the alley → a warm roll at first meet, then routine [S2 pp. 9, 13].</li>
+  <li>Feral as superpower or extra ontological weight → a clashing wavelength, an incompatibility [S2 pp. 10–12].</li>
+  <li>A cooperative Feral who proves she "wants to be a mechanic" → she is furious and chooses to be dangerous [S2 p. 13].</li>
+  <li>The narrator crossing space from elsewhere → no FTL; she is of Earth [S2 p. 12].</li>
+  <li>Fatal Contradiction as the Kurvitz method, and "reader gets 75%" → both Gemini's confusions [S2 p. 8].</li>
+  <li>"Pick one decade" → both: 1940s people, 1920s buildings [S2 p. 3].</li>
+</ul>
+<p>Added 2026-12-12:</p>
+<ul>
+  <li>The Feral arriving in Vane as a cannonball crashing on shore → fog coalescing into her, slow at first, then all at once. "We shoot you in one end and hope you come out the other" is Elysium's pale travel; liked, but not hers.</li>
+  <li>The Porch ending (years later, toddler on the hardwood, grey knuckles, sinking into the bedrock; previously LOCKED) → the birth. The porch is on the nose: "look, she stuck around, and is in Domestic Bliss." It implies the American Dream is the one true path to happiness. A mother and father holding their newborn is a cliché Julian is far more comfortable with: much less cultural, more tied to the inherent biological drives of humanity.</li>
+  <li>The Porch, second reason: old age and calcification framed as what she gave up for the child fits the abusive "look at all I sacrificed for you" mindset. The calcification itself is not rejected; parents do make sacrifices, and her seizing into a golem is a haunting image.</li>
+  <li>The final image with the parents brushing dust off the newborn's head → the single flake. "Much better."</li>
+  <li>The birth tableau played straight (exhausted, sweat-covered mother; awestruck father; "mothers start with pregnancy, fathers start with birth") → the same tableau with the twist: dust on the newborn.</li>
+</ul>
+
+<h2 id="open-questions">Open questions and next-session agenda</h2>
+
+<h3 id="recovery-status">Recovery status</h3>
+<p>The full 66-page export has been read end to end. Nothing from the Gemini chat is known to be missing from the bible. If Julian remembers a decision that is not here, it was not in the chat or was mis-filed; say so and it gets added.</p>
+<ul>
+  <li class="done">Original Novella 2 sketch: recovered (bible: <a href="bible.html#frame">What this is about</a>; <a href="bible.html#n2-history">Novella 2 history</a>).</li>
+  <li class="done">Full physics settlement: recovered (bible: <a href="bible.html#physics">World physics</a>).</li>
+  <li class="done">Halloway audit scene: recovered [pp. 34–35].</li>
+  <li class="done">Coined terms: swept (bible: <a href="bible.html#terminology">Terminology</a>).</li>
+  <li class="done">Era 1 / Era 2, Mags, game-design material: answered in review.</li>
+</ul>
+
+<h3 id="decisions-to-make">Decisions Julian still needs to make</h3>
+<p>Novella 1, in the order that unblocks drafting:</p>
+<ul>
+  <li><strong>Gemini's five unanswered recommendations</strong> [S2 pp. 15–16]: merge Mags's habits into Vance and pick the graduation beat; the three triage gadgets; the grounding-cable cistern; what she remembers; names. Each is PROPOSED in the bible, under <a href="bible.html#novella-1">Novella 1</a>.</li>
+  <li><strong>Euphoric vs lonely.</strong> How the massless state felt, so that both her fury at capture and her reason for staying hold.</li>
+  <li><strong>Vance's gender and final shape.</strong> Julian: don't get stuck on gender. The rigid, unsentimental machine-made-flesh direction is set; the rest is open.</li>
+  <li><strong>Her name</strong>, or none. And the Ministry's single name.</li>
+  <li><strong>The "subsequent" Worldquakes.</strong> Each less deadly and faster than the first: what and where are they? Other isolas?</li>
+  <li><strong>Not-Earth rule after "real Earth, 2150."</strong> Confirm the page still carries no real people, places or brands.</li>
+  <li><strong>Where the Leo meeting falls</strong> relative to the ride-along and first calls.</li>
+  <li class="done"><strong>A's ending: the birth.</strong> Decided 2026-12-12: the birth replaces the Porch. See <a href="bible.html#n1-beats">beat 12</a>.</li>
+  <li class="done"><strong>A's final image.</strong> Found 2026-12-12: the exhausted mother and awestruck father, with dust on the newborn. See <a href="bible.html#n1-beats">beat 12</a>.</li>
+  <li class="done"><strong>Which version of A's final image.</strong> The single flake (2026-12-12).</li>
+  <li><strong>The religious side of birth.</strong> There is chanting, and belief decides whether a healthy baby is delivered (<a href="bible.html#society">Birth</a>). What is the religion, who chants, what do they chant, and how does it sit with the Ministry's Neonatal Unit? Which name does that unit keep?</li>
+  <li class="done"><strong>What happens to her turning to concrete.</strong> It survives into the ending as the one flake in the final image.</li>
+  <li><strong>The "tragedies about letting go" line.</strong> <a href="bible.html#frame">What this is about</a> still says hers is "solidifying into the stone of the city so everyone else can live." That leaned on the Porch. Does it still hold with the birth as the ending?</li>
+  <li><strong>Fog arrival vs the wheat-field tear.</strong> Her arrival is fog coalescing (LOCKED 2026-12-12). Does that replace the PROPOSED wheat-field staging in <a href="bible.html#n1-beats">beat 1</a>, or come before it?</li>
+</ul>
+<p>Novella 2 and world:</p>
+<ul>
+  <li><strong>The Hiss above ground.</strong> A standing identity in Vane the narrator could meet, or only the ability to re-condense? Who were they?</li>
+  <li><strong>The clue trail.</strong> Hiss as sole author, or first author of a chain letter?</li>
+  <li><strong>The overwrite on paper.</strong></li>
+  <li><strong>Trip vs four blocks.</strong></li>
+  <li><strong>Retrocausal backstop window</strong> (candidates under <a href="bible.html#retrocausality">Retrocausality and its backstop</a>).</li>
+  <li><strong>Does "four friends" include the narrator?</strong> And his name.</li>
+  <li><strong>Era 2 field units</strong> (Alignment Teams vs Fixers).</li>
+  <li><strong>Guard dogs in B.</strong> Julian floated (2026-12-12) that guard dogs, from "Animals are anchors" in <a href="bible.html#society">Society</a>, fit very naturally in B's paranoia. Not decided.</li>
+  <li><strong>The Ministry division that watches the fog.</strong> Its name, and what it measures. See <a href="bible.html#how-vane-came-to-exist">The fog of the outside</a>.</li>
+  <li><strong>Quake rift.</strong> Julian's term; not defined yet.</li>
+  <li><strong>The chain of teaching down the aeons</strong> (Julian: keep in mind; never reached in the story).</li>
+  <li class="done">Decade: 1940s people, 1920s environment.</li>
+  <li class="done">Why the Ministry keeps a Feral; Feral is not a power; Fermi resolved by timing.</li>
+  <li class="done">ambiguify; why she stays; the Porch; sodium lamps; Novella 2 sequencing.</li>
+</ul>
+
+<h3 id="gaps">Gaps to fill collaboratively (in rough writing order)</h3>
+<p><strong>Novella 1</strong></p>
+<ul>
+  <li>Vance: finish him. Session 2 gave the direction (see <a href="bible.html#n1-characters">Character work</a>); what is missing is the lived-in texture beyond the cliché filter.</li>
+  <li>Vance's trunk: three gadgets are PROPOSED; Julian wants many.</li>
+  <li>Her memories of being massless, and how they surface without a lore dump.</li>
+  <li class="done">How she and Leo meet; Leo's flaw; the post-cistern Leo scene; the Oven-Mitt siege; why the Ministry wants her.</li>
+  <li class="done">Post-cistern aftermath for Vance.</li>
+</ul>
+<ul>
+  <li>Capture-to-cab staging: line-level, Julian's to write.</li>
+</ul>
+<p><strong>Novella 2</strong></p>
+<ul>
+  <li>The friends: four in total. Names, departments, camouflage routines, morphologies that drive personality. Especially the second friend. The blurry-edged one Julian liked is a seed.</li>
+  <li>Friction scenes: against the machine (the couch down the stairwell) and the group's own bitterness.</li>
+  <li>The Hiss's backstory as a person, consistent with the review canon.</li>
+  <li class="done">Halloway audit; first crossing.</li>
+</ul>
+
+<h3 id="structural">Structural</h3>
+<ul>
+  <li>Beat sheets and scene lists are deferred until drafting begins. World and characters first (Julian).</li>
+  <li>Scrub Gemini's real-world residue from every drafted scene before reuse.</li>
+</ul>
+<ul>
+  <li>Parked for a longer work: divergent local consensus communities; the intruder plotline; the monastic ending of the whole world; the two-track RPG; information intentionally crossing quake rifts.</li>
+</ul>
+
+<h3 id="reconciliation">Reconciliation needed in Novella 2 (early draft vs later consolidation)</h3>
+<ol>
+  <li><strong>Sub-basement lifer vs demoted after the seam.</strong> RESOLVED (review): seam, walks, cobblestone trip, panic, audit, then the sub-basement. "Ten thousand shifts" describes his career.</li>
+  <li><strong>Terminals vs paper.</strong> RESOLVED (review): all paper, sodium lamps. Still open: how an admin-level overwrite is visible on a paper ledger (a founder-era seal on a three-week-old entry, a revision stamp, the wrong hand).</li>
+  <li><strong>Evening vs lunch-hour walks.</strong> RESOLVED: the 8:30 PM constitutional.</li>
+  <li><strong>Who left the page-swaps.</strong> Gemini: an asynchronous chain letter by dozens of clerks over decades, with the Marginalia as librarian [p. 46]. Julian (review): the Velvet Hiss left the clues. Reconcile: the Hiss began the trail; whether later finders added to it is Julian's call.</li>
+  <li><strong>The Hiss "returns to Vane as their normal self."</strong> Does the Hiss still hold a life, a desk, a face in Vane? Could the narrator have met them above ground? Julian's words admit this reading; nothing is decided.</li>
+  <li><strong>The Hiss's will.</strong> Resolved in principle by the review: enough will left to decide to stay, and to stay as little as possible. On the page it is still perceived only as velvet and hiss.</li>
+  <li><strong>Trip vs four blocks.</strong> Whether the cobblestone trip replaces the four-blocks-of-timber walk or follows it.</li>
+  <li><strong>Leo in Novella 2.</strong> A slip (Julian, review); the clerk goes home alone. The two stories are intentionally similar.</li>
+  <li><strong>Numbers as coordinates.</strong> Drop; it edges toward math-as-key.</li>
+  <li><strong>Decade.</strong> 1920s vs 1940s baseline (see <a href="bible.html#setting">Setting</a>).</li>
+  <li><strong>Gemini's real-world residue.</strong> Chicago, Logan Square, Ann Arbor, Huron and Superior Streets, Eisenhower, Grover Cleveland, a 2024 Chicago zoning code, November 2026 dates: all to be scrubbed or renamed per "Vane is not Earth."</li>
+  <li><strong>"Rendering" in the memo.</strong> Ministry prose never uses render/unrender; use pothole, subsidence, anomaly.</li>
+</ol>
+
+<h2 id="drafted-scenes">Drafted scenes on record (Novella 2 and early Novella 1)</h2>
+<p>Prose Gemini drafted in the chat that Julian kept, approved, or wants reused. Rough-draft material only; Julian writes the final words.</p>
+<div class="tablewrap"><table>
+  <thead>
+  <tr>
+    <th>Scene</th>
+    <th>Where</th>
+    <th>Standing</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr>
+    <td>"The Seam in the Ledger" (Novella 2, Chapter 1)</td>
+    <td>[pp. 24–25]</td>
+    <td>Julian re-pasted it himself as the highest-authority text. Convert terminal/database to paper.</td>
+  </tr>
+  <tr>
+    <td>Sector 9 relief, version A (lamp drops an octave; shadow becomes a lumber axe)</td>
+    <td>[p. 27]</td>
+    <td>PROPOSED turn; the relief beat itself LOCKED</td>
+  </tr>
+  <tr>
+    <td>Sector 9 relief, version B (sawdust squelch; dormant sensor clicks: HEART RATE EXCEEDS 125 BPM)</td>
+    <td>[p. 30]</td>
+    <td>PROPOSED turn; Julian's later note: one anomaly means nothing, so the seam needs months</td>
+  </tr>
+  <tr>
+    <td>The compounding error and the render distance</td>
+    <td>[p. 31]</td>
+    <td>LOCKED ("Yes! Perfect!")</td>
+  </tr>
+  <tr>
+    <td>The house of mirrors</td>
+    <td>[p. 33]</td>
+    <td>LOCKED concept, Gemini's imagery PROPOSED</td>
+  </tr>
+  <tr>
+    <td>Room 304 (Halloway, the lozenge)</td>
+    <td>[pp. 34–35]</td>
+    <td>LOCKED, to be used nearly as-is, minus the static-fingers ending</td>
+  </tr>
+  <tr>
+    <td>The morning routine (Boundary Seal, Ritual of Density, Ontological Bracing, Commute Calibration)</td>
+    <td>[p. 40]</td>
+    <td>Approved character texture</td>
+  </tr>
+  <tr>
+    <td>The paddy wagon cold open (brass collar; "Drift gradient zero-point-fourteen. Unregistered entry. Inbound from the gray-line")</td>
+    <td>[p. 22]</td>
+    <td>Written for the old clerk version of Novella 1; flavour may survive in the Feral capture</td>
+  </tr>
+  <tr>
+    <td>Form 12-A intake scene ("the wall to my left is constructed of standard 192nd-District concrete")</td>
+    <td>[p. 21]</td>
+    <td>Julian liked it but "it isn't the opener"; orphaned</td>
+  </tr>
+  <tr>
+    <td>Intake report INT-1894-ALN-042 (Alignment Team 4; Calkins, Eli; the 1890s lumber yard)</td>
+    <td>[p. 7]</td>
+    <td>Early Era-2 texture; source of "Vance" and of the lumber-yard motif</td>
+  </tr>
+  <tr>
+    <td>The final memo (pothole, truancy, overcast)</td>
+    <td>[p. 46]</td>
+    <td>PROPOSED wording for a LOCKED beat</td>
+  </tr>
+  </tbody>
+</table></div>
+
+<h2 id="prompts">Prompts</h2>
+
+<h3 id="session-start-prompt">Session-start prompt (paste into a fresh chat)</h3>
+<pre>We are building a world called Vane and two novellas set in it. Below are three documents. Read all of them before replying.
+
+1. MY PIECES: poems, stories, videos and ideas I made myself. This is the truest canon of all.
+2. WORLD BIBLE: the world, written down. The source of truth for everything my pieces don't cover.
+3. WORKING DOC: how we work. My standing rules, the ideas I rejected, the open questions.
+
+Which one wins:
+- My pieces beat the bible. The bible beats the working doc. All three beat your memory of any chat.
+- Never edit, correct or "fix" my pieces. If a piece contradicts the bible, the bible is what changes. Tell me about the clash and propose the bible edit.
+- I edit the bible by hand between sessions, so it may be ahead of the working doc. Anything in the bible without a tag is mine and is LOCKED.
+
+How to treat the bible:
+- LOCKED items are settled. Do not change, soften, or re-pitch alternatives to them.
+- PROPOSED items are an AI's suggestions I have not yet approved. Treat them as the current default, but when one matters to what we're working on, ask me to confirm before building on it.
+- GAP items are the work. Fill them WITH me, never alone. Offer options, ask questions, react to my ideas. Do not invent beats unilaterally; you are a collaborator, not the author. I write every word of the prose myself. Your output is world-building, character work and broad-strokes direction, at most rough-draft material.
+- The Decisions log in the working doc lists ideas I rejected and why. Never re-pitch them.
+- Terminology: "anomaly" is the only in-world word. Never put "render" or "unrender" in a character's mouth. Never say "ascend"; the verb is "ambiguify." The Velvet Hiss is perceived only as velvet and hiss; never personify it on the page. The slur is "Silt Sucker." Ferals have no powers. Nobody gets rescued. A Fatal Contradiction is only a filter against cliché, not the goal. I am meant to know about 75% of how this world works; do not explain the rest away.
+
+Most of the world is built. What is left is detail, and detail shows up by playing: a game, telling a story together, or me writing alone with you as a reader. Anything that surfaces in play is PROPOSED until I say otherwise. Do not treat it as canon mid-session.
+
+Keep the bible and the working doc in sync as we go. Whenever we settle, change or reject something, say which bible section it changes AND which working-doc entry goes with it (an open question to close, a decisions-log row, a new rule). Never one without the other.
+
+Your first reply:
+1. List every place the bible lags or contradicts my pieces, and every place the working doc lags or contradicts the bible (for example an open question the bible already answers). If there are none, say so in one line.
+2. One paragraph confirming the three most important LOCKED rules in your own words.
+3. Name the single GAP you think we should tackle first and why.
+No summary of any document back to me.
+
+Today's mode: [game / joint storytelling / I'm writing solo / world questions]
+Today's agenda: [fill in]
+
+=== MY PIECES ===
+[paste the main Vane page]
+
+=== WORLD BIBLE ===
+[paste the "what is vane?" page]
+
+=== WORKING DOC ===
+[paste this page]</pre>
+<p><strong>Re-anchoring an existing chat:</strong> paste the same block with the first line changed to "Before we continue: here are my pieces, the consolidated bible of everything we've decided, and the working doc. Where your memory of our chat conflicts with them, they win."</p>
+
+<h3 id="session-end-prompt">Session-end prompt (paste when the session is done)</h3>
+<pre>Consolidate this session. Do not rewrite any document. Give me two lists and nothing else.
+
+BIBLE CHANGES. One entry per change:
+- the bible section it belongs in
+- the exact sentence(s) to add, or the old sentence and its replacement
+- the tag: LOCKED only if I said it or explicitly approved it; PROPOSED if it came from you or from play and I did not ratify it; GAP for a hole we agreed exists
+- today's date
+
+WORKING DOC CHANGES. One entry per change:
+- open questions this session answered, and the bible section that now answers each
+- new open questions
+- ideas I rejected, why, and what replaced them (for the decisions log)
+- new standing rules I gave you
+
+Every bible change must name its matching working-doc change, or say "none needed." If you are unsure whether I approved something, list it as PROPOSED and ask me. My own pieces are never in either list; they are mine to change.</pre>
+
+<h3 id="repo-prompt">Repo prompt (paste into Claude Code, with the two lists)</h3>
+<pre>Apply this Vane consolidation to the site.
+
+The files: vane/index.html is my own pieces (truest canon; do not edit it unless I ask). vane/bible.html is the world. vane/working-with-ai.html is the process.
+
+- Read all three files first. Then run git log -p on vane/bible.html and vane/index.html back to the date of the last sync-log row, so my hand edits since then are included.
+- Update, never regenerate. Change only the sentences the lists name. Keep the HTML plain and hand-editable: one block per line, no new classes, no scripts.
+- Bible first, then the matching working-doc entry for each change. Where the bible lags something on my pieces page, fix the bible. Where the working doc lags the bible, fix the working doc.
+- If anything in the lists contradicts a LOCKED item or one of my pieces, stop and tell me instead of applying it.
+- Add one row to the sync log at the bottom of the working doc.
+
+BIBLE CHANGES
+[paste]
+
+WORKING DOC CHANGES
+[paste]</pre>
+
+<h2 id="sync-log">Sync log</h2>
+<p>One row per pass, newest on top. If the bible changed and there is no row for it here, this page has not caught up yet.</p>
+<div class="tablewrap"><table>
+  <thead>
+  <tr>
+    <th>Date</th>
+    <th>Bible</th>
+    <th>This page</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- Copy a whole <tr> block for a new row. Newest on top. -->
+  <tr>
+    <td>2026-12-12</td>
+    <td>Society: new Birth paragraph (danger to the baby, belief decides delivery, chanting, rituals, the Neonatal Unit). Beat 12: the final image is the single flake.</td>
+    <td>Open questions: the version question ticked; new one on the religious side of birth. Decisions log: the brushing-dust version.</td>
+  </tr>
+  <tr>
+    <td>2026-12-12</td>
+    <td>Beat 12 (the Birth): the final image is found. Mother, father, and dust on the newborn, in two versions; cut to black. Her turning to concrete survives as that dust.</td>
+    <td>Open questions: A's final image and the concrete both ticked; new ones for which version, and for the "tragedies about letting go" line. Decisions log: the tableau entry corrected to "played straight".</td>
+  </tr>
+  <tr>
+    <td>2026-12-12</td>
+    <td>Beat 12 (the Birth): the mother-and-father tableau removed; the final image is now a GAP. Novella 2 beat 21: the final image is the purple-pink foggy portal, and the jump is the ending.</td>
+    <td>Working rules: find the image. Open questions: A's final image, with one PROPOSED candidate. Decisions log: the Porch's second reason; the birth tableau.</td>
+  </tr>
+  <tr>
+    <td>2026-12-12</td>
+    <td>Novella 1's ending: beat 12 is now the Birth, replacing the Porch. The one-line summary under the Novella 1 heading and "the slope" were updated to match.</td>
+    <td>Decisions log: the Porch ending, with why. Open questions: the birth ending ticked; new one on what happens to her turning to concrete.</td>
+  </tr>
+  <tr>
+    <td>2026-12-12</td>
+    <td>No change.</td>
+    <td>Format rule: chapbook of short stories first, then novellas, then an RPG. Open questions: the birth as A's ending; guard dogs in B. Both floated by Julian, neither decided.</td>
+  </tr>
+  <tr>
+    <td>2026-12-12</td>
+    <td>Split out of the single page and reordered for a new reader, with a Start here section. Added: her arrival by fog (Novella 1 character work and beat 1); the fog of the outside and the Ministry division that watches it; crossing quake rifts on purpose, parked; terms "quake rift" and "the fog"; Novella A / B as other names for Novella 1 / 2.</td>
+    <td>How to use this and all three prompts rewritten for three pages, with the main Vane page as the truest canon. Decisions log: the cannonball arrival. Open questions: fog vs the wheat-field tear; the division that watches the fog; quake rift. Parked: information crossing quake rifts. Drafted scenes and Novella 2's reconciliation list moved here from the bible.</td>
+  </tr>
+  </tbody>
+</table></div>
+
+<p><a href="#">↑ top</a> · <a href="index.html">Vane</a> · <a href="../index.html">🏠</a></p>
+</main>
+<script src="../footer.js"></script>
+</body>
+</html>

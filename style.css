@@ -1,10 +1,54 @@
 @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap');
 
+/* Colors. Dark by default; theme.js adds .light to <html> when the cookie says so
+   (the toggle is on the homepage). Use these instead of hard-coded grays. */
+:root {
+    color-scheme: dark;
+    --bg: #141414;
+    --card: #0d0d0d;
+    --shade: #1e1e1e;
+    --mark: #3d3410;
+    --hairline: #242424;
+    --rule: #2a2a2a;
+    --line: #333;
+    --faint: #4a4a4a;
+    --soft: #606060;
+    --mid: #666;
+    --dim: #777;
+    --link: #999;
+    --link-strong: #aaa;
+    --text: #bbb;
+    --heading: #ccc;
+    --link-hover: #ddd;
+    --max: #fff;
+}
+
+:root.light {
+    color-scheme: light;
+    --bg: #f8f8f8;
+    --card: #fff;
+    --shade: #f0f0f0;
+    --mark: #fff3c4;
+    --hairline: #eee;
+    --rule: #e4e4e4;
+    --line: #ddd;
+    --faint: #ccc;
+    --soft: #aaa;
+    --mid: #999;
+    --dim: #888;
+    --link: #666;
+    --link-strong: #555;
+    --text: #444;
+    --heading: #333;
+    --link-hover: #222;
+    --max: #000;
+}
+
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f8f8f8;
+    background-color: var(--bg);
     padding: 40px;
-    color: #444;
+    color: var(--text);
 }
 
 body.homepage {
@@ -12,7 +56,7 @@ body.homepage {
 }
 
 h1 {
-    color: #333;
+    color: var(--heading);
     font-size: 36px;
     margin-bottom: 20px;
 }
@@ -33,15 +77,15 @@ li {
 }
 
 a {
-    color: #666;
+    color: var(--link);
     text-decoration: none;
-    border-bottom: 2px solid #ddd;
+    border-bottom: 2px solid var(--line);
     transition: border-color 0.3s;
 }
 
 a:hover {
-    color: #222;
-    border-color: #666;
+    color: var(--link-hover);
+    border-color: var(--link);
 }
 
 /* Other creations footer */
@@ -110,7 +154,7 @@ a:hover {
 .writeshite-text {
     font-family: 'Dancing Script', Georgia, serif;
     font-weight: bold;
-    color: #333;
+    color: var(--heading);
 }
 
 .writeshite-poop {
@@ -139,8 +183,8 @@ a:hover {
 }
 
 .ptatotp-mini {
-    --ptatotp-bg: #f8f8f8;
-    --ptatotp-text: #333;
+    --ptatotp-bg: var(--bg);
+    --ptatotp-text: var(--heading);
     --ptatotp-glitch-1: #ff00ff;
     --ptatotp-glitch-2: #00ffff;
     --ptatotp-accent: #ff6600;
@@ -239,13 +283,44 @@ a:hover {
     overflow-y: auto;
     text-align: left;
     font-size: 14px;
-    color: #666;
-    border-left: 2px solid #ddd;
+    color: var(--link);
+    border-left: 2px solid var(--line);
     padding-left: 16px;
 }
-.changelog h3 { margin: 0 0 10px; font-size: 15px; color: #888; font-weight: normal; letter-spacing: 0.05em; }
+.changelog h3 { margin: 0 0 10px; font-size: 15px; color: var(--dim); font-weight: normal; letter-spacing: 0.05em; }
 .changelog li { margin-bottom: 12px; line-height: 1.45; }
-.changelog time { display: block; font-family: 'Courier New', monospace; font-size: 12px; color: #aaa; }
+.changelog time { display: block; font-family: 'Courier New', monospace; font-size: 12px; color: var(--soft); }
 @media (max-width: 1000px) {
     .changelog { position: static; width: auto; max-width: 420px; max-height: none; margin: 30px auto 80px; }
+}
+
+/* Theme toggle (homepage only) */
+.theme-toggle {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.1);
+}
+
+/* Gaps: <gap=4/> in the HTML, see gap.js.
+   Sideways a line is 1024 wide (change --gap-line to change that) and scales with the screen.
+   Downwards one gap is one line of text and never scales. */
+.gap-h {
+    display: inline-block;
+    width: calc(var(--n) / var(--gap-line, 1024) * 100%);
+}
+
+.gap-v {
+    display: block;
+    height: calc(var(--n) * 1.6em);
+    height: calc(var(--n) * 1lh);
 }
