@@ -1,0 +1,35 @@
+/* Shared by the three Vane pages. Colors come from the variables in ../style.css. */
+main { max-width: 860px; margin: 0 auto; }
+main p, main li { font-size: 17px; line-height: 1.6; }
+main p { margin-bottom: 14px; }
+main ul { list-style: disc; padding-left: 1.4em; }
+main ol { padding-left: 1.4em; }
+main li { margin-bottom: 6px; }
+main li.done { color: var(--dim); list-style: "\2713  "; }
+main h2 { margin-top: 2.4em; padding-top: 0.6em; border-top: 1px solid var(--rule); }
+main h3 { margin-top: 1.8em; }
+.tablewrap { overflow-x: auto; margin: 0 0 20px; }
+main table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
+main th, main td { border: 1px solid var(--rule); padding: 6px 9px; vertical-align: top; text-align: left; }
+main th { background: var(--shade); }
+main pre { white-space: pre-wrap; background: var(--card); border: 1px solid var(--rule); padding: 12px; font-size: 14px; }
+.toc { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 18px 6px; margin: 20px 0 30px; }
+.toc ul { columns: 2 260px; }
+.toc li { font-size: 15px; }
+.sub { color: var(--dim); }
+
+/* The main page: Julian's own pieces */
+.doors { font-size: 19px; }
+.doors a { margin-right: 1.5em; }
+main ul.pieces { list-style: none; padding: 0; }
+main ul.pieces li { font-size: 20px; }
+/* Poems ignore the 860px column and run the full width of the window (40px in from each edge),
+   however many monitors that is. Delete the two margin lines to put them back in the column. */
+.poem {
+    white-space: pre-wrap;
+    font-size: 18px;
+    line-height: 1.6;
+    margin-left: calc(50% - 50vw + 40px);
+    margin-right: calc(50% - 50vw + 40px);
+}
+main video { display: block; width: 100%; max-width: 420px; margin: 0 0 14px; background: #000; }

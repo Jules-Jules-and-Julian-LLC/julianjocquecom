@@ -5,9 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Julian Jocque's Digital Memoriam</title>
     <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
 </head>
 <body class="homepage">
+<button class="theme-toggle" id="theme-toggle" type="button"></button>
+<script>
+(function () {
+    var root = document.documentElement, btn = document.getElementById('theme-toggle');
+    function draw() {
+        var light = root.classList.contains('light');
+        btn.textContent = light ? '\uD83C\uDF19' : '\u2600\uFE0F';
+        btn.title = light ? 'lights off' : 'lights on';
+        btn.setAttribute('aria-label', btn.title);
+    }
+    btn.onclick = function () {
+        var light = root.classList.toggle('light');
+        document.cookie = 'theme=' + (light ? 'light' : 'dark') + '; path=/; max-age=31536000; SameSite=Lax';
+        draw();
+    };
+    draw();
+})();
+</script>
 <img src="assets/305529360_191387453261470_7049477229401748293_n.jpg" alt="cropped photo of me, face on, made into tie dyed swirls with a program I wrote"/> <br/>
 julian davis jocque
 <h1>welcome to my personal online memoriam<br/>stay and explore a little while<br/>☕</h1>
@@ -23,8 +42,8 @@ julian davis jocque
         <li><a href="fame.html">Fame</a></li>
         <li><a href="feelings.html">Feelings</a></li>
         <li><a href="contact.html">📧</a></li>
-        <li><a style="color: #f8f8f8" href="ai_based/index.html">B</a></li>
-        <li><a style="color: #f8f8f8" href="ai_orig/index.html">O</a></li>
+        <li><a style="color: var(--bg)" href="ai_based/index.html">B</a></li>
+        <li><a style="color: var(--bg)" href="ai_orig/index.html">O</a></li>
     </ul>
 </nav>
 
@@ -33,6 +52,7 @@ julian davis jocque
     <h3>Partially AI'd Changelog</h3>
     <ul>
         <!-- <li><time>YYYY-MM-DD</time> what changed</li> -->
+        <li><time>2026-12-12</time> dark by default, sun in the top left corner turns the lights on. vane got a front page for my own pieces; the bible and the how-i-make-it page moved behind it.</li>
         <li><time>2026-12-11</time> added the gumball machine pilot to Art. work in progress.</li>
         <li><time>2026-12-10</time> created this changelog. added Thoughts, Stories, Fame, Feelings, Memes, Wisdom, Controversial &amp;&amp; Correct Opinions, 2027 Resolutions And Problems and Vane. poetry got tabs. blogs moved to /blogs.</li>
     </ul>

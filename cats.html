@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cats</title>
     <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
     <style>
         body {
@@ -24,7 +25,7 @@
         }
         .gallery figure {
             margin: 0;
-            background: #fff;
+            background: var(--card);
             border-radius: 6px;
             overflow: hidden;
             box-shadow: 0 2px 10px rgba(0,0,0,0.08);
@@ -37,7 +38,7 @@
         .gallery figcaption {
             padding: 10px 14px;
             font-size: 0.95em;
-            color: #666;
+            color: var(--link);
             min-height: 1.4em;
         }
     </style>

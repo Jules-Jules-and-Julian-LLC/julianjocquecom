@@ -5,21 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wisdom - Julian Jocque</title>
   <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
   <style>
     main { max-width: 680px; margin: 0 auto; }
-    .special { display: block; margin: 0 0 40px; padding: 14px 18px; background: #fff; border: 2px solid #ddd; border-radius: 8px; }
-    .special:hover { border-color: #666; }
+    .special { display: block; margin: 0 0 40px; padding: 14px 18px; background: var(--card); border: 2px solid var(--line); border-radius: 8px; }
+    .special:hover { border-color: var(--link); }
     ul.wisdom li {
       margin: 0 0 30px;
       padding-left: 18px;
-      border-left: 3px solid #ddd;
+      border-left: 3px solid var(--line);
       font-size: 20px;
       line-height: 1.5;
-      color: #333;
+      color: var(--heading);
     }
-    ul.wisdom cite { display: block; font-size: 15px; color: #888; font-style: normal; margin-top: 4px; }
-    ul.wisdom time { display: block; font-family: 'Courier New', monospace; font-size: 12px; color: #aaa; margin-top: 4px; }
+    ul.wisdom cite { display: block; font-size: 15px; color: var(--dim); font-style: normal; margin-top: 4px; }
+    ul.wisdom time { display: block; font-family: 'Courier New', monospace; font-size: 12px; color: var(--soft); margin-top: 4px; }
   </style>
 </head>
 <body>

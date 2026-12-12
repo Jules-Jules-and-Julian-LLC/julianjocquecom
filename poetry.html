@@ -5,22 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Poetry</title>
     <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
 
 <style>
 .poem-date {
-    color: #ccc;
+    color: var(--faint);
     font-size: 0.75em;
     font-style: italic;
 }
 .section-divider {
     border: none;
-    border-top: 1px solid #eee;
+    border-top: 1px solid var(--hairline);
     margin: 3em 0;
 }
 .page-break {
     margin: 2em 0;
-    border-top: 1px dotted #ddd;
+    border-top: 1px dotted var(--line);
 }
 .monospace {
     font-family: 'Courier New', Courier, monospace;
@@ -30,12 +31,12 @@
     margin: 3em 0 2em 0;
 }
 .home-link a {
-    color: #888;
+    color: var(--dim);
     text-decoration: none;
     font-size: 1.1em;
 }
 .home-link a:hover {
-    color: #333;
+    color: var(--heading);
 }
 .toc {
     margin: 1em 0 2em 0;
@@ -43,14 +44,14 @@
 }
 .toc td {
     padding: 0.3em 0.8em;
-    border: 1px solid #eee;
+    border: 1px solid var(--hairline);
 }
 .toc a {
-    color: #555;
+    color: var(--link-strong);
     text-decoration: none;
 }
 .toc a:hover {
-    color: #000;
+    color: var(--max);
 }
 .tabs {
     display: flex;
@@ -59,19 +60,19 @@
     margin: 0 0 2em 0;
     position: sticky;
     top: 0;
-    background: #f8f8f8;
+    background: var(--bg);
     padding: 10px 0;
     z-index: 5;
 }
 .tabs a {
     padding: 8px 18px;
-    border: 2px solid #ddd;
+    border: 2px solid var(--line);
     border-radius: 20px;
-    background: #fff;
-    color: #555;
+    background: var(--card);
+    color: var(--link-strong);
 }
-.tabs a:hover { border-color: #999; }
-.tabs a.on { border-color: #444; color: #222; font-weight: 600; }
+.tabs a:hover { border-color: var(--mid); }
+.tabs a.on { border-color: var(--text); color: var(--link-hover); font-weight: 600; }
 .js-tabs section[hidden] { display: none; }
 .js-tabs .section-divider { display: none; }
 .back-to-top {
@@ -80,11 +81,11 @@
     font-size: 0.9em;
 }
 .back-to-top a {
-    color: #888;
+    color: var(--dim);
     text-decoration: none;
 }
 .back-to-top a:hover {
-    color: #333;
+    color: var(--heading);
 }
 
 </style>
@@ -2167,6 +2168,7 @@ Delivers news of a favorable rejection<br/>
   show(false);
 })();
 </script>
+<script src="gap.js"></script>
 <script src="footer.js"></script>
 
 <div class="home-link"><a href="https://julianjocque.com">🏠 Home</a></div>
