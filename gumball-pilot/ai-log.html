@@ -25,7 +25,7 @@
 <p><a href="../index.html">🏠</a> <a href="index.html">🎬</a></p>
 <h1>Gumball machine show: AI-use log</h1>
 <!-- Snapshot of the Claude doc, written by Claude and corrected by Julian. Ask Claude to refresh it. -->
-<p class="sub">Snapshot of the Claude doc, 2026-12-11.</p>
+<p class="sub">Snapshot of the Claude doc, 2026-12-12.</p>
 <p>Dec 7, 2026 · @Julian</p>
 <h2>On-screen disclaimer</h2>
 <p>Every cut opens on this card before anything else appears, and it fades out:</p>
@@ -387,6 +387,49 @@
 <p>Julian performed every voice himself in a single phone recording of 2 minutes 32 seconds. Claude edited it to 1 minute 30 seconds: it removed a false start, Julian's read-aloud stage directions and his remarks to himself, shortened the gaps between lines, and kept his pauses in Red's "Oh. Sorry." run as performed. To find the lines, Claude ran the recording through Whisper (the small English model, via faster-whisper), an AI speech-recognition model. The voice itself is unaltered apart from a high-pass filter, light compression and a level change. Captions in the second animatic follow the words Julian said, including his changes to the script, and every shot is timed to the edited audio.</p>
 <p>On 11 December 2026 Claude made an animation pass of 1 minute 30 seconds from the same voice edit, and this pass uses AI-generated images. Claude ran DreamShaper 8 LCM, an open Stable Diffusion 1.5 model by Lykon under the CreativeML OpenRAIL-M licence, on a CPU in its own workspace. Stable Diffusion models are trained on images collected from the web. Claude generated seven images and used four: a wide office, a desk background for each machine, and one arm in a grey sweater. The second arm is the first one mirrored and recoloured in code, and the close-up backgrounds are the desk backgrounds enlarged. The machines, the crank and gumball motion, the camera moves, the subtitles and the sound are drawn or computed in code. No video model was used, so nothing in the backgrounds moves and the arms slide in as cut-outs.</p>
 <p>A second animation pass the same day gives the hands motion by interpolation, at Julian's suggestion. Claude generated six more images of the arm in different poses with the same image model and used four; the other two came out as a whole sweater. FILM, an open frame-interpolation model from Google Research (in a PyTorch port by jkawamoto), then generated 21 in-between frames, so the hand morphs from pose to pose as it turns the crank and drifts slowly while it holds still. The arm still slides into the wide shots as a cut-out. The backgrounds and machines are the same as in the first pass.</p>
+<p>A third animation pass on 12 December 2026 changes the office, the timing and the sound. It runs 1 minute 30 seconds.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What was done</th>
+<th>Origin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backgrounds</td>
+<td>Claude generated four more images with the same image model and used one, a wooden desk in a blurred room. Every shot is now built from that single image. An attempt to generate the cubicle fabric produced a whole office and was rejected</td>
+<td>AI-generated image, composited in code</td>
+</tr>
+<tr>
+<td>Half-height walls</td>
+<td>The low fabric partition, its trim and its shadow are computed and drawn in code, because the image model would not produce a low wall on request</td>
+<td>Julian's requirement, Claude's code</td>
+</tr>
+<tr>
+<td>Decorations</td>
+<td>Sticky notes, a printed pixel creature, a graph, a calendar and three pins on Red's wall; a trans flag pennant, three pins, a certificate, a postcard of a house and a ticked planner on Julia's. They are cartoon drawings and do not speak. No stuffed animals</td>
+<td>Julian asked for decorations and ruled out stuffed animals; Claude chose and drew these</td>
+</tr>
+<tr>
+<td>Timing</td>
+<td>Claude shortened eleven gaps between lines to 0.2 to 0.3 seconds and lengthened two, before "They're just getting stale" and before Red's "Oh. Uh, sorry". Julian's own pauses inside "Oh. Sorry. What's a reorg?" are untouched</td>
+<td>Claude, from published research on turn-taking and joke timing</td>
+</tr>
+<tr>
+<td>Voice</td>
+<td>Noise reduction by spectral gating, each line levelled, the off-screen humans given room reverb and a position left or right. The pitch and speed of Julian's voice are unchanged</td>
+<td>Julian's recording, processed in code</td>
+</tr>
+<tr>
+<td>Office sound and effects</td>
+<td>Air handling, mains hum, distant typing, footsteps, sleeve movement, the crank, gumballs knocking and the drop are all synthesised in code. No audio model and no recorded sound effects were used</td>
+<td>Claude's code</td>
+</tr>
+</tbody>
+</table></div>
+<p>Claude cannot hear audio. The sound was checked by loudness measurement and by running the mix through speech recognition, not by listening.</p>
 <h2>Human review</h2>
 <p>Nobody other than Julian has read the script yet. Julian writes Julia from his own experience of being perceived as a woman by other people. Claude recommended a read by a trans woman before publication, and Julian has not adopted that as a plan.</p>
 <h2>Corrections</h2>
