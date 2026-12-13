@@ -294,6 +294,34 @@ a:hover {
     .changelog { position: static; width: auto; max-width: 420px; max-height: none; margin: 30px auto 80px; }
 }
 
+/* Homepage current favorite poem, down the left side. Mirrors the changelog.
+   Starts a little lower so it clears the theme toggle in the corner. */
+.fav-poem {
+    position: absolute;
+    top: 64px;
+    left: 40px;
+    width: 250px;
+    max-height: calc(100vh - 164px);
+    overflow-y: auto;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    border-right: 2px solid var(--line);
+    padding-right: 16px;
+}
+.fav-poem h3 { margin: 0 0 6px; font-size: 15px; color: var(--dim); font-weight: normal; letter-spacing: 0.05em; }
+.fav-poem h4 { margin: 0 0 16px; font-size: 20px; color: var(--heading); font-weight: normal; }
+.fav-poem .page-break { margin: 2em 0; border-top: 1px dotted var(--line); }
+/* While the poem and the changelog sit at the sides, keep the middle of the homepage between them,
+   so the big welcome line wraps on a smaller screen instead of running over them. */
+@media (min-width: 1001px) {
+    body.homepage { padding-left: 330px; padding-right: 330px; }
+}
+@media (max-width: 1000px) {
+    .fav-poem { position: static; width: auto; max-width: 420px; max-height: none; margin: 30px auto 80px; border-right: none; padding-right: 0; border-left: 2px solid var(--line); padding-left: 16px; }
+}
+
 /* Theme toggle (homepage only) */
 .theme-toggle {
     position: fixed;
