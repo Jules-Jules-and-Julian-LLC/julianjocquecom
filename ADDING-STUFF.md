@@ -13,6 +13,7 @@ Every page is plain HTML. Each list page has a comment at the top showing exactl
 | A shoutout | `shoutouts.html` | Copy the `<li>` from the comment into the list. |
 | A famous person | `fame.html` | Copy a `<tr>` row: person, number (`?` if unknown). |
 | A poem | `poetry.html` | Inside the right `<section>`. New tab = new `<section id="...">` plus a link in the tabs at the top. |
+| A link to one poem | nothing | Every poem title on `poetry.html` has a faint `#` after it (hover on a computer). Click it and copy the address: `poetry.html#its-nice-to-share`. The link is the title's words, so renaming a poem changes it; put `id="..."` on the heading to pin one. |
 | A story | `stories/` | Long: new page from `_template.html`, then link it in `stories/index.html`. Short anecdote: straight into `stories/index.html`. |
 | A blog post | `blogs/index.html` | An `<h2>` and paragraphs. Ideas live in the TODO comment. |
 | A feeling | `feelings.html` | An `<h2>` and whatever under it. |
