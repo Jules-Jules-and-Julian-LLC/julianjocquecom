@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    JULIAN: this page is the street magic table for Vane. Claude played the first session alone
+    (2026-12-14), and everything it added is PROPOSED. Change, cut or rename any card in place.
+    This page ranks below the bible. If a card disagrees with the bible, the card is wrong.
+
+    THE NESTING
+    A Neighborhood is a <div class="card n">. Its Landmarks go inside it, before its closing </div>.
+    A Landmark's Residents go inside the Landmark the same way. An Event goes inside the card it
+    is tented on.
+
+    A NEIGHBORHOOD (paste under "The table")
+      <div class="card n" id="short-name">
+      <h3><b>N</b> TITLE</h3>
+      <p>REPUTATION. A couple of sentences.</p>
+      <p class="true">first image · second image · third image</p>
+      </div>
+
+    A LANDMARK (paste inside its Neighborhood)
+      <div class="card l" id="short-name">
+      <h4><b>L</b> TITLE</h4>
+      <p>ADDRESS.</p>
+      <p class="true">first image · second image · third image</p>
+      </div>
+
+    A RESIDENT (paste inside their Landmark)
+      <div class="card r" id="short-name">
+      <h5><b>R</b> TITLE (pronouns)</h5>
+      <p>Who they are, and what the vignette showed.</p>
+      <p class="true">first image · second image · third image</p>
+      </div>
+
+    AN EVENT (paste inside the card it changed)
+      <div class="card e" id="short-name">
+      <h5><b>E</b> TITLE</h5>
+      <p><strong>One side.</strong> What happened.</p>
+      <p><strong>Voices of the city.</strong> A question. An opinion. A consequence.</p>
+      <p><strong>What it changed.</strong> Which card, and how.</p>
+      <p><strong>The other side.</strong> The complication.</p>
+      </div>
+
+    The italic line on a card is its true name.
+    The dim line under a card (class="sub") is bookkeeping: where the card came from and what it
+    leans on in the bible. Delete it from any card you take over.
+    A new round also gets a line in the list under "How the session went".
+  -->
+  <title>Street magic - Vane - Julian Jocque</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="vane.css">
+  <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
+  <style>
+    /* Cards nest the way they do on the table: Residents in Landmarks in Neighborhoods. */
+    .card { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px 2px; margin: 0 0 16px; }
+    .card .card { background: var(--bg); }
+    .card .card .card { background: var(--card); }
+    .card h3, .card h4, .card h5 { margin: 0 0 8px; color: var(--heading); }
+    .card h3 { font-size: 24px; }
+    .card h4 { font-size: 20px; }
+    .card h5 { font-size: 17px; }
+    .card b { display: inline-block; min-width: 1.5em; margin-right: 0.4em; text-align: center; font-size: 0.7em; vertical-align: 0.15em; border: 1px solid var(--line); border-radius: 3px; color: var(--dim); }
+    .card.e { border-style: dashed; }
+    .card .sub { font-size: 14px; }
+    .true { font-style: italic; color: var(--heading); }
+    .middle { text-align: center; }
+    .middle h3 { font-size: 30px; letter-spacing: 0.08em; }
+    /* On a phone, nested cards only indent from the left, so the deepest ones keep their width. */
+    @media (max-width: 600px) {
+      .card { padding: 10px 8px 2px; }
+      .card .card { padding-right: 0; border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+<main>
+<p><a href="index.html">Vane</a> · <a href="../index.html">🏠</a></p>
+<h1>Street magic</h1>
+<p class="sub">Played by Claude on 2026-12-14, alone at every seat, as a first crack at Vane's table. Julian asked for it. None of it is his writing and none of it is canon.</p>
+
+<p><em>i'm sorry did you say street magic</em> is a city-building story game by Caro Asercion (<a href="https://seaexcursion.itch.io">seaexcursion.itch.io</a>). Players take turns putting cards on a table: Neighborhoods, the Landmarks inside them, and the Residents inside those. Each round follows a Compass, a theme one player picks, and ends with an Event that changes a card. Every card has a true name: two or three images that make it hard to forget.</p>
+<p>Where this page stands: below the bible, below everything. A card marked <strong>bible</strong> only restates what <a href="bible.html">the bible</a> already says. A card marked <strong>play</strong> is new, which makes it PROPOSED until Julian says otherwise. Nothing LOCKED was changed and no GAP was filled. Where play brushed against a GAP, the card says so.</p>
+
+<nav class="toc">
+  <ul>
+    <li><a href="#middle">The card in the middle</a></li>
+    <li><a href="#house-rules">House rules</a></li>
+    <li><a href="#session">How the session went</a></li>
+    <li><a href="#table">The table</a></li>
+    <li><a href="#touched">What this touched in the bible</a></li>
+    <li><a href="#next">Left for the next session</a></li>
+  </ul>
+</nav>
+
+<h2 id="middle">The card in the middle</h2>
+<div class="card middle">
+<h3>VANE</h3>
+<p class="true">heavy · precise · warm</p>
+</div>
+<p>All three words are on the book's list. The city already had its name.</p>
+<p>The big picture is the bible's. What enough people agree is there, is there. 1940s people in 1920s buildings. Heavy noir. Absurdity and horror side by side, and nobody steering either.</p>
+<p><strong>Lines</strong> (not in this game at all): real streets, cities, people and brands. Powers. Villains, heroes and martyrs. Anybody getting rescued. A ladder out, since nobody ascends. Body horror, or pain laid on top of the world.</p>
+<p><strong>Veils</strong> (there, but never looked at closely): the physics, which shows up only as texture. The Velvet Hiss, which is velvet and hiss. The casts of the two novellas, who are Julian's and are not named, moved or met on any card here.</p>
+<p class="sub">These are the <a href="working-with-ai.html#working-rules">working rules</a>, sorted into the game's two lists.</p>
+
+<h2 id="house-rules">House rules</h2>
+<ul>
+  <li><strong>One player, four seats.</strong> The game is for a table of people, so that an Event gets voices that disagree. The seats here are four ways of looking. <em>Paper</em> sees the city the way the Ministry does. <em>Street</em> sees it the way someone who lives there and doesn't think about it does. <em>Silt</em> sees it the way someone who has stopped holding it up does. <em>Edge</em> looks at what isn't people: animals, weather, the fog.</li>
+  <li><strong>Residents are dictated.</strong> The book has a variant where one player narrates a Resident's vignette alone. The vignettes are kept as notes, not scenes. The prose is Julian's.</li>
+  <li><strong>Titles, not names.</strong> Residents go by what people call them, the way the Marginalia and the Velvet Hiss already do. There are no street names. A Neighborhood's title is what its people call it; the Ministry's number is noted where the bible gives one.</li>
+  <li><strong>The table is not a calendar.</strong> The book says the table is not a map. Here it is not a timeline either: both eras share it. A card says Era 1 or Era 2 only where the bible forces one.</li>
+  <li><strong>Sector 9 is left alone.</strong> It is on the table and nothing is nested in it.</li>
+</ul>
+
+<h2 id="session">How the session went</h2>
+<p>A foundation with no Compass, four rounds with each seat declaring one Compass, and a final round with none.</p>
+<ul>
+  <li><strong>Foundation.</strong> Paper: <a href="#triplicate">Triplicate</a>. Street: <a href="#the-lid">the Lid</a>. Silt: <a href="#sector-9">Sector 9</a>. Edge: <a href="#the-slips">the Slips</a>.</li>
+  <li><strong>Round 1. Compass: the weather</strong> (Paper). Paper: <a href="#forecast-desk">the Forecast Desk</a>. Street: <a href="#the-long-noon">the Long Noon</a>. Silt: <a href="#tomorrow">Tomorrow</a>. Edge: <a href="#swatch-house">the Swatch House</a>. Event: <a href="#fair">The day it said fair</a>.</li>
+  <li><strong>Round 2. Compass: being thought of</strong> (Street). Street: <a href="#sitting-house">the Sitting House</a>. Silt: <a href="#night-sitter">the Night Sitter</a>. Edge: <a href="#the-marquee">the Marquee</a>. Paper: <a href="#hour-booth">the Hour Booth</a>. Event: <a href="#put-down">The one he couldn't put down</a>.</li>
+  <li><strong>Round 3. Compass: animals</strong> (Silt). Silt: <a href="#the-comma">the Comma</a>. Edge: <a href="#lending-kennel">the Lending Kennel</a>. Paper: <a href="#matchmaker">the Matchmaker</a>. Street: <a href="#eel-tanks">the Eel Tanks</a>. Event: <a href="#door-died">The door died</a>.</li>
+  <li><strong>Round 4. Compass: corners</strong> (Edge). Edge: <a href="#silos">the Silos</a>. Paper: <a href="#truck-barn">the Truck Barn</a>. Street: <a href="#stores">Stores</a>. Silt: <a href="#clerks-baths">the Clerks' Baths</a>. Event: <a href="#square-one">The square one</a>.</li>
+  <li><strong>Final round. No Compass.</strong> Paper: <a href="#the-hour">the Hour</a>. Street: <a href="#lying-in">the Lying-In</a>. Silt: <a href="#thursday">Thursday</a>. Edge, an Event: <a href="#no-card">A color that isn't in the box</a>.</li>
+</ul>
+
+<h2 id="table">The table</h2>
+<p>Seven Neighborhoods, ten Landmarks, six Residents, five Events. Each card is shown as it stood when the session ended, with its Events tented on it.</p>
+
+
+<div class="card n" id="triplicate">
+<h3><b>N</b> Triplicate</h3>
+<p>The Ministry's own ground, and the lunch counters, stationers and boarding houses that live off it. Everyone here works for the Ministry or sells it something. Nobody is from here. The rest of the city thinks Triplicate is dull and says so: fondly in Era 1, carefully in Era 2.</p>
+<p class="true">carbon on every thumb · a pneumatic thunk under the pavement · the same sandwich on the same day</p>
+<p class="sub">play. Already here in the bible, not carded: Room 304, and the Historical Reconciliation sub-basement.</p>
+
+<div class="card l" id="forecast-desk">
+<h4><b>L</b> The Forecast Desk</h4>
+<p>Top floor, the one office whose window opens.</p>
+<p class="true">a window propped open with a ledger · tomorrow, set in lead by four o'clock · one word, most days · a proof read twice</p>
+<p class="sub">play, Era 2. Leans on the last line of Novella 2's memo, "the weather tomorrow will be overcast" (PROPOSED wording there).</p>
+
+<div class="card r" id="tomorrow">
+<h5><b>R</b> Tomorrow (she)</h5>
+<p>The clerk who writes the forecast. Three o'clock at the open window. She doesn't look at the sky. She looks at the street: how fast people are walking, how many carry umbrellas, whether the lunch-counter line is talking. Then she writes one word. It has been "overcast" for eleven years and she has been right every day. She suspects she is the reason, and is a little vain about it.</p>
+<p class="true">a pencil behind her ear that she never uses · her eyes on the street, never the sky · "overcast", in her hand · the one day it said fair</p>
+<p class="sub">play, Era 2.</p>
+</div>
+
+<div class="card e" id="fair">
+<h5><b>E</b> The day it said fair</h5>
+<p><strong>One side.</strong> A compositor's slip put FAIR on tomorrow's sheet. In the neighborhoods that take the sheet, it was.</p>
+<p><strong>Voices of the city.</strong> Street, a consequence: washing went out on every line in the Lid for the first time that season. By evening the sheets were gray again and nobody took it personally. Silt, a question: if one wrong word can clear the sky, what are all the right ones doing? Edge, an opinion: on the Slips they say it was never fair, only fog with the sun behind it, and that the dry neighborhoods will believe anything in print. Paper, last: the sheet is now proofread twice. Nobody was disciplined. The compositor got a pamphlet about rest.</p>
+<p><strong>What it changed.</strong> The Forecast Desk gained "a proof read twice". Tomorrow gained "the one day it said fair".</p>
+<p><strong>The other side.</strong> The next week three blocks tried for a fair Saturday on purpose. They got hail.</p>
+<p class="sub">Compass: the weather. Weather as civic mood, outside Ministry control, is LOCKED. That print can tip it by accident and never on purpose is play.</p>
+</div>
+</div>
+
+<div class="card l" id="clerks-baths">
+<h4><b>L</b> The Clerks' Baths</h4>
+<p>Below the street, a block from the Ministry. Follow the smell of wet wool. This is where Triplicate goes to sweat. Everyone's pulse is up and everyone's edges are soft, so nobody's stand out.</p>
+<p class="true">steam that takes the corners off everything equally · towels stamped with a form number · the one hour nobody is holding anything up</p>
+<p class="sub">play, Era 2. Silt-Drinkers who fake their administrative existence and fade a little below the thresholds are PROPOSED in the bible. This is a room where that would be easy. Nobody in it is a villain or a recruiter.</p>
+
+<div class="card r" id="thursday">
+<h5><b>R</b> Thursday (he)</h5>
+<p>A senior clerk, and a Silt-Drinker with a desk, a pension and a perfect attendance record. Same bench, same forty minutes, every Thursday. He looks at one tile until the grout goes soft, and stops before anyone could say it had. Then towel, tie, desk. The attendants think he is the most rested man in the Ministry and keep asking for his secret. He tells them the truth: he stops holding the bench up. They laugh every time.</p>
+<p class="true">grout gone soft where he looks · forty minutes · the truth, taken as a joke</p>
+<p class="sub">play, Era 2.</p>
+</div>
+</div>
+</div>
+
+
+<div class="card n" id="the-lid">
+<h3><b>N</b> The Lid</h3>
+<p>The residential district over the Municipal Hydro-Cistern. Families, front steps, Fixers' houses that never creak. A good place to raise a child, and its people know it. Nobody thinks about the lake. The rest of the city calls it smug.</p>
+<p class="true">hot water that never cools · a hum under the floorboards you stop hearing in the second week · front steps scrubbed white</p>
+<p class="sub">The district, the solid houses and the hot water are the bible's (PROPOSED there). The title and the rest are play. Era 1 as pictured. Already here in the bible, not carded: the Hydro-Cistern, underneath.</p>
+
+<div class="card l" id="sitting-house">
+<h4><b>L</b> The Sitting House</h4>
+<p>The row house with every lamp lit at four in the morning.</p>
+<p class="true">two things on a card, pinned at eye level by each bed · a kettle that has always just boiled · a chair pulled up close, still warm</p>
+<p class="sub">play. Built on "you stay alive as long as someone is thinking of you" (LOCKED) and on death as a negotiated un-thinking (PROPOSED).</p>
+
+<div class="card r" id="night-sitter">
+<h5><b>R</b> The Night Sitter (he)</h5>
+<p>Families pay him to keep their people in mind overnight, so the families can sleep. Four in the morning, eleven beds. He goes down the corridor in his head the way other people count sheep. For each bed the family has given him three things. Never the name, because a name slides off. Three things you could smell or hold. A family comes in to say they would like to stop. He doesn't argue and he doesn't console. He asks which of the three to let go of first. He is good at the job because there isn't much of his own in his head, and he repeats everybody's three things at the bar.</p>
+<p class="true">a head with room in it · "which one first?" · a week he doesn't have</p>
+<p class="sub">play.</p>
+
+<div class="card e" id="put-down">
+<h5><b>E</b> The one he couldn't put down</h5>
+<p><strong>One side.</strong> A family asked to stop, and the Sitter found he couldn't. The third thing wouldn't go.</p>
+<p><strong>Voices of the city.</strong> Silt, a question: who was it, exactly, that wasn't ready? Edge, a consequence: he had told her third thing at the bar, so by then it wasn't only him. The Lid took him drinking for a week on the family's account, and went along. Paper, an opinion: there is no form for this, and the Ministry's view is that it did not need one. Street, last: she went on the Sunday. He doesn't remember the week, and has been told not to ask.</p>
+<p><strong>What it changed.</strong> The Sitting House now gives a sitter two things and leaves the third with the family; its card used to say "three things". The Night Sitter lost "other people's grandmothers, told at the bar" and gained "a week he doesn't have".</p>
+<p><strong>The other side.</strong> The family held the funeral. Some of them say the last person to grieve her was a stranger who had to be got drunk to manage it, and they have not forgiven him for either part.</p>
+<p class="sub">Compass: being thought of.</p>
+</div>
+</div>
+</div>
+
+<div class="card l" id="lying-in">
+<h4><b>L</b> The Lying-In</h4>
+<p>The house whose doorstep is worn on one side, from people waiting.</p>
+<p class="true">a hallway of people being sure, out loud · a woman knitting in the corner, because nobody knits at a tragedy · boots lined up at the door, a pair for every voice</p>
+<p class="sub">play. Brushes a GAP: the religious side of birth. That belief decides the delivery, and that there is chanting, are LOCKED. Who chants, what they chant and what the religion is are not touched. The knitter is the new thing: an artifice of calm.</p>
+</div>
+</div>
+
+
+<div class="card n" id="the-slips">
+<h3><b>N</b> The Slips</h3>
+<p>The docks, on the delta side. River people: damp, close-mouthed, and they eat a lot of fish. They look at the fog of the outside every working day and go to work anyway, and they think that makes them the only adults in Vane. The dry neighborhoods think they are half gone already.</p>
+<p class="true">rope that never dries · a horizon the pink-purple of a new bruise · gulls arguing</p>
+<p class="sub">The docks, the delta and the fog are the bible's. The title and the people are play.</p>
+
+<div class="card l" id="swatch-house">
+<h4><b>L</b> The Swatch House</h4>
+<p>The end of the last pier, with its door on the wrong side, facing out.</p>
+<p class="true">color cards from blush to violet, held at arm's length · a logbook with four columns: pinker, purpler, same, and one with no heading · a stove that is never let go out</p>
+<p class="sub">play. Brushes a GAP: the Ministry division that watches the fog. Its name is left blank. The color cards are one candidate for its method.</p>
+
+<div class="card e" id="no-card">
+<h5><b>E</b> A color that isn't in the box</h5>
+<p><strong>One side.</strong> One morning the watcher held every card up to the fog and none of them matched.</p>
+<p><strong>Voice of the city.</strong> Edge: it was logged as "same".</p>
+<p><strong>What it changed.</strong> The logbook had three columns. Somebody has ruled a fourth and not headed it.</p>
+<p><strong>The other side.</strong> On the Slips they shrugged. They have seen it that color before, they say, and didn't write it down then either.</p>
+<p class="sub">Final round, so one voice. A mystery left on purpose. It sits next to two GAPs, the later Worldquakes and the quake rift, and answers neither.</p>
+</div>
+</div>
+
+<div class="card l" id="eel-tanks">
+<h4><b>L</b> The Eel Tanks</h4>
+<p>Under the fish stalls, down the steps that are always wet. You bring the thing you want finished with: a letter, a photograph, a page. It goes to the eels. Next season somebody eats the eel. On the Slips they say what's eaten is over.</p>
+<p class="true">black water that boils when the lid comes off · paper going soft, then going · a price by weight and no questions</p>
+<p class="sub">play. Built on "eating erases information" (LOCKED): once a thing is digested there is nothing left to patch. The trade in it is new.</p>
+</div>
+</div>
+
+
+<div class="card n" id="the-comma">
+<h3><b>N</b> The Comma</h3>
+<p>Sector 6 on the forms. It is the example in the lecture every new clerk sits through: miss a comma on Form 40-B and Sector 6 dissolves. People here grow up knowing they are somebody's hypothetical, and it has made them patient and hard to impress. Tired blocks, held up by strays. Nobody shoos a cat in the Comma.</p>
+<p class="true">a saucer on every stoop · pigeons along the cornice like rivets · the pause before the rest of the sentence</p>
+<p class="sub">Sector 6 and the comma are one line of flavor in the bible. Animals as anchors is LOCKED; the superstition about strays is PROPOSED there. The title, the lecture and the people are play.</p>
+
+<div class="card l" id="lending-kennel">
+<h4><b>L</b> The Lending Kennel</h4>
+<p>The old stables behind the wash-house. You borrow a dog for the week your walls feel thin. On the Ministry's books it is vermin containment.</p>
+<p class="true">a ledger of dogs out on loan, kept in pencil · wet fur and coal-tar soap · a doorway everyone steps high over</p>
+<p class="sub">play. "A guard dog keeps your home more stable" is LOCKED. "Unofficial vermin containment" is the desk neighbor's phrase in the bible; here it is the filing category.</p>
+
+<div class="card r" id="matchmaker">
+<h5><b>R</b> The Matchmaker (she)</h5>
+<p>She keeps the kennel and decides which dog goes to which house. A man comes in and asks for the biggest dog they have. She asks which room the trouble is in before she asks what the trouble is. It's the nursery. She doesn't give him the mastiff. She gives him an old spaniel who has slept under six cribs, and tells him the fee and the late fee. A terrier for a draft, a mastiff for a marriage, the blind hound for a house where someone has died. She likes the dogs better than the borrowers and it shows.</p>
+<p class="true">dog hair on a black coat · "which room?" · late fees, collected with pleasure</p>
+<p class="sub">play. The Ministry's way with a newborn is Baseline Visitors reading ledgers aloud (PROPOSED in the bible). This is the street's way.</p>
+</div>
+
+<div class="card e" id="door-died">
+<h5><b>E</b> The door died</h5>
+<p><strong>One side.</strong> The mastiff who was the Kennel's door died in his sleep, across the doorway, where he had been for nine years.</p>
+<p><strong>Voices of the city.</strong> Edge, a consequence: for a month afterwards everyone who came in stepped high over him. The doorway held. Paper, an opinion: the containment return has a box for "deceased" and a box for "effective", and you may tick only one. Street, a question: does it count, if it's a dog? Silt, last: the Matchmaker put a puppy in the doorway. The puppy would not stay. People stepped over the place anyway.</p>
+<p><strong>What it changed.</strong> The Kennel's card used to say "a mastiff asleep across the doorway, who is the door". Now it says "a doorway everyone steps high over".</p>
+<p><strong>The other side.</strong> The Matchmaker says it is sentimental rot, and that a habit is a poor thing to hang a door on. She steps over it too.</p>
+<p class="sub">Compass: animals. The sleeping mastiff as a rivet is PROPOSED in the bible.</p>
+</div>
+</div>
+
+<div class="card l" id="truck-barn">
+<h4><b>L</b> The Truck Barn</h4>
+<p>The old trolley barn, doors never shut. The Municipal Patch Crew parks here. At the back is the Cage, where the gear is signed out on a clipboard on a chain.</p>
+<p class="true">trucks parked nose out · ballast vests on pegs, like a cloakroom for heavy people · tuning forks racked by pitch</p>
+<p class="sub">play, Era 1. The Patch Crew, the vests and the forks are the bible's.</p>
+<p>On the Cage's shelves, as candidates for Vance's trunk:</p>
+<ul>
+  <li>The issue teapot. Brew a pot in a kitchen that has forgotten it is one.</li>
+  <li>Sandbags filled on a steadier street. Ballast you can borrow.</li>
+  <li>Yesterday's newspaper and a bucket of paste. Paper a soft wall with something everyone has already read.</li>
+  <li>A spirit level filled with river water. It knows which way is down around here.</li>
+  <li>Doorstops stamped with the date. For a door that keeps opening onto a different year.</li>
+</ul>
+<p class="sub">That the trunk holds many tools is LOCKED. These five are play.</p>
+
+<div class="card r" id="stores">
+<h5><b>R</b> Stores (she)</h5>
+<p>She signs the gear out of the Cage and, in theory, back in. A retired Fixer. Her knees went to concrete, so now she sits. A young crew asks for a Screw on a job that wants a Nail. She gives them the teapot and a look. She remembers every call by the tool that came back bent, keeps the good forks for the crews she likes, and has never been wrong about who will lose a vest.</p>
+<p class="true">chalk to the elbow · a chair nobody else could lift · the good forks, kept back</p>
+<p class="sub">play, Era 1. Fixers calcifying is PROPOSED in the bible. "Golem" is the word nobody says to her face.</p>
+</div>
+</div>
+</div>
+
+
+<div class="card n" id="the-long-noon">
+<h3><b>N</b> The Long Noon</h3>
+<p>The Agri-Sectors: walled warehouse districts under municipal sunlamps, where agricultural clerks watch the wheat until it is ripe. No weather gets in. The city thinks the watchers are simple and well fed. The watchers think the city would starve without the dullest job in it. Since the square one, they have something to be proud of.</p>
+<p class="true">a noon that doesn't move · wheat that grows while it is watched · chicory on everyone's breath</p>
+<p class="sub">The Agri-Sectors, the sunlamps, the watching, the wheat and the chicory are the bible's (PROPOSED there). The title and the reputation are play. Era 1 in the bible. Era 2's farming isn't described there and isn't described here.</p>
+
+<div class="card l" id="silos">
+<h4><b>L</b> The Silos</h4>
+<p>Against the far wall of the Long Noon, where the lamps stop. The only round walls the Ministry ever poured. Grain pushes outward, and a square bin splits.</p>
+<p class="true">a curve where the eye wants a corner · grain running like sand in a glass · nobody eats lunch in its shadow · corners painted on a curve</p>
+<p class="sub">play. Right angles as the city's anchors is LOCKED. This is the one place they lost the argument.</p>
+
+<div class="card e" id="square-one">
+<h5><b>E</b> The square one</h5>
+<p><strong>One side.</strong> A committee had one silo poured again, square. It was filled on a Monday and split at the corners on the Tuesday.</p>
+<p><strong>Voices of the city.</strong> Paper, an opinion: the minute records that the square bin performed to specification until it was filled. Street, a consequence: bread was short for two weeks. In the bakers' line, for the first time, people talked about where wheat comes from. Silt, a question: if the grain can say no, what else can? Edge, last: they poured the next one round and painted corners on it.</p>
+<p><strong>What it changed.</strong> The Silos gained "corners painted on a curve". The Long Noon's reputation gained its last sentence.</p>
+<p><strong>The other side.</strong> The watchers will tell you there was never a square one. It was full on Monday and round on Tuesday, and anyone who remembers corners has been staring too long. The paint is still there.</p>
+<p class="sub">Compass: corners. The other side is the Ministry's patch, a few days after the fact, with the paint as its scar. It reads either way: the grain won, or the watchers were too sure a square bin splits.</p>
+</div>
+</div>
+</div>
+
+
+<div class="card n" id="the-marquee">
+<h3><b>N</b> The Marquee</h3>
+<p>Theaters, the broadcast house, autograph hounds at the curb. People come here to look and to be looked at. The rest of the city thinks Marquee people are vain and, more quietly, that they don't age right. Marquee people think of themselves as public works.</p>
+<p class="true">faces half a second behind their own expressions · bulbs changed before they can fail · applause through a wall</p>
+<p class="sub">play. Fame as immortality is a LOCKED rule in the bible, and the strained, out-of-step aging is written beside it. The Ministry pinning sectors in place with celebrities is PROPOSED there.</p>
+
+<div class="card l" id="hour-booth">
+<h4><b>L</b> The Hour Booth</h4>
+<p>Second floor of the broadcast house, behind two doors and a red bulb.</p>
+<p class="true">a red bulb · a glass of water with a saucer on it · the same few words, on the hour</p>
+<p class="sub">play.</p>
+
+<div class="card r" id="the-hour">
+<h5><b>R</b> The Hour (he)</h5>
+<p>He reads the time on the radio, every hour, live. The whole city sets its watches by him, so the whole city has his voice in mind twenty-four times a day. Nobody has his face in mind at all. The voice hasn't aged since his first week, and the rest of him has. In the corridor nobody knows him until he opens his mouth. He is vain about the voice and unkind to the understudy, who has been waiting a very long time. He corrects strangers' watches.</p>
+<p class="true">a young man's voice out of an old man's coat · a face nobody could pick out · your watch, corrected</p>
+<p class="sub">play. The bible's "public perception wins over the private self", read narrowly: the public only perceives the voice.</p>
+</div>
+</div>
+</div>
+
+
+<div class="card n" id="sector-9">
+<h3><b>N</b> Sector 9</h3>
+<p>An abandoned industrial dead end, where a few tenants still file noise complaints. Whatever is wrong with it has always fitted on a form.</p>
+<p class="true">soot hanging inches off the brick · corners that soften at the edge of your eye · a cat that isn't bothered</p>
+<p class="sub">bible. The reputation and all three images are from it. It has no title but the number. Nothing was nested here and nothing happened to it. Already here in the bible, not carded: the sanctuary, below.</p>
+</div>
+
+
+<h2 id="touched">What this touched in the bible</h2>
+<p>For the session-end lists. Nothing here has been put into the bible.</p>
+<p><strong>New, so PROPOSED.</strong></p>
+<ul>
+  <li>Six titles: Triplicate, the Lid, the Slips, the Comma, the Long Noon, the Marquee.</li>
+  <li>The Forecast Desk. Print can tip the weather by accident, never on purpose.</li>
+  <li>The Sitting House, and sitters paid to hold people in mind. Things you can smell or hold, never the name.</li>
+  <li>Fame only pins what the public perceives: the Hour's voice and nothing else of him.</li>
+  <li>The Lending Kennel, filed as vermin containment.</li>
+  <li>The Eel Tanks. What's eaten is over.</li>
+  <li>The Silos as the Ministry's only round walls, and the painted corners.</li>
+  <li>Five tools for the trunk.</li>
+  <li>The Clerks' Baths.</li>
+  <li>The knitter at a birth.</li>
+</ul>
+<p><strong>Built on things the bible has only as PROPOSED.</strong> The Agri-Sectors. The Hydro-Cistern's location. Death as a negotiated un-thinking. Celebrities as anchors. The superstition about strays and the mastiff as a rivet. Fixers calcifying. Silt-Drinkers fading below the thresholds. Baseline Visitors. Form 40-B. The wording of the final memo. If one of those goes, the card on top of it goes too.</p>
+<p><strong>GAPs brushed and left open.</strong> The division that watches the fog (a method offered, no name). The religious side of birth (a knitter offered, nothing else). The later Worldquakes and the quake rift (a color with no card, no explanation). Era 2's farming and Era 2's field units (not touched).</p>
+
+<h2 id="next">Left for the next session</h2>
+<p>Compasses nobody declared: bread, paper, the trolleys, night shifts, children. Sector 4 is not on the table yet. Sector 9 has no Landmarks, and that may be how it should stay.</p>
+
+<p><a href="#">↑ top</a> · <a href="index.html">Vane</a> · <a href="../index.html">🏠</a></p>
+</main>
+<script src="../gap.js"></script>
+<script src="../footer.js"></script>
+</body>
+</html>
