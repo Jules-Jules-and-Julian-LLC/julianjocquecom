@@ -10,6 +10,7 @@ Every page is plain HTML. Each list page has a comment at the top showing exactl
 | Wisdom | `wisdom.html` | Copy the `<li>` from the comment into the list, newest on top. |
 | A mania / psychosis / addiction thought | `mania-psychosis-addiction.html` | One line per thought inside the `<pre>`. "X is Y" lines link up automatically. |
 | A meme | the `memes/` folder | Drop the file in (or a link in `memes/links.txt`), then run `python3 tools/build_memes.py`. |
+| A shoutout | `shoutouts.html` | Copy the `<li>` from the comment into the list. |
 | A famous person | `fame.html` | Copy a `<tr>` row: person, number (`?` if unknown). |
 | A poem | `poetry.html` | Inside the right `<section>`. New tab = new `<section id="...">` plus a link in the tabs at the top. |
 | A story | `stories/` | Long: new page from `_template.html`, then link it in `stories/index.html`. Short anecdote: straight into `stories/index.html`. |
