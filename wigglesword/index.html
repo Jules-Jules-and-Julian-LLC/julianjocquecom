@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wigglesword Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one phone-width column. The blend is the hero, set huge, each
+     letter inked in the colour of the word it came from. */
+  --bg: #edf0f2;
+  --panel: #ffffff;
+  --ink: #17212b;
+  --muted: #5b6875;
+  --line: #d3dae0;
+  --w1: #c8432b;
+  --w2: #17786a;
+  --w3: #6f47b8;
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #11161b; --panel: #1a2129; --ink: #e7ecf1; --muted: #94a1ae;
+    --line: #2c3742; --w1: #ff8468; --w2: #52d1ba; --w3: #b9a0ff;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11161b; --panel: #1a2129; --ink: #e7ecf1; --muted: #94a1ae;
+  --line: #2c3742; --w1: #ff8468; --w2: #52d1ba; --w3: #b9a0ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 16px; line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+main {
+  max-width: 560px; margin: 0 auto; padding: 20px 16px 56px;
+  display: flex; flex-direction: column; gap: 22px;
+}
+header { display: flex; flex-direction: column; gap: 2px; }
+.mark { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -0.01em; margin: 0; }
+.sub { margin: 0; color: var(--muted); font-size: 14px; }
+h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0; }
+
+form { display: flex; flex-direction: column; gap: 10px; }
+.words { display: flex; flex-direction: column; gap: 8px; }
+.field { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
+.field:focus-within { border-color: var(--ink); }
+.field label { font-size: 12px; color: var(--muted); width: 74px; flex: none; }
+.field input {
+  flex: 1; min-width: 0; border: 0; background: transparent; color: var(--c);
+  font-family: var(--display); font-size: 22px; font-weight: 600; padding: 10px 0; outline: none;
+}
+.field input::placeholder { color: var(--line); font-weight: 400; }
+.f0 { --c: var(--w1); } .f1 { --c: var(--w2); } .f2 { --c: var(--w3); }
+button { font: inherit; color: inherit; cursor: pointer; }
+.go {
+  border: 0; border-radius: 10px; background: var(--ink); color: var(--bg);
+  font-weight: 600; padding: 12px 16px;
+}
+button:focus-visible, .field input:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.msg { margin: 0; font-size: 14px; color: var(--w1); min-height: 1.45em; }
+
+.hero { display: flex; flex-direction: column; gap: 8px; }
+.blend {
+  font-family: var(--display); font-weight: 700; line-height: 1.05; margin: 0;
+  font-size: min(92px, calc((100vw - 40px) / (var(--n, 8) * 0.6)));
+  letter-spacing: -0.02em; overflow-wrap: anywhere; padding: 6px 0 2px;
+}
+.blend span { display: inline-block; transform: translateY(var(--y, 0)) rotate(var(--r, 0deg)); }
+@media (prefers-reduced-motion: no-preference) {
+  .blend.land span { animation: land 520ms cubic-bezier(.2, .9, .3, 1.3) backwards; animation-delay: calc(var(--i) * 35ms); }
+  @keyframes land {
+    from { transform: translateY(calc(var(--y, 0px) - 26px)) rotate(calc(var(--r, 0deg) * 5)); opacity: 0; }
+  }
+}
+.s0 { color: var(--w1); } .s1 { color: var(--w2); } .s2 { color: var(--w3); }
+.sx { color: var(--ink); }
+.note { margin: 0; font-size: 14px; color: var(--muted); }
+.note b { color: var(--ink); font-weight: 600; }
+
+.list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.row {
+  width: 100%; display: flex; align-items: baseline; gap: 10px; text-align: left;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
+}
+.row .n { font-size: 12px; color: var(--muted); width: 16px; flex: none; font-variant-numeric: tabular-nums; }
+.row .w { font-family: var(--display); font-size: 24px; font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row .tag { font-size: 12px; color: var(--muted); flex: none; }
+.row:disabled { cursor: default; opacity: 1; }
+.row[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.row[aria-pressed="true"] .tag { color: var(--ink); font-weight: 600; }
+
+.own { display: flex; gap: 8px; }
+.own .field { flex: 1; min-width: 0; }
+.own .field input { color: var(--ink); font-size: 20px; }
+.ghost { border: 1px solid var(--ink); background: transparent; border-radius: 10px; padding: 0 14px; font-weight: 600; flex: none; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 11px; font-size: 14px; }
+.chip.done { border-color: var(--muted); }
+.chip.done::after { content: " \2713"; color: var(--muted); }
+
+.verdicts { display: flex; flex-direction: column; gap: 10px; }
+.vhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.vrow { display: flex; align-items: baseline; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.vrow .g { color: var(--muted); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.vrow .p { font-family: var(--display); font-size: 18px; font-weight: 600; }
+.vrow .k { font-size: 12px; color: var(--muted); flex: none; }
+.x { border: 0; background: transparent; color: var(--muted); padding: 2px 6px; font-size: 16px; flex: none; }
+.small { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 600; }
+section { display: flex; flex-direction: column; gap: 10px; }
+[hidden] { display: none !important; }
+.toggle { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--muted); }
+.toggle input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ink); flex: none; }
+.herohead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#sent {
+  width: 100%; font: inherit; font-size: 16px; line-height: 1.45; color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; resize: vertical; min-height: 84px;
+}
+#sent:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cut { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
+.cut input { width: 100%; accent-color: var(--ink); margin: 0; }
+.cut b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.sout { font-family: var(--display); font-size: 27px; line-height: 1.32; font-weight: 500; margin: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.wig { font-weight: 700; }
+.wig.k-twin { text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.grow { flex-wrap: wrap; }
+.grow .w { flex: none; font-size: 20px; }
+.grow .from { flex: 1; min-width: 150px; font-size: 13px; color: var(--muted); }
+.rule { border: 0; border-top: 1px solid var(--line); margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="mark">Wigglesword</p>
+    <p class="sub">Mash together the words a model couldn't choose between.</p>
+  </header>
+
+  <section id="sentSec">
+    <h2>Sentence</h2>
+    <label class="note" for="sent">Put your choices in braces, likeliest first. With no braces, Claude guesses where a model would waver.</label>
+    <textarea id="sent" spellcheck="false" autocapitalize="sentences">The {morning/evening} was {cold/freezing} and {quiet/silent/still}, and we {walked/talked} home.</textarea>
+    <label class="cut" for="cut"><span>Blend every word with at least <b id="cutVal">10%</b> likelihood.</span>
+      <input type="range" id="cut" min="5" max="50" step="5" value="10"></label>
+    <button class="go" type="button" id="wig">Wiggle it</button>
+    <p class="msg" id="smsg" role="status" aria-live="polite"></p>
+    <p class="sout" id="sout" aria-live="polite"></p>
+    <ol class="list" id="gloss"></ol>
+  </section>
+
+  <hr class="rule">
+  <form id="form" novalidate>
+    <h2>One group at a time</h2>
+    <div class="words">
+      <div class="field f0"><label for="w0">Most likely</label><input id="w0" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="14" placeholder="nice"></div>
+      <div class="field f1"><label for="w1">Second</label><input id="w1" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="14" placeholder="beautiful"></div>
+      <div class="field f2"><label for="w2">Third</label><input id="w2" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="14" placeholder="optional"></div>
+    </div>
+    <button class="go" type="submit" id="go">Blend these words</button>
+    <label class="toggle" for="blind"><input type="checkbox" id="blind">
+      <span>Blind round: hide the machine's blends until I save my own.</span></label>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </form>
+
+  <section id="ownSec">
+    <div class="herohead"><h2 id="ownHead">Your blend</h2>
+      <button class="small" type="button" id="next">Next group</button></div>
+    <div class="own">
+      <div class="field"><label for="mine">Yours</label><input id="mine" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" placeholder="type your own"></div>
+      <button class="ghost" type="button" id="saveMine">Save</button>
+    </div>
+  </section>
+
+  <section class="hero" id="heroSec" aria-live="polite">
+    <h2>Machine's first choice</h2>
+    <p class="blend" id="blend">&nbsp;</p>
+    <p class="note" id="yours"></p>
+  </section>
+
+  <section id="pickSec">
+    <h2 id="pickHead">Tap the blend you like best</h2>
+    <ol class="list" id="list"></ol>
+  </section>
+
+  <section class="verdicts">
+    <div class="vhead">
+      <h2 id="vcount">Your verdicts</h2>
+      <button class="small" type="button" id="copy">Copy all</button>
+    </div>
+    <p class="note" id="where">Saving in this browser.</p>
+    <div id="vlist"></div>
+  </section>
+
+  <section>
+    <h2>Groups you have judged</h2>
+    <div class="chips" id="his"></div>
+  </section>
+  <section>
+    <h2>Fresh groups for the next round</h2>
+    <div class="chips" id="fresh"></div>
+  </section>
+</main>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const FRESH = [
+    ["warm", "hot"], ["old", "ancient"], ["river", "stream", "creek"], ["shouted", "yelled"],
+    ["small", "tiny", "little"], ["looked", "stared", "glanced"], ["because", "since"],
+    ["bright", "shiny", "glowing"], ["empty", "hollow"], ["answer", "reply", "response"],
+    ["garden", "yard", "field"], ["suddenly", "quickly"], ["whisper", "murmur", "mumble"],
+    ["angry", "furious"], ["storm", "thunder", "lightning"], ["begin", "start", "commence"],
+    ["castle", "fortress", "tower"], ["sword", "blade", "dagger"], ["ghost", "spirit", "shadow"],
+    ["journey", "quest", "voyage"],
+  ];
+  let blender = null, examples = [], current = null, ranked = [], full = [];
+  let verdicts = {};            // id -> {words, pick, kind, rank, top, at}
+  let db = null, landed = false;
+  const blindOn = () => $("blind").checked;
+  function applyBlind() {
+    const judged = !!(current && verdicts[idOf(current)]);
+    const hide = blindOn() && !judged;
+    $("heroSec").hidden = hide;
+    $("pickSec").hidden = hide;
+    $("ownHead").textContent = hide ? "Your blend first" : "Your blend";
+    $("pickHead").textContent = blindOn() ? "What the machine offered" : "Tap the blend you like best";
+  }
+  function nextGroup() {
+    const pool = FRESH.concat(examples.map((e) => e.words));
+    return pool.find((g) => !verdicts[idOf(g)] && (!current || idOf(g) !== idOf(current))) || null;
+  }
+
+  const idOf = (words) => words.join("-");
+  const ordinal = (n) => {
+    const s = ["th", "st", "nd", "rd"], v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  };
+
+  function paint(el, segs, big) {
+    el.textContent = "";
+    let i = 0;
+    for (const [text, src] of segs) {
+      for (const ch of text) {
+        const sp = document.createElement("span");
+        sp.textContent = ch;
+        sp.className = src < 0 ? "sx" : "s" + src;
+        if (big) {
+          const h = (ch.charCodeAt(0) * 31 + i * 17) % 9;
+          sp.style.setProperty("--r", (h - 4) * 0.9 + "deg");
+          sp.style.setProperty("--y", ((h * 7) % 5 - 2) + "px");
+          sp.style.setProperty("--i", i);
+        }
+        el.appendChild(sp);
+        i++;
+      }
+    }
+    return i;
+  }
+
+  function showBlend(words, animate) {
+    current = words;
+    const had = verdicts[idOf(words)];
+    $("mine").value = had && had.kind === "own" ? had.pick : "";
+    full = blender.rank(words, 100000);
+    ranked = full.slice(0, 8);
+    const hero = $("blend");
+    if (!ranked.length) {
+      hero.textContent = "no blend";
+      $("list").textContent = "";
+      $("yours").textContent = "These words leave nothing to splice. Try longer ones.";
+      applyBlind();
+      return;
+    }
+    const n = paint(hero, ranked[0].segs, true);
+    hero.style.setProperty("--n", Math.max(5, n));
+    hero.classList.remove("land");
+    if (animate) { void hero.offsetWidth; hero.classList.add("land"); }
+
+    const ex = examples.find((e) => idOf(e.words) === idOf(words));
+    const y = $("yours");
+    y.textContent = "";
+    const mineNow = verdicts[idOf(words)];
+    if (ex || mineNow) {
+      const his = ex ? (Array.isArray(ex.his) ? ex.his.slice() : [ex.his]) : [];
+      if (mineNow && !his.includes(mineNow.pick)) his.unshift(mineNow.pick);
+      const at = his.map((h) => full.findIndex((r) => r.out === h)).filter((i) => i >= 0);
+      y.append("You chose ");
+      his.forEach((h, i) => {
+        const b = document.createElement("b");
+        b.textContent = h;
+        if (i) y.append(" and ");
+        y.append(b);
+      });
+      const best = at.length ? Math.min(...at) : -1;
+      const many = his.length > 1;
+      y.append(best < 0
+        ? ". The machine can't build " + (many ? "either" : "that one") + " yet."
+        : best === 0 ? ". The machine's first choice matches."
+          : ". The machine ranks " + (many ? "the closer one " : "it ") + ordinal(best + 1) + ".");
+    }
+    renderList();
+    applyBlind();
+  }
+
+  function renderList() {
+    const list = $("list");
+    list.textContent = "";
+    const v = current && verdicts[idOf(current)];
+    ranked.forEach((r, i) => {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "row";
+      const picked = !!v && v.pick === r.out;
+      b.setAttribute("aria-pressed", picked ? "true" : "false");
+      const n = document.createElement("span"); n.className = "n"; n.textContent = i + 1;
+      const w = document.createElement("span"); w.className = "w"; paint(w, r.segs, false);
+      const t = document.createElement("span"); t.className = "tag"; t.textContent = picked ? "Your pick" : "";
+      b.append(n, w, t);
+      b.disabled = blindOn();
+      b.addEventListener("click", () => save(r.out, "machine", i + 1));
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+  }
+
+  function renderVerdicts() {
+    const ids = Object.keys(verdicts).sort((a, b) => (verdicts[b].at || "").localeCompare(verdicts[a].at || ""));
+    $("vcount").textContent = "Your verdicts (" + ids.length + ")";
+    const box = $("vlist");
+    box.textContent = "";
+    for (const id of ids) {
+      const v = verdicts[id];
+      if (!v || !Array.isArray(v.words)) continue;
+      const row = document.createElement("div"); row.className = "vrow";
+      const g = document.createElement("span"); g.className = "g"; g.textContent = v.words.join(" / ");
+      const p = document.createElement("span"); p.className = "p"; p.textContent = String(v.pick || "");
+      const k = document.createElement("span"); k.className = "k";
+      k.textContent = v.kind === "own" ? (v.blind ? "yours, blind" : "yours") : "machine #" + v.rank;
+      const x = document.createElement("button"); x.type = "button"; x.className = "x";
+      x.setAttribute("aria-label", "Remove verdict for " + v.words.join(", ")); x.textContent = "×";
+      x.addEventListener("click", () => remove(id));
+      row.append(g, p, k, x);
+      box.appendChild(row);
+    }
+    document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("done", !!verdicts[c.dataset.id]));
+    if (current) { renderList(); applyBlind(); }
+  }
+
+  function persistLocal() {
+    try { localStorage.setItem("wigglesword-verdicts", JSON.stringify(verdicts)); } catch (e) { /* storage unavailable */ }
+  }
+  const pending = {};
+  function writeDoc(id, body) {
+    if (!db) return;
+    const run = () => (body ? db.collection("verdicts").doc(id).set(body) : db.collection("verdicts").doc(id).delete())
+      .catch(() => { $("where").textContent = "Couldn't save to the page just now. Kept in this browser; use Copy all."; });
+    pending[id] = (pending[id] || Promise.resolve()).then(run);
+  }
+  function save(pick, kind, rank) {
+    if (!current) return;
+    const id = idOf(current);
+    const prev = verdicts[id];
+    if (prev && prev.pick === pick && prev.kind === kind) return;
+    const body = { words: current.slice(), pick: pick, kind: kind, rank: rank || 0,
+      blind: kind === "own" && blindOn() && !prev,
+      top: ranked.map((r) => r.out), at: new Date().toISOString() };
+    verdicts = Object.assign({}, verdicts, { [id]: body });
+    persistLocal();
+    writeDoc(id, body);
+    showBlend(current, !prev && blindOn());
+    renderVerdicts();
+    $("msg").textContent = "";
+  }
+  function remove(id) {
+    const next = Object.assign({}, verdicts);
+    delete next[id];
+    verdicts = next;
+    persistLocal();
+    writeDoc(id, null);
+    renderVerdicts();
+  }
+
+  function readWords() {
+    const raw = ["w0", "w1", "w2"].map((id) => $(id).value.trim().toLowerCase()).filter(Boolean);
+    if (raw.length < 2) return { error: "Enter at least two words." };
+    if (raw.some((w) => !/^[a-z]+$/.test(w))) return { error: "Use letters only, one word per box." };
+    if (new Set(raw).size !== raw.length) return { error: "Each word needs to be different." };
+    return { words: raw };
+  }
+  function load(words, animate) {
+    ["w0", "w1", "w2"].forEach((id, i) => { $(id).value = words[i] || ""; });
+    $("msg").textContent = "";
+    showBlend(words, animate);
+  }
+  function chips(el, groups) {
+    for (const g of groups) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.id = idOf(g);
+      b.textContent = g.join(" · ");
+      b.addEventListener("click", () => { load(g, true); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      el.appendChild(b);
+    }
+  }
+
+  $("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!blender) return;
+    const r = readWords();
+    if (r.error) { $("msg").textContent = r.error; return; }
+    load(r.words, true);
+  });
+  $("saveMine").addEventListener("click", () => {
+    const v = $("mine").value.trim().toLowerCase();
+    if (!/^[a-z]{2,24}$/.test(v)) { $("msg").textContent = "Type your blend as one word, letters only."; return; }
+    save(v, "own", 0);
+  });
+  $("blind").addEventListener("change", () => {
+    try { localStorage.setItem("wigglesword-blind", blindOn() ? "1" : "0"); } catch (e) { /* storage unavailable */ }
+    if (current) { renderList(); applyBlind(); }
+  });
+  $("next").addEventListener("click", () => {
+    const g = nextGroup();
+    if (!g) { $("msg").textContent = "You've judged every group listed. Type your own words above."; return; }
+    load(g, !blindOn());
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("copy").addEventListener("click", () => {
+    const lines = Object.values(verdicts).filter((v) => v && Array.isArray(v.words)).map((v) =>
+      v.words.join(" / ") + " -> " + v.pick + (v.kind === "own" ? (v.blind ? " (mine, blind)" : " (mine)") : " (machine #" + v.rank + ")"));
+    const text = lines.join("\n") || "No verdicts yet.";
+    const done = (ok) => { $("copy").textContent = ok ? "Copied" : "Copy failed"; setTimeout(() => { $("copy").textContent = "Copy all"; }, 1600); };
+    try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+  });
+
+  // ---------- sentence mode
+  let sentTokens = [], sampleFn = null, guessed = false;
+  const blendCache = new Map();
+  const cutoff = () => Number($("cut").value) / 100;
+  function lev(a, b) {
+    let prev = [];
+    for (let j = 0; j <= b.length; j++) prev.push(j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur.push(Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // lived / loved: too alike for a blend to read as anything but a typo
+  const twins = (a, b) => 1 - lev(a, b) / Math.max(a.length, b.length) >= 0.75;
+  function resolve(slot) {
+    const c = cutoff();
+    const pass = slot.cands.filter((x) => x.p == null || x.p >= c).slice(0, 3);
+    const plain = (x) => ({ kind: "plain", segs: [[x.w, 0]], used: [x] });
+    if (pass.length < 2) return plain(pass[0] || slot.cands[0]);
+    if (pass.length === 2 && twins(pass[0].w, pass[1].w)) return { kind: "twin", segs: [[pass[1].w, 1]], used: pass };
+    const key = pass.map((x) => x.w).join("-");
+    if (!blendCache.has(key)) blendCache.set(key, blender.rank(pass.map((x) => x.w), 1)[0] || null);
+    const r = blendCache.get(key);
+    return r ? { kind: "blend", segs: r.segs, used: pass } : plain(pass[0]);
+  }
+  function capSegs(segs) {
+    const out = segs.map((x) => x.slice());
+    out[0][0] = out[0][0][0].toUpperCase() + out[0][0].slice(1);
+    return out;
+  }
+  function renderSentence() {
+    const out = $("sout"), gloss = $("gloss");
+    out.textContent = "";
+    gloss.textContent = "";
+    if (!blender) return;
+    let wiggles = 0;
+    for (const t of sentTokens) {
+      if (!t.slot) { out.append(t.text); continue; }
+      const r = resolve(t.slot);
+      const segs = t.slot.cap ? capSegs(r.segs) : r.segs;
+      if (r.kind === "plain") { out.append(segs[0][0]); continue; }
+      wiggles++;
+      const sp = document.createElement("span");
+      sp.className = "wig k-" + r.kind;
+      paint(sp, segs, false);
+      out.appendChild(sp);
+
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "row grow";
+      const w = document.createElement("span"); w.className = "w"; paint(w, r.segs, false);
+      const from = document.createElement("span"); from.className = "from";
+      r.used.forEach((x, i) => {
+        if (i) from.append(" \u00b7 ");
+        const s1 = document.createElement("span"); s1.className = "s" + i; s1.textContent = x.w;
+        from.append(s1);
+        if (x.p != null) from.append(" " + Math.round(x.p * 100) + "%");
+      });
+      if (r.kind === "twin") from.append(". Too alike to blend, so the less expected word stands for both.");
+      b.append(w, from);
+      b.addEventListener("click", () => {
+        load(r.used.map((x) => x.w), true);
+        $("form").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      li.appendChild(b);
+      gloss.appendChild(li);
+    }
+    if (sentTokens.length && !wiggles) out.append("");
+    return wiggles;
+  }
+  function cleanCands(list) {
+    const seen = new Set(), out = [];
+    for (const x of list) if (!seen.has(x.w)) { seen.add(x.w); out.push(x); }
+    if (out.length && out.every((x) => x.p != null)) out.sort((a, b) => b.p - a.p);
+    return out;
+  }
+  function parseBraces(text) {
+    const tokens = [], re = /\{([^{}]*)\}/g;
+    let last = 0, m, any = false;
+    while ((m = re.exec(text))) {
+      if (m.index > last) tokens.push({ text: text.slice(last, m.index) });
+      const items = m[1].split(/[\/|]/).map((x) => x.trim()).filter(Boolean);
+      let cands = [];
+      for (const it of items) {
+        const mm = /^([A-Za-z]{1,14})(?:\s*:\s*(\d{1,3})\s*%?)?$/.exec(it);
+        if (!mm) { cands = []; break; }
+        cands.push({ w: mm[1].toLowerCase(), p: mm[2] ? Math.min(100, Number(mm[2])) / 100 : null });
+      }
+      cands = cleanCands(cands);
+      if (cands.length >= 2) { tokens.push({ slot: { cands: cands, cap: /^[A-Z]/.test(items[0]) } }); any = true; }
+      else tokens.push({ text: m[0] });
+      last = re.lastIndex;
+    }
+    if (last < text.length) tokens.push({ text: text.slice(last) });
+    return any ? tokens : null;
+  }
+  const SAMPLE_COPY = {
+    not_granted: "Claude isn't allowed on this page. Put your choices in braces instead.",
+    sampling_disabled: "Claude isn't available on this account. Put your choices in braces instead.",
+    rate_limited: "Claude is busy or you've hit a usage limit. Try again later, or use braces.",
+    session_expired: "Sign in to Claude again, then retry.",
+    invalid_json: "Claude's answer didn't come back in a usable shape. Try again.",
+    refused: "Claude declined that sentence. Try different wording.",
+  };
+  async function askClaude(text) {
+    const parts = text.match(/[A-Za-z']+|[^A-Za-z']+/g) || [];
+    const wordAt = [];
+    parts.forEach((p, i) => { if (/^[A-Za-z']+$/.test(p)) wordAt.push(i); });
+    if (wordAt.length < 3) { $("smsg").textContent = "Write a longer sentence, or put your choices in braces."; return; }
+    const prompt = "A language model wrote the sentence below one word at a time. Estimate where it was torn. " +
+      "For each numbered word where the model would have given two or more single words a real chance, list those words " +
+      "with your estimated probabilities as fractions. Include the written word. Use only single lowercase English words, " +
+      "letters only. List every candidate at 0.05 or above, at most 5 per position, and skip positions where one word is above 0.85. " +
+      "Reply with only a JSON array shaped like [{\"i\":3,\"c\":[[\"cold\",0.45],[\"freezing\",0.3],[\"chilly\",0.1]]}].\n\nWords:\n" +
+      wordAt.map((pi, n) => n + ": " + parts[pi]).join("\n");
+    const data = await sampleFn.json(prompt, { modelTier: "quick" });
+    const slots = new Map();
+    if (Array.isArray(data)) {
+      for (const d of data) {
+        if (!d || !Number.isInteger(d.i) || d.i < 0 || d.i >= wordAt.length || !Array.isArray(d.c)) continue;
+        const cands = [];
+        for (const pair of d.c.slice(0, 6)) {
+          if (!Array.isArray(pair)) continue;
+          const w = String(pair[0] || "").toLowerCase(), pr = Number(pair[1]);
+          if (/^[a-z]{1,14}$/.test(w) && pr > 0 && pr <= 1) cands.push({ w: w, p: pr });
+        }
+        const clean = cleanCands(cands);
+        if (clean.length >= 2) slots.set(wordAt[d.i], { cands: clean, cap: /^[A-Z]/.test(parts[wordAt[d.i]]) });
+      }
+    }
+    sentTokens = parts.map((p, i) => (slots.has(i) ? { slot: slots.get(i) } : { text: p }));
+    guessed = true;
+    const n = renderSentence();
+    $("smsg").textContent = slots.size
+      ? (n ? "" : "Nothing clears the cutoff. Lower it to see wiggles.") : "Claude found no toss-ups in that sentence.";
+  }
+  function wiggle() {
+    const text = $("sent").value.trim();
+    $("smsg").textContent = "";
+    if (!blender) return;
+    if (!text) { $("smsg").textContent = "Write a sentence first."; return; }
+    const tokens = parseBraces(text);
+    if (tokens) { sentTokens = tokens; guessed = false; renderSentence(); return; }
+    if (!sampleFn) { $("smsg").textContent = "No braces found. Put your choices in braces, like {quiet/silent}. Asking Claude isn't available in this view."; return; }
+    const btn = $("wig");
+    btn.disabled = true;
+    $("smsg").textContent = "Asking Claude where a model would waver\u2026";
+    askClaude(text).catch((e) => {
+      $("smsg").textContent = SAMPLE_COPY[e && e.code] || "Claude couldn't be reached just now. Try again, or use braces.";
+    }).then(() => { btn.disabled = false; });
+  }
+  function showCut() {
+    $("cutVal").textContent = $("cut").value + "%";
+  }
+  $("wig").addEventListener("click", wiggle);
+  $("cut").addEventListener("input", () => {
+    showCut();
+    try { localStorage.setItem("wigglesword-cutoff", $("cut").value); } catch (e) { /* storage unavailable */ }
+    const n = renderSentence();
+    if (guessed) $("smsg").textContent = n ? "" : "Nothing clears the cutoff. Lower it to see wiggles.";
+  });
+
+  function connect() {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    window.claude.use("sample").then((fn) => { sampleFn = fn || null; }, () => {});
+    window.claude.use("db").then((ns) => {
+      if (!ns) return;
+      db = ns;
+      const local = verdicts;
+      let first = true;
+      db.collection("verdicts").onSnapshot((snap) => {
+        const next = {};
+        snap.docs.forEach((d) => { const b = d.data(); if (b && Array.isArray(b.words) && typeof b.pick === "string") next[d.id] = b; });
+        if (first && !snap.metadata.fromCache) {
+          first = false;                       // push anything saved offline earlier
+          for (const id in local) if (!next[id]) { next[id] = local[id]; writeDoc(id, local[id]); }
+        }
+        verdicts = next;
+        persistLocal();
+        $("where").textContent = "Saved with this page, where Claude can read them.";
+        renderVerdicts();
+      }, () => { db = null; $("where").textContent = "Saving in this browser only. Use Copy all to send them."; });
+    }, () => {});
+  }
+
+  function start(saved) {
+    try { verdicts = JSON.parse(localStorage.getItem("wigglesword-verdicts") || "{}") || {}; } catch (e) { verdicts = {}; }
+    try { if (localStorage.getItem("wigglesword-blind") === "1") $("blind").checked = true; } catch (e) { /* default off */ }
+    try { const c = Number(localStorage.getItem("wigglesword-cutoff")); if (c >= 5 && c <= 50) $("cut").value = c; } catch (e) { /* default 10 */ }
+    $("blend").textContent = "…";
+    Promise.all([fetch("model.json").then((r) => r.json()), fetch("words.json").then((r) => r.json())])
+      .then(([model, words]) => {
+        blender = new Wiggle.Blender(model, new Set(words));
+        examples = model.examples;
+        chips($("his"), examples.map((e) => e.words));
+        chips($("fresh"), FRESH);
+        const first = saved && Array.isArray(saved.words) && saved.words.length >= 2 ? saved.words
+          : (nextGroup() || ["nice", "beautiful", "lovely"]);
+        load(first, !landed);
+        landed = true;
+        showCut();
+        if (saved && typeof saved.sentence === "string" && saved.sentence) $("sent").value = saved.sentence;
+        const st = parseBraces($("sent").value.trim());
+        if (st) { sentTokens = st; renderSentence(); }
+        renderVerdicts();
+        connect();
+      })
+      .catch(() => { $("blend").textContent = "—"; $("msg").textContent = "The blender's data didn't load. Reload the page to try again."; });
+  }
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ words: current, sentence: $("sent").value }));
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
