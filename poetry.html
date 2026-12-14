@@ -87,6 +87,19 @@
 .back-to-top a:hover {
     color: var(--heading);
 }
+/* The little # after a poem's title: click it and the address bar holds a link to that poem. */
+.poem-link {
+    margin-left: 0.3em;
+    color: var(--faint);
+    font-size: 0.6em;
+    font-weight: normal;
+    text-decoration: none;
+    opacity: 0;
+}
+:is(h1, h2, h3, h4, h5, h6):hover > .poem-link,
+.poem-link:focus { opacity: 1; }
+.poem-link:hover { color: var(--heading); }
+@media (hover: none) { .poem-link { opacity: 0.6; } }
 
 </style>
 </head>
@@ -2155,16 +2168,47 @@ Delivers news of a favorable rejection<br/>
   const tabs = [...document.querySelectorAll("#tabs a")];
   const ids = tabs.map((a) => a.getAttribute("href").slice(1));
   document.body.classList.add("js-tabs");
+
+  // Every poem can be linked to: poetry.html#its-nice-to-share opens the right tab and scrolls to it.
+  // The link is made from the title's words, so a new poem gets one without doing anything.
+  // Two poems with the same title: the second is #title-2. To pick a link by hand (or keep one
+  // working after renaming a poem), put id="..." on its heading.
+  document.querySelectorAll("section :is(h1, h2, h3, h4, h5, h6):not(.section-header)").forEach((h) => {
+    if (!h.id) {
+      const slug = h.textContent.toLowerCase().replace(/['’]/g, "")
+        .replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "poem";
+      let id = slug;
+      for (let n = 2; document.getElementById(id); n++) id = slug + "-" + n;
+      h.id = id;
+    }
+    const a = document.createElement("a");
+    a.className = "poem-link";
+    a.href = "#" + h.id;
+    a.title = "Link to this poem";
+    a.textContent = "#";
+    h.append(" ", a);
+  });
+
   function show(scroll) {
     let id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch (e) {}
     if (id === "collected") id = "best-of"; // old link
+    // A poem's link: open the tab it lives in, then scroll down to it.
+    const poem = ids.includes(id) ? null : document.getElementById(id);
+    const home = poem && ids.map((x) => document.getElementById(x)).find((s) => s.contains(poem));
+    if (home) id = home.id;
     if (!ids.includes(id)) { if (show.cur) return; id = ids[0]; }
     show.cur = id;
     ids.forEach((x) => (document.getElementById(x).hidden = x !== id));
     tabs.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
-    if (scroll) window.scrollTo(0, 0);
+    if (home) {
+      // Stop just below the tabs, which stick to the top of the screen.
+      poem.style.scrollMarginTop = document.getElementById("tabs").offsetHeight + 12 + "px";
+      poem.scrollIntoView();
+    } else if (scroll) window.scrollTo(0, 0);
   }
   addEventListener("hashchange", () => show(true));
+  addEventListener("load", () => show(false)); // again once everything has settled into place
   show(false);
 })();
 </script>
