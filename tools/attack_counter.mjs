@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Attacks the homepage's humans-only visitor counter (the script at the bottom of index.html)
+// Attacks the homepage's HUMANS counter (the script at the bottom of index.html)
 // and says which attacks got counted. Run it after changing that script.
 //
 //   node tools/attack_counter.mjs                  test the copy on this computer
@@ -12,6 +12,7 @@
 // It serves this folder locally, opens it in a real Chromium as if it were julianjocque.com,
 // sends input the way bots and AI agents do, and watches for a request to the counter.
 // Unless --real is given the counter is never contacted: its name is pointed at a dead port.
+// The VISITORS badge, which counts everything, is always blocked so these runs do not inflate it.
 // The PERSON lines are the opposite check: input shaped like a person's, which has to count.
 // Needs Node 22+ and a Chromium (set CHROME=/path/to/chrome, or have Playwright's installed).
 import http from 'node:http';
@@ -90,9 +91,10 @@ async function openPage(b, url, { touch = false } = {}) {
   const { sessionId } = await b.send('Target.attachToTarget', { targetId, flatten: true });
   const s = (m, p) => b.send(m, p, sessionId);
   const hits = [];
-  const l = msg => { if (msg.sessionId === sessionId && msg.method === 'Network.requestWillBeSent' && /igorkowalczyk/.test(msg.params.request.url)) hits.push(msg.params.request.url); };
+  const l = msg => { if (msg.sessionId === sessionId && msg.method === 'Network.requestWillBeSent' && /-humans\b/.test(msg.params.request.url)) hits.push(msg.params.request.url); };
   b.listeners.add(l);
   await s('Network.enable'); await s('Page.enable'); await s('Runtime.enable');
+  await s('Network.setBlockedURLs', { urls: ['*/api/badge/julianjocque.com?*'] });
   if (touch) {
     await s('Emulation.setDeviceMetricsOverride', { width: 390, height: 800, deviceScaleFactor: 3, mobile: true });
     await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
@@ -176,7 +178,7 @@ const tests = [
   { name: 'PERSON: slow careful mouse movement', expect: true, run: async p => { let x = 300, y = 400; for (let i = 0; i < 70; i++) { x += 1 + Math.round(Math.random() * 2); y += Math.round(Math.sin(i / 9) * 1.6 + (Math.random() - 0.5)); await p.mouse('mouseMoved', x, y); await sleep(14 + Math.random() * 6); } } },
 ];
 
-const realCount = async () => (await (await fetch(`https://${COUNTER}/api/json/julianjocque.com`)).json()).views;
+const realCount = async () => (await (await fetch(`https://${COUNTER}/api/json/julianjocque.com-humans`)).json()).views;
 const before = REAL ? await realCount() : null;
 const browsers = {};
 let bad = 0;
@@ -192,7 +194,7 @@ for (const t of tests) {
   let err = '';
   try { await t.run(p); } catch (e) { err = ' ERROR ' + e.message; }
   await sleep(700);
-  const badge = await p.ev('!!document.querySelector("img.hit-counter-badge")');
+  const badge = await p.ev('!!document.querySelector("img.humans-badge")');
   const counted = p.hits.length > 0;
   const ok = counted === t.expect && !err;
   if (!ok) bad++;
@@ -201,6 +203,6 @@ for (const t of tests) {
 }
 for (const b of Object.values(browsers)) await b.close();
 server.close();
-if (REAL) { await sleep(1500); const after = await realCount(); console.log(`\nreal counter: ${before} before, ${after} after` + (after === before ? ' (did not move)' : ' (MOVED: a bot got counted, or a person visited meanwhile)')); }
+if (REAL) { await sleep(1500); const after = await realCount(); console.log(`\nreal HUMANS counter: ${before} before, ${after} after` + (after === before ? ' (did not move)' : ' (MOVED: a bot got counted, or a person visited meanwhile)')); }
 console.log(bad ? `\n${bad} unexpected result(s)` : '\nall as expected');
 process.exit(bad ? 1 : 0);
