@@ -53,6 +53,7 @@ julian davis jocque
     <h3>Partially AI'd Changelog</h3>
     <ul>
         <!-- <li><time>YYYY-MM-DD</time> what changed</li> -->
+        <li><time>2026-12-14</time> the visitors counter down in the corner only counts people now. it shows up once you move.</li>
         <li><time>2026-12-14</time> added Shoutouts.</li>
         <li><time>2026-12-13</time> epona hopping a fence is the new latest and greatest up top. vane moved to Art.</li>
         <li><time>2026-12-13</time> the fun gumball identity shit got animation pass 3. it's under Art.</li>
@@ -257,8 +258,105 @@ julian davis jocque
 </aside>
 <div class="hit-counter">
     <iframe src="https://incr.easrng.net/badge?key=julianjocque.com" style="background: url('https://incr.easrng.net/bg.gif'); border: 0;" title="increment badge" width="88" height="31" frameborder="0"></iframe>
-    <img src="https://views.igorkowalczyk.dev/api/badge/julianjocque.com?color=666666&labelColor=333333&label=VISITORS" alt="Visitor Count" class="hit-counter-badge" />
+    <!-- The VISITORS badge is added here by the script below, and only for people. -->
 </div>
+<script>
+/* HUMANS-ONLY VISITOR COUNTER
+   The counter adds one every time its badge picture is requested, by anything at all:
+   crawlers, link previews, AI agents, a script taking a screenshot. So the badge is not
+   in the page. It gets added, and so counted, the first time the browser reports input
+   that looks like a person:
+     - the mouse travelling along an uneven, bending path (not one jump, not a ruler-straight glide)
+     - a finger tapping or swiping the screen
+     - a few turns of the scroll wheel at a finger's uneven rhythm, or a trackpad scroll
+     - a key held down for as long as a finger holds one
+   Programs mostly jump, click and scroll in instant, perfectly even steps, and those are ignored.
+   It cannot be perfect. A program that imitates a hand well enough gets through, and so does
+   anyone who requests the counter's address directly.
+   After changing anything here, run:  node tools/attack_counter.mjs
+   It attacks this the way bots and AI agents would and says which attacks got counted. */
+(function () {
+    var box = document.querySelector('.hit-counter');
+    var site = location.hostname.replace(/^www\./, '');
+    if (!box || site !== 'julianjocque.com') return;   // previews on my own computer never count
+    if (navigator.webdriver) return;                    // the browser says a program is driving it
+    if (/headless|bot\/|crawl|spider/i.test(navigator.userAgent)) return;   // it says so in its name
+
+    var counted = false;
+    function human() {
+        if (counted || navigator.webdriver || document.visibilityState !== 'visible') return;
+        counted = true;
+        var badge = new Image();
+        badge.className = 'hit-counter-badge';
+        badge.alt = 'Visitor Count';
+        // Put together here so the full address is not sitting in the page for bots that collect links.
+        badge.src = ['https:/', ['views', 'igorkowalczyk', 'dev'].join('.'), 'api', 'badge', site].join('/') +
+            '?color=666666&labelColor=333333&label=VISITORS';
+        box.appendChild(badge);
+    }
+
+    var opts = { passive: true, capture: true };
+
+    // Mouse: 8 or more moves in one unbroken motion lasting a tenth of a second, with at least
+    // 5 different step sizes (a straight evenly-spaced glide only ever has 4), and the path has
+    // to bend at least 3 pixels away from a straight line.
+    var m = null;
+    function bend(pts) {   // how far the path strays from the straight line between its two ends
+        var a = pts[0], b = pts[pts.length - 1], dx = b[0] - a[0], dy = b[1] - a[1];
+        var len = Math.sqrt(dx * dx + dy * dy) || 1, most = 0;
+        for (var i = 1; i < pts.length - 1; i++) most = Math.max(most, Math.abs((pts[i][0] - a[0]) * dy - (pts[i][1] - a[1]) * dx) / len);
+        return most;
+    }
+    addEventListener('mousemove', function (e) {
+        if (!e.isTrusted) return;
+        if (!m || e.timeStamp - m.t > 100 || m.pts.length > 80) m = { t0: e.timeStamp, n: 0, kinds: 0, seen: {}, pts: [] };
+        else {
+            var step = (e.clientX - m.x) + ',' + (e.clientY - m.y);
+            if (step !== '0,0') { m.n++; if (!m.seen[step]) { m.seen[step] = 1; m.kinds++; } }
+        }
+        m.t = e.timeStamp; m.x = e.clientX; m.y = e.clientY; m.pts.push([m.x, m.y]);
+        if (m.n >= 8 && m.kinds >= 5 && m.t - m.t0 >= 100 && bend(m.pts) >= 3) human();
+    }, opts);
+
+    // Touch: a swipe, or a tap where the finger stays down at least 30 thousandths of a second.
+    // A finger has a size and a pressure. Touches made by a program report exactly 1, 1 and 1.
+    var touch = null;
+    function finger(e) {
+        var t = e.changedTouches && e.changedTouches[0];
+        return e.isTrusted && t && !(t.radiusX === 1 && t.radiusY === 1 && t.force === 1);
+    }
+    addEventListener('touchstart', function (e) { touch = finger(e) ? { t0: e.timeStamp, n: 0 } : null; }, opts);
+    addEventListener('touchmove', function (e) {
+        if (touch && finger(e) && ++touch.n >= 4 && e.timeStamp - touch.t0 >= 60) human();
+    }, opts);
+    addEventListener('touchend', function (e) {
+        if (touch && finger(e) && e.timeStamp - touch.t0 >= 30) human();
+        touch = null;
+    }, opts);
+
+    // Wheel or trackpad: 3 or more scroll steps in one go, and either the amounts differ (trackpad)
+    // or the rhythm is clearly uneven (a finger on a wheel). Programs send one step, or an even beat.
+    var w = null;
+    addEventListener('wheel', function (e) {
+        if (!e.isTrusted) return;
+        var gap = w ? e.timeStamp - w.t : 0;
+        if (!w || gap > 250) w = { t0: e.timeStamp, n: 0, min: Infinity, max: 0, amounts: 0, seen: {} };
+        else { w.min = Math.min(w.min, gap); w.max = Math.max(w.max, gap); }
+        var amount = Math.abs(Math.round(e.deltaY || e.deltaX));
+        if (!w.seen[amount]) { w.seen[amount] = 1; w.amounts++; }
+        w.n++; w.t = e.timeStamp;
+        if (w.n >= 3 && w.t - w.t0 >= 80 && (w.amounts >= 3 || (w.max - w.min >= 30 && w.max >= 1.5 * w.min))) human();
+    }, opts);
+
+    // Keyboard: a key held for at least 35 thousandths of a second. Programs press and release at once.
+    var down = {};
+    addEventListener('keydown', function (e) { if (e.isTrusted && !e.repeat) down[e.code] = e.timeStamp; }, opts);
+    addEventListener('keyup', function (e) {
+        if (e.isTrusted && down[e.code] && e.timeStamp - down[e.code] >= 35) human();
+        delete down[e.code];
+    }, opts);
+})();
+</script>
 <script src="footer.js"></script>
 </body>
 </html>
