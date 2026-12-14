@@ -23,7 +23,7 @@ Every page is plain HTML. Each list page has a comment at the top showing exactl
 | A Vane seed (poem, video, idea) | `vane/index.html` | Copy a block from the comment at the top. Whatever is on this page is the truest canon. |
 | A Vane short story, novella or game | `vane/_piece.html` | Copy it, write in the copy, then add a line to the right list at the bottom of `vane/index.html` (the lists are hidden until first used; each says how to switch it on). |
 | A fact about Vane's world | `vane/bible.html` | Edit it by hand; how-to is in the comment at the top. |
-| A Vane street magic card (Neighborhood, Landmark, Resident, Event) | `vane/street-magic.html` | Copy a card block from the comment at the top. Cards nest: Residents inside Landmarks inside Neighborhoods. |
+| A card from playing in Vane (Neighborhood, Landmark, Resident, Event), or a rule change | `vane/play.html` | Copy a card block from the comment at the top. Cards nest: Residents inside Landmarks inside Neighborhoods. |
 | Vane AI session notes | `vane/working-with-ai.html` | Prompts are at the bottom. It has to stay in sync with the bible, so let the AI update it (the repo prompt on that page). |
 
 Big videos eat the hosting's bandwidth allowance, so they're better on r2.julianjocque.com and linked from `memes/links.txt`.
