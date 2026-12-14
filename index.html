@@ -53,7 +53,7 @@ julian davis jocque
     <h3>Partially AI'd Changelog</h3>
     <ul>
         <!-- <li><time>YYYY-MM-DD</time> what changed</li> -->
-        <li><time>2026-12-14</time> the visitors counter down in the corner only counts people now. it shows up once you move.</li>
+        <li><time>2026-12-14</time> second counter down in the corner, under visitors: humans. it only counts people and shows up once you move.</li>
         <li><time>2026-12-14</time> added Shoutouts.</li>
         <li><time>2026-12-13</time> epona hopping a fence is the new latest and greatest up top. vane moved to Art.</li>
         <li><time>2026-12-13</time> the fun gumball identity shit got animation pass 3. it's under Art.</li>
@@ -258,13 +258,17 @@ julian davis jocque
 </aside>
 <div class="hit-counter">
     <iframe src="https://incr.easrng.net/badge?key=julianjocque.com" style="background: url('https://incr.easrng.net/bg.gif'); border: 0;" title="increment badge" width="88" height="31" frameborder="0"></iframe>
-    <!-- The VISITORS badge is added here by the script below, and only for people. -->
+    <div class="hit-counter-stack">
+        <img src="https://views.igorkowalczyk.dev/api/badge/julianjocque.com?color=666666&labelColor=333333&label=VISITORS" alt="Visitor Count" class="hit-counter-badge" />
+        <!-- The HUMANS badge is added under it by the script below, and only for people. -->
+    </div>
 </div>
 <script>
-/* HUMANS-ONLY VISITOR COUNTER
-   The counter adds one every time its badge picture is requested, by anything at all:
-   crawlers, link previews, AI agents, a script taking a screenshot. So the badge is not
-   in the page. It gets added, and so counted, the first time the browser reports input
+/* HUMANS-ONLY COUNTER (the second badge, under VISITORS)
+   A counter adds one every time its badge picture is requested, by anything at all:
+   crawlers, link previews, AI agents, a script taking a screenshot. VISITORS above works
+   that way and counts everything. The HUMANS badge is a separate counter that is not in
+   the page. It gets added, and so counted, the first time the browser reports input
    that looks like a person:
      - the mouse travelling along an uneven, bending path (not one jump, not a ruler-straight glide)
      - a finger tapping or swiping the screen
@@ -276,7 +280,7 @@ julian davis jocque
    After changing anything here, run:  node tools/attack_counter.mjs
    It attacks this the way bots and AI agents would and says which attacks got counted. */
 (function () {
-    var box = document.querySelector('.hit-counter');
+    var box = document.querySelector('.hit-counter-stack');
     var site = location.hostname.replace(/^www\./, '');
     if (!box || site !== 'julianjocque.com') return;   // previews on my own computer never count
     if (navigator.webdriver) return;                    // the browser says a program is driving it
@@ -287,11 +291,11 @@ julian davis jocque
         if (counted || navigator.webdriver || document.visibilityState !== 'visible') return;
         counted = true;
         var badge = new Image();
-        badge.className = 'hit-counter-badge';
-        badge.alt = 'Visitor Count';
+        badge.className = 'hit-counter-badge humans-badge';
+        badge.alt = 'Human Count';
         // Put together here so the full address is not sitting in the page for bots that collect links.
-        badge.src = ['https:/', ['views', 'igorkowalczyk', 'dev'].join('.'), 'api', 'badge', site].join('/') +
-            '?color=666666&labelColor=333333&label=VISITORS';
+        badge.src = ['https:/', ['views', 'igorkowalczyk', 'dev'].join('.'), 'api', 'badge', site + '-humans'].join('/') +
+            '?color=666666&labelColor=333333&label=HUMANS';
         box.appendChild(badge);
     }
 

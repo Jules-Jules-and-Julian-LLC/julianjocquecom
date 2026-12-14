@@ -125,6 +125,13 @@ a:hover {
     z-index: 1000;
 }
 
+.hit-counter .hit-counter-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
 .hit-counter .hit-counter-badge {
     height: 20px;
     display: block;
