@@ -1,38 +1,45 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Art Factory makes an original abstract print with a short, odd caption. Make another or keep the one you like as a PNG. Free, no account."><meta property="og:title" content="Art Factory"><meta property="og:description" content="A playful machine that makes an abstract print with an odd caption. Keep the one you like as a PNG."><title>Art Factory · Julian Jocque</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Art Factory makes a tiny planet into an abstract print with an odd caption. Make another or keep the one you like as a PNG. Free, no account."><meta property="og:title" content="Art Factory"><meta property="og:description" content="Explode a tiny planet into a cosmic print. Keep the one you like as a PNG."><title>Art Factory · Julian Jocque</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#151515;color:#ddd;font:1rem system-ui,sans-serif;text-align:center}main{max-width:38rem;margin:auto;padding:1.5rem 1rem 3rem}h1{margin:1rem 0 .2rem}header p{margin:.3rem 0 1rem;color:#bcbcbc}nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem 1rem;margin:1rem 0}button,a{font:inherit;color:#dedede;text-underline-offset:.2em;text-decoration:underline}button{background:none;border:0;cursor:pointer;min-height:44px;padding:.4rem .55rem}button:first-child{color:#ffe48e}button:hover,a:hover{color:white}button:focus-visible,a:focus-visible{outline:2px solid #ffe48e;outline-offset:3px}figure{width:min(100%,26rem);margin:0 auto 1.25rem}canvas{width:100%;height:auto;display:block;background:#eae0cb}figcaption{padding:.7rem 0;color:#ddd}small{display:block;color:#aaa;margin-top:.3rem}footer a{display:inline-block;padding:.65rem}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#151515;color:#ddd;font:1rem system-ui,sans-serif;text-align:center}main{max-width:38rem;margin:auto;padding:1.5rem 1rem 3rem}h1{margin:1rem 0 .2rem}header p{margin:.3rem 0 1rem;color:#bcbcbc}nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem 1rem;margin:1rem 0}button,a{font:inherit;color:#dedede;text-underline-offset:.2em;text-decoration:underline}button{background:none;border:0;cursor:pointer;min-height:44px;padding:.4rem .55rem}button:first-child{color:#ffe48e}button:disabled{opacity:.55;cursor:wait}button:hover,a:hover{color:white}button:focus-visible,a:focus-visible{outline:2px solid #ffe48e;outline-offset:3px}figure{width:min(100%,26rem);margin:0 auto 1.25rem}canvas{width:100%;height:auto;display:block;background:#eae0cb}figcaption{padding:.7rem 0;color:#ddd}small{display:block;color:#aaa;margin-top:.3rem}footer a{display:inline-block;padding:.65rem}
 </style>
-<main><header><h1>art factory</h1><p>the conveyor belt is feeling artistic</p></header>
-<nav aria-label="Factory controls"><button id="make">make another</button><button id="save">keep this one (PNG)</button></nav>
+<main><header><h1>art factory</h1><p>small planets. big feelings.</p></header>
+<nav aria-label="Factory controls"><button id="make">explode a world</button><button id="save">keep this one (PNG)</button></nav>
 <figure><canvas id="print" width="960" height="960" aria-label="Generated abstract print" role="img"></canvas><figcaption aria-live="polite"><span id="caption"></span><small id="serial"></small></figcaption></figure>
 <footer><a href="/art.html">← Artistic Endeavors</a></footer><noscript>Turn on JavaScript to run the factory.</noscript></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), paper=$('print'), g=paper.getContext('2d');
 const colors=[['#f8ead1','#26233a','#de4e3a','#268781','#f2ba41'],['#ded8ff','#24184e','#7638d8','#de4872','#fdc63d'],['#e4f3de','#172c23','#327455','#f46e48','#ffe181'],['#ffdfc9','#352038','#c04457','#4367a0','#f39040']];
-const captions=['the floor has requested a window','the rectangle is on its lunch break','some assembly occurred','the weather got into the ink','this side up, emotionally','a small commission from gravity','the machine has elected a new blue','the shadows have swapped shifts','the corner is practicing being round','a diagram for a very minor miracle'];
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-let count=0, id, lastCaption;
-function make(){
- const p=pick(colors), style=Math.floor(Math.random()*3);
- const label=pick(captions.filter(c=>c!==lastCaption)); lastCaption=label;
+const captions=['gravity has left the meeting','the moon is keeping the receipt','your planet has become confetti','the atmosphere went freelance','the core is now an abstract concept','today’s forecast: sideways geology'];
+const pick=a=>a[Math.floor(Math.random()*a.length)], tau=2*Math.PI;
+let count=0,id,lastCaption,frame=0;
+function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,tau);g.fill();}
+function make(animate=false){
+ cancelAnimationFrame(frame);
+ const p=pick(colors), label=pick(captions.filter(c=>c!==lastCaption));lastCaption=label;
  id=Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('');
- g.fillStyle=p[0];g.fillRect(0,0,960,960);
- g.save();g.beginPath();g.rect(56,56,848,744);g.clip();g.fillStyle=p[1];g.fillRect(56,56,848,744);
- for(let i=0;i<27;i++){
-  let x=64+Math.random()*832,y=55+Math.random()*745,r=28+Math.random()*178;
-  g.save();g.translate(x,y);g.rotate(Math.random()*Math.PI*2);g.globalAlpha=.55+Math.random()*.45;g.fillStyle=p[2+i%3];g.strokeStyle=p[i%5];g.lineWidth=3+i%7;
-  if(style===0){g.beginPath();g.arc(0,0,r,0,Math.PI*(1.12+Math.random()*.88));g.closePath();g.fill();g.stroke();}
-  if(style===1){g.fillRect(-r,-r*.28,r*2,r*.56);for(let k=-r;k<r;k+=17){g.beginPath();g.moveTo(k,-r*.26);g.lineTo(k,r*.26);g.stroke();}}
-  if(style===2){g.beginPath();g.moveTo(-r,r*.7);g.lineTo(0,-r);g.lineTo(r,r*.7);g.closePath();g.fill();g.stroke();}
-  g.restore();
+ const stars=Array.from({length:145},()=>[56+Math.random()*848,56+Math.random()*744,1+Math.random()*3]);
+ const chips=Array.from({length:54},(_,i)=>[tau*i/54+Math.random()*.16,155+Math.random()*325,11+Math.random()*60,i%3]);
+ const bands=Array.from({length:12},(_,i)=>[i*23-130,Math.random()*36,i%3]);
+ $('caption').textContent=label;$('serial').textContent='world '+(++count)+' · '+id;
+ paper.setAttribute('aria-label','Abstract print of a bursting cartoon planet: '+label);
+ function draw(t){
+  g.fillStyle=p[0];g.fillRect(0,0,960,960);
+  g.save();g.beginPath();g.rect(56,56,848,744);g.clip();g.fillStyle='#130f25';g.fillRect(56,56,848,744);
+  g.globalAlpha=.48;for(const [x,y,r] of stars)circle(x,y,r,p[0]);g.globalAlpha=1;
+  g.translate(480,428);g.rotate(-.28);
+  g.strokeStyle=p[2];g.lineWidth=2;for(let i=0;i<3;i++){g.globalAlpha=.35;g.beginPath();g.ellipse(0,0,220+i*51+t*38,66+i*20+t*32,0,0,tau);g.stroke();}g.globalAlpha=1;
+  const r=142-91*t;circle(0,0,r,p[2]);g.save();g.beginPath();g.arc(0,0,r,0,tau);g.clip();for(const [y,h,k] of bands){g.fillStyle=p[k+2];g.fillRect(-150,y*r/142,300,h*r/142);}g.restore();
+  for(const [a,d,w,k] of chips){g.save();g.rotate(a);g.translate(35+d*t,0);g.fillStyle=p[k+2];g.globalAlpha=t*.86;g.beginPath();g.moveTo(-w*.66,0);g.lineTo(w*.64,-w*.36);g.lineTo(w,w*.14);g.lineTo(w*.17,w*.46);g.closePath();g.fill();g.restore();}
+  g.restore();g.fillStyle=p[1];g.font='bold 31px monospace';g.fillText(label,56,858,848);g.font='22px monospace';g.fillText('ART FACTORY / WORLD '+id.toUpperCase(),56,903);
  }
- g.globalAlpha=.16; for(let i=0;i<3500;i++){g.fillStyle=i%2?p[0]:p[1];g.fillRect(56+Math.random()*848,56+Math.random()*744,1+Math.random()*3,1+Math.random()*2);}g.restore();
- g.fillStyle=p[1];g.font='bold 31px monospace';g.fillText(label,56,858,848);g.font='22px monospace';g.fillText('ART FACTORY / '+id.toUpperCase(),56,903);
- $('caption').textContent=label;$('serial').textContent='print '+(++count)+' · '+id;paper.setAttribute('aria-label','Abstract print: '+label);
+ if(animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  $('save').disabled=true;const start=performance.now();draw(0);
+  const tick=now=>{const x=Math.min(1,(now-start)/580);draw(1-(1-x)**3);if(x<1)frame=requestAnimationFrame(tick);else $('save').disabled=false;};frame=requestAnimationFrame(tick);
+ }else{draw(1);$('save').disabled=false;}
 }
-$('make').addEventListener('click',make);
-$('save').addEventListener('click',()=>{const name='art-factory-'+id+'.png';const a=document.createElement('a');a.href=paper.toDataURL('image/png');a.download=name;document.body.append(a);a.click();a.remove();});
+$('make').addEventListener('click',()=>make(true));
+$('save').addEventListener('click',()=>{const a=document.createElement('a');a.href=paper.toDataURL('image/png');a.download='art-factory-world-'+id+'.png';document.body.append(a);a.click();a.remove();});
 make();
 </script></html>
