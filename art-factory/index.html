@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Art Factory makes a tiny planet into an abstract print with an odd caption. Make another or keep the one you like as a PNG. Free, no account."><meta property="og:title" content="Art Factory"><meta property="og:description" content="Explode a tiny planet into a cosmic print. Keep the one you like as a PNG."><title>Art Factory · Julian Jocque</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Art Factory makes a tiny planet into an abstract print with an odd caption. Make another or keep the one you like as a PNG. Free, no account."><meta property="og:title" content="Art Factory"><meta property="og:description" content="A tiny planet bursts with love and becomes a print. Keep the one you like as a PNG."><title>Art Factory: Love Overflow · Julian Jocque</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#151515;color:#ddd;font:1rem system-ui,sans-serif;text-align:center}main{max-width:38rem;margin:auto;padding:1.5rem 1rem 3rem}h1{margin:1rem 0 .2rem}header p{margin:.3rem 0 1rem;color:#bcbcbc}nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem 1rem;margin:1rem 0}button,a{font:inherit;color:#dedede;text-underline-offset:.2em;text-decoration:underline}button{background:none;border:0;cursor:pointer;min-height:44px;padding:.4rem .55rem}button:first-child{color:#ffe48e}button:disabled{opacity:.55;cursor:wait}button:hover,a:hover{color:white}button:focus-visible,a:focus-visible{outline:2px solid #ffe48e;outline-offset:3px}figure{width:min(100%,26rem);margin:0 auto 1.25rem}canvas{width:100%;height:auto;display:block;background:#eae0cb}figcaption{padding:.7rem 0;color:#ddd}small{display:block;color:#aaa;margin-top:.3rem}footer a{display:inline-block;padding:.65rem}
 </style>
-<main><header><h1>art factory</h1><p>small planets. big feelings.</p></header>
-<nav aria-label="Factory controls"><button id="make">explode a world</button><button id="save">keep this one (PNG)</button></nav>
+<main><header><h1>art factory</h1><p>the world had too much love in it.</p></header>
+<nav aria-label="Factory controls"><button id="make">let the love out</button><button id="save">keep this one (PNG)</button></nav>
 <figure><canvas id="print" width="960" height="960" aria-label="Generated abstract print" role="img"></canvas><figcaption aria-live="polite"><span id="caption"></span><small id="serial"></small></figcaption></figure>
 <footer><a href="/art.html">← Artistic Endeavors</a></footer><noscript>Turn on JavaScript to run the factory.</noscript></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), paper=$('print'), g=paper.getContext('2d');
-const colors=[['#f8ead1','#26233a','#de4e3a','#268781','#f2ba41'],['#ded8ff','#24184e','#7638d8','#de4872','#fdc63d'],['#e4f3de','#172c23','#327455','#f46e48','#ffe181'],['#ffdfc9','#352038','#c04457','#4367a0','#f39040']];
-const captions=['gravity has left the meeting','the moon is keeping the receipt','your planet has become confetti','the atmosphere went freelance','the core is now an abstract concept','today’s forecast: sideways geology'];
+const colors=[['#ffe5dc','#521635','#ff608f','#ffa8bd','#ffc87a'],['#ffeadb','#54214d','#ed78b2','#ff957d','#ffd292'],['#fae3f8','#412052','#ed77ac','#bda5fa','#ffd0a8']];
+const captions=['gravity was a group hug all along','there was more love than world','the moon felt included','some of it landed on you','the atmosphere said it back','everyone got a little piece'];
 const pick=a=>a[Math.floor(Math.random()*a.length)], tau=2*Math.PI;
 let count=0,id,lastCaption,frame=0;
 function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,tau);g.fill();}
@@ -23,7 +23,7 @@ function make(animate=false){
  const chips=Array.from({length:54},(_,i)=>[tau*i/54+Math.random()*.16,155+Math.random()*325,11+Math.random()*60,i%3]);
  const bands=Array.from({length:12},(_,i)=>[i*23-130,Math.random()*36,i%3]);
  $('caption').textContent=label;$('serial').textContent='world '+(++count)+' · '+id;
- paper.setAttribute('aria-label','Abstract print of a bursting cartoon planet: '+label);
+ paper.setAttribute('aria-label','Abstract print of a planet bursting with hearts: '+label);
  function draw(t){
   g.fillStyle=p[0];g.fillRect(0,0,960,960);
   g.save();g.beginPath();g.rect(56,56,848,744);g.clip();g.fillStyle='#130f25';g.fillRect(56,56,848,744);
@@ -31,7 +31,7 @@ function make(animate=false){
   g.translate(480,428);g.rotate(-.28);
   g.strokeStyle=p[2];g.lineWidth=2;for(let i=0;i<3;i++){g.globalAlpha=.35;g.beginPath();g.ellipse(0,0,220+i*51+t*38,66+i*20+t*32,0,0,tau);g.stroke();}g.globalAlpha=1;
   const r=142-91*t;circle(0,0,r,p[2]);g.save();g.beginPath();g.arc(0,0,r,0,tau);g.clip();for(const [y,h,k] of bands){g.fillStyle=p[k+2];g.fillRect(-150,y*r/142,300,h*r/142);}g.restore();
-  for(const [a,d,w,k] of chips){g.save();g.rotate(a);g.translate(35+d*t,0);g.fillStyle=p[k+2];g.globalAlpha=t*.86;g.beginPath();g.moveTo(-w*.66,0);g.lineTo(w*.64,-w*.36);g.lineTo(w,w*.14);g.lineTo(w*.17,w*.46);g.closePath();g.fill();g.restore();}
+  for(const [a,d,w,k] of chips){g.save();g.rotate(a);g.translate(35+d*t,0);g.fillStyle=p[k+2];g.globalAlpha=t*.86;g.beginPath();g.rotate(Math.PI/2);g.moveTo(0,w*.65);g.bezierCurveTo(-w*1.25,-w*.12,-w*.58,-w*.98,0,-w*.36);g.bezierCurveTo(w*.58,-w*.98,w*1.25,-w*.12,0,w*.65);g.closePath();g.fill();g.restore();}
   g.restore();g.fillStyle=p[1];g.font='bold 31px monospace';g.fillText(label,56,858,848);g.font='22px monospace';g.fillText('ART FACTORY / WORLD '+id.toUpperCase(),56,903);
  }
  if(animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -40,6 +40,6 @@ function make(animate=false){
  }else{draw(1);$('save').disabled=false;}
 }
 $('make').addEventListener('click',()=>make(true));
-$('save').addEventListener('click',()=>{const a=document.createElement('a');a.href=paper.toDataURL('image/png');a.download='art-factory-world-'+id+'.png';document.body.append(a);a.click();a.remove();});
+$('save').addEventListener('click',()=>{const a=document.createElement('a');a.href=paper.toDataURL('image/png');a.download='art-factory-love-'+id+'.png';document.body.append(a);a.click();a.remove();});
 make();
 </script></html>
