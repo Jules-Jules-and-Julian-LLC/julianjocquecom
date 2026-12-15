@@ -1,45 +1,19 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Art Factory makes a tiny planet into an abstract print with an odd caption. Make another or keep the one you like as a PNG. Free, no account."><meta property="og:title" content="Art Factory"><meta property="og:description" content="A tiny planet bursts with love and becomes a print. Keep the one you like as a PNG."><title>Art Factory: Love Overflow · Julian Jocque</title>
-<style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#151515;color:#ddd;font:1rem system-ui,sans-serif;text-align:center}main{max-width:38rem;margin:auto;padding:1.5rem 1rem 3rem}h1{margin:1rem 0 .2rem}header p{margin:.3rem 0 1rem;color:#bcbcbc}nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem 1rem;margin:1rem 0}button,a{font:inherit;color:#dedede;text-underline-offset:.2em;text-decoration:underline}button{background:none;border:0;cursor:pointer;min-height:44px;padding:.4rem .55rem}button:first-child{color:#ffe48e}button:disabled{opacity:.55;cursor:wait}button:hover,a:hover{color:white}button:focus-visible,a:focus-visible{outline:2px solid #ffe48e;outline-offset:3px}figure{width:min(100%,26rem);margin:0 auto 1.25rem}canvas{width:100%;height:auto;display:block;background:#eae0cb}figcaption{padding:.7rem 0;color:#ddd}small{display:block;color:#aaa;margin-top:.3rem}footer a{display:inline-block;padding:.65rem}
-</style>
-<main><header><h1>art factory</h1><p>the world had too much love in it.</p></header>
-<nav aria-label="Factory controls"><button id="make">let the love out</button><button id="save">keep this one (PNG)</button></nav>
-<figure><canvas id="print" width="960" height="960" aria-label="Generated abstract print" role="img"></canvas><figcaption aria-live="polite"><span id="caption"></span><small id="serial"></small></figcaption></figure>
-<footer><a href="/art.html">← Artistic Endeavors</a></footer><noscript>Turn on JavaScript to run the factory.</noscript></main>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Art Factory: Fragments</title>
+<style>body{margin:0;background:#1f152b;color:#f4dfee;font:16px system-ui;text-align:center}main{max-width:460px;margin:auto;padding:20px 16px 32px}h1{margin-bottom:4px}p{margin-top:0}canvas{width:100%;height:auto;display:block;touch-action:none;cursor:grab;border-radius:6px}canvas:active{cursor:grabbing}button,a{font:inherit;color:inherit}button{background:#382541;border:1px solid #ad81ac;border-radius:5px;min-height:44px;padding:6px 12px;margin:4px}button:disabled{opacity:.5}button:focus-visible,a:focus-visible{outline:2px solid white}#status{margin:12px 0;min-height:2.8em}footer{margin-top:18px}</style>
+<main><h1>art factory</h1><p>two pieces of something</p><canvas id="art" width="900" height="900" aria-label="Two glowing fragments in purple-pink fog" role="img"></canvas><p id="status" role="status"></p><button id="join">bring them together</button><button id="save" disabled>keep this one (PNG)</button><button id="reset">two more pieces</button><footer><a href="/art.html">← Artistic Endeavors</a></footer></main>
 <script>
-'use strict';
-const $=id=>document.getElementById(id), paper=$('print'), g=paper.getContext('2d');
-const colors=[['#ffe5dc','#521635','#ff608f','#ffa8bd','#ffc87a'],['#ffeadb','#54214d','#ed78b2','#ff957d','#ffd292'],['#fae3f8','#412052','#ed77ac','#bda5fa','#ffd0a8']];
-const captions=['gravity was a group hug all along','there was more love than world','the moon felt included','some of it landed on you','the atmosphere said it back','everyone got a little piece'];
-const pick=a=>a[Math.floor(Math.random()*a.length)], tau=2*Math.PI;
-let count=0,id,lastCaption,frame=0;
-function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,tau);g.fill();}
-function make(animate=false){
- cancelAnimationFrame(frame);
- const p=pick(colors), label=pick(captions.filter(c=>c!==lastCaption));lastCaption=label;
- id=Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('');
- const stars=Array.from({length:145},()=>[56+Math.random()*848,56+Math.random()*744,1+Math.random()*3]);
- const chips=Array.from({length:54},(_,i)=>[tau*i/54+Math.random()*.16,155+Math.random()*325,11+Math.random()*60,i%3]);
- const bands=Array.from({length:12},(_,i)=>[i*23-130,Math.random()*36,i%3]);
- $('caption').textContent=label;$('serial').textContent='world '+(++count)+' · '+id;
- paper.setAttribute('aria-label','Abstract print of a planet bursting with hearts: '+label);
- function draw(t){
-  g.fillStyle=p[0];g.fillRect(0,0,960,960);
-  g.save();g.beginPath();g.rect(56,56,848,744);g.clip();g.fillStyle='#130f25';g.fillRect(56,56,848,744);
-  g.globalAlpha=.48;for(const [x,y,r] of stars)circle(x,y,r,p[0]);g.globalAlpha=1;
-  g.translate(480,428);g.rotate(-.28);
-  g.strokeStyle=p[2];g.lineWidth=2;for(let i=0;i<3;i++){g.globalAlpha=.35;g.beginPath();g.ellipse(0,0,220+i*51+t*38,66+i*20+t*32,0,0,tau);g.stroke();}g.globalAlpha=1;
-  const r=142-91*t;circle(0,0,r,p[2]);g.save();g.beginPath();g.arc(0,0,r,0,tau);g.clip();for(const [y,h,k] of bands){g.fillStyle=p[k+2];g.fillRect(-150,y*r/142,300,h*r/142);}g.restore();
-  for(const [a,d,w,k] of chips){g.save();g.rotate(a);g.translate(35+d*t,0);g.fillStyle=p[k+2];g.globalAlpha=t*.86;g.beginPath();g.rotate(Math.PI/2);g.moveTo(0,w*.65);g.bezierCurveTo(-w*1.25,-w*.12,-w*.58,-w*.98,0,-w*.36);g.bezierCurveTo(w*.58,-w*.98,w*1.25,-w*.12,0,w*.65);g.closePath();g.fill();g.restore();}
-  g.restore();g.fillStyle=p[1];g.font='bold 31px monospace';g.fillText(label,56,858,848);g.font='22px monospace';g.fillText('ART FACTORY / WORLD '+id.toUpperCase(),56,903);
- }
- if(animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-  $('save').disabled=true;const start=performance.now();draw(0);
-  const tick=now=>{const x=Math.min(1,(now-start)/580);draw(1-(1-x)**3);if(x<1)frame=requestAnimationFrame(tick);else $('save').disabled=false;};frame=requestAnimationFrame(tick);
- }else{draw(1);$('save').disabled=false;}
-}
-$('make').addEventListener('click',()=>make(true));
-$('save').addEventListener('click',()=>{const a=document.createElement('a');a.href=paper.toDataURL('image/png');a.download='art-factory-love-'+id+'.png';document.body.append(a);a.click();a.remove();});
-make();
+const $=id=>document.getElementById(id), c=$('art'),g=c.getContext('2d');let pieces,fog,grain,joined,drag,printID;
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=v=>Math.max(75,Math.min(825,v));
+function glow(x,y,r,color){const d=g.createRadialGradient(x,y,0,x,y,r);d.addColorStop(0,color);d.addColorStop(1,'transparent');g.fillStyle=d;g.fillRect(x-r,y-r,2*r,2*r);}
+function draw(){g.fillStyle='#302630';g.fillRect(0,0,900,900);for(const [x,y,r,h] of fog)glow(x,y,r,`hsla(${h},21%,56%,.22)`);g.fillStyle='#ffe4fb22';for(const [x,y,r] of grain)g.fillRect(x,y,r,r);
+ if(joined){const {x,y,a}=joined;g.save();g.translate(x,y);g.rotate(a);g.globalCompositeOperation='screen';for(let j=0;j<31;j++){const t=j/31;g.beginPath();for(let i=0;i<=180;i++){const u=i/180*Math.PI*2, r=(34+260*t)*(1+.36*Math.cos(3*u+t*6+joined.phase));const px=r*Math.cos(u),py=r*Math.sin(u)*.76;i?g.lineTo(px,py):g.moveTo(px,py);}g.strokeStyle=`hsla(${298+t*37},27%,${64+16*t}%,${.58-.37*t})`;g.lineWidth=2.6;g.stroke();}glow(0,0,140,'#d9b1c34a');g.restore();}
+ else pieces.forEach((p,i)=>{g.save();g.translate(p.x,p.y);glow(0,0,118,i?'#b1829950':'#997eaa50');g.rotate(p.a);g.beginPath();g.moveTo(-58,21);g.quadraticCurveTo(-35,-70,38,-49);g.lineTo(62,18);g.quadraticCurveTo(39,57,-58,21);g.fillStyle=i?'#bc939f':'#a797b2';g.fill();g.strokeStyle='#fff0fb';g.lineWidth=3;g.stroke();g.restore();});}
+function reset(){pieces=[{x:rnd(205,310),y:rnd(290,520),a:rnd(-1,1)},{x:rnd(590,690),y:rnd(340,580),a:rnd(-1,1)}];fog=Array.from({length:22},()=>[rnd(0,900),rnd(0,900),rnd(125,420),rnd(292,336)]);grain=Array.from({length:950},()=>[rnd(0,900),rnd(0,900),rnd(.7,3)]);joined=null;drag=null;$('join').disabled=false;$('save').disabled=true;$('status').textContent='Drag either piece onto the other.';c.setAttribute('aria-label','Two glowing fragments in purple-pink fog');draw();}
+function fuse(){if(joined)return;const [p,q]=pieces;joined={x:(p.x+q.x)/2,y:(p.y+q.y)/2,a:Math.atan2(q.y-p.y,q.x-p.x),phase:p.a-q.a};printID=crypto.getRandomValues(new Uint32Array(1))[0].toString(16);$('join').disabled=true;$('save').disabled=false;$('status').textContent='They made something neither piece had in it.';c.setAttribute('aria-label','A fused print of pink and purple ripples in fog');draw();}
+function coords(e){const b=c.getBoundingClientRect();return [(e.clientX-b.left)*900/b.width,(e.clientY-b.top)*900/b.height];}
+c.onpointerdown=e=>{if(joined||drag||e.button!==0)return;const [x,y]=coords(e),p=pieces.find(p=>Math.hypot(p.x-x,p.y-y)<89);if(!p)return;drag={p,id:e.pointerId,dx:p.x-x,dy:p.y-y};c.setPointerCapture(e.pointerId);};
+c.onpointermove=e=>{if(drag?.id!==e.pointerId)return;const [x,y]=coords(e);drag.p.x=clamp(x+drag.dx);drag.p.y=clamp(y+drag.dy);draw();};
+c.onpointerup=e=>{if(drag?.id!==e.pointerId)return;c.onpointermove(e);drag=null;if(Math.hypot(pieces[0].x-pieces[1].x,pieces[0].y-pieces[1].y)<112)fuse();};
+c.onpointercancel=c.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null;};
+$('join').onclick=()=>{pieces[0].x=pieces[1].x-62;pieces[0].y=pieces[1].y-28;fuse();};$('reset').onclick=reset;$('save').onclick=()=>{if(!joined)return;const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='art-factory-fragments-'+printID+'.png';document.body.append(a);a.click();a.remove();};reset();
 </script></html>
