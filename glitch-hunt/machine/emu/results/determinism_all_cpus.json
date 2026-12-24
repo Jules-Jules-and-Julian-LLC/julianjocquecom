@@ -1,5 +1,5 @@
 {
- "pass": false,
+ "pass": true,
  "results": [
   {
    "rom": "ghtest.z64",
@@ -9,19 +9,20 @@
     "A_same_process_reload": true,
     "D_save_load_midway": true,
     "E_single_frame_steps": true,
-    "F_one_bit_changes_result": true,
+    "F_one_bit_changes_ram": true,
     "B_fresh_process_from_state": true,
     "C_power_on_twice": true,
-    "G_second_instance_same_process": false
+    "G_second_instance_same_process": true
    },
    "rom_name": "GLITCHHUNT PLUMBING",
    "rom_sha1": "52e15f79917a0ed12c95558f9c23b5d42d72ff0b",
-   "fps": 2064.8,
+   "fps": 2154.0,
    "ram_sha256": "395160681b4f73c3e71897996a9d19977035ed6f447049ab3cb1fdf31acedc05",
    "state_sha256": "244c40ca3f3ec6b85d9e96809a62edd4106425c0091b2ca14213af9fb3eaa367",
    "polls_controller1_last_500_frames": 500,
+   "one_bit_flip_persists_to_end": true,
    "power_on_ram_sha256": "e93256758398e0e8998c3c933fec9bb9ea960281dc12c1eb69751f7dfe4797c8",
-   "pass": false,
+   "pass": true,
    "plumbing_rom": true
   },
   {
@@ -32,19 +33,20 @@
     "A_same_process_reload": true,
     "D_save_load_midway": true,
     "E_single_frame_steps": true,
-    "F_one_bit_changes_result": true,
+    "F_one_bit_changes_ram": true,
     "B_fresh_process_from_state": true,
     "C_power_on_twice": true,
-    "G_second_instance_same_process": false
+    "G_second_instance_same_process": true
    },
    "rom_name": "GLITCHHUNT PLUMBING",
    "rom_sha1": "52e15f79917a0ed12c95558f9c23b5d42d72ff0b",
-   "fps": 731.2,
-   "ram_sha256": "099420842203d07cdf2d24f6aa37063bb6bd1d132cce5e7dccbcf8720a022f96",
-   "state_sha256": "9b6036e79b8d64ae0c4526ca2857c16fc6112dbe321b8a7c1384be120972bb55",
+   "fps": 749.3,
+   "ram_sha256": "395160681b4f73c3e71897996a9d19977035ed6f447049ab3cb1fdf31acedc05",
+   "state_sha256": "a77bd23dca9eaac61f245a55ffa8c2938af9e6c239d937fa45507ace9fd10678",
    "polls_controller1_last_500_frames": 500,
+   "one_bit_flip_persists_to_end": true,
    "power_on_ram_sha256": "e93256758398e0e8998c3c933fec9bb9ea960281dc12c1eb69751f7dfe4797c8",
-   "pass": false,
+   "pass": true,
    "plumbing_rom": true
   },
   {
@@ -55,19 +57,20 @@
     "A_same_process_reload": true,
     "D_save_load_midway": true,
     "E_single_frame_steps": true,
-    "F_one_bit_changes_result": true,
+    "F_one_bit_changes_ram": true,
     "B_fresh_process_from_state": true,
     "C_power_on_twice": true,
-    "G_second_instance_same_process": false
+    "G_second_instance_same_process": true
    },
    "rom_name": "GLITCHHUNT PLUMBING",
    "rom_sha1": "52e15f79917a0ed12c95558f9c23b5d42d72ff0b",
    "fps": 368.6,
-   "ram_sha256": "fa2588fb41d59164c66a8dd830374007c51ea2f8a799d89a9b5a09160a3d0dba",
-   "state_sha256": "112e3d2bfdbe60d0b576dee1d5834fd0c9dd6371d5eeabe5d5998d8871169559",
+   "ram_sha256": "395160681b4f73c3e71897996a9d19977035ed6f447049ab3cb1fdf31acedc05",
+   "state_sha256": "a77bd23dca9eaac61f245a55ffa8c2938af9e6c239d937fa45507ace9fd10678",
    "polls_controller1_last_500_frames": 500,
+   "one_bit_flip_persists_to_end": true,
    "power_on_ram_sha256": "e93256758398e0e8998c3c933fec9bb9ea960281dc12c1eb69751f7dfe4797c8",
-   "pass": false,
+   "pass": true,
    "plumbing_rom": true
   },
   {
@@ -78,19 +81,20 @@
     "A_same_process_reload": true,
     "D_save_load_midway": true,
     "E_single_frame_steps": true,
-    "F_one_bit_changes_result": false,
+    "F_one_bit_changes_ram": true,
     "B_fresh_process_from_state": true,
     "C_power_on_twice": true,
-    "G_second_instance_same_process": false
+    "G_second_instance_same_process": true
    },
    "rom_name": "Mupen64Plus",
    "rom_sha1": "d999886f488790806f21144c130ecdb41d477277",
-   "fps": 28907.9,
+   "fps": 28958.0,
    "ram_sha256": "c218f8a696859100f4900006daf0e9aaee298131723be119bd3ac410ef4959b5",
-   "state_sha256": "1421b2616fa16542958b8bee345b274efeb0c3cba2875cb0098169d24d279d61",
+   "state_sha256": "0cc0bc87ba1bd09938f0700bd7a417b75dc114273b4c62f0cb91b92b62014057",
    "polls_controller1_last_500_frames": 500,
+   "one_bit_flip_persists_to_end": false,
    "power_on_ram_sha256": "7644d293ae436b2b1ed05901aefc811452a2535baceada7afa8577ce995a8aeb",
-   "pass": false,
+   "pass": true,
    "plumbing_rom": true
   },
   {
@@ -101,19 +105,20 @@
     "A_same_process_reload": true,
     "D_save_load_midway": true,
     "E_single_frame_steps": true,
-    "F_one_bit_changes_result": false,
+    "F_one_bit_changes_ram": true,
     "B_fresh_process_from_state": true,
     "C_power_on_twice": true,
-    "G_second_instance_same_process": false
+    "G_second_instance_same_process": true
    },
    "rom_name": "Mupen64Plus",
    "rom_sha1": "d999886f488790806f21144c130ecdb41d477277",
-   "fps": 7937.2,
+   "fps": 8087.3,
    "ram_sha256": "c218f8a696859100f4900006daf0e9aaee298131723be119bd3ac410ef4959b5",
-   "state_sha256": "1421b2616fa16542958b8bee345b274efeb0c3cba2875cb0098169d24d279d61",
+   "state_sha256": "0cc0bc87ba1bd09938f0700bd7a417b75dc114273b4c62f0cb91b92b62014057",
    "polls_controller1_last_500_frames": 500,
+   "one_bit_flip_persists_to_end": false,
    "power_on_ram_sha256": "7644d293ae436b2b1ed05901aefc811452a2535baceada7afa8577ce995a8aeb",
-   "pass": false,
+   "pass": true,
    "plumbing_rom": true
   },
   {
@@ -124,19 +129,20 @@
     "A_same_process_reload": true,
     "D_save_load_midway": true,
     "E_single_frame_steps": true,
-    "F_one_bit_changes_result": false,
+    "F_one_bit_changes_ram": true,
     "B_fresh_process_from_state": true,
     "C_power_on_twice": true,
-    "G_second_instance_same_process": false
+    "G_second_instance_same_process": true
    },
    "rom_name": "Mupen64Plus",
    "rom_sha1": "d999886f488790806f21144c130ecdb41d477277",
-   "fps": 5829.8,
+   "fps": 5613.0,
    "ram_sha256": "c218f8a696859100f4900006daf0e9aaee298131723be119bd3ac410ef4959b5",
-   "state_sha256": "1421b2616fa16542958b8bee345b274efeb0c3cba2875cb0098169d24d279d61",
+   "state_sha256": "0cc0bc87ba1bd09938f0700bd7a417b75dc114273b4c62f0cb91b92b62014057",
    "polls_controller1_last_500_frames": 500,
+   "one_bit_flip_persists_to_end": false,
    "power_on_ram_sha256": "7644d293ae436b2b1ed05901aefc811452a2535baceada7afa8577ce995a8aeb",
-   "pass": false,
+   "pass": true,
    "plumbing_rom": true
   }
  ]

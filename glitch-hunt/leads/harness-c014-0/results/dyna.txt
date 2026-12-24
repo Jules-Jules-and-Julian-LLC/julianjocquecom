@@ -1,0 +1,36 @@
+[7b] everything is scene collision, wall 433, start z=-1979.25
+  f100 speed=18.00  z  304.20 ->  331.20  y  98.90 ->  80.90  air    -    -               wallPoly=none
+  f101 speed=18.00  z  331.20 ->  358.20  y  80.90 ->  61.40  air    -    -               wallPoly=none
+  f102 speed=18.00  z  358.20 ->  385.20  y  61.40 ->  40.40  air    -    -               wallPoly=none
+  f103 speed=18.00  z  385.20 ->  412.20  y  40.40 ->  17.90  air    -    -               wallPoly=none
+  f104 speed=18.00  z  412.20 ->  439.20  y  17.90 ->  -0.00  ground -    FLOOR-HIT-FIRST wallPoly=FLOOR
+  f105 speed=18.00  z  439.20 ->  466.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  f106 speed=18.00  z  466.20 ->  493.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  f107 speed=18.00  z  493.20 ->  520.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  f108 speed=18.00  z  520.20 ->  547.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  f109 speed=18.00  z  547.20 ->  574.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  RESULT: THROUGH THE WALL (wallBgId 50)
+[7b] the WALL is a moving object, wall 433, start z=-1979.25
+  f100 speed=18.00  z  304.20 ->  331.20  y  98.90 ->  80.90  air    -    -               wallPoly=none
+  f101 speed=18.00  z  331.20 ->  358.20  y  80.90 ->  61.40  air    -    -               wallPoly=none
+  f102 speed=18.00  z  358.20 ->  385.20  y  61.40 ->  40.40  air    -    -               wallPoly=none
+  f103 speed=18.00  z  385.20 ->  412.20  y  40.40 ->  17.90  air    -    -               wallPoly=none
+  f104 speed=18.00  z  412.20 ->  439.20  y  17.90 ->  -0.00  ground -    FLOOR-HIT-FIRST wallPoly=FLOOR
+  f105 speed=18.00  z  439.20 ->  466.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  f106 speed=18.00  z  466.20 ->  493.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  f107 speed=18.00  z  493.20 ->  520.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  f108 speed=18.00  z  520.20 ->  547.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  f109 speed=18.00  z  547.20 ->  574.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  RESULT: THROUGH THE WALL (wallBgId 50)
+[7b] the landing FLOOR is a moving object, wall 433, start z=-1979.25
+  f100 speed=18.00  z  304.20 ->  331.20  y  98.90 ->  80.90  air    -    -               wallPoly=none
+  f101 speed=18.00  z  331.20 ->  358.20  y  80.90 ->  61.40  air    -    -               wallPoly=none
+  f102 speed=18.00  z  358.20 ->  385.20  y  61.40 ->  40.40  air    -    -               wallPoly=none
+  f103 speed=18.00  z  385.20 ->  412.20  y  40.40 ->  17.90  air    -    -               wallPoly=none
+  f104 speed=18.00  z  412.20 ->  439.20  y  17.90 ->  -0.00  ground -    FLOOR-HIT-FIRST wallPoly=FLOOR
+  f105 speed=18.00  z  439.20 ->  466.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  f106 speed=18.00  z  466.20 ->  493.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  f107 speed=18.00  z  493.20 ->  520.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  f108 speed=18.00  z  520.20 ->  547.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  f109 speed=18.00  z  547.20 ->  574.20  y  -0.00 ->  -0.00  ground -    -               wallPoly=none
+  RESULT: THROUGH THE WALL (wallBgId 50)

@@ -1,0 +1,14 @@
+{
+  "c023-2": {
+    "novelty": "variant",
+    "known_as": "Grotto Overlay SRM (wrong warp to any entrance)",
+    "title": "Warping into the Giants' cutscene could mark a temple cleared without beating its boss this cycle.",
+    "note": "It only happens through a documented wrong warp, so I call it a variant, but I know of no record of arriving here without coming from a boss. By the code, the scene's ending uses the last boss room you warped out of since power-on, even in a later cycle or another file, and for Gyorg or Twinmold it also marks that temple cleared. Test first: warp out of Gyorg's or Twinmold's room, play the Song of Time, force entrance 0xCC00, and see whether the giant scene plays and leaves Link outside that temple with it cleared; if the scene is set to play only once (not visible in the checkout), he will just be left in the chamber. Deku Guard SRM cannot produce this entrance number."
+  },
+  "c023-4": {
+    "novelty": "variant",
+    "known_as": "Cutscene wrong warp / Grotto Overlay SRM (the way in); the result matches the documented Fierce Deity outside boss rooms",
+    "title": "Warping into the middle of a flashback could turn Link into Fierce Deity outside boss rooms.",
+    "note": "Wrong warps and Fierce Deity outside boss rooms are both documented, but nothing I know links them through the form a cutscene remembers for Link, which is Fierce Deity from power-on until some cutscene first turns him human. Test first: find which cutscene script carries the restore command (0x1D), because the scripts are not in the checkout; if the same script turns Link human first, the Fierce Deity result cannot happen, and if not, load that scene straight after power-on and check his form. My guess is the Song of Time travel scene; the first Ocarina flashback is unlikely, because picking up the Ocarina sets human form directly."
+  }
+}

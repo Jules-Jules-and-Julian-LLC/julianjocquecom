@@ -34,6 +34,7 @@ LIBDIR = os.environ.get("GH_EMU_LIBDIR", "/home/user/ext/glitch-hunt-emu")
 M64CMD_ROM_OPEN, M64CMD_ROM_CLOSE, M64CMD_ROM_GET_HEADER, M64CMD_ROM_GET_SETTINGS = 1, 2, 3, 4
 M64CMD_EXECUTE, M64CMD_STOP = 5, 6
 M64CMD_CORE_STATE_SET = 17
+M64CMD_RESET = 19
 M64CORE_SPEED_LIMITER = 5
 M64TYPE_INT, M64TYPE_FLOAT, M64TYPE_BOOL, M64TYPE_STRING = 1, 2, 3, 4
 M64PLUGIN_RSP, M64PLUGIN_GFX, M64PLUGIN_AUDIO, M64PLUGIN_INPUT = 1, 2, 3, 4
@@ -42,6 +43,7 @@ M64P_CPU_PC, M64P_CPU_REG_REG, M64P_CPU_REG_HI, M64P_CPU_REG_LO, M64P_CPU_REG_CO
 
 CPU_PURE_INTERPRETER, CPU_CACHED_INTERPRETER, CPU_DYNAREC = 0, 1, 2
 M64CMD_ROM_SET_SETTINGS = 27
+PAD_NONE, PAD_PLAIN, PAD_MEMORY_PAK, PAD_RUMBLE_PAK = 0, 1, 2, 3     # what is plugged into a controller port
 SAVE_TYPES = {"eeprom4k": 0, "eeprom16k": 1, "sram": 2, "flash": 3, "pak": 4, "none": 5}
 _ROM_SETTINGS_SIZE = 312      # sizeof(m64p_rom_settings)
 
@@ -97,8 +99,8 @@ class Emu:
                  count_per_op=0, fixed_time=946684800, boot_timeout=60.0, libdir=None,
                  disable_extra_mem=False, save_type=None, video="null"):
         """rom_path: .z64/.v64/.n64 image. cpu: 0 pure interpreter, 1 cached interpreter, 2 dynarec.
-        controllers: which of the 4 ports have a pad plugged in. fixed_time: Unix time the cartridge
-        clock is frozen at. count_per_op: 0 = per-game value from mupen64plus.ini.
+        controllers: the 4 ports, each 0 empty, 1 a pad, 2 a pad with memory pak, 3 a pad with rumble pak
+        (PAD_* constants). fixed_time: Unix time the cartridge clock is frozen at. count_per_op: 0 = per-game value from mupen64plus.ini.
         save_type: None = from the ROM database, else one of SAVE_TYPES ("flash", "sram", ...).
         video: "null" = our null renderer that draws nothing but signals RDP-done after every display
         list (needed by games that wait for it); "none" = the core's built-in dummy, which never does."""
@@ -124,9 +126,10 @@ class Emu:
         core, host = self.core, self.host
         host.hs_reset_host()
         host.hs_set_msg_level(msg_level)
-        self._ctrl_mask = sum(1 << i for i in range(4) if controllers[i])
+        # bits 0-3: plugged in; bits 4-11: pak type per port (0 none, 1 memory, 2 rumble)
+        self._ctrl_mask = sum((1 << i) | (max(int(controllers[i]) - 1, 0) << (4 + 2 * i)) for i in range(4) if controllers[i])
         for i in range(4):
-            host.hs_set_controller(i, 1 if controllers[i] else 0, 1)   # 1 = no pak
+            host.hs_set_controller(i, 1 if controllers[i] else 0, max(int(controllers[i]), 1))
 
         dbg = ctypes.cast(host.hs_debug_callback, ctypes.c_void_p)
         self._ctx = [ctypes.c_char_p(b"core"), ctypes.c_char_p(b"rsp"), ctypes.c_char_p(b"input")]
@@ -205,6 +208,9 @@ class Emu:
         self._check(core.CoreAttachPlugin(M64PLUGIN_RSP, self.rsp._handle), "attach rsp")
         off = ctypes.c_int(0)
         core.CoreDoCommand(M64CMD_CORE_STATE_SET, M64CORE_SPEED_LIMITER, ctypes.byref(off))
+        # the RSP plugin keeps its audio state in a static that survives a closed ROM: clear it, so that a
+        # second Emu in one process starts from the same machine as a fresh process does
+        self.rsp.HsRspStateLoad(ctypes.create_string_buffer(self.rsp.HsRspStateSize()))
 
         _instance_alive = True
         self._closed = False
@@ -321,6 +327,14 @@ class Emu:
         self.total_seconds += dt
         self.last_fps = done / dt if dt > 0 else 0.0
         return done
+
+    def reset(self, hard=False):
+        """Press the console's reset button (hard=False: the game gets its half second of warning, then the
+        CPU restarts and RAM survives) or switch it off and on (hard=True: RAM is cleared, the save file stays).
+        Takes effect during the next run()."""
+        self._check(self.core.CoreDoCommand(M64CMD_RESET, 1 if hard else 0, None), "RESET")
+        if hard:
+            self.rsp.HsRspStateLoad(ctypes.create_string_buffer(self._rsp_state_size))
 
     def step(self, buttons=0, x=0, y=0):
         """Advance exactly one frame with one controller-1 sample."""

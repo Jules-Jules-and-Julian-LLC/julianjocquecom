@@ -1,0 +1,4743 @@
+[
+ {
+  "name": "Credits Warp (No Fins)",
+  "aliases": [],
+  "also": [],
+  "do": "Tool-assisted demo of a credits warp without Zora fins.",
+  "effect": "Credits warp.",
+  "cause": "Not detailed.",
+  "code_refs": [],
+  "category": "ace",
+  "year": null,
+  "src": "b",
+  "kid": "k000"
+ },
+ {
+  "name": "First-cycle credits warp (N64)",
+  "aliases": [
+   "Any% Unrestricted route"
+  ],
+  "also": [],
+  "do": "Combine Exodus's first-cycle technique with MrCheeze's new ACE method.",
+  "effect": "Credits reached inside the first cycle; JTown2909 17:21. Earlier JP route could not do it in first cycle because Link could not become human.",
+  "cause": "Not detailed in sources reached.",
+  "code_refs": [],
+  "category": "ace",
+  "year": 2024,
+  "src": "b",
+  "kid": "k001"
+ },
+ {
+  "name": "0th Day day-specific NPC crash",
+  "aliases": [],
+  "also": [],
+  "do": "Talk to townspeople with day-indexed dialogue on Day 0.",
+  "effect": "Softlock or crash.",
+  "cause": "Day index 0 underflows per-day tables (day-1 used as index).",
+  "code_refs": [
+   "src/code/z_schedule.c:Schedule_RunScript"
+  ],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k002"
+ },
+ {
+  "name": "4th Day Mayor Dotour crash",
+  "aliases": [],
+  "also": [],
+  "do": "Talk to the Mayor on the 4th Day.",
+  "effect": "Crash/softlock.",
+  "cause": "Day index 4 exceeds per-day tables.",
+  "code_refs": [],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k003"
+ },
+ {
+  "name": "Bank softlock (MM3D)",
+  "aliases": [],
+  "also": [],
+  "do": "Bank interaction.",
+  "effect": "Softlock; fixed in 1.1.",
+  "cause": "3DS.",
+  "code_refs": [],
+  "category": "crash-softlock",
+  "year": 2015,
+  "src": "b",
+  "kid": "k004"
+ },
+ {
+  "name": "Deku King talk crash",
+  "aliases": [],
+  "also": [],
+  "do": "Talk to the Deku King after rescuing the Princess.",
+  "effect": "Crash.",
+  "cause": "Old emulator-specific report.",
+  "code_refs": [],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k005"
+ },
+ {
+  "name": "Deku Palace music glitch",
+  "aliases": [],
+  "also": [],
+  "do": "Glitch FAQ entry.",
+  "effect": "Wrong/stuck music in Deku Palace.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "category": "crash-softlock",
+  "year": 2001,
+  "src": "b",
+  "kid": "k006"
+ },
+ {
+  "name": "Dungeon Entrance warp softlock",
+  "aliases": [],
+  "also": [],
+  "do": "Warp to 'Dungeon Entrance' through an unusual warp point and answer yes.",
+  "effect": "Softlock in Link's ocarina animation.",
+  "cause": "TCRF bug; the warp is valid only inside dungeons.",
+  "code_refs": [
+   "src/code/z_message.c:Message_LoadOwlWarpText"
+  ],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k007"
+ },
+ {
+  "name": "Fierce Deity cannot be removed outside boss rooms",
+  "aliases": [],
+  "also": [],
+  "do": "Become FD in the overworld.",
+  "effect": "Mask button is disabled again, so the form is stuck until reset.",
+  "cause": "Restriction pass re-disables the FD button once it runs.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2"
+  ],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k008"
+ },
+ {
+  "name": "GameCube Collector's Edition instability",
+  "aliases": [],
+  "also": [],
+  "do": "Normal play.",
+  "effect": "More frequent freezes than N64.",
+  "cause": "Emulation issues.",
+  "code_refs": [],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k009"
+ },
+ {
+  "name": "Goron spikes crash (Wii VC on Dolphin)",
+  "aliases": [],
+  "also": [],
+  "do": "Roll as Goron until spikes appear.",
+  "effect": "Invalid memory read crash.",
+  "cause": "Emulator bug.",
+  "code_refs": [],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k010"
+ },
+ {
+  "name": "Index Warp out-of-index softlock",
+  "aliases": [],
+  "also": [],
+  "do": "Select the remaining out-of-index warp value.",
+  "effect": "Game softlocks.",
+  "cause": "Invalid owl-warp entrance.",
+  "code_refs": [
+   "src/code/z_message.c:Message_LoadOwlWarpText"
+  ],
+  "category": "crash-softlock",
+  "year": 2014,
+  "src": "b",
+  "kid": "k011"
+ },
+ {
+  "name": "Metal torch base corrupted texture",
+  "aliases": [],
+  "also": [],
+  "do": "Look at the torch base.",
+  "effect": "Garbage texture.",
+  "cause": "Loads wrong texture data.",
+  "code_refs": [],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k012"
+ },
+ {
+  "name": "Muted-song replay softlock (VC on Dolphin)",
+  "aliases": [],
+  "also": [],
+  "do": "Play a song while audio has gone mute.",
+  "effect": "Softlock in the song replay.",
+  "cause": "Ocarina playback waits on audio state.",
+  "code_refs": [
+   "src/code/z_message.c:Message_HandleOcarina"
+  ],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k013"
+ },
+ {
+  "name": "Pause crash after transformation mask equip (TAS)",
+  "aliases": [],
+  "also": [],
+  "do": "Pause right after equipping a transformation mask in the low% route's glitched state.",
+  "effect": "Crash; the TAS routes around it.",
+  "cause": "Not explained.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:KaleidoScope_Update"
+  ],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k014"
+ },
+ {
+  "name": "Stick input crash during overflowed Soaring menu",
+  "aliases": [],
+  "also": [],
+  "do": "Press a direction while the Soaring prompt is up after the text overflow.",
+  "effect": "Crash.",
+  "cause": "Corrupted message context.",
+  "code_refs": [
+   "src/code/z_message.c:Message_Decode"
+  ],
+  "category": "crash-softlock",
+  "year": 2019,
+  "src": "b",
+  "kid": "k015"
+ },
+ {
+  "name": "Stuck Camera",
+  "aliases": [],
+  "also": [],
+  "do": "ZeldaChaos entry.",
+  "effect": "Camera stops following Link.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k016"
+ },
+ {
+  "name": "Swallowed by eel glitch",
+  "aliases": [],
+  "also": [],
+  "do": "Get swallowed by a Deep Python in Pinnacle Rock.",
+  "effect": "Glitched state.",
+  "cause": "Fixed in US revision.",
+  "code_refs": [],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k017"
+ },
+ {
+  "name": "US 1.0 script control-character bug",
+  "aliases": [],
+  "also": [],
+  "do": "Read text using certain control characters.",
+  "effect": "Characters not processed correctly.",
+  "cause": "Message decoder.",
+  "code_refs": [
+   "src/code/z_message.c:Message_Decode"
+  ],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k018"
+ },
+ {
+  "name": "Water dive/jump crash",
+  "aliases": [],
+  "also": [],
+  "do": "Keep diving and jumping out of the water onto the left side of a platform.",
+  "effect": "Eventual crash.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "category": "crash-softlock",
+  "year": null,
+  "src": "b",
+  "kid": "k019"
+ },
+ {
+  "name": "12 Hour Time Traveler",
+  "aliases": [],
+  "also": [],
+  "do": "ZeldaChaos entry.",
+  "effect": "Time jumps 12 hours.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "category": "day-time",
+  "year": null,
+  "src": "b",
+  "kid": "k020"
+ },
+ {
+  "name": "4th Day scarecrow variant goes to Day 0",
+  "aliases": [],
+  "also": [],
+  "do": "Do the telescope trick with the scarecrow dance.",
+  "effect": "Reported to land on Day 0 rather than Day 4.",
+  "cause": "Unconfirmed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Kakasi/z_en_kakasi.c:EnKakasi_Update"
+  ],
+  "category": "day-time",
+  "year": null,
+  "src": "b",
+  "kid": "k021"
+ },
+ {
+  "name": "The 4th Day",
+  "aliases": [
+   "Fourth Day",
+   "New Day"
+  ],
+  "also": [],
+  "do": "On the Final Night look through the Astral Observatory (or Pirates' Fortress) telescope until the last seconds, then exit (some guides: dance with the scarecrow to pass time).",
+  "effect": "Play continues into a 4th day with no time limit, blue fog and missing NPCs; pausing can be blocked; talking to Mayor Dotour or other day-scripted NPCs crashes.",
+  "cause": "Moon-crash check is made by the day/time actor (En_Test4), which does not fire while in telescope view; the day counter then simply increments.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleEvents",
+   "src/code/z_parameter.c:Interface_StartMoonCrash",
+   "src/code/z_sram_JPN.c:Sram_IncrementDay"
+  ],
+  "category": "day-time",
+  "year": null,
+  "src": "b",
+  "kid": "k022"
+ },
+ {
+  "name": "Time passes; nobody moves",
+  "aliases": [],
+  "also": [],
+  "do": "Press Start many times (Glitch FAQ).",
+  "effect": "Clock advances while NPCs stay frozen.",
+  "cause": "Pause open/close frames advance time but not actors.",
+  "code_refs": [],
+  "category": "day-time",
+  "year": 2001,
+  "src": "b",
+  "kid": "k023"
+ },
+ {
+  "name": "Crash debugger",
+  "aliases": [],
+  "also": [],
+  "do": "Crash the game, then enter the button combination (TCRF: D-Pad Left + C-Right + L + R + Start).",
+  "effect": "Developer crash screen with registers/stack.",
+  "cause": "Fault thread waits for a controller combo before drawing.",
+  "code_refs": [
+   "src/boot/fault.c:Fault_WaitForButtonCombo",
+   "src/boot/fault.c:Fault_ThreadEntry"
+  ],
+  "category": "debug",
+  "year": null,
+  "src": "b",
+  "kid": "k024"
+ },
+ {
+  "name": "Map select present in retail",
+  "aliases": [],
+  "also": [],
+  "do": "Reach it with ACE/codes.",
+  "effect": "Warp to any map.",
+  "cause": "MapSelect gamestate still linked.",
+  "code_refs": [
+   "src/overlays/gamestates/ovl_select/z_select.c:MapSelect_Init",
+   "src/overlays/gamestates/ovl_select/z_select.c:MapSelect_LoadGame"
+  ],
+  "category": "debug",
+  "year": null,
+  "src": "b",
+  "kid": "k025"
+ },
+ {
+  "name": "Any Item Epona (owl save on Epona)",
+  "aliases": [
+   "use any item on Epona",
+   "owl statue Epona save"
+  ],
+  "also": [],
+  "do": "Ride Epona to an owl statue, save there, and reload.",
+  "effect": "Link loads mounted and can use every item (not just the bow) on horseback, including the Ocarina and masks (basis of Fierce Deity outside boss rooms, see half B). A forum report says only about one reload in ten resumes on Epona.",
+  "cause": "Community (ZeldaChaos/TCRF): the game 'remembers you were on Epona'; owl saves added for US introduced it; EU fixed by not saving Epona. Decomp (read): gHorseIsMounted is a global outside the save data, set in Player_HandleExitsAndVoids when leaving a scene while riding and cleared on dismount (Player_Action_53) but not on file load; Horse_SpawnOverworld then spawns En_Horse under Link and calls Player_MountHorse directly, bypassing the normal mount action (Player_ActionHandler_3). Why item restrictions are skipped was not traced.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Init",
+   "src/code/z_horse.c:Horse_ResetHorseData",
+   "src/code/z_actor.c:Player_MountHorse",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k026"
+ },
+ {
+  "name": "Any Item Epona into the Gorman race",
+  "aliases": [],
+  "also": [],
+  "do": "Set up Any Item Epona before challenging the Gorman Brothers.",
+  "effect": "Items usable during the race.",
+  "cause": "See Any Item Epona.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_In/z_en_in.c:EnIn_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k027"
+ },
+ {
+  "name": "Day transition Epona teleport",
+  "aliases": [],
+  "also": [],
+  "do": "Be on/near Epona when a day transition reloads the area.",
+  "effect": "Epona is moved with Link (banned in glitchless).",
+  "cause": "See Epona in Clock Town.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleDayNightSwap",
+   "src/code/z_actor.c:Actor_KillAllOnHalfDayChange"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k028"
+ },
+ {
+  "name": "Defy Tatl (ride Epona as any form)",
+  "aliases": [],
+  "also": [],
+  "do": "Any Item Epona with a transformation mask on C; press it, then move Epona a short distance.",
+  "effect": "Goron and Zora Link start floating above Epona (fixed by changing area); Deku starts normal and sinks into her after an area change. Pressing B as Goron and using the Giant's Mask are reported to freeze the game.",
+  "cause": "Mask use is not blocked in the restored mounted state.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k029"
+ },
+ {
+  "name": "Elegy of Emptiness on Epona freeze",
+  "aliases": [],
+  "also": [],
+  "do": "Play the Elegy of Emptiness while riding Epona (needs Any Item Epona).",
+  "effect": "The game may freeze.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_Torch2/z_en_torch2.c:EnTorch2_Init"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k030"
+ },
+ {
+  "name": "Epona Anywhere",
+  "aliases": [],
+  "also": [],
+  "do": "With Any Item Epona active, play the Song of Soaring (or otherwise warp).",
+  "effect": "Epona appears with Link wherever he warps.",
+  "cause": "Decomp (read): in Horse_SpawnOverworld the gHorseIsMounted branch spawns Epona at Link's position after only Horse_IsValidSceneLayer (always true for layer 0); the Horse_IsValidSpawn scene whitelist (11 outdoor scenes) is only applied to the other branches.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k031"
+ },
+ {
+  "name": "Epona hovering",
+  "aliases": [],
+  "also": [],
+  "do": "Banned glitchless technique.",
+  "effect": "Epona gains height/crosses gaps.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_UpdateBgCheckInfo"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k032"
+ },
+ {
+  "name": "Epona Ikana Canyon crash",
+  "aliases": [],
+  "also": [],
+  "do": "Epona Anywhere warp to Ikana Canyon before Twinmold is defeated in the cycle.",
+  "effect": "Game crashes.",
+  "cause": "Community (ZeldaChaos): tied to the Garos in Ikana Canyon; fine once Twinmold is defeated in the cycle.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k033"
+ },
+ {
+  "name": "Epona in Clock Town (day transition)",
+  "aliases": [
+   "ride Epona in Clock Town"
+  ],
+  "also": [],
+  "do": "Park Epona by the Clock Town entrance boundary and mount her at 5:58 AM so the mount animation is unfinished when the day-transition fires.",
+  "effect": "Link arrives in Clock Town on horseback; Epona vanishes after leaving the area.",
+  "cause": "Decomp (read): on the day-change reload EnTest4_HandleEvents sets gHorseIsMounted = true if Link has the riding state flag (days 1-2), and the reload then goes through the mounted branch of Horse_SpawnOverworld with no scene whitelist.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleDayNightSwap",
+   "src/code/z_actor.c:Actor_KillAllOnHalfDayChange",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleEvents"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k034"
+ },
+ {
+  "name": "Epona in Goron Shrine freeze",
+  "aliases": [],
+  "also": [],
+  "do": "Bring Epona into the Goron Elder's son's room.",
+  "effect": "Epona disappears and the game freezes.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k035"
+ },
+ {
+  "name": "Epona past steep hills at Zora Cape",
+  "aliases": [
+   "riding Epona off a cliff"
+  ],
+  "also": [],
+  "do": "Ride Epona off the cliff near Zora Hall (no horse boundary there).",
+  "effect": "Epona reaches the area below.",
+  "cause": "Community: missing horse-blocking collision at that cliff.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_UpdateBgCheckInfo"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k036"
+ },
+ {
+  "name": "Epona push",
+  "aliases": [],
+  "also": [],
+  "do": "Stand against Epona during her idle animation and pause-buffer to amplify the collision push.",
+  "effect": "Link is pushed through/over obstacles.",
+  "cause": "Community: actor-actor push (OC) accumulates per unpaused frame.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k037"
+ },
+ {
+  "name": "Epona storage (blank B)",
+  "aliases": [
+   "Epona Storage"
+  ],
+  "also": [
+   "Blank B via Epona Storage"
+  ],
+  "do": "Keep the on-horse button state after leaving Epona.",
+  "effect": "B stays blank for the current form, enabling the B-button item glitches catalogued in half B.",
+  "cause": "Community: horse/minigame B state restored from a saved copy that no longer matches. Decomp: not traced. || Horse/minigame B state is restored from a saved copy that no longer matches.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart1",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateInterface"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k038"
+ },
+ {
+  "name": "Epona void exploration",
+  "aliases": [
+   "Void Exploration"
+  ],
+  "also": [],
+  "do": "Any Item Epona sub-trick.",
+  "effect": "Ride Epona around in a void (unloaded area).",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k039"
+ },
+ {
+  "name": "Epona wrong warp",
+  "aliases": [],
+  "also": [],
+  "do": "Owl-save on Epona, reload, and play the Song of Soaring while still mounted so Epona loads in an area she is not meant to be in; then leave the area.",
+  "effect": "The area's exit data is overwritten, so leaving warps to an unrelated scene or crashes. Dying returns to where the wrong warp started. Great Bay Temple, Ikana Canyon and Stock Pot Inn crash when entered on Epona.",
+  "cause": "Community: 'the exit data for the current area gets overwritten with incorrect values' when Epona loads there. Decomp: not traced (candidate: En_Horse init writing through scene-specific path/exit tables).",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Init"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k040"
+ },
+ {
+  "name": "EU fix: Epona not saved at owl statues",
+  "aliases": [],
+  "also": [],
+  "do": "Save at an owl while riding.",
+  "effect": "Epona is absent on reload; the two US Epona save bugs do not occur.",
+  "cause": "Community (TCRF).",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k041"
+ },
+ {
+  "name": "Giant's Mask on Epona",
+  "aliases": [],
+  "also": [],
+  "do": "Use the Giant's Mask while on Epona (Any Item Epona).",
+  "effect": "Link is stuck in the transformation while still controlling Epona.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k042"
+ },
+ {
+  "name": "Gorman track fence jump",
+  "aliases": [],
+  "also": [],
+  "do": "Jump Epona over the Gorman Track fence at a specific spot (video title).",
+  "effect": "Leave/enter the track over the fence.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_GetJumpingFencePathIndex"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k043"
+ },
+ {
+  "name": "Grotto Epona",
+  "aliases": [],
+  "also": [],
+  "do": "After beating Goht, Epona Anywhere to Snowhead, uncover the grotto on the Goron jumps path and enter.",
+  "effect": "Link is on Epona inside a grotto.",
+  "cause": "See Epona Anywhere.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k044"
+ },
+ {
+  "name": "Housetrained Horse",
+  "aliases": [],
+  "also": [],
+  "do": "Any Item Epona, ride to Romani Ranch about 3:00 AM night 1, pause-buffer to 3:49 as the aliens enter the barn, play Song of Double Time.",
+  "effect": "Link appears in the 'alternate ranch' without Epona; afterwards he appears on Epona in every area entered, including interiors.",
+  "cause": "Decomp: gHorseIsMounted left true through the alien cutscene reload (En_Invadepoh clears it only on the success path).",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_Invadepoh/z_en_invadepoh.c:EnInvadepoh_InvasionHandler_SuccessCutscene"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k045"
+ },
+ {
+  "name": "Ikana cliff without Epona or Garo's Mask",
+  "aliases": [
+   "skip Epona"
+  ],
+  "also": [],
+  "do": "Scale the Ikana cliff with hovers or a Goron damage boost instead of jumping the Road to Ikana fences on Epona.",
+  "effect": "Epona and the Garo's Mask are skipped.",
+  "cause": "Sequence break using Bomb hover / Goron damage boost.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k046"
+ },
+ {
+  "name": "Mayor's Horse Warp",
+  "aliases": [],
+  "also": [],
+  "do": "Any Item Epona variant combined with the Mayor's warp.",
+  "effect": "Link appears inside the Mayor's Residence on Epona.",
+  "cause": "See Any Item Epona and Mayor's warps.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k047"
+ },
+ {
+  "name": "Milk Road boulder gone on 0th Day",
+  "aliases": [],
+  "also": [],
+  "do": "Enter 0th Day and go to Milk Road.",
+  "effect": "The boulder blocking the ranch is absent, giving early Romani Ranch / Epona access.",
+  "cause": "Community (TAS low% notes): day-0 state removes the boulder. Decomp (read): Actor_InitHalfDaysBit computes halfDaysBit = HALFDAYBIT_DAY0_DAWN >> (CURRENT_DAY * 2 + night); scene actor entries carry a halfDaysBits mask and are spawned or deleted by comparing against it (Actor_SpawnSetupActors, Actor_KillAllOnHalfDayChange). On day 0 only the day-0 bits are set, so entries limited to days 1-3 never spawn. The boulder's own entry mask was not inspected (needs the ROM's scene data).",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Hugebombiwa/z_obj_hugebombiwa.c:ObjHugebombiwa_Init",
+   "src/code/z_actor.c:Actor_InitHalfDaysBit",
+   "src/code/z_actor.c:Actor_SpawnSetupActors"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k048"
+ },
+ {
+  "name": "Remote control Epona",
+  "aliases": [],
+  "also": [
+   "Remote Control Epona"
+  ],
+  "do": "Banned glitchless technique: control Epona while not mounted.",
+  "effect": "Epona moves under player input from a distance.",
+  "cause": "Unexplained in sources reached. || Unknown here.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k049"
+ },
+ {
+  "name": "Teleport Epona (two files)",
+  "aliases": [],
+  "also": [],
+  "do": "Use Song of Soaring and Epona's Song across two save files as described on the wiki.",
+  "effect": "Link ends up riding Epona at Zora Cape.",
+  "cause": "Community: horse position data carried between files. Decomp: gSaveContext horseData reset path.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_ResetHorseData",
+   "src/code/z_horse.c:Horse_SpawnOverworld"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k050"
+ },
+ {
+  "name": "Unforge the Sword (via Any Item Epona)",
+  "aliases": [],
+  "also": [],
+  "do": "Sub-trick of Any Item Epona.",
+  "effect": "Sword upgrade state is reverted.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k051"
+ },
+ {
+  "name": "Wrong Sky (Epona)",
+  "aliases": [],
+  "also": [],
+  "do": "Any Item Epona sub-trick; steps not retrieved.",
+  "effect": "Wrong skybox after warping with Epona.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "category": "epona-horses",
+  "year": null,
+  "src": "a",
+  "kid": "k052"
+ },
+ {
+  "name": "45 Bottles",
+  "aliases": [
+   "bottles in every slot"
+  ],
+  "also": [],
+  "do": "Repeat bottle duplication over every overwritable slot.",
+  "effect": "Inventory filled with bottles (ZeldaChaos page title).",
+  "cause": "Same slot overwrite as bottle duplication.",
+  "code_refs": [
+   "src/code/z_parameter.c:Inventory_UpdateBottleItem"
+  ],
+  "category": "items",
+  "year": null,
+  "src": "b",
+  "kid": "k053"
+ },
+ {
+  "name": "Any Item on Epona",
+  "aliases": [],
+  "also": [],
+  "do": "ZeldaChaos page; method not retrieved.",
+  "effect": "Normally locked items usable while riding.",
+  "cause": "Button restriction bypass on horse.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2"
+  ],
+  "category": "items",
+  "year": null,
+  "src": "b",
+  "kid": "k054"
+ },
+ {
+  "name": "Bottle Corruption",
+  "aliases": [],
+  "also": [],
+  "do": "ZeldaChaos subpage; steps not retrieved.",
+  "effect": "Bottle slots end up holding invalid contents.",
+  "cause": "Unknown here.",
+  "code_refs": [
+   "src/code/z_parameter.c:Inventory_UpdateBottleItem"
+  ],
+  "category": "items",
+  "year": null,
+  "src": "b",
+  "kid": "k055"
+ },
+ {
+  "name": "Bottle Duplication (catch method)",
+  "aliases": [
+   "bottle dupe",
+   "ESS bottle dupe",
+   "bottle adventure (BA)"
+  ],
+  "also": [],
+  "do": "Start catching something with a bottle and, during the swing, make a different C item the 'held' one (ESS/backflip timing).",
+  "effect": "The caught contents are written over the other item's inventory slot, turning it into a (filled) bottle.",
+  "cause": "Inventory_UpdateBottleItem(play, item, btn) writes to items[GET_CUR_FORM_BTN_SLOT(btn)] using player->heldItemButton; if that button changed mid-catch the wrong slot is overwritten. Player_UpdateBottleHeld passes heldItemButton unchecked.",
+  "code_refs": [
+   "src/code/z_parameter.c:Inventory_UpdateBottleItem",
+   "src/code/z_player_lib.c:Player_UpdateBottleHeld"
+  ],
+  "category": "items",
+  "year": null,
+  "src": "b",
+  "kid": "k056"
+ },
+ {
+  "name": "Bottle Duplication (Curiosity Shop method)",
+  "aliases": [
+   "shop dupe",
+   "bottle overwrite"
+  ],
+  "also": [],
+  "do": "Sell a bottle's contents to the Curiosity Shop man and swap a different item onto that C slot before the bottle is emptied.",
+  "effect": "Any C-equippable item becomes an empty bottle and you are paid; ZSR calls it the general method that works on any C item.",
+  "cause": "The shop empties 'the bottle on the held button' after the sale; the game does not expect a non-bottle there (same heldItemButton -> slot write as the catch method).",
+  "code_refs": [
+   "src/code/z_parameter.c:Inventory_UpdateBottleItem",
+   "src/code/z_player_lib.c:Player_UpdateBottleHeld",
+   "src/overlays/actors/ovl_En_Fsn/z_en_fsn.c:EnFsn_Update"
+  ],
+  "category": "items",
+  "year": null,
+  "src": "b",
+  "kid": "k057"
+ },
+ {
+  "name": "Collection Delay / Get Item Delay",
+  "aliases": [
+   "GID"
+  ],
+  "also": [],
+  "do": "Enter a state where an item pickup is pending but its cutscene cannot start (water, ledge, etc.).",
+  "effect": "Link moves freely with a pending pickup; prerequisite for GIM and banned in glitchless rules.",
+  "cause": "The pickup cutscene only starts from specific player actions; getItemId stays latched.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_OfferGetItem"
+  ],
+  "category": "items",
+  "year": null,
+  "src": "b",
+  "kid": "k058"
+ },
+ {
+  "name": "Deku Stick model oddity",
+  "aliases": [],
+  "also": [],
+  "do": "Hold a Deku Stick.",
+  "effect": "Stick looks wrong.",
+  "cause": "Leftover equipment-subscreen data used by the draw (TCRF).",
+  "code_refs": [],
+  "category": "items",
+  "year": null,
+  "src": "b",
+  "kid": "k059"
+ },
+ {
+  "name": "ESS bottle dupe patched (MM3D 1.1)",
+  "aliases": [],
+  "also": [],
+  "do": "ESS-method bottle dupe over masks.",
+  "effect": "Masks overwritten with bottles; patched in 1.1, Curiosity Shop method remains.",
+  "cause": "3DS.",
+  "code_refs": [],
+  "category": "items",
+  "year": 2015,
+  "src": "b",
+  "kid": "k060"
+ },
+ {
+  "name": "Get Item Manipulation (GIM)",
+  "aliases": [
+   "GIM",
+   "item manipulation"
+  ],
+  "also": [],
+  "do": "Pick up an item drop while in a state that delays the get-item animation (Get Item Delay, e.g. underwater), walk in front of a chest/catchable object, then surface.",
+  "effect": "You receive the other object's item instead. Great Bay Temple chests give Light Arrows or 'Item 222'; the Giant's Mask chest gives Light Arrows; a catchable bottle object gives the Ocarina of Time.",
+  "cause": "Player's pending getItemId/interactRangeActor is overwritten by any nearby actor calling Actor_OfferGetItem while the first pickup has not been processed.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_OfferGetItem",
+   "src/overlays/actors/ovl_En_Box/z_en_box.c:EnBox_Update"
+  ],
+  "category": "items",
+  "year": null,
+  "src": "b",
+  "kid": "k061"
+ },
+ {
+  "name": "Invisible Great Fairy Sword",
+  "aliases": [],
+  "also": [],
+  "do": "Listed in Zelda Dungeon's article.",
+  "effect": "Great Fairy's Sword model not drawn while usable.",
+  "cause": "Not explained.",
+  "code_refs": [],
+  "category": "items",
+  "year": null,
+  "src": "b",
+  "kid": "k062"
+ },
+ {
+  "name": "Item Crap / Stick Crap",
+  "aliases": [
+   "ammo preservation through Song of Time"
+  ],
+  "also": [],
+  "do": "Use bottle duplication on an ammo item slot before playing the Song of Time.",
+  "effect": "Item counts are preserved through the cycle reset.",
+  "cause": "Sram_SaveEndOfCycle clears ammo per item slot by item id; a slot that currently holds a bottle id is skipped while the ammo array entry survives.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_SaveEndOfCycle"
+  ],
+  "category": "items",
+  "year": null,
+  "src": "b",
+  "kid": "k063"
+ },
+ {
+  "name": "Mailbox item disappears",
+  "aliases": [],
+  "also": [],
+  "do": "Go to a Clock Town mailbox while holding an item such as the Hookshot or Bow.",
+  "effect": "The held item disappears.",
+  "cause": "Not explained.",
+  "code_refs": [],
+  "category": "items",
+  "year": 2001,
+  "src": "b",
+  "kid": "k064"
+ },
+ {
+  "name": "Zora Egg duplication",
+  "aliases": [
+   "egg dupe"
+  ],
+  "also": [],
+  "do": "Use Equip Swap / bottle duplication so several slots hold a Zora Egg bottle, then deposit them all.",
+  "effect": "Fewer trips for the seven eggs.",
+  "cause": "Bottle contents are per-slot item ids; duplicated slots each count as an egg.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Zoraegg/z_en_zoraegg.c:EnZoraegg_Update",
+   "src/code/z_parameter.c:Inventory_UpdateBottleItem"
+  ],
+  "category": "items",
+  "year": null,
+  "src": "b",
+  "kid": "k065"
+ },
+ {
+  "name": "False Mask",
+  "aliases": [],
+  "also": [],
+  "do": "Not described in sources reached.",
+  "effect": "Mask worn/shown does not match the game's current mask.",
+  "cause": "Unknown here.",
+  "code_refs": [],
+  "category": "masks",
+  "year": null,
+  "src": "b",
+  "kid": "k066"
+ },
+ {
+  "name": "Giant's Mask outside Twinmold",
+  "aliases": [],
+  "also": [],
+  "do": "Put on the Giant's Mask through a restricted-items method.",
+  "effect": "The game repeatedly fails to complete the transformation.",
+  "cause": "Giant's Mask transformation is driven by the Twinmold boss actor; without it the player state never completes.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2"
+  ],
+  "category": "masks",
+  "year": null,
+  "src": "b",
+  "kid": "k067"
+ },
+ {
+  "name": "Mask Storage",
+  "aliases": [],
+  "also": [],
+  "do": "Buffer a mask change so the mask is applied in a state that forbids it.",
+  "effect": "Transformation/mask state carried into Epona, minigames etc.; also a Time Stop method in MM3D.",
+  "cause": "Queued mask item action is not cancelled by the state change.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UseItem"
+  ],
+  "category": "masks",
+  "year": null,
+  "src": "b",
+  "kid": "k068"
+ },
+ {
+  "name": "Sun's Mask frozen in place",
+  "aliases": [],
+  "also": [],
+  "do": "Glitch FAQ entry.",
+  "effect": "The Sun's Mask on the conveyor does not move.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "category": "masks",
+  "year": 2001,
+  "src": "b",
+  "kid": "k069"
+ },
+ {
+  "name": "Actor heap manipulation",
+  "aliases": [
+   "heap manip"
+  ],
+  "also": [],
+  "do": "Load/unload rooms, drop items and spawn actors in a planned order.",
+  "effect": "Controls which actor or overlay is allocated at a stale pointer's address; the basis of every SRM set-up.",
+  "cause": "First-fit arena allocator with predictable node headers.",
+  "code_refs": [
+   "src/code/z_malloc.c:ZeldaArena_Malloc",
+   "src/code/z_malloc.c:ZeldaArena_Free"
+  ],
+  "category": "memory-srm",
+  "year": 2019,
+  "src": "b",
+  "kid": "k070"
+ },
+ {
+  "name": "Arrow SRM",
+  "aliases": [],
+  "also": [],
+  "do": "In Boat Archery, shoot Koume's target as she crosses the loading plane so the hit actor unloads.",
+  "effect": "Stale reference from the arrow; only known in Boat Archery. Found by fullgrowngaming.",
+  "cause": "En_Arrow stores the actor it stuck into and updates it after the actor is freed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c:EnArrow_Update"
+  ],
+  "category": "memory-srm",
+  "year": 2019,
+  "src": "b",
+  "kid": "k071"
+ },
+ {
+  "name": "Carry SRM",
+  "aliases": [],
+  "also": [],
+  "do": "Carry an actor across a loading plane so it unloads in Link's hands.",
+  "effect": "Easiest SRM form; a Carry SRM owl set-up by Tuerkenheimer and fullgrowngaming needs no Hookshot.",
+  "cause": "player->heldActor stays set after the actor is killed.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/code/z_actor.c:Actor_Delete"
+  ],
+  "category": "memory-srm",
+  "year": 2019,
+  "src": "b",
+  "kid": "k072"
+ },
+ {
+  "name": "Developer test room warp",
+  "aliases": [],
+  "also": [],
+  "do": "Owl-save variable overwritten with SRM to a test-map value.",
+  "effect": "Warp into a developer test room.",
+  "cause": "Same save-owl variable as the moon warp.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_ActivateOwl"
+  ],
+  "category": "memory-srm",
+  "year": 2019,
+  "src": "b",
+  "kid": "k073"
+ },
+ {
+  "name": "Grotto Overlay SRM",
+  "aliases": [
+   "wrong warp anywhere"
+  ],
+  "also": [],
+  "do": "SRM data used by the grotto hole actor's overlay.",
+  "effect": "Raw entrance indices can be written: first true Wrong Warp Anywhere without ACE. Found by MrCheeze.",
+  "cause": "Verified in decomp: Door_Ana sets play->nextEntrance = sEntrances[destinationIdx], a u16 table in its overlay data, which is loaded on the actor heap.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Door_Ana/z_door_ana.c:DoorAna_WaitOpen",
+   "src/overlays/actors/ovl_Door_Ana/z_door_ana.c:DoorAna_GrabLink"
+  ],
+  "category": "memory-srm",
+  "year": 2020,
+  "src": "b",
+  "kid": "k074"
+ },
+ {
+  "name": "Hookshot SRM (swamp owl set-up)",
+  "aliases": [],
+  "also": [],
+  "do": "Hook an actor that unloads.",
+  "effect": "Original swamp owl SRM needed the Hookshot.",
+  "cause": "Arms_Hook keeps its grabbed-actor pointer.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot"
+  ],
+  "category": "memory-srm",
+  "year": 2019,
+  "src": "b",
+  "kid": "k075"
+ },
+ {
+  "name": "Object bank index dependence",
+  "aliases": [],
+  "also": [],
+  "do": "-",
+  "effect": "Owl SRM set-ups depend on which of the 35 object slots the owl's object occupies.",
+  "cause": "Object slot indices are stored in actors and shift with room load order.",
+  "code_refs": [],
+  "category": "memory-srm",
+  "year": 2019,
+  "src": "b",
+  "kid": "k076"
+ },
+ {
+  "name": "Owl ID overflow gives Owl Save Storage",
+  "aliases": [],
+  "also": [],
+  "do": "SRM an owl statue's id out of range and save at it.",
+  "effect": "Owl Save Storage without the void.",
+  "cause": "Owl id indexes past the owl tables.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Warpstone/z_obj_warpstone.c:ObjWarpstone_Update",
+   "src/code/z_sram_JPN.c:Sram_ActivateOwl"
+  ],
+  "category": "memory-srm",
+  "year": 2019,
+  "src": "b",
+  "kid": "k077"
+ },
+ {
+  "name": "Zora Fin SRM",
+  "aliases": [],
+  "also": [],
+  "do": "Throw Zora fins and have the fin actor reference go stale.",
+  "effect": "Used first to edit an owl statue's params via Z position; the only SRM form not known before the SRM renaissance.",
+  "cause": "En_Boom keeps writing position through a freed pointer.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Boom/z_en_boom.c:EnBoom_Update",
+   "src/overlays/actors/ovl_En_Boom/z_en_boom.c:func_808A2918"
+  ],
+  "category": "memory-srm",
+  "year": 2019,
+  "src": "b",
+  "kid": "k078"
+ },
+ {
+  "name": "Blank B via Cremia's carriage ride",
+  "aliases": [],
+  "also": [],
+  "do": "Use the milk-run cutscene ride to end up with no B item.",
+  "effect": "Blank B.",
+  "cause": "Minigame B item swap not undone.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart1"
+  ],
+  "category": "minigame",
+  "year": null,
+  "src": "b",
+  "kid": "k079"
+ },
+ {
+  "name": "Blank B via Honey & Darling",
+  "aliases": [],
+  "also": [],
+  "do": "Leave/abort the Honey & Darling minigame so the temporary B item is not restored.",
+  "effect": "Blank B (or minigame item kept).",
+  "cause": "Minigame B item swap (bombs/bombchu/bow by day) not undone on abnormal exit.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Fu/z_en_fu.c:EnFu_Update",
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart1"
+  ],
+  "category": "minigame",
+  "year": null,
+  "src": "b",
+  "kid": "k080"
+ },
+ {
+  "name": "Bombers' code fixed per file",
+  "aliases": [],
+  "also": [],
+  "do": "Enter the remembered code at the hideout guard without playing hide-and-seek.",
+  "effect": "Skips the Bombers game on later cycles.",
+  "cause": "bomberCode is generated once per file.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_GenerateRandomSaveFields",
+   "src/code/z_message.c:Message_ControlBomberCodeInput"
+  ],
+  "category": "minigame",
+  "year": null,
+  "src": "b",
+  "kid": "k081"
+ },
+ {
+  "name": "Doggy race with Mask of Truth",
+  "aliases": [],
+  "also": [],
+  "do": "Read the dogs' thoughts.",
+  "effect": "Pick the likely winner.",
+  "cause": "Intended hint.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Racedog/z_en_racedog.c:EnRacedog_Update"
+  ],
+  "category": "minigame",
+  "year": null,
+  "src": "b",
+  "kid": "k082"
+ },
+ {
+  "name": "Long Range Game",
+  "aliases": [],
+  "also": [],
+  "do": "ZeldaChaos subpage.",
+  "effect": "A minigame continues/gets triggered from far away.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "category": "minigame",
+  "year": null,
+  "src": "b",
+  "kid": "k083"
+ },
+ {
+  "name": "Lottery numbers fixed per file",
+  "aliases": [],
+  "also": [],
+  "do": "Note the winning numbers, reset the cycle, bet them.",
+  "effect": "Guaranteed 50 rupees daily.",
+  "cause": "lotteryCodes are generated once when the file is created.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_GenerateRandomSaveFields",
+   "src/overlays/actors/ovl_En_Kujiya/z_en_kujiya.c:EnKujiya_Update",
+   "src/code/z_message.c:Message_ControlLotteryCodeInput"
+  ],
+  "category": "minigame",
+  "year": null,
+  "src": "b",
+  "kid": "k084"
+ },
+ {
+  "name": "Ocarina on B (Honey & Darling)",
+  "aliases": [],
+  "also": [],
+  "do": "Exit Honey & Darling with the Ocarina placed on B.",
+  "effect": "Ocarina usable from B, including in forms/places where C items are locked.",
+  "cause": "Minigame B restore writes the wrong saved item.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Fu/z_en_fu.c:EnFu_Update",
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart1"
+  ],
+  "category": "minigame",
+  "year": null,
+  "src": "b",
+  "kid": "k085"
+ },
+ {
+  "name": "Ocarina on B after Koume's archery",
+  "aliases": [],
+  "also": [],
+  "do": "Finish Koume's boat archery in a way that leaves the minigame B item wrong.",
+  "effect": "Ocarina on B.",
+  "cause": "Boat archery B-item restore; fixed in PAL revision.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart1"
+  ],
+  "category": "minigame",
+  "year": null,
+  "src": "b",
+  "kid": "k086"
+ },
+ {
+  "name": "Postman's game with Bunny Hood",
+  "aliases": [],
+  "also": [],
+  "do": "Wear the Bunny Hood in the 10-second game.",
+  "effect": "Timer stays visible.",
+  "cause": "En_Mm3 checks PLAYER_MASK_BUNNY.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Mm3/z_en_mm3.c:Player_GetMask==PLAYER_MASK_BUNNY checks"
+  ],
+  "category": "minigame",
+  "year": null,
+  "src": "b",
+  "kid": "k087"
+ },
+ {
+  "name": "Spider House mask order fixed per file",
+  "aliases": [],
+  "also": [],
+  "do": "Reuse the remembered colour order.",
+  "effect": "Skips talking to the stalchildren.",
+  "cause": "spiderHouseMaskOrder generated once per file.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_GenerateRandomSaveFields"
+  ],
+  "category": "minigame",
+  "year": null,
+  "src": "b",
+  "kid": "k088"
+ },
+ {
+  "name": "A-slide",
+  "aliases": [],
+  "also": [],
+  "do": "Slide variant started with A after recoil; leads into weirdshot and other tech.",
+  "effect": "Maintains recoil speed.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k089"
+ },
+ {
+  "name": "Action swap",
+  "aliases": [
+   "quickdraw"
+  ],
+  "also": [
+   "Action Swap"
+  ],
+  "do": "While holding an item and crouching, pull out another item and immediately interact with an actor. As Deku/Goron/Zora with a blank B, pressing B triggers the item that shares the action's ID.",
+  "effect": "Link uses a different item/action than the button shows; basis of several setups (timestop, ISG without sword).",
+  "cause": "Community (TAS notes): 'the game uses the ID number of the B-button action to pick whichever item shares that number'. || Likely heldItemAction vs heldItemId desync in the player's item-change state; not confirmed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ItemToItemAction",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessItemButtons",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpperAction_ChangeHeldItem",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UseItem"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k090"
+ },
+ {
+  "name": "Air Walker / Stuck Camera / 1st Person Deku / High Hanger",
+  "aliases": [],
+  "also": [],
+  "do": "Listed with one-line descriptions: walk on air; camera refuses to move; first-person view while running as Deku; hang at height.",
+  "effect": "As named.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k091"
+ },
+ {
+  "name": "Become Them (Goron roll fence collision)",
+  "aliases": [],
+  "also": [],
+  "do": "Time a Goron roll against a fence and an enemy.",
+  "effect": "Unusual collision result.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k092"
+ },
+ {
+  "name": "Blast Mask hover",
+  "aliases": [
+   "blast mask-only hover"
+  ],
+  "also": [],
+  "do": "With ISG, backflip and trigger the Blast Mask (B) while shielding; needs the mask cooldown between hops.",
+  "effect": "Hover with no ammo.",
+  "cause": "Same mechanism as Bomb hover; explosion spawned by the Blast Mask item action.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessItemButtons"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k093"
+ },
+ {
+  "name": "Bomb hover",
+  "aliases": [
+   "hovering",
+   "ISG hover",
+   "long bomb hover",
+   "extremely long bomb hover"
+  ],
+  "also": [],
+  "do": "With ISG active, backflip and hold shield so an explosion is blocked in mid-air; repeat with another bomb each hop.",
+  "effect": "Each shielded mid-air hit freezes Link's height and gives a fresh backflip, gaining height or crossing any gap. Typical uses: Great Bay Coast without Epona, Pirates' Fortress interior without Hookshot.",
+  "cause": "Community: 'shielded damage in midair makes Link stick in place'. Decomp (read): the shield-hit branch of func_80834600 (AC_BOUNCED on shieldQuad/shieldCylinder) switches to the shield-recoil action Player_Action_19 and sets speedXZ = -18 without checking that Link is on the ground, so the fall is replaced by a ground recoil state in mid-air.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082FA5C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082DC38",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808401F4",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_En_Bom/z_en_bom.c:EnBom_Explode",
+   "src/overlays/actors/ovl_En_Bom/z_en_bom.c:EnBom_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_19"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k094"
+ },
+ {
+  "name": "Bombchu hover",
+  "aliases": [
+   "chu hover"
+  ],
+  "also": [],
+  "do": "Same as bomb hover, but drop a Bombchu and backflip onto its explosion; chus explode on a fixed timer so hovers can be chained fast.",
+  "effect": "Hover without waiting for bomb fuses.",
+  "cause": "Same mechanism as Bomb hover.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_En_Bom_Chu/z_en_bom_chu.c:EnBomChu_Update"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k095"
+ },
+ {
+  "name": "Business Scrub flower theft",
+  "aliases": [],
+  "also": [],
+  "do": "Damage boost into a Deku flower occupied by a Business Scrub.",
+  "effect": "Link uses the flower without buying/trading.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_94",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_93"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k096"
+ },
+ {
+  "name": "Crooked cartridge",
+  "aliases": [],
+  "also": [],
+  "do": "Tilt the cartridge in the console while the game runs (hardware trick, not a software glitch).",
+  "effect": "Walk through solid objects; corrupts game data.",
+  "cause": "Bus errors from poor cartridge contact.",
+  "code_refs": [],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k097"
+ },
+ {
+  "name": "Damage boost",
+  "aliases": [
+   "damage buffering"
+  ],
+  "also": [],
+  "do": "Take damage in mid-air from any source.",
+  "effect": "Small extra distance/height; e.g. into Business Scrub flowers.",
+  "cause": "Decomp: knockback in func_80833B18.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k098"
+ },
+ {
+  "name": "Day 1/2/3 grave clips",
+  "aliases": [
+   "grave clip"
+  ],
+  "also": [],
+  "do": "Day 1: sidehop into the Ikana grave at an angle. Day 2: get on top and read the grave from above, or unload it. Day 3: ocarina dive from above.",
+  "effect": "Enter the grave holes without the Captain's Hat sequence.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Hakaisi/z_obj_hakaisi.c:ObjHakaisi_Update",
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k099"
+ },
+ {
+  "name": "Deku drowning / Underwater Deku Mask",
+  "aliases": [],
+  "also": [],
+  "do": "Listed techniques; inputs not retrieved.",
+  "effect": "Deku form persists under water.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k100"
+ },
+ {
+  "name": "Deku recoil",
+  "aliases": [],
+  "also": [],
+  "do": "As Deku, shield an explosion at a ledge.",
+  "effect": "Deku slides off the ledge at high speed.",
+  "cause": "Decomp (read): in the shield-hit branch of func_80834600 the recoil action is skipped for Goron and Deku (Player_IsGoronOrDeku) but speedXZ = -18 is still set, so Deku keeps moving in his current action at knockback speed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k101"
+ },
+ {
+  "name": "Deku spin speed carry",
+  "aliases": [
+   "spin after sidehop boost"
+  ],
+  "also": [],
+  "do": "Start a Deku spin right out of a backwalk or the frame after landing a sidehop/backflip.",
+  "effect": "The spin keeps current speed for one frame and its early-frame speed cap exceeds backwalk speed.",
+  "cause": "Community (TAS notes): spin initiation maintains current speed for 1 frame; first 3 frames have a higher cap.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_94",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_93"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k102"
+ },
+ {
+  "name": "Deku untargeted sidehop steering",
+  "aliases": [],
+  "also": [],
+  "do": "Release Z during a Deku sidehop.",
+  "effect": "Deku can change angle mid-air to reach ledges and skip flowers.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k103"
+ },
+ {
+  "name": "Deku void invulnerability",
+  "aliases": [],
+  "also": [],
+  "do": "Void out as Deku (deep water) and act during the respawn's invulnerable frames.",
+  "effect": "Link passes hazards/enemies (Big Octo) or sets up megapound.",
+  "cause": "Decomp (read): the void-respawn action Player_Action_1 calls func_808339B4(this, -40) when the fade-in ends, giving 40 frames of the same negative invincibility timer the roll uses (hits give speedXZ = -18 with no damage or action change).",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_1",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k104"
+ },
+ {
+  "name": "Extended superslide",
+  "aliases": [
+   "ESS"
+  ],
+  "also": [],
+  "do": "From a superslide hold the control stick in the ESS position, let go of R, and press Z/L once Link starts turning to lock the camera.",
+  "effect": "Steerable slide capped at speed 10 (a superslide or HESS is 18).",
+  "cause": "Community: stick magnitude below the walk threshold turns Link without resetting speed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_GetMovementSpeedAndYaw"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k105"
+ },
+ {
+  "name": "Flying Zora glitch",
+  "aliases": [
+   "flying zora",
+   "Air Surfing"
+  ],
+  "also": [],
+  "do": "Shoreline method: swim toward land at the right distance and angle. Dolphin-dive method: release A and hold back before the next dive. ZeldaChaos 'Air Surfing': use a Like Like at Zora Cape with the Zora Mask. Then keep tapping A.",
+  "effect": "Zora Link swims in the air above the water; holding A descends. (The ZSR page text may describe MM3D; ZeldaChaos documents the N64 version.)",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k106"
+ },
+ {
+  "name": "Forward backflip",
+  "aliases": [],
+  "also": [],
+  "do": "Listed as returning from the original game on the MM3D glitch page; inputs not retrieved.",
+  "effect": "Backflip animation while moving forward.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k107"
+ },
+ {
+  "name": "Frog frames (roll i-frame speed preservation)",
+  "aliases": [
+   "HESS/weirdshot/megaflip frames"
+  ],
+  "also": [],
+  "do": "Get hit on one of two specific frames of Link's roll.",
+  "effect": "Speed from the hit is preserved instead of producing a normal damage stagger; entry point for HESS, megaflip and weirdshot.",
+  "cause": "Community: frame data on the General Tips page. Decomp (read): Player_Action_26 (roll) sets invincibilityTimer = -10 on animation frame 8. While the timer is negative, a body hit is routed into the shield-bounce branch of func_80834600, which skips the recoil action (that needs timer >= 0) but still sets speedXZ = -18 and yaw = facing, so the current action continues with full knockback speed and no damage.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_26",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k108"
+ },
+ {
+  "name": "Gainer",
+  "aliases": [],
+  "also": [],
+  "do": "Backflip away from a wall/ledge, then re-target the wall one frame later.",
+  "effect": "Link's facing flips so the backflip travels onto/over the ledge; used to climb the Clock Tower ledge as Deku and in GBT iceless.",
+  "cause": "Community: retargeting snaps Link's yaw mid-backflip while velocity direction is kept.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateZTargeting",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k109"
+ },
+ {
+  "name": "Goron bomb jump",
+  "aliases": [
+   "bomb jump fences as Goron"
+  ],
+  "also": [],
+  "do": "Drop a bomb/Powder Keg, Goron pound, and get hit mid-air (uncurl in the air).",
+  "effect": "Goron gains height and clears fences.",
+  "cause": "Decomp: damage knockback applied during the pound's airborne phase.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k110"
+ },
+ {
+  "name": "Goron damage boost",
+  "aliases": [],
+  "also": [],
+  "do": "Goron pound and take damage (bomb) during it.",
+  "effect": "Clears larger obstacles; used to get into the Clock Tower early and to reach Ikana Canyon without Epona.",
+  "cause": "See Damage boost.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k111"
+ },
+ {
+  "name": "Goron grotto void respawn",
+  "aliases": [
+   "void warping (grotto)"
+  ],
+  "also": [],
+  "do": "Void out as Goron inside a grotto.",
+  "effect": "Goron respawns using the coordinates of the previous area, ending up outside the grotto out of bounds or in another unloaded grotto.",
+  "cause": "Community: respawn position is taken from the last area's stored coordinates. Decomp: respawn data written by Play/Player void handlers.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k112"
+ },
+ {
+  "name": "Goron megapound",
+  "aliases": [
+   "WFT megapound",
+   "Goron Mega Pound"
+  ],
+  "also": [],
+  "do": "During Deku void-out invulnerability, switch to Goron and get hit by an explosion while pounding.",
+  "effect": "Very high launch (reaches Woodfall Temple 2F).",
+  "cause": "Community: explosion during i-frames keeps speed (same family as megaflip). Decomp (read): the void-respawn action Player_Action_1 calls func_808339B4(this, -40) when the fade-in ends, giving 40 frames of the same negative invincibility timer the roll uses (hits give speedXZ = -18 with no damage or action change).",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_1",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k113"
+ },
+ {
+  "name": "Goron missile",
+  "aliases": [],
+  "also": [
+   "Goron Missile"
+  ],
+  "do": "Goron pound while 'holding' a first-person item. On N64 this state is reached through 0th Day: save at the hidden owl, reload into the Mayor's Residence, store the Song of Time text box (Owl Save Storage 'Return A' is the fastest route), then trigger it.",
+  "effect": "Massive horizontal and vertical speed. Used for grotto / fairy fountain alternate exits, Lullaby skip, the Stone Tower climb and skipping every boss key.",
+  "cause": "Community: Goron should never have a first-person item in hand; pound velocity is computed in that inconsistent state. Decomp: not traced. || A player state flag tied to first-person aiming is not cleared before Goron roll code reads it.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k114"
+ },
+ {
+  "name": "Goron pound onto ledges",
+  "aliases": [],
+  "also": [],
+  "do": "Goron pound next to a low roof/ledge (Swamp Tourist Centre roof, Lulu's room, SCT straw roof).",
+  "effect": "The pound's rise lands Goron on the ledge.",
+  "cause": "Decomp: pound gives upward velocity without ledge-grab check.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ActionHandler_12"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k115"
+ },
+ {
+  "name": "Goron roll item grabs",
+  "aliases": [],
+  "also": [],
+  "do": "Roll past freestanding rupees/items.",
+  "effect": "Items out of normal reach are collected by the larger roll hitbox.",
+  "cause": "Decomp: item pickup range uses the Goron roll cylinder.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96",
+   "src/code/z_en_item00.c:EnItem00_Update"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k116"
+ },
+ {
+  "name": "Goron roll over Swamp Shooting Gallery fence",
+  "aliases": [],
+  "also": [],
+  "do": "Roll at the low fence as Goron.",
+  "effect": "Goron goes over the fence into the scenery behind.",
+  "cause": "Community (TCRF): the fence collision is too low; raised in US.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k117"
+ },
+ {
+  "name": "Goron spike roll ramp launches",
+  "aliases": [
+   "difficult Goron spike rolls",
+   "Lullaby skip (spikes)"
+  ],
+  "also": [],
+  "do": "Spike-roll up a steep slope or along gap edges.",
+  "effect": "Goron launches through the air; used to cross gaps and reach high areas.",
+  "cause": "Community: 'rolling and spike rolling are designed to launch by going up steep slopes like a ramp' (speeds 15.6 / 18).",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k118"
+ },
+ {
+  "name": "Ground jump",
+  "aliases": [],
+  "also": [],
+  "do": "A failed superslide (grabbing the bomb or rolling too early) 'stores a ground jump'; the next jump input then launches Link from flat ground.",
+  "effect": "Jump from the ground without a ledge.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k119"
+ },
+ {
+  "name": "Hookshot clip",
+  "aliases": [
+   "hookshot clipping"
+  ],
+  "also": [],
+  "do": "Hookshot a torch (or similar target) that sits right next to a wall.",
+  "effect": "Link is pulled through the wall out of bounds.",
+  "cause": "Decomp: ArmsHook_Shoot/PullPlayer moves the player toward the hook point without a full wall check; not verified.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_PullPlayer"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k120"
+ },
+ {
+  "name": "Hover unstick with Ocarina",
+  "aliases": [],
+  "also": [],
+  "do": "While stuck in a hover, pull out the Ocarina.",
+  "effect": "Link unsticks and falls but ISG is kept.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80838A20"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k121"
+ },
+ {
+  "name": "Hyper extended superslide",
+  "aliases": [
+   "HESS"
+  ],
+  "also": [],
+  "do": "Roll into an explosion/enemy on a frog frame while holding the ESS stick position and target.",
+  "effect": "Superslide speed with ESS steering, no grabbable object needed. Used e.g. with a ChuChu to clip behind the Observatory fence and for Lullaby skip.",
+  "cause": "Community: superslide speed plus ESS turning. Decomp (read): Player_Action_26 (roll) sets invincibilityTimer = -10 on animation frame 8. While the timer is negative, a body hit is routed into the shield-bounce branch of func_80834600, which skips the recoil action (that needs timer >= 0) but still sets speedXZ = -18 and yaw = facing, so the current action continues with full knockback speed and no damage.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_26",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k122"
+ },
+ {
+  "name": "Icicle clip",
+  "aliases": [
+   "SHT boss key skip",
+   "Snowhead hover to boss door"
+  ],
+  "also": [],
+  "do": "Face the boss door as Goron (or backwalk as human) next to the icicle so it pushes Link through; older routes hover to the door with 5 or 9 explosives.",
+  "effect": "Link is pushed through the wall/boss door.",
+  "cause": "Decomp: icicle collider pushes the player (OC) past the wall check.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Bg_Icicle/z_bg_icicle.c:BgIcicle_Update",
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k123"
+ },
+ {
+  "name": "Ignore fire rings",
+  "aliases": [],
+  "also": [],
+  "do": "Approach a fire-ringed chest from an angle/height that avoids the flames.",
+  "effect": "Chest opened without clearing the room.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Box/z_en_box.c:EnBox_WaitOpen"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k124"
+ },
+ {
+  "name": "Infinite Sword Glitch",
+  "aliases": [
+   "ISG"
+  ],
+  "also": [
+   "Infinite Sword Glitch"
+  ],
+  "do": "Crouch-stab (shield + B) and interrupt the stab by interacting with something (grab a bomb/object, talk, read a sign, get hit by an explosion on the right frame).",
+  "effect": "The sword's attack hitbox stays active after the swing; walking into things hits them. Ends on a new sword swing, crouch, some damage, or leaving the area.",
+  "cause": "Community: the sword hitbox 'remains in its attacking state after the attack has finished'. Decomp (read): Player.meleeWeaponState is set by func_8082FA5C and cleared only by func_8082DC38 (called on specific action changes) or at the end of the swing in Player_Action_29; the crouch stab (func_8083FD80) is not an action of its own, so an interaction that replaces the action mid-stab leaves the state non-zero and the sword quads stay armed. || The melee-weapon active state is not cleared when the attack action is interrupted.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_29",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCommon",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082DC38",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082FA5C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083FD80",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808401F4"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k125"
+ },
+ {
+  "name": "ISG hot spring water ice melt",
+  "aliases": [
+   "Powder Keg challenge with hot spring water"
+  ],
+  "also": [],
+  "do": "With ISG active, use Hot Spring Water on the ice at Medigoron's cave.",
+  "effect": "Ice melted from a distance human Link normally cannot.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082FA5C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082DC38",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808401F4"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k126"
+ },
+ {
+  "name": "Item dive",
+  "aliases": [],
+  "also": [],
+  "do": "While hovering over water, use the Ocarina or a cutscene item.",
+  "effect": "Link sinks/dives without Zora Mask.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80838A20"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k127"
+ },
+ {
+  "name": "Jump slash through one-sided geometry",
+  "aliases": [],
+  "also": [],
+  "do": "Jump slash into the back face of single-sided collision (South Clock Town chest, Doggy Racetrack roof chest).",
+  "effect": "Link passes through and lands on the far side.",
+  "cause": "Community: walls with one-sided polygons do not collide from behind.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k128"
+ },
+ {
+  "name": "Leever hover",
+  "aliases": [],
+  "also": [],
+  "do": "Shield Leever attacks in mid-air with ISG.",
+  "effect": "Hover into Great Bay Coast early with only a shield.",
+  "cause": "See Bomb hover.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_En_Neo_Reeba/z_en_neo_reeba.c:EnNeoReeba_Update"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k129"
+ },
+ {
+  "name": "Like Like elevator",
+  "aliases": [],
+  "also": [],
+  "do": "Let a Like Like near a ledge swallow and spit Link out.",
+  "effect": "Link is shot onto the ledge (Great Bay Coast cow grotto).",
+  "cause": "Decomp: release position/velocity set by the enemy.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Rr/z_en_rr.c:EnRr_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_GrabPlayer"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k130"
+ },
+ {
+  "name": "Long jump (bomb long jump)",
+  "aliases": [
+   "harder long jumps",
+   "Zora/FD Blast Mask long jump"
+  ],
+  "also": [],
+  "do": "Drop a bomb behind Link and jump off a ledge as it explodes.",
+  "effect": "Explosion recoil is added to the jump, covering a long distance.",
+  "cause": "Community: recoil speed carried into the jump. Decomp: jump start (func_808373F8) uses current speedXZ.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k131"
+ },
+ {
+  "name": "Mega flip",
+  "aliases": [
+   "megaflip"
+  ],
+  "also": [],
+  "do": "Roll into an explosion so that the hit lands on one of the roll's invulnerable frames, then backflip.",
+  "effect": "The backflip keeps superslide speed; can be done out of a hover ('mega hover') to hover much farther per bomb. Credited to Petrie911 in TAS notes.",
+  "cause": "Community: hit on specific roll frames ('frog frames') preserves knockback speed for the next move. Decomp (read): Player_Action_26 (roll) sets invincibilityTimer = -10 on animation frame 8. While the timer is negative, a body hit is routed into the shield-bounce branch of func_80834600, which skips the recoil action (that needs timer >= 0) but still sets speedXZ = -18 and yaw = facing, so the current action continues with full knockback speed and no damage.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_26",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k132"
+ },
+ {
+  "name": "Mega sidehop",
+  "aliases": [
+   "megasidehop"
+  ],
+  "also": [],
+  "do": "As Mega flip but sidehop instead of backflip.",
+  "effect": "Sideways launch at superslide speed.",
+  "cause": "Decomp (read): Player_Action_26 (roll) sets invincibilityTimer = -10 on animation frame 8. While the timer is negative, a body hit is routed into the shield-bounce branch of func_80834600, which skips the recoil action (that needs timer >= 0) but still sets speedXZ = -18 and yaw = facing, so the current action continues with full knockback speed and no damage.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_26",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k133"
+ },
+ {
+  "name": "Melt sun blocks / hit sun switches with water",
+  "aliases": [
+   "spring water switch activation",
+   "flip Stone Tower without Light Arrows",
+   "Secret Shrine without Light Arrows"
+  ],
+  "also": [],
+  "do": "Pour or drop bottled water (from height) onto a sun block, sun switch or the Stone Tower emblem.",
+  "effect": "The block disappears / the switch triggers as if hit by light.",
+  "cause": "Decomp: the water drop's collider type is accepted by the light-sensitive actors' AC checks; not verified.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Lightblock/z_obj_lightblock.c:ObjLightblock_Wait",
+   "src/overlays/actors/ovl_Obj_Lightswitch/z_obj_lightswitch.c:ObjLightswitch_Update"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k134"
+ },
+ {
+  "name": "Momentary anti-gravity",
+  "aliases": [],
+  "also": [],
+  "do": "Slide into the corner of a roof.",
+  "effect": "Link briefly floats/rises.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k135"
+ },
+ {
+  "name": "Ocarina dive",
+  "aliases": [],
+  "also": [],
+  "do": "Ledge method (all versions except JP 1.0): face the ledge, do a horizontal slash from its edge and press the Ocarina button near the end of the slash. Hover method: out of a hover hold a direction and mash the Ocarina button (a separate method works on JP 1.0 only).",
+  "effect": "Link pulls out the Ocarina while falling. Used for Captain's Hat early (grave entry) and Song Storage. Found by EmuraloZ.",
+  "cause": "Unexplained in sources reached. Decomp: item use is normally refused while airborne; not traced.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80838A20",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_63"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k136"
+ },
+ {
+  "name": "Open upside-down chests",
+  "aliases": [],
+  "also": [],
+  "do": "Hover to chests belonging to the other orientation of Stone Tower Temple.",
+  "effect": "ISTT chests opened from STT and vice versa.",
+  "cause": "Decomp: chest interaction has no orientation check.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Box/z_en_box.c:EnBox_WaitOpen"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k137"
+ },
+ {
+  "name": "Pixelshot",
+  "aliases": [],
+  "also": [],
+  "do": "Hookshot a target through a one-pixel gap in a dungeon.",
+  "effect": "Skips a room section.",
+  "cause": "Hookshot ray passes between collision polygons.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k138"
+ },
+ {
+  "name": "Powder Keg storage",
+  "aliases": [],
+  "also": [],
+  "do": "Throw the trial Powder Keg to the Hungry Goron, then Soar away.",
+  "effect": "Link keeps a Powder Keg outside the trial.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Bom/z_en_bom.c:EnBom_Update"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k139"
+ },
+ {
+  "name": "Power crouch stab (inherited damage)",
+  "aliases": [
+   "power crouch stab",
+   "crouch stab glitch (JP)"
+  ],
+  "also": [
+   "Crouch stab glitch (JP)"
+  ],
+  "do": "Do a strong attack (jump slash etc.), then crouch-stab; an ISG started from it keeps that power.",
+  "effect": "Crouch stab / ISG deals the damage of the previous attack.",
+  "cause": "Decomp (read): func_8083FD80 calls func_8083375C(PLAYER_MWA_STAB_1H) with the comment that this 'sets the meleeWeaponQuads' damage properties correctly, patching Power Crouch Stab'. || Crouch stab does not set its own damage value.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082FA5C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083375C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083FD80"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k140"
+ },
+ {
+  "name": "Recoil flip",
+  "aliases": [],
+  "also": [],
+  "do": "Backflip (or sidehop) and shield an explosion or enemy hit in mid-air.",
+  "effect": "Link flies backward at full knockback speed until landing; crosses large gaps and, with the right angle, passes through thin actors (ice, doors).",
+  "cause": "Community (TAS notes): 'blocking damage mid-jump or backflip gives full superslide speed until you land'. Decomp (read): shield-hit branch of func_80834600 sets speedXZ = -18.0 and yaw = facing unless stateFlags1 has one of four hanging/climbing bits; nothing decays it in the air.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k141"
+ },
+ {
+  "name": "Recoil flip off enemies",
+  "aliases": [],
+  "also": [],
+  "do": "Shield an enemy's attack during a backflip instead of an explosion.",
+  "effect": "Recoil flip with no explosives; very precise.",
+  "cause": "Same as Recoil flip.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k142"
+ },
+ {
+  "name": "Recoil flip through ice / doors",
+  "aliases": [
+   "STT boss key skip (recoil flip)",
+   "ice recoil clip"
+  ],
+  "also": [],
+  "do": "Recoil flip directly against an ice block (Termina Field, Twin Islands, Snowhead Temple) or a boss door, using only a shield or Zora Mask.",
+  "effect": "Link passes through the obstacle.",
+  "cause": "Community: listed as a trick only. Decomp: speed per frame exceeds the actor's collider/dyna thickness (tunnelling); not verified.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision",
+   "src/overlays/actors/ovl_Obj_Ice_Poly/z_obj_ice_poly.c:ObjIcePoly_Update"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k143"
+ },
+ {
+  "name": "Remote Hookshot",
+  "aliases": [
+   "hookshot target storage"
+  ],
+  "also": [],
+  "do": "Pull the Hookshot while holding an empty bottle, then drink milk.",
+  "effect": "A hookshot target is 'stored'; Link is later pulled to it remotely.",
+  "cause": "Community: listed as a trick; Decomp: bottle and hookshot upper-body actions share state (Player_Action_67 drink).",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_67"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k144"
+ },
+ {
+  "name": "Restricted items",
+  "aliases": [],
+  "also": [
+   "Restricted Items"
+  ],
+  "do": "Equip and use an item on the frame of a ledge popup (climb-up).",
+  "effect": "Items that are disabled indoors/in the area can be used.",
+  "cause": "Decomp: item-restriction flags are not applied on that frame of the climb action. || Button enable flags (gSaveContext.buttonStatus) are recomputed only by the interface update using scene restriction flags; stale statuses let C presses through.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_SetSceneRestrictions",
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ItemToItemAction",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessItemButtons",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpperAction_ChangeHeldItem",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UseItem"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k145"
+ },
+ {
+  "name": "Seam walking",
+  "aliases": [
+   "Termina stump with no items",
+   "Mountain Village early seamwalk",
+   "Ikana Castle seamwalk"
+  ],
+  "also": [],
+  "do": "Walk slowly along the seam between two steep polygons.",
+  "effect": "Link climbs slopes that should be unclimbable.",
+  "cause": "Community: at a seam the floor raycast alternates between polygons so slide never starts.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k146"
+ },
+ {
+  "name": "Shallow Zora",
+  "aliases": [],
+  "also": [],
+  "do": "In Southern Swamp by the dock, mash B while tapping the C button holding the Zora Mask.",
+  "effect": "B icon goes blank and Zora behaves as if swimming in shallow water; base for All Item Zora and Day Reset.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k147"
+ },
+ {
+  "name": "Shield drop",
+  "aliases": [],
+  "also": [],
+  "do": "Listed technique; inputs not retrieved.",
+  "effect": "Unknown.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k148"
+ },
+ {
+  "name": "Spider clip",
+  "aliases": [],
+  "also": [],
+  "do": "Clip into a hole in the Oceanside Spider House.",
+  "effect": "Out of bounds inside the house.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k149"
+ },
+ {
+  "name": "Sun block clip",
+  "aliases": [
+   "STT sun block clip",
+   "Beneath the Well sun block clip"
+  ],
+  "also": [],
+  "do": "Clip past the sun block with bombs (and Zora Mask) at the STT/ISTT compass chest or the end of Beneath the Well.",
+  "effect": "Skips needing Mirror Shield/Light Arrows.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Lightblock/z_obj_lightblock.c:ObjLightblock_Wait",
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k150"
+ },
+ {
+  "name": "Super Speed Link",
+  "aliases": [],
+  "also": [],
+  "do": "Listed; can be done once per three-day cycle; inputs not retrieved.",
+  "effect": "Very high speed.",
+  "cause": "Unexplained.",
+  "code_refs": [],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k151"
+ },
+ {
+  "name": "Superslide",
+  "aliases": [
+   "bomb superslide"
+  ],
+  "also": [],
+  "do": "Place a bomb and stand just far enough away that A does not say Grab; hold Z and R, and press A to roll forward shortly before the bomb explodes. Keep R held.",
+  "effect": "Link slides at speed 18 (equal to Goron spike roll and HESS) with no steering until R is released; releasing R can convert to an ESS. Grabbing the bomb or rolling too early stores a ground jump instead.",
+  "cause": "Community: 'blocking damage while grabbing an object keeps you sliding'; MMR: 'preserve recoil momentum after taking damage during roll invulnerability frames'. Decomp (read): Player_Action_26 (roll) sets invincibilityTimer = -10 on animation frame 8. While the timer is negative, a body hit is routed into the shield-bounce branch of func_80834600, which skips the recoil action (that needs timer >= 0) but still sets speedXZ = -18 and yaw = facing, so the current action continues with full knockback speed and no damage. Why the grab keeps the speed from decaying was not traced.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ActionHandler_2",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_26",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k152"
+ },
+ {
+  "name": "Superswim",
+  "aliases": [],
+  "also": [
+   "Superswim"
+  ],
+  "do": "Zora speed kept in water by re-pressing on a rhythm, like a Z-slide but not frame-perfect because water changes the timing.",
+  "effect": "High sustained swim speed.",
+  "cause": "Community: same deceleration bypass as Z-slide. Decomp: not traced. || -",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k153"
+ },
+ {
+  "name": "Termina Field boulder clip at day/night transition",
+  "aliases": [],
+  "also": [],
+  "do": "Stand at a boulder-covered grotto during a day/night transition.",
+  "effect": "Link gets into the grotto under the boulder.",
+  "cause": "Decomp (read): Actor_InitHalfDaysBit computes halfDaysBit = HALFDAYBIT_DAY0_DAWN >> (CURRENT_DAY * 2 + night); scene actor entries carry a halfDaysBits mask and are spawned or deleted by comparing against it (Actor_SpawnSetupActors, Actor_KillAllOnHalfDayChange). Inference: the boulder is deleted and respawned across the transition, leaving the grotto reachable for a moment.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleDayNightSwap",
+   "src/code/z_actor.c:Actor_KillAllOnHalfDayChange",
+   "src/code/z_actor.c:Actor_InitHalfDaysBit",
+   "src/code/z_actor.c:Actor_SpawnSetupActors"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k154"
+ },
+ {
+  "name": "Twisted backflip",
+  "aliases": [
+   "Zora Hall doors as human"
+  ],
+  "also": [],
+  "do": "Backflip with a turned angle past NPCs blocking a door.",
+  "effect": "Link lands behind the guards.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k155"
+ },
+ {
+  "name": "Weird extended superslide",
+  "aliases": [
+   "WESS"
+  ],
+  "also": [],
+  "do": "Variant of ESS listed with Superslide/HESS in the banned-technique lists.",
+  "effect": "A Zelda Dungeon article glosses WESS as the superslide variant that slides through water; exact MM inputs were not retrieved.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k156"
+ },
+ {
+  "name": "Weirdshot",
+  "aliases": [
+   "weird shot"
+  ],
+  "also": [
+   "Extended Bow/Hookshot"
+  ],
+  "do": "Roll into an explosion and pull the Hookshot during the resulting camera distortion.",
+  "effect": "The first-person camera is displaced so the Hookshot can latch targets that are out of reach or sight. Found in OoT by DANS611, in MM by ROCMOX.",
+  "cause": "Community: different timings shift the camera to different positions. Decomp: first-person aim uses camera/focus data left over from the damage state; not verified. || Unknown here.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c:EnArrow_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k157"
+ },
+ {
+  "name": "Weirdshot off a Powder Keg explosion",
+  "aliases": [],
+  "also": [],
+  "do": "Weirdshot using a Powder Keg blast.",
+  "effect": "Weirdshot without bombs; can crash.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes",
+   "src/overlays/actors/ovl_En_Bom/z_en_bom.c:EnBom_Explode"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k158"
+ },
+ {
+  "name": "Weirdshot upward camera frame",
+  "aliases": [],
+  "also": [],
+  "do": "Weirdshot with the specific timing that moves the camera above Link.",
+  "effect": "Hookshot from high above Link; on English versions the same frame crashes.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k159"
+ },
+ {
+  "name": "Z-slide",
+  "aliases": [],
+  "also": [],
+  "do": "After gaining speed (e.g. Blast Mask during a roll's invincibility), press Z every other frame.",
+  "effect": "The slide keeps the speed it started with; turning costs speed.",
+  "cause": "Community (TAS low% notes): Z-target toggling each other frame prevents deceleration.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateZTargeting"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k160"
+ },
+ {
+  "name": "Zora barrier while sinking",
+  "aliases": [],
+  "also": [],
+  "do": "Use the electric barrier (R) while sinking.",
+  "effect": "Works on English; JP only allows it while swimming.",
+  "cause": "Version difference.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k161"
+ },
+ {
+  "name": "Zora boomerangs through walls",
+  "aliases": [],
+  "also": [],
+  "do": "Hug a wall at an angle and throw the fins.",
+  "effect": "Fins pass through the wall and hit switches/items behind it.",
+  "cause": "Decomp: fins spawn at hand position which is past the wall poly.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Boom/z_en_boom.c:EnBoom_Update"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k162"
+ },
+ {
+  "name": "Zora clips",
+  "aliases": [
+   "fin clip",
+   "jump attack clip",
+   "ledge clip",
+   "Zora clipping",
+   "Zora ledge clip",
+   "hang clip"
+  ],
+  "also": [],
+  "do": "Jump-attack clip: jumpslash (or fin-clip input) as Zora and press/hold B in mid-air. Fin clip: walk into a corner, hold B for the fins, hold Z, press A. Ledge clip: walk or dry-roll off a ledge in a corner and retarget while holding A on the first frame of the ledge grab.",
+  "effect": "Zora Link teleports a short distance forward / through the corner, clipping obstacles and going out of bounds.",
+  "cause": "Community: Zora attack animations move the model root; collision is resolved from the displaced position.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision",
+   "src/overlays/actors/ovl_En_Boom/z_en_boom.c:EnBoom_Update"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k163"
+ },
+ {
+  "name": "Zora dolphin dive onto ledges",
+  "aliases": [
+   "STT Eyegore bridge dolphin dive"
+  ],
+  "also": [],
+  "do": "Swim fast into a bridge support at a precise angle.",
+  "effect": "Zora leaps out of water onto the bridge.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k164"
+ },
+ {
+  "name": "Zora high ledge grab",
+  "aliases": [],
+  "also": [],
+  "do": "Transform from human to Zora in water next to a high ledge.",
+  "effect": "Zora's body starts well above swim height, so ledges out of reach can be grabbed.",
+  "cause": "Community (General Tips): top of Zora Link's body starts above its normal swim position on transformation.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_86",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k165"
+ },
+ {
+  "name": "Zora ledge grab in Stock Pot Inn",
+  "aliases": [],
+  "also": [
+   "Zora ledge grab in Stock Pot Inn"
+  ],
+  "do": "Grab a ledge as Zora inside the inn.",
+  "effect": "Reaches an unintended spot.",
+  "cause": "Community (TCRF): collision changed in US. || Fixed in US revision.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k166"
+ },
+ {
+  "name": "Zora swim start: JP vs English",
+  "aliases": [],
+  "also": [],
+  "do": "Start a fast swim.",
+  "effect": "JP: Link swims in one direction for about the first second. English: horizontal direction can change in that period but not pitch.",
+  "cause": "Version difference in the Zora swim action.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "category": "movement-collision",
+  "year": null,
+  "src": "a",
+  "kid": "k167"
+ },
+ {
+  "name": "Elegy statue holds switches across forms",
+  "aliases": [],
+  "also": [],
+  "do": "Leave statues on switches.",
+  "effect": "Up to four statues (one per form) persist in a room.",
+  "cause": "En_Torch2 actor per form.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Torch2/z_en_torch2.c:EnTorch2_Update"
+  ],
+  "category": "ocarina",
+  "year": null,
+  "src": "b",
+  "kid": "k168"
+ },
+ {
+  "name": "Ocarina Items",
+  "aliases": [
+   "playing another item as ocarina"
+  ],
+  "also": [],
+  "do": "Bottle trick that leaves Link 'playing' a non-ocarina item.",
+  "effect": "Songs can be played with another item, typically after the real Ocarina slot was overwritten by a bottle.",
+  "cause": "Ocarina use is an item action on the held button; the action persists while the slot's item id has changed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UseItem",
+   "src/code/z_message.c:Message_HandleOcarina"
+  ],
+  "category": "ocarina",
+  "year": null,
+  "src": "b",
+  "kid": "k169"
+ },
+ {
+  "name": "Song of Storms Malfunction",
+  "aliases": [],
+  "also": [],
+  "do": "ZeldaChaos subpage.",
+  "effect": "Song of Storms effect misbehaves.",
+  "cause": "Unknown.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Okarina_Effect/z_en_okarina_effect.c:EnOkarinaEffect_Update"
+  ],
+  "category": "ocarina",
+  "year": null,
+  "src": "b",
+  "kid": "k170"
+ },
+ {
+  "name": "Equip Swap",
+  "aliases": [
+   "slot swap"
+  ],
+  "also": [],
+  "do": "In the item subscreen, equip while moving the cursor so the C button is linked to a different inventory slot than the item shown.",
+  "effect": "An item can be placed over certain other slots: used to duplicate Zora Eggs and to save items a slot glitch would erase; dumping can delete the item in the slot the bottle lands on.",
+  "cause": "Each C button stores an item id (buttonItems) and separately a slot index (cButtonSlots, C_SLOT_EQUIP); the two can be desynchronised in the equip animation code.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:KaleidoScope_UpdateItemEquip",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:KaleidoScope_UpdateItemCursor",
+   "include/z64save.h:C_SLOT_EQUIP"
+  ],
+  "category": "pause-menu",
+  "year": null,
+  "src": "b",
+  "kid": "k171"
+ },
+ {
+  "name": "Weird B",
+  "aliases": [
+   "blank B"
+  ],
+  "also": [],
+  "do": "Get a transformation with a blank B button, then press B.",
+  "effect": "The game uses an 'item' whose id equals the B-button action value (Punch, March, Dance, Pound, Dive...), including unused item ids; e.g. pulls a bombchu as Zora, bottle on Zora/Goron B.",
+  "cause": "B for non-human forms holds a do-action id rather than an item; with the slot blank the action value is read as an item id by the button-press handler.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessItemButtons",
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart1",
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2"
+  ],
+  "category": "pause-menu",
+  "year": null,
+  "src": "b",
+  "kid": "k172"
+ },
+ {
+  "name": "Ocarina from Skull Kid as human",
+  "aliases": [],
+  "also": [],
+  "do": "Reach the Clock Tower top in first cycle as human.",
+  "effect": "Works, but saves only seconds over the normal first cycle.",
+  "cause": "-",
+  "code_refs": [],
+  "category": "recent",
+  "year": null,
+  "src": "b",
+  "kid": "k173"
+ },
+ {
+  "name": "Powder Keg damage from spin + spring water",
+  "aliases": [
+   "damage value override"
+  ],
+  "also": [],
+  "do": "Do a magic spin attack, then use bottled spring water as the hitbox disappears.",
+  "effect": "The water deals 'powder keg' damage: destroys the boulders to the Goron Racetrack and Romani Ranch without a keg.",
+  "cause": "Using a bottled item at the moment a collider vanishes lets it reuse the collider's damage info; depends on memory load/unload order (ZFG).",
+  "code_refs": [],
+  "category": "recent",
+  "year": 2026,
+  "src": "b",
+  "kid": "k174"
+ },
+ {
+  "name": "Stale Cursor Bottle Duplication",
+  "aliases": [
+   "stale cursor",
+   "workable equip swap (2026)"
+  ],
+  "also": [],
+  "do": "Move the pause cursor onto the empty Ocarina slot right as a bottle is emptied.",
+  "effect": "The bottle is duplicated into the Ocarina slot; the Clock Tower then treats you as holding the Ocarina. Reported as route-changing for Any% NMG.",
+  "cause": "Not explained in sources reached. Decomp lead: Inventory_UpdateBottleItem also writes play->pauseCtx.cursorItem[PAUSE_ITEM] = item, so the pause cursor state and the bottle write are coupled.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:KaleidoScope_UpdateItemCursor",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:KaleidoScope_UpdateItemEquip",
+   "src/code/z_parameter.c:Inventory_UpdateBottleItem"
+  ],
+  "category": "recent",
+  "year": 2026,
+  "src": "b",
+  "kid": "k175"
+ },
+ {
+  "name": "Extra Clock Town owl statue erases the save",
+  "aliases": [],
+  "also": [],
+  "do": "Use the extra owl statue in Clock Town.",
+  "effect": "Save data erased.",
+  "cause": "Owl save written with an invalid owl id.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Warpstone/z_obj_warpstone.c:ObjWarpstone_Update",
+   "src/code/z_sram_JPN.c:Sram_ActivateOwl"
+  ],
+  "category": "save",
+  "year": null,
+  "src": "b",
+  "kid": "k176"
+ },
+ {
+  "name": "JP has no owl saves",
+  "aliases": [],
+  "also": [],
+  "do": "-",
+  "effect": "Only Song of Time saves; three files; 0th Day/Owl Save Storage impossible.",
+  "cause": "Separate JPN sram/file-select code.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:(file)"
+  ],
+  "category": "save",
+  "year": null,
+  "src": "b",
+  "kid": "k177"
+ },
+ {
+  "name": "Moon crash returns to last save",
+  "aliases": [],
+  "also": [],
+  "do": "Let the moon fall.",
+  "effect": "Progress reverts to the last Song of Time save.",
+  "cause": "Sram_ResetSaveFromMoonCrash reloads the file.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_ResetSaveFromMoonCrash",
+   "src/code/z_parameter.c:Interface_StartMoonCrash"
+  ],
+  "category": "save",
+  "year": null,
+  "src": "b",
+  "kid": "k178"
+ },
+ {
+  "name": "Owl save deleted on load",
+  "aliases": [],
+  "also": [],
+  "do": "Load an owl save.",
+  "effect": "The owl save is consumed; resetting afterwards returns to the last Song of Time save.",
+  "cause": "isOwlSave cleared and flash rewritten on load.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_OpenSave",
+   "src/code/z_sram_JPN.c:Sram_StartWriteToFlashOwlSave"
+  ],
+  "category": "save",
+  "year": null,
+  "src": "b",
+  "kid": "k179"
+ },
+ {
+  "name": "Savewarp",
+  "aliases": [
+   "save and reset"
+  ],
+  "also": [],
+  "do": "Save (Song of Time on JP, owl statue on US/PAL) and reset to change Link's position.",
+  "effect": "Position reset to the save spawn; banned in some glitchless rules.",
+  "cause": "Intended save behaviour.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_OpenSave"
+  ],
+  "category": "save",
+  "year": null,
+  "src": "b",
+  "kid": "k180"
+ },
+ {
+  "name": "0th Day",
+  "aliases": [
+   "Mayor's warp",
+   "day 0",
+   "0th Day warp"
+  ],
+  "also": [
+   "Mayor's warps",
+   "Mayor's Warp",
+   "0th Day",
+   "0th Day Warp"
+  ],
+  "do": "Save at the hidden owl statue and set the glitch up while falling into the void (Song of Time storage), then reload.",
+  "effect": "Time is 5:59 AM on Day 0. The Milk Road boulder is gone; C-button dimmed states are not refreshed if forms are switched quickly, so restricted items work; an earlier item state is copied back after 41 frames.",
+  "cause": "Community: day counter ends at 0 through an owl-save/Song of Time interaction. Decomp: day handling in Sram_SaveEndOfCycle / Sram_IncrementDay. || Community: entrance 0x0000 is the Mayor's Residence, so zeroed entrance data lands there. || Hidden owl index maps outside the owl spawn table. || End-of-cycle save path runs with the owl-save flag set, restoring a save image instead of advancing to Day 1. || State-restoring copy overwrites the pending entrance/respawn data.",
+  "code_refs": [
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC",
+   "src/code/z_sram_JPN.c:Sram_ActivateOwl",
+   "src/code/z_sram_JPN.c:Sram_ClearFlagsAtDawnOfTheFirstDay",
+   "src/code/z_sram_JPN.c:Sram_IncrementDay",
+   "src/code/z_sram_JPN.c:Sram_SaveEndOfCycle",
+   "src/code/z_sram_NES.c:Sram_IncrementDay",
+   "src/code/z_sram_NES.c:Sram_SaveEndOfCycle",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k181"
+ },
+ {
+  "name": "4th Day",
+  "aliases": [
+   "Day 4"
+  ],
+  "also": [],
+  "do": "Timing-heavy setup around the final-hours transition.",
+  "effect": "Link plays during the 'fourth day' (the post-ending celebration day state).",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleEvents"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k182"
+ },
+ {
+  "name": "ACE credits warp",
+  "aliases": [
+   "game end glitch",
+   "arbitrary code execution"
+  ],
+  "also": [
+   "SRM to ACE credits warp (third controller)"
+  ],
+  "do": "Use SRM to redirect execution into controller-influenced memory (TAS uses extra controller ports).",
+  "effect": "Arbitrary code runs; the run warps straight to the credits.",
+  "cause": "Community: stale pointer overwritten so a function pointer targets player-controlled data. || A stale write corrupts a function pointer/overlay so controller data is executed.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/code/z_actor.c:Actor_UpdateAll",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k183"
+ },
+ {
+  "name": "Alternate exit",
+  "aliases": [
+   "fairy fountain / grotto exit"
+  ],
+  "also": [],
+  "do": "Leave a Fairy Fountain or grotto after changing which scene the game thinks it came from.",
+  "effect": "Exit to a different location; once mislabelled a wrong warp. Grottos either take the return entrance from the current scene or from a global list.",
+  "cause": "Community: exit lookup uses stored return data, not the scene actually entered from.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k184"
+ },
+ {
+  "name": "Alternate Ranch",
+  "aliases": [],
+  "also": [
+   "Blank B via Epona + Alternate Ranch",
+   "Alternate Ranch"
+  ],
+  "do": "At Romani Ranch about 3:00 AM night 1 let the aliens enter the barn, pause-buffer to 3:49, play Song of Double Time and accept.",
+  "effect": "Dawn of the second day arrives at the ranch but time does not pass and the Milk Bar music plays.",
+  "cause": "Unexplained. Decomp: alien invasion state machine. || See Alternate Ranch. || Scene set-up index chosen from stale event flags.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_Invadepoh/z_en_invadepoh.c:EnInvadepoh_InvasionHandler_SuccessCutscene"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k185"
+ },
+ {
+  "name": "Backflip over the East Clock Town Bomber",
+  "aliases": [],
+  "also": [],
+  "do": "Backwalk at an angle next to the kid so the Speak prompt disappears, then backflip over him.",
+  "effect": "Passes the kid without the notebook sequence.",
+  "cause": "Decomp: talk prompt depends on facing angle.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ActionHandler_Talk"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k186"
+ },
+ {
+  "name": "Big Octo skip",
+  "aliases": [],
+  "also": [],
+  "do": "Left: precise jump plus Deku void i-frames. Right: Goron roll from above.",
+  "effect": "Pass the Big Octo without killing it.",
+  "cause": "Decomp: enemy collider gap / i-frames.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Bigokuta/z_en_bigokuta.c:EnBigokuta_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k187"
+ },
+ {
+  "name": "Bomber guard skip",
+  "aliases": [],
+  "also": [],
+  "do": "Backflip over the Bomber guarding the hideout entrance.",
+  "effect": "Enter the hideout without the code.",
+  "cause": "Decomp: guard only blocks by talk trigger/collider height.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Bombers2/z_en_bombers2.c:EnBombers2_AwaitTalk"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k188"
+ },
+ {
+  "name": "Bottle damage overwrite (2026)",
+  "aliases": [
+   "powder keg damage from spring water"
+  ],
+  "also": [],
+  "do": "Do a magic spin attack and use a bottled item (spring water, or drop a fairy) at the moment the lingering attack hitbox would vanish.",
+  "effect": "The lingering hitbox's damage value is overwritten; in MM it becomes 'powder keg damage', breaking the boulders to the Goron Racetrack and Romani Ranch without a Powder Keg. Found by ZFG, October 2026.",
+  "cause": "Community (ZFG via press): 'has to do with memory loading and unloading'; setups are situational. Decomp: not traced (candidates: melee quad damage fields in func_8083375C and bottle actions).",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083375C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_67",
+   "src/overlays/actors/ovl_Obj_Hugebombiwa/z_obj_hugebombiwa.c:ObjHugebombiwa_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": 2026,
+  "src": "a",
+  "kid": "k189"
+ },
+ {
+  "name": "Clock Tower gainer as Deku",
+  "aliases": [
+   "Bombers' Notebook skip"
+  ],
+  "also": [],
+  "do": "Gainer in front of the Clock Tower entrance as Deku.",
+  "effect": "Climbs up to the door, skipping the Bombers' Notebook sidequest.",
+  "cause": "See Gainer.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k190"
+ },
+ {
+  "name": "Clock Town guard skip as Deku",
+  "aliases": [
+   "Skip Guard as Deku Scrub"
+  ],
+  "also": [],
+  "do": "Listed in the ScriptersWar database with a video; steps not retrieved.",
+  "effect": "Deku Link leaves Clock Town in the first cycle.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Stop_heishi/z_en_stop_heishi.c:EnStopheishi_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k191"
+ },
+ {
+  "name": "Curiosity Shop / backroom early",
+  "aliases": [
+   "Curiosity Shop Early",
+   "Enter Backroom Early"
+  ],
+  "also": [],
+  "do": "Listed; steps not retrieved.",
+  "effect": "Enter the Curiosity Shop or its back room outside their schedule.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ActionHandler_1",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Door_Sliding",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Door_Knob"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k192"
+ },
+ {
+  "name": "Cutscene wrong warp",
+  "aliases": [],
+  "also": [
+   "Cutscene Wrong Warp"
+  ],
+  "do": "Enter a loading zone as a cutscene starts (owl statue save, Romani Ranch alien abduction, a dungeon's blue warp, the Clock Tower opening).",
+  "effect": "The cutscene's offset is added to the exit's entrance value, loading a different entrance.",
+  "cause": "Community: 'each cutscene has an offset which is added to the exit value'. Decomp (read): Play_Init loads Entrance(save.entrance + sceneLayer) where sceneLayer = (cutsceneIndex & 0xF) + 1; Play_UpdateTransition does the same with nextCutsceneIndex. || Next-entrance and cutscene index are set at different times.",
+  "code_refs": [
+   "src/code/z_demo.c:Cutscene_HandleEntranceTriggers",
+   "src/code/z_play.c:Play_Init",
+   "src/code/z_play.c:Play_UpdateTransition"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k193"
+ },
+ {
+  "name": "Day Reset",
+  "aliases": [
+   "Day Reset I",
+   "Day Reset II"
+  ],
+  "also": [
+   "Day Reset"
+  ],
+  "do": "I: Shallow Zora setup in Southern Swamp. II: Bombchu hover in the Clock Tower and play the Song of Double Time.",
+  "effect": "Arrive at the dawn of the previous day.",
+  "cause": "Unexplained in sources reached. Decomp: day arithmetic in Sram_IncrementDay / En_Test4. || Unknown here.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_ResetSaveFromMoonCrash",
+   "src/code/z_sram_NES.c:Sram_IncrementDay",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleEvents"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k194"
+ },
+ {
+  "name": "Debug/test room warp",
+  "aliases": [],
+  "also": [],
+  "do": "SRM setup in Deku Palace with Zora Mask and bombs.",
+  "effect": "Warps to an unused developer test map.",
+  "cause": "Community: wrong-warp entrance whose scene only loads cleanly on JP.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": 2019,
+  "src": "a",
+  "kid": "k195"
+ },
+ {
+  "name": "Deku Guard SRM",
+  "aliases": [
+   "Deku Palace SRM"
+  ],
+  "also": [
+   "Deku Guard SRM"
+  ],
+  "do": "SRM setup in Deku Palace using the patrol guards.",
+  "effect": "Memory write via stale reference; part of the test-room / wrong-warp routes.",
+  "cause": "See Stale Reference Manipulation. || Verified in decomp: the guard sets play->nextEntrance = Entrance_CreateFromSpawn(this->spawnIndex); spawnIndex is a field of the actor instance on the heap.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/overlays/actors/ovl_En_Look_Nuts/z_en_look_nuts.c:EnLookNuts_SendPlayerToSpawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k196"
+ },
+ {
+  "name": "Deku Palace bean skip",
+  "aliases": [],
+  "also": [],
+  "do": "Backflip onto the door frame/gate on the left side, then jump to the fence.",
+  "effect": "Reach the Sonata area without planting beans.",
+  "cause": "Geometry oversight.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k197"
+ },
+ {
+  "name": "Deku Palace guard skip",
+  "aliases": [
+   "backflip over Deku guards"
+  ],
+  "also": [],
+  "do": "Backflip from on top of the fence over the entrance guards as human.",
+  "effect": "Enter the palace without talking to the guards.",
+  "cause": "Decomp: guards detect by range/height.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Guard_Nuts/z_en_guard_nuts.c:EnGuardNuts_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k198"
+ },
+ {
+  "name": "Deku Shrine via clip / skip fire gate",
+  "aliases": [
+   "Deku Shrine via Clip",
+   "Skip Fire Gate",
+   "Skip Guards Hover"
+  ],
+  "also": [],
+  "do": "Listed; steps not retrieved.",
+  "effect": "Enter the Deku Shrine by clipping; skip its fire gate; hover over the palace guards.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k199"
+ },
+ {
+  "name": "Deliver Deku Princess without Deku Mask",
+  "aliases": [],
+  "also": [],
+  "do": "Hover over the Deku King's chamber and drop the princess from above.",
+  "effect": "Completes the delivery as human.",
+  "cause": "Decomp: delivery is a proximity check on the bottle release.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Dnp/z_en_dnp.c:EnDnp_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k200"
+ },
+ {
+  "name": "DynaPoly overflow / scene exit list index",
+  "aliases": [],
+  "also": [],
+  "do": "Overflow the dynamic collision polygon buffers or use an exit-list index outside the scene's list.",
+  "effect": "Wrong exits or a crash.",
+  "cause": "Community (LZ technical details): exit taken from the scene exit list by index from the floor polygon; DynaPoly buffers have fixed size.",
+  "code_refs": [
+   "src/code/z_bgcheck.c:DynaPoly_UpdateBgActorTransforms"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k201"
+ },
+ {
+  "name": "Elegy statue riding",
+  "aliases": [
+   "climb Stone Tower with one transformation"
+  ],
+  "also": [],
+  "do": "Play Elegy of Emptiness while standing on a moving block.",
+  "effect": "Link/the statue rides the block, so fewer forms are needed to climb Stone Tower.",
+  "cause": "Decomp: statue spawns at Link's position on the dyna actor.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Torch2/z_en_torch2.c:EnTorch2_UpdateIdle"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k202"
+ },
+ {
+  "name": "Enter Ikana grave without Captain's Hat",
+  "aliases": [
+   "Enter Grave without Mask"
+  ],
+  "also": [],
+  "do": "See Day 1/2/3 grave clips.",
+  "effect": "Grave entered without the mask.",
+  "cause": "See grave clips.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Hakaisi/z_obj_hakaisi.c:ObjHakaisi_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k203"
+ },
+ {
+  "name": "Enter Sakon's Hideout early",
+  "aliases": [],
+  "also": [],
+  "do": "Old FAQ method; not retrieved.",
+  "effect": "Inside the hideout without the Kafei sequence.",
+  "cause": "Unexplained.",
+  "code_refs": [],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k204"
+ },
+ {
+  "name": "Flip Stone Tower without Elegy",
+  "aliases": [],
+  "also": [],
+  "do": "Shoot a Light Arrow at the emblem and roll over the switch nearly simultaneously.",
+  "effect": "No statues needed.",
+  "cause": "Timing window on the switch.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Lightswitch/z_obj_lightswitch.c:ObjLightswitch_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k205"
+ },
+ {
+  "name": "Great Bay Temple boss key skip",
+  "aliases": [],
+  "also": [],
+  "do": "Zora ledge ('hang') clip out of bounds, then a Zora-form recoil to the boss-room loading zone; or hover there.",
+  "effect": "Fight Gyorg without the key.",
+  "cause": "Decomp: the door actor is not loaded from OOB, so only the loading plane remains.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Door_Shutter/z_door_shutter.c:DoorShutter_Update",
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k206"
+ },
+ {
+  "name": "Great Bay Temple cutscene diving",
+  "aliases": [],
+  "also": [],
+  "do": "Freeze and unfreeze the water blocking the green pump room; sink during the cutscene.",
+  "effect": "Human Link reaches deep parts of the temple without Zora Mask.",
+  "cause": "Decomp: player keeps sinking while the cutscene suspends the swim state.",
+  "code_refs": [],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k207"
+ },
+ {
+  "name": "Great Bay Temple iceless / fireless / hookless exit",
+  "aliases": [],
+  "also": [],
+  "do": "Long jump + gainer to reverse the flow; precise jumps; leave via the turtle's geometry.",
+  "effect": "Temple completed without Ice Arrows, Fire Arrows or Hookshot exit.",
+  "cause": "Sequence breaks.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k208"
+ },
+ {
+  "name": "Great Bay Temple: skip boss green pump / warp to boss from entrance",
+  "aliases": [
+   "Skip Boss Green Pump",
+   "Warp to Boss from Entrance",
+   "ultra sequence break"
+  ],
+  "also": [],
+  "do": "Listed in the glitch database; the TAS forum calls the 'ultra sequence break' a skip of nearly the whole temple.",
+  "effect": "Reach Gyorg without the pump puzzle.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k209"
+ },
+ {
+  "name": "Great Fairy mask and Cremia cutscene skips",
+  "aliases": [],
+  "also": [],
+  "do": "Listed in the 100% JP route.",
+  "effect": "Skips those cutscenes.",
+  "cause": "Unexplained.",
+  "code_refs": [],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k210"
+ },
+ {
+  "name": "Grotto overlay SRM (wrong warp anywhere)",
+  "aliases": [],
+  "also": [],
+  "do": "SRM a grotto's stored entrance data so the next load uses a chosen entrance index (65536 possible); do not touch another loading zone if chaining.",
+  "effect": "Warp to nearly any scene including the Moon, without ACE.",
+  "cause": "Community: the reload entrance index is set when entering a loading zone and then zeroed, so the edited value is used once.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": 2020,
+  "src": "a",
+  "kid": "k211"
+ },
+ {
+  "name": "Gyorg intro cutscene skip",
+  "aliases": [
+   "Skip Gyorg Intro CS"
+  ],
+  "also": [],
+  "do": "Listed; steps not retrieved.",
+  "effect": "Skips Gyorg's intro.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Boss_03/z_boss_03.c:Boss03_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k212"
+ },
+ {
+  "name": "Happy Mask Salesman cutscene skip",
+  "aliases": [
+   "Intro HMS skip",
+   "Skip Salesman CS"
+  ],
+  "also": [],
+  "do": "Listed in routes and the glitch database; steps not retrieved.",
+  "effect": "Skips the Salesman cutscene in the Clock Tower.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Osn/z_en_osn.c:EnOsn_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k213"
+ },
+ {
+  "name": "Hover to Clock",
+  "aliases": [],
+  "also": [],
+  "do": "Hover up the Clock Tower in South Clock Town.",
+  "effect": "Reach the clock/tower door before midnight of the final day.",
+  "cause": "See Bomb hover.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k214"
+ },
+ {
+  "name": "Ikana Canyon iceless",
+  "aliases": [],
+  "also": [],
+  "do": "Hookshot the first stump from a precise riverside position.",
+  "effect": "Climb to Ikana without Ice Arrows.",
+  "cause": "Range oversight.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k215"
+ },
+ {
+  "name": "Ikana Castle falling ceiling skip",
+  "aliases": [],
+  "also": [],
+  "do": "Get on top of the falling ceiling with a sidehop + jump slash and ride it up.",
+  "effect": "Reach the switch early.",
+  "cause": "Dyna platform ride.",
+  "code_refs": [],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k216"
+ },
+ {
+  "name": "Index warp",
+  "aliases": [
+   "Indextic warp",
+   "hidden owl warp"
+  ],
+  "also": [
+   "Index Warp"
+  ],
+  "do": "Activate only the hidden owl statue. Put the pause-map cursor on the region whose index matches the wanted owl, unpause, play Song of Soaring and confirm without moving the cursor.",
+  "effect": "Soar to owl statues never activated (cursor values 0-9 map to the ten owls; Stone Tower's value sends you to the start of the current dungeon; value 10 softlocks). Found by Indextic.",
+  "cause": "Decomp (read): Message_Update lets Soaring open the map if owlActivationFlags != 0 (the hidden owl's bit counts). KaleidoScope_Update's PAUSE_STATE_OWL_WARP_2 does not reset cursorPoint[PAUSE_WORLD_MAP], which still holds the region index from the normal map, and on confirm writes sCursorPointsToOcarinaModes[cursorPoint] without checking that owl is activated (the 10-entry table is read out of bounds for index 10). || The world-map cursor point from the normal map is reused as the owl-warp selection; with no selectable owl flag the Soaring map does not correct it.",
+  "code_refs": [
+   "src/code/z_message.c:Message_LoadOwlWarpText",
+   "src/code/z_message.c:Message_Update",
+   "src/code/z_sram_NES.c:Sram_ActivateOwl",
+   "src/overlays/actors/ovl_En_Test7/z_en_test7.c:EnTest7_WarpCsWarp",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_map.c:KaleidoScope_UpdateWorldMapCursor",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:KaleidoScope_Update",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:KaleidoScope_UpdateOwlWarpNamePanel"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": 2014,
+  "src": "a",
+  "kid": "k217"
+ },
+ {
+  "name": "Index warp text overflow (debug menu)",
+  "aliases": [],
+  "also": [
+   "Index Warp Text Overflow (debug menu)"
+  ],
+  "do": "Index warp with cursor values that load a glitchy, very long destination name.",
+  "effect": "The text overruns the text box buffer and overwrites following memory, including the flag that opens the debug/inventory menu.",
+  "cause": "Community: the cursor index fetches a location name; out-of-range indices give thousands of bytes that overflow the buffer. Decomp: owl-warp name lookup in z_message.c. || Owl-warp name text is copied into the message decode buffer without a length check; memory after it includes pauseCtx->debugEditor.",
+  "code_refs": [
+   "src/code/z_message.c:Message_Decode",
+   "src/code/z_message.c:Message_LoadOwlWarpText",
+   "src/code/z_message.c:Message_Update",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_debug.c:KaleidoScope_DrawInventoryEditor",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_debug.c:KaleidoScope_UpdateInventoryEditor",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:KaleidoScope_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": 2019,
+  "src": "a",
+  "kid": "k218"
+ },
+ {
+  "name": "Inn balcony jumps",
+  "aliases": [
+   "inn balcony with cucco"
+  ],
+  "also": [],
+  "do": "Jump to the Stock Pot Inn balcony as Zora, or glide there with a hide-and-seek Cucco.",
+  "effect": "Enter the inn's upper door without the room key route.",
+  "cause": "Intended physics; sequence break.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k219"
+ },
+ {
+  "name": "ISTT early boss key / early Eyegore",
+  "aliases": [],
+  "also": [],
+  "do": "Drop from the Dexihand (Deku or sidehop + jump slash); hookshot or recoil flip to the central bridge.",
+  "effect": "Skips part of Inverted Stone Tower Temple.",
+  "cause": "Sequence break.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k220"
+ },
+ {
+  "name": "Lost Woods flower and Tatl text skip",
+  "aliases": [],
+  "also": [],
+  "do": "Backwalk precisely around the text trigger and do a very precise spin-jump to pop up on the ledge.",
+  "effect": "Skips Tatl's textbox and the Deku flower at the end of the opening woods.",
+  "cause": "Trigger volume has a gap.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_94",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_93"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k221"
+ },
+ {
+  "name": "Lullaby skip",
+  "aliases": [
+   "Goron Lullaby skip"
+  ],
+  "also": [],
+  "do": "Get past the invisible Biggoron's wind with Goron spikes or a HESS.",
+  "effect": "Enter Snowhead Temple without the Goron Lullaby.",
+  "cause": "Decomp: the wind only pushes within the giant's actor range/state.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Dai/z_en_dai.c:EnDai_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k222"
+ },
+ {
+  "name": "Majora's Incarnation instant fall",
+  "aliases": [],
+  "also": [],
+  "do": "Rare interaction at the start of the Incarnation fight.",
+  "effect": "Incarnation falls down almost immediately without player action.",
+  "cause": "Unexplained (described as extremely rare in TAS notes).",
+  "code_refs": [
+   "src/overlays/actors/ovl_Boss_07/z_boss_07.c:Boss07_Incarnation_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k223"
+ },
+ {
+  "name": "Mikau cutscene skip",
+  "aliases": [],
+  "also": [],
+  "do": "Use timestop and a superslide while pushing Mikau to shore.",
+  "effect": "Skips his cutscene.",
+  "cause": "Community: timestop prevents the cutscene trigger.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Zog/z_en_zog.c:EnZog_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k224"
+ },
+ {
+  "name": "Observatory fence clip with ChuChu HESS",
+  "aliases": [],
+  "also": [],
+  "do": "HESS off a nearby ChuChu to clip behind the Observatory fence.",
+  "effect": "Skips the Bombers' route to the Observatory / Moon's Tear.",
+  "cause": "See HESS.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k225"
+ },
+ {
+  "name": "Owl statue SRM (moon warp)",
+  "aliases": [
+   "moon warp"
+  ],
+  "also": [
+   "Owl Statue SRM"
+  ],
+  "do": "Use SRM to overwrite the variable recording the last owl statue saved at, then save and reload.",
+  "effect": "The file loads at an arbitrary entrance, including the Moon / Majora's Lair, because the index can run past the owl entrance table.",
+  "cause": "Community: the owl entrance table is indexed with 16 possible values but has 10 entries, so 6 indices read past it; Mayor's Office (0x0000) with offset 6 lands on Majora's Lair (0x0200). Decomp (read): Sram_OpenSave does save.entrance = sOwlWarpEntrances[save.owlWarpId] with no bounds check. || Obj_Warpstone takes its owl id from params; the id indexes spawn tables out of bounds.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/code/z_sram_JPN.c:Sram_ActivateOwl",
+   "src/code/z_sram_NES.c:Sram_OpenSave",
+   "src/overlays/actors/ovl_Obj_Warpstone/z_obj_warpstone.c:ObjWarpstone_OpenedIdle",
+   "src/overlays/actors/ovl_Obj_Warpstone/z_obj_warpstone.c:ObjWarpstone_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": 2019,
+  "src": "a",
+  "kid": "k226"
+ },
+ {
+  "name": "Owl wrong warp",
+  "aliases": [],
+  "also": [],
+  "do": "Enter a loading zone or void out while saving at an owl statue.",
+  "effect": "A cutscene-0 wrong warp: entrance index + 1 and scene setup 1 of the destination (actors missing or moved); cutscenes in the destination do not play.",
+  "cause": "See Cutscene wrong warp.",
+  "code_refs": [
+   "src/code/z_play.c:Play_Init",
+   "src/overlays/actors/ovl_Obj_Warpstone/z_obj_warpstone.c:ObjWarpstone_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k227"
+ },
+ {
+  "name": "Path to Snowhead without magic / with nothing",
+  "aliases": [],
+  "also": [],
+  "do": "Roll along the sides of the gaps, or mash jump slashes on the gap edges.",
+  "effect": "Cross without Goron magic.",
+  "cause": "Geometry.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k228"
+ },
+ {
+  "name": "Pirates' Fortress sewers as Deku",
+  "aliases": [],
+  "also": [],
+  "do": "Void into a water stream as Deku to clip into the sewers from behind.",
+  "effect": "Enter the sewers without Zora.",
+  "cause": "Decomp: void respawn position.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k229"
+ },
+ {
+  "name": "Quick boss and miniboss kills",
+  "aliases": [
+   "Quick Goht",
+   "Quick Gyorg",
+   "Quick Twinmold",
+   "Quick Eyegore",
+   "Quick Garo Master",
+   "Quick Gekko",
+   "Quick Wart Kill",
+   "Quick Majora"
+  ],
+  "also": [],
+  "do": "Listed with videos; steps not retrieved.",
+  "effect": "Fast kills, mostly ISG/damage stacking.",
+  "cause": "Mostly ISG.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082FA5C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082DC38",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808401F4"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k230"
+ },
+ {
+  "name": "Rock sirloin superslide",
+  "aliases": [],
+  "also": [],
+  "do": "Superslide while carrying the rock sirloin.",
+  "effect": "Skips carrying it slowly over the icy slopes.",
+  "cause": "See Superslide.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k231"
+ },
+ {
+  "name": "Sakon's Hideout cutscene skip",
+  "aliases": [],
+  "also": [],
+  "do": "Enter in a way that skips Sakon's own entry cutscene (per SDA run comments).",
+  "effect": "Skips the long cutscene and his reaction.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Suttari/z_en_suttari.c:EnSuttari_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k232"
+ },
+ {
+  "name": "Sakon's Hideout freezes",
+  "aliases": [
+   "Hideout Freeze",
+   "Hookshot Freeze",
+   "Ocarina Freeze"
+  ],
+  "also": [],
+  "do": "Take out the Hookshot during the hideout events / use the Ocarina around the Kafei cutscene.",
+  "effect": "The game locks up.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Suttari/z_en_suttari.c:EnSuttari_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k233"
+ },
+ {
+  "name": "Snowball skip",
+  "aliases": [],
+  "also": [],
+  "do": "Backflip past the large snowballs on the Path to Mountain Village.",
+  "effect": "No explosives/fire needed.",
+  "cause": "Collider gap.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Snowball/z_obj_snowball.c:ObjSnowball_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k234"
+ },
+ {
+  "name": "Snowhead fireless (flame storage)",
+  "aliases": [],
+  "also": [],
+  "do": "Thaw ice with arrows shot through torches, raise the pillar with 'flame storage', roll into ice at the compass switch.",
+  "effect": "Snowhead Temple without Fire Arrows.",
+  "cause": "Unexplained.",
+  "code_refs": [],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k235"
+ },
+ {
+  "name": "Snowhead pillar skip",
+  "aliases": [
+   "SHT pillarless"
+  ],
+  "also": [],
+  "do": "Destroy the snowballs and jump down instead of raising the pillar.",
+  "effect": "Skips raising the central pillar.",
+  "cause": "Sequence break.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Snowball/z_obj_snowball.c:ObjSnowball_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k236"
+ },
+ {
+  "name": "Song of Double Time cutscene skips",
+  "aliases": [
+   "GBT intro skip",
+   "Mikau walk skip",
+   "turtle awakening skip"
+  ],
+  "also": [],
+  "do": "Play the Song of Double Time right before the loading zone / trigger (TAS).",
+  "effect": "Skips the Great Bay Temple intro, the Mikau walk and the turtle awakening cutscenes.",
+  "cause": "Community (TAS notes): the time-skip reload replaces the pending cutscene.",
+  "code_refs": [
+   "src/code/z_play.c:Play_Init"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": 2011,
+  "src": "a",
+  "kid": "k237"
+ },
+ {
+  "name": "Song storage",
+  "aliases": [
+   "Song of Time storage",
+   "Owl Save Storage"
+  ],
+  "also": [
+   "Owl Save Storage",
+   "Song of Time Storage"
+  ],
+  "do": "ISG + Bombchu hover over a void in East Clock Town, play the Song of Time while falling before the fade; after respawn any A-button text brings up the stored song prompt.",
+  "effect": "Choosing Yes saves and resets cycle events without going back in time. Song of Double Time can be stored; Soaring can be stored but does not warp. Ends when the Ocarina is taken out.",
+  "cause": "Community: the song's text box/ocarina mode stays pending through the void respawn. Decomp: msgCtx.ocarinaMode handling in Message_Update; not traced. || Verified in decomp: gSaveContext.save.isOwlSave is cleared only in Player_StartMode_Owl, i.e. when Link actually spawns at the owl. || The pending ocarina song result stays latched in the message context.",
+  "code_refs": [
+   "src/code/z_message.c:Message_HandleOcarina",
+   "src/code/z_message.c:Message_Update",
+   "src/code/z_sram_JPN.c:Sram_ActivateOwl",
+   "src/code/z_sram_JPN.c:Sram_SaveEndOfCycle",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_StartMode_Owl"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k238"
+ },
+ {
+  "name": "SRM via night transition pickup",
+  "aliases": [],
+  "also": [],
+  "do": "Pick up an actor during or just after a day/night transition (credited to ProbablyButter).",
+  "effect": "Held stale reference without a superslide.",
+  "cause": "Decomp (read): Actor_KillAllOnHalfDayChange deletes actors not flagged for the new half-day and first calls func_80123590, which clears Player.heldActor only if PLAYER_STATE1_CARRYING_ACTOR is already set and heldActor is that actor. Inference: a pickup still in progress is not covered, leaving the stale pointer.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleDayNightSwap",
+   "src/code/z_actor.c:Actor_KillAllOnHalfDayChange",
+   "src/code/z_player_lib.c:func_80123590"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k239"
+ },
+ {
+  "name": "Stale Reference Manipulation",
+  "aliases": [
+   "SRM"
+  ],
+  "also": [
+   "Stale Reference Manipulation (SRM)"
+  ],
+  "do": "Get the game to unload an actor that a loaded actor (usually Link's held actor) still points to, e.g. superslide with a pot/bush or pick something up across a night transition; then manipulate the heap so other data sits at the stale address.",
+  "effect": "Link's carry code writes the stale actor's position/rotation into whatever now occupies that memory; used to edit save data, entrance values and code.",
+  "cause": "Community: 'overwrite data on the actor heap with the position and angle data of an unloaded actor' that is still attached to a loaded one. Decomp (read): Actor_Delete clears Player.focusActor and three attention pointers, then frees the instance with ZeldaArena_Free; it does not clear Player.heldActor, interactRangeActor or actor parent/child links. || Use-after-free: holders such as player->heldActor are not cleared when the actor is freed by room unload; the arena reuses the block.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/code/z_actor.c:Actor_UpdateAll",
+   "src/code/z_malloc.c:ZeldaArena_Free",
+   "src/code/z_malloc.c:ZeldaArena_Malloc",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCommon"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": 2019,
+  "src": "a",
+  "kid": "k240"
+ },
+ {
+  "name": "Stone Tower climb skips",
+  "aliases": [
+   "Stone Tower with Hookshot only"
+  ],
+  "also": [],
+  "do": "Hookshot/precise jumps (and in the glitchless TAS a shortcut to near the top) instead of the block puzzles.",
+  "effect": "Skips several Elegy of Emptiness uses.",
+  "cause": "Sequence break.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k241"
+ },
+ {
+  "name": "Stone Tower Temple boss key skip",
+  "aliases": [
+   "Boss Key Skip via Chest",
+   "BK Skip Eyegore"
+  ],
+  "also": [],
+  "do": "Recoil flip through the boss door or hover to the Twinmold loading zone.",
+  "effect": "Fight Twinmold without the key.",
+  "cause": "See Recoil flip through ice / doors.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_Door_Shutter/z_door_shutter.c:DoorShutter_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k242"
+ },
+ {
+  "name": "Stone Tower updrafts without Deku Mask",
+  "aliases": [],
+  "also": [],
+  "do": "Use recoil flips or Goron to cross the updraft rooms.",
+  "effect": "No Deku Mask needed.",
+  "cause": "Sequence break.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k243"
+ },
+ {
+  "name": "Termina Field gate hover to Great Bay",
+  "aliases": [],
+  "also": [],
+  "do": "HESS then hover past the fence in Termina Field.",
+  "effect": "Great Bay reached without Epona.",
+  "cause": "See Bomb hover.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": 2011,
+  "src": "a",
+  "kid": "k244"
+ },
+ {
+  "name": "Time stop",
+  "aliases": [
+   "timestop",
+   "Stop Time"
+  ],
+  "also": [
+   "Time Stop"
+  ],
+  "do": "With a bottle item in hand, hold R to shield while targeting and press the bottle's button on the next frame (or interrupt a bottle use/death).",
+  "effect": "Camera sticks beside Link, the clock stops and cutscene triggers do not fire; movement becomes camera-relative. Used for Mikau cutscene skip.",
+  "cause": "Community: interrupting the bottle action leaves the 'in cutscene item' state set. || 3DS-specific.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_67",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_69",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_70"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k245"
+ },
+ {
+  "name": "Woodfall boss key skip",
+  "aliases": [
+   "Hookshot to Boss Door"
+  ],
+  "also": [],
+  "do": "Hover across (or Hookshot) to the boss door loading zone.",
+  "effect": "Fight Odolwa without the key.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Door_Shutter/z_door_shutter.c:DoorShutter_Update"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k246"
+ },
+ {
+  "name": "Woodfall bow skip",
+  "aliases": [],
+  "also": [],
+  "do": "Carry a lit Deku Stick to the torches that open the pre-boss doors.",
+  "effect": "Skips the Hero's Bow.",
+  "cause": "Intended fire interaction.",
+  "code_refs": [],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k247"
+ },
+ {
+  "name": "Woodfall megaflip to the bow",
+  "aliases": [],
+  "also": [],
+  "do": "Two hovers and a megaflip across the gap to the bow room.",
+  "effect": "Early bow.",
+  "cause": "See Mega flip.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k248"
+ },
+ {
+  "name": "Woodfall Temple 2F skip",
+  "aliases": [
+   "WFT recoil jump"
+  ],
+  "also": [],
+  "do": "Hookshot the torch in the main room, or recoil jump with a bomb and a Bombchu.",
+  "effect": "Reach the second floor early.",
+  "cause": "Sequence break.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k249"
+ },
+ {
+  "name": "Zora Mask cutscene shortcut",
+  "aliases": [],
+  "also": [],
+  "do": "Right after getting the Zora Mask, transform to Deku then to Zora.",
+  "effect": "The first-time Zora transformation cutscene can be skipped.",
+  "cause": "Community (General Tips).",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_86"
+  ],
+  "category": "skips-sequence-breaks",
+  "year": null,
+  "src": "a",
+  "kid": "k250"
+ },
+ {
+  "name": "Bank balance survives the cycle reset",
+  "aliases": [],
+  "also": [],
+  "do": "Deposit before the Song of Time.",
+  "effect": "Rupees kept across cycles (intended, basis of rupee routing).",
+  "cause": "Bank rupees are outside the fields cleared at end of cycle.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_SaveEndOfCycle",
+   "src/code/z_message.c:Message_ControlBankInput",
+   "src/overlays/actors/ovl_En_Ginko_Man/z_en_ginko_man.c:EnGinkoMan_Update"
+  ],
+  "category": "trade-shop",
+  "year": null,
+  "src": "b",
+  "kid": "k251"
+ },
+ {
+  "name": "Sakon's Hideout at any time",
+  "aliases": [
+   "Sakon's Hideout early"
+  ],
+  "also": [],
+  "do": "Glitch FAQ entry 1.",
+  "effect": "Enter the hideout outside its scheduled window.",
+  "cause": "Door open state is time-gated by one actor only.",
+  "code_refs": [],
+  "category": "trade-shop",
+  "year": 2001,
+  "src": "b",
+  "kid": "k252"
+ },
+ {
+  "name": "All Item Zora",
+  "aliases": [],
+  "also": [],
+  "do": "ZeldaChaos entry.",
+  "effect": "Zora Link uses human-only items.",
+  "cause": "Restriction bypass.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2"
+  ],
+  "category": "transformation",
+  "year": null,
+  "src": "b",
+  "kid": "k253"
+ },
+ {
+  "name": "Deku Sword / sword on Deku B",
+  "aliases": [
+   "Great Fairy Sword on Deku B"
+  ],
+  "also": [],
+  "do": "Do Mask Storage with the Deku Mask on Epona, dismount.",
+  "effect": "Deku Link has a sword on B while Human Link has nuts.",
+  "cause": "Per-form B item table (buttonItems[form][B]) written for the wrong form.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessItemButtons"
+  ],
+  "category": "transformation",
+  "year": null,
+  "src": "b",
+  "kid": "k254"
+ },
+ {
+  "name": "Fierce Deity Anywhere (MM3D)",
+  "aliases": [],
+  "also": [],
+  "do": "Enter Pictobox first person, then swap the FD mask with a usable item in the menu and press both buttons.",
+  "effect": "FD outside boss rooms; opening doors as FD crashes.",
+  "cause": "3DS item-restriction refresh skipped in first person.",
+  "code_refs": [],
+  "category": "transformation",
+  "year": 2015,
+  "src": "b",
+  "kid": "k255"
+ },
+ {
+  "name": "Fierce Deity outside boss rooms (C-swap during screen split)",
+  "aliases": [],
+  "also": [],
+  "do": "Swap the FD mask onto a C button while a normal mask is worn, then pause during the screen transition.",
+  "effect": "FD anywhere.",
+  "cause": "Not explained.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_mask.c:KaleidoScope_UpdateMaskEquip"
+  ],
+  "category": "transformation",
+  "year": null,
+  "src": "b",
+  "kid": "k256"
+ },
+ {
+  "name": "Fierce Deity outside boss rooms (Epona owl save)",
+  "aliases": [
+   "FD anywhere"
+  ],
+  "also": [],
+  "do": "Save at the Milk Road or Southern Swamp owl while riding Epona and reload; about one reload in ten resumes on Epona with C buttons live; press the FD mask.",
+  "effect": "Fierce Deity Link in the overworld. The mask cannot be removed outside a boss room; Moon Children recognise it; reset to recover.",
+  "cause": "Owl-save reload restores the horse state without re-running the scene's mask restriction pass.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/code/z_sram_JPN.c:Sram_OpenSave"
+  ],
+  "category": "transformation",
+  "year": null,
+  "src": "b",
+  "kid": "k257"
+ },
+ {
+  "name": "Fierce Deity outside boss rooms (leaving Clock Town variant)",
+  "aliases": [],
+  "also": [],
+  "do": "Variant performed while leaving Clock Town.",
+  "effect": "FD anywhere.",
+  "cause": "Not explained.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2"
+  ],
+  "category": "transformation",
+  "year": null,
+  "src": "b",
+  "kid": "k258"
+ },
+ {
+  "name": "Fierce Deity via horse race / Sakon's Hideout timing",
+  "aliases": [],
+  "also": [],
+  "do": "Forum-reported variants using the horse race or Sakon's Hideout.",
+  "effect": "FD anywhere.",
+  "cause": "Unverified forum reports.",
+  "code_refs": [],
+  "category": "transformation",
+  "year": null,
+  "src": "b",
+  "kid": "k259"
+ },
+ {
+  "name": "First-person Deku variants",
+  "aliases": [],
+  "also": [],
+  "do": "ZeldaChaos lists several.",
+  "effect": "Deku Link stuck in / using first-person view.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "category": "transformation",
+  "year": null,
+  "src": "b",
+  "kid": "k260"
+ },
+ {
+  "name": "Ghost Zora",
+  "aliases": [],
+  "also": [],
+  "do": "ZeldaChaos entry.",
+  "effect": "Unknown (name only).",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "category": "transformation",
+  "year": null,
+  "src": "b",
+  "kid": "k261"
+ },
+ {
+  "name": "Swordless Fierce Deity",
+  "aliases": [],
+  "also": [],
+  "do": "Per Zelda Dungeon: stand in front of a ChuChu holding up the sword (details partial).",
+  "effect": "Fierce Deity Link without his sword.",
+  "cause": "Not explained.",
+  "code_refs": [],
+  "category": "transformation",
+  "year": null,
+  "src": "b",
+  "kid": "k262"
+ },
+ {
+  "name": "Cutscene skip by pause buffer + Blast Mask death",
+  "aliases": [],
+  "also": [],
+  "do": "Pause-buffer to delay a cutscene and die to a Blast Mask explosion first.",
+  "effect": "Cutscene skipped.",
+  "cause": "Death takes priority over the queued cutscene.",
+  "code_refs": [],
+  "category": "warp",
+  "year": null,
+  "src": "b",
+  "kid": "k263"
+ },
+ {
+  "name": "Death warp",
+  "aliases": [],
+  "also": [],
+  "do": "Die deliberately.",
+  "effect": "Respawn at the last set respawn point, saving travel time.",
+  "cause": "Respawn data set on entrance.",
+  "code_refs": [
+   "src/code/z_play.c:Play_SetupRespawnPoint"
+  ],
+  "category": "warp",
+  "year": null,
+  "src": "b",
+  "kid": "k264"
+ },
+ {
+  "name": "Entrance index offset overflow",
+  "aliases": [],
+  "also": [],
+  "do": "Give an entrance index whose low nybble exceeds the scene's entry count.",
+  "effect": "Indexes past the scene's entrance table into other data.",
+  "cause": "Entrance = scene (7 bits) | spawn | offset; no bounds check on the offset.",
+  "code_refs": [
+   "src/code/z_scene_table.c:Entrance_GetTableEntry",
+   "src/code/z_scene_table.c:Entrance_GetSceneId"
+  ],
+  "category": "warp",
+  "year": null,
+  "src": "b",
+  "kid": "k265"
+ },
+ {
+  "name": "Epona in Clock Town",
+  "aliases": [
+   "riding Epona in Clock Town"
+  ],
+  "also": [],
+  "do": "Listed on the Glitches wiki.",
+  "effect": "Epona present in a scene that forbids her.",
+  "cause": "Horse spawn data carried across an entrance.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_Spawn"
+  ],
+  "category": "warp",
+  "year": null,
+  "src": "b",
+  "kid": "k266"
+ },
+ {
+  "name": "Happy Mask Salesman cutscene stop (Z-slide)",
+  "aliases": [
+   "HMS skip"
+  ],
+  "also": [],
+  "do": "Z-slide through the Salesman's trigger in the Clock Tower.",
+  "effect": "His cutscene does not start.",
+  "cause": "Trigger volume passed between frames.",
+  "code_refs": [],
+  "category": "warp",
+  "year": null,
+  "src": "b",
+  "kid": "k267"
+ },
+ {
+  "name": "Index Warp: Stone Tower cursor = dungeon entrance",
+  "aliases": [],
+  "also": [],
+  "do": "Index Warp with the cursor on the Stone Tower owl value.",
+  "effect": "Warps to the start of the current dungeon instead.",
+  "cause": "Out-of-range owl index reads the 'dungeon entrance' pseudo-warp.",
+  "code_refs": [
+   "src/code/z_message.c:Message_LoadOwlWarpText"
+  ],
+  "category": "warp",
+  "year": 2014,
+  "src": "b",
+  "kid": "k268"
+ },
+ {
+  "name": "Ocarina on B (Epona wrong warp to Mayor's Residence)",
+  "aliases": [],
+  "also": [],
+  "do": "ZSR lists an Epona wrong warp to the Mayor's Residence as an Ocarina-on-B method.",
+  "effect": "Ocarina on B.",
+  "cause": "Unknown here.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_Spawn"
+  ],
+  "category": "warp",
+  "year": null,
+  "src": "b",
+  "kid": "k269"
+ },
+ {
+  "name": "Void warp",
+  "aliases": [],
+  "also": [],
+  "do": "Fall into a void.",
+  "effect": "Return to the room entry point, sometimes one that skips an obstacle.",
+  "cause": "Void respawn data is set by entrances and some doors.",
+  "code_refs": [
+   "src/code/z_play.c:func_80169EFC"
+  ],
+  "category": "warp",
+  "year": null,
+  "src": "b",
+  "kid": "k270"
+ },
+ {
+  "name": "Seamwalking",
+  "aliases": [],
+  "also": [],
+  "do": "Walk along collision seams.",
+  "effect": "Listed in TAS definitions (movement; see half A).",
+  "cause": "-",
+  "code_refs": [],
+  "category": "other-half",
+  "year": null,
+  "src": "b",
+  "kid": "k271"
+ },
+ {
+  "name": "GOAL: credits warp not started by the Ocarina",
+  "aliases": [],
+  "also": [],
+  "do": "-",
+  "effect": "The Any% Unrestricted credits warp is initiated with the ocarina, so first-cycle variants needed a new one; later met by the MrCheeze/Exodus route.",
+  "cause": "-",
+  "code_refs": [],
+  "category": "unsolved-goal",
+  "year": null,
+  "src": "b",
+  "kid": "k272"
+ },
+ {
+  "name": "GOAL: human in first cycle (fast, US, no ACE)",
+  "aliases": [],
+  "also": [],
+  "do": "On JP, turn human in Honey & Darling after getting a mask.",
+  "effect": "Non-ACE human in first cycle is only fast on JP, where the moon warp is slower; a fast US method is open.",
+  "cause": "Honey & Darling minigame swaps form/B items on JP.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Fu/z_en_fu.c:EnFu_Update"
+  ],
+  "category": "unsolved-goal",
+  "year": null,
+  "src": "b",
+  "kid": "k273"
+ },
+ {
+  "name": "GOAL: mask in the first cycle without SRM/ACE",
+  "aliases": [
+   "Keaton Mask first cycle"
+  ],
+  "also": [],
+  "do": "Exodus's method: advance to Day 3 as Deku and obtain Keaton's Mask.",
+  "effect": "Solved for Keaton's Mask (video by Exodus); community is looking for uses beyond Defeat Majora.",
+  "cause": "Not detailed in sources reached.",
+  "code_refs": [],
+  "category": "unsolved-goal",
+  "year": null,
+  "src": "b",
+  "kid": "k274"
+ },
+ {
+  "name": "GOAL: Stone Tower Temple in first cycle",
+  "aliases": [],
+  "also": [],
+  "do": "Theorised: several very long hovers.",
+  "effect": "Possible in theory, far too slow.",
+  "cause": "-",
+  "code_refs": [],
+  "category": "unsolved-goal",
+  "year": null,
+  "src": "b",
+  "kid": "k275"
+ },
+ {
+  "name": "GOAL: usable debug menu on real N64",
+  "aliases": [],
+  "also": [],
+  "do": "Index Warp Text Overflow opens it but the console crashes; VC lacks D-pad except Wii U.",
+  "effect": "Open problem as of the 2019 reports.",
+  "cause": "-",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_debug.c:KaleidoScope_UpdateInventoryEditor"
+  ],
+  "category": "unsolved-goal",
+  "year": 2019,
+  "src": "b",
+  "kid": "k276"
+ }
+]

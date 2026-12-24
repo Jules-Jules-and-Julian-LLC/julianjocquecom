@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 330" role="img" aria-label="Side view: a spiked Goron rolls off a high ledge, lands just short of a wall, and ends up behind it" font-family="'Courier Prime','Courier New',monospace" font-size="15" fill="currentColor">
+<path d="M0 88H150V270H452" fill="none" stroke="currentColor" stroke-width="3"/>
+<path d="M452 36V270" stroke="currentColor" stroke-width="6"/>
+<path d="M452 270H640" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 7"/>
+<path d="M60 66H150C250 66 330 120 404 236" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 7"/>
+<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="60" cy="66" r="19"/><circle cx="262" cy="104" r="19" opacity=".45"/><circle cx="340" cy="162" r="19" opacity=".45"/><circle cx="404" cy="236" r="19"/></g>
+<circle cx="488" cy="248" r="19" fill="var(--mark)" stroke="currentColor" stroke-width="2"/>
+<path d="M430 243H462" stroke="currentColor" stroke-width="2"/><path d="M468 244l-9-5v10z"/>
+<path d="M176 92V264M170 92H182M170 264H182" stroke="currentColor" stroke-width="1.2" fill="none"/>
+<text x="188" y="190">@@DROP@@</text>
+<text x="12" y="30">1. Roll off with spikes out</text>
+<text x="262" y="296">2. Land just short of the wall</text>
+<text x="470" y="190">3. Next frame:</text><text x="470" y="208">behind it</text>
+<text x="462" y="54">wall</text>
+</svg>

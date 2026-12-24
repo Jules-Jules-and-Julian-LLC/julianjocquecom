@@ -10,9 +10,16 @@ OUT="${GH_EMU_LIBDIR:-$EXT/glitch-hunt-emu}"
 JOBS="${JOBS:-2}"
 mkdir -p "$EXT" "$OUT"
 
-for r in mupen64plus-core mupen64plus-rsp-hle mupen64plus-rom; do
-  [ -d "$EXT/$r" ] || GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 "https://github.com/mupen64plus/$r" "$EXT/$r"
-done
+# upstream sources, pinned to the commits everything in results/ was measured with (GPL-2.0-or-later)
+fetch_at() {   # <repository> <commit>; an existing checkout is left alone
+  [ -d "$EXT/$1" ] && return 0
+  git init -q "$EXT/$1"
+  git -C "$EXT/$1" fetch -q --depth 1 "https://github.com/mupen64plus/$1" "$2"
+  git -C "$EXT/$1" checkout -q FETCH_HEAD
+}
+fetch_at mupen64plus-core    eb403312affbf1e17ad3338367e9a998b2dc90a0
+fetch_at mupen64plus-rsp-hle ca44fa35480c337c3c927bfb6fe39c0748180a8e
+fetch_at mupen64plus-rom     abd5b15498eb86101c2a56eb49460a264365b3ba
 
 # needs: gcc make nasm pkg-config libsdl2-dev libpng-dev zlib1g-dev (apt-get install -y libsdl2-dev)
 python3 "$HERE/patches/apply_patches.py" "$EXT/mupen64plus-core" "$EXT/mupen64plus-rsp-hle"

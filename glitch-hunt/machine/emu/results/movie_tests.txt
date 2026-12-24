@@ -1,0 +1,30 @@
+ok    .m64 frame count (vertical interrupts) and sample count 
+ok    .m64 start type 
+ok    .m64 controller flags 
+ok    .m64 other header fields 
+ok    .m64 samples: buttons and stick 
+ok    .m64 read -> write is byte-identical, undocumented bytes included 
+ok    .m64 single fields can be changed, the rest stays 
+ok    .m64 that starts from a savestate is flagged the movie starts from a savestate (start type 1; needs its .st file)
+ok    .m64 that keeps the save file (start type 4) is accepted 
+ok    .m64 reset word is a console reset 
+ok    .m64 shorter than its header claims 
+ok    .m64 with extra bytes at the end 
+ok    .m64 extended header (current Mupen64-rr) 
+ok    .m64 two controllers, both ways of counting samples 
+ok    .m64 damaged files are refused 
+ok    .m64 random round trips, 1 to 4 controllers, 5000 samples each 
+ok    .bk2 samples: buttons and stick 00000000 7FDB12B0 80803FFF FB050000 00000040
+ok    .bk2 frame count, per-frame meaning, controllers 
+ok    .bk2 console buttons 
+ok    .bk2 header 
+ok    .bk2 rumble pak from the sync settings 
+ok    .bk2 read -> write keeps the input log text, header and sync settings identical 
+ok    .bk2 that starts from a savestate is flagged 
+ok    .bk2 follows the LogKey, whatever the order 
+ok    .bk2 digital stick columns: full deflection, left and up win 
+ok    .bk2 damaged logs are refused 
+ok    .bk2 random round trip, 4 controllers, 5000 frames 
+ok    file type is recognised by content 
+ok    movies.py info 
+MOVIE TESTS: ALL PASS

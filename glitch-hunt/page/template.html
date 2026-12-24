@@ -3,111 +3,155 @@
 <head>
 <meta charset="utf-8">
 <title>Majora's Mask glitch hunt</title>
-<meta name="claude:search" content="A live board for a computer search of The Legend of Zelda: Majora's Mask for new glitches. It shows how much of the game's source has been read, every lead that survived checking, where it sits in the code, how a player would trigger it and whether it looks documented. Filter and open leads, and see what the hunt still needs. Dark typewriter-style page, also called a glitch tracker or bug board.">
+<meta name="claude:search" content="Results of a computer search of The Legend of Zelda: Majora's Mask (N64) for new glitches. It lists the best finds with steps to try on a real console, explains why Epona could hop the fence, shows every lead that survived checking with its place in the game's code, and says what the hunt still needs. Typewriter-style page, also called a glitch tracker, bug board or speedrun research log.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: a hunter's ledger. Status strip on top, what is needed from you, then one long list of leads you can filter and open. */
+/* A typed case file: black rules, one yellow marker, finds first, ledger last. */
 :root {
   color-scheme: light;
-  --bg: #f8f8f8; --card: #ffffff; --line: #dddddd; --dim: #6f6f6f; --text: #3d3d3d; --max: #000000;
-  --mark: #ffe46b; --mark-ink: #1a1600; --new: #0b6b3a; --known: #7a7a7a;
+  --bg: #f8f8f8; --card: #ffffff; --line: #d9d9d9; --rule: #111111; --dim: #696969; --text: #333333; --max: #000000;
+  --mark: #ffe46b; --mark-ink: #1a1600; --good: #0b6b3a; --s1: #111111; --s2: #b8b8b8;
   --display: 'Courier Prime', 'Courier New', Courier, monospace;
   --body: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #141414; --card: #0d0d0d; --line: #333333; --dim: #8f8f8f; --text: #c4c4c4; --max: #ffffff; --mark: #f2d544; --mark-ink: #141200; --new: #6fdc9c; --known: #8f8f8f; }
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #141414; --card: #0d0d0d; --line: #333333; --rule: #e8e8e8; --dim: #9a9a9a; --text: #cccccc; --max: #ffffff; --mark: #f2d544; --mark-ink: #141200; --good: #6fdc9c; --s1: #f0f0f0; --s2: #555555; }
 }
-:root[data-theme="dark"] { color-scheme: dark; --bg: #141414; --card: #0d0d0d; --line: #333333; --dim: #8f8f8f; --text: #c4c4c4; --max: #ffffff; --mark: #f2d544; --mark-ink: #141200; --new: #6fdc9c; --known: #8f8f8f; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #141414; --card: #0d0d0d; --line: #333333; --rule: #e8e8e8; --dim: #9a9a9a; --text: #cccccc; --max: #ffffff; --mark: #f2d544; --mark-ink: #141200; --good: #6fdc9c; --s1: #f0f0f0; --s2: #555555; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.5; }
-.wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; }
-h1 { font-family: var(--display); color: var(--max); font-size: clamp(24px, 3.4vw, 36px); line-height: 1.15; margin: 26px 0 6px; text-wrap: balance; }
-.sub { color: var(--dim); margin: 0 0 22px; max-width: 70ch; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 22px; }
-.tile { border: 1px solid var(--line); background: var(--card); padding: 12px 14px; min-width: 0; }
-.tile b { display: block; font-family: var(--display); font-size: 28px; color: var(--max); line-height: 1.1; font-variant-numeric: tabular-nums; }
-.tile span { color: var(--dim); font-size: 13.5px; }
-.tile.hot b { background: var(--mark); color: var(--mark-ink); display: table; padding: 2px 8px 0; margin-bottom: 2px; }
-.need { border: 1px solid var(--line); border-left: 6px solid var(--mark); background: var(--card); padding: 14px 18px; margin: 0 0 26px; }
-.need h2, .sec h2 { font-family: var(--display); color: var(--max); font-size: 19px; margin: 0 0 8px; }
-.need ul, .sec ul { margin: 0; padding-left: 1.1em; }
-.need li, .sec li { margin-bottom: 5px; max-width: 80ch; }
-.sec { margin: 0 0 26px; }
-.sec table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
-.sec td, .sec th { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.sec th { color: var(--dim); font-weight: 400; font-family: var(--display); }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 16.5px; line-height: 1.55; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 70px; }
+h1, h2, h3 { font-family: var(--display); color: var(--max); line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(27px, 4.3vw, 46px); margin: 34px 0 12px; }
+h1 mark { background: var(--mark); color: var(--mark-ink); padding: 0 .18em; }
+.sub { margin: 0 0 24px; max-width: 68ch; color: var(--text); font-size: 18px; }
+.nums { display: flex; flex-wrap: wrap; border-top: 3px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 0 0 40px; }
+.nums div { flex: 1 1 150px; padding: 12px 16px 12px 0; min-width: 0; }
+.nums b { display: block; font-family: var(--display); font-size: 31px; color: var(--max); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.nums span { color: var(--dim); font-size: 14px; }
+section { margin: 0 0 48px; }
+section > h2 { font-size: clamp(21px, 2.6vw, 28px); margin: 0 0 6px; }
+section > p.lead { margin: 0 0 18px; max-width: 72ch; }
+.find { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 14px; border-top: 1px solid var(--rule); padding: 20px 0 22px; }
+.find .n { font-family: var(--display); font-weight: 700; font-size: 34px; color: var(--max); line-height: 1; }
+.find h3 { font-size: clamp(18px, 2vw, 22px); margin: 0 0 8px; }
+.find .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.find .cols.nopic { grid-template-columns: minmax(0, 1fr); }
+.find p { margin: 0 0 10px; max-width: 70ch; }
+.find p b { color: var(--max); }
+.find figure { margin: 0; }
+.find svg, .find img, .fig svg { width: 100%; height: auto; display: block; }
+figcaption { color: var(--dim); font-size: 13.5px; margin-top: 6px; }
+.ev { font-family: var(--display); font-size: 13.5px; display: inline-block; margin: 0 0 10px; padding: 2px 8px; border: 1px solid var(--line); color: var(--dim); }
+.ev.ran { background: var(--mark); color: var(--mark-ink); border-color: var(--mark); }
+.more { font: inherit; font-size: 15px; background: none; border: 0; border-bottom: 1px solid currentColor; color: var(--max); padding: 0; cursor: pointer; }
+.more:hover { background: var(--mark); color: var(--mark-ink); }
+:focus-visible { outline: 2px solid var(--max); outline-offset: 3px; }
+.need { border-left: 8px solid var(--mark); padding: 4px 0 4px 18px; }
+.need ul, .plain ul { margin: 6px 0 0; padding-left: 1.1em; }
+.need li, .plain li { margin-bottom: 6px; max-width: 78ch; }
 .scroll { overflow-x: auto; }
-.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
-.bar input, .bar select { font: inherit; background: var(--card); color: var(--text); border: 1px solid var(--line); padding: 7px 10px; border-radius: 3px; min-width: 0; }
+table.t { border-collapse: collapse; width: 100%; font-size: 15px; }
+.t td, .t th { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.t th { color: var(--dim); font-weight: 400; font-family: var(--display); font-size: 14px; }
+.t td:first-child { color: var(--max); font-weight: 600; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 12px; }
+.bar input, .bar select { font: inherit; font-size: 15px; background: var(--card); color: var(--text); border: 1px solid var(--line); padding: 7px 10px; border-radius: 2px; min-width: 0; max-width: 100%; }
 .bar input { flex: 1 1 220px; }
-.bar label { color: var(--dim); font-size: 14px; display: flex; gap: 6px; align-items: center; }
 #count { color: var(--dim); font-size: 14px; font-family: var(--display); }
-.lead { border: 1px solid var(--line); background: var(--card); margin: 0 0 8px; }
-.lead summary { cursor: pointer; padding: 10px 14px; display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; list-style: none; }
-.lead summary::-webkit-details-marker { display: none; }
-.lead summary:focus-visible, .bar input:focus-visible, .bar select:focus-visible { outline: 2px solid var(--max); outline-offset: 2px; }
-.score { font-family: var(--display); font-weight: 700; color: var(--max); font-size: 19px; }
+.lead-row { border-bottom: 1px solid var(--line); }
+.lead-row summary { cursor: pointer; padding: 10px 0; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; list-style: none; }
+.lead-row summary::-webkit-details-marker { display: none; }
+.lead-row summary:hover .what { color: var(--max); }
+.score { font-family: var(--display); font-weight: 700; color: var(--max); }
 .what { min-width: 0; overflow-wrap: anywhere; }
-.what b { color: var(--max); font-weight: 600; }
 .where { font-family: var(--display); font-size: 13px; color: var(--dim); display: block; overflow-wrap: anywhere; }
-.tag { font-family: var(--display); font-size: 12.5px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 2px; color: var(--known); max-width: 28ch; overflow-wrap: anywhere; }
-.tag.new { color: var(--new); border-color: var(--new); }
+.tag { font-family: var(--display); font-size: 12.5px; padding: 1px 7px; border: 1px solid var(--line); color: var(--dim); max-width: 26ch; overflow-wrap: anywhere; }
+.tag.new { color: var(--good); border-color: var(--good); }
 .tag.conf { color: var(--mark-ink); background: var(--mark); border-color: var(--mark); }
-.body { padding: 2px 14px 14px 70px; font-size: 15px; }
+.body { padding: 0 0 14px 44px; font-size: 15px; }
 .body dt { font-family: var(--display); color: var(--dim); font-size: 13px; margin-top: 8px; }
 .body dd { margin: 0; max-width: 85ch; overflow-wrap: anywhere; }
-.foot { color: var(--dim); font-size: 13.5px; margin-top: 26px; max-width: 80ch; }
-@media (max-width: 640px) { .lead summary { grid-template-columns: 34px minmax(0, 1fr); } .lead summary .tag { grid-column: 2; justify-self: start; max-width: 100%; } .body { padding-left: 14px; } }
+.foot { color: var(--dim); font-size: 14px; max-width: 80ch; border-top: 1px solid var(--rule); padding-top: 14px; }
+dialog { width: min(880px, calc(100vw - 24px)); max-height: 88vh; border: 1px solid var(--rule); background: var(--card); color: var(--text); padding: 0; }
+dialog::backdrop { background: rgba(0, 0, 0, .55); }
+.dhead { position: sticky; top: 0; background: var(--card); border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; align-items: baseline; }
+.dhead b { font-family: var(--display); color: var(--max); }
+.dbody { padding: 6px 18px 26px; overflow-wrap: anywhere; }
+.dbody h1 { font-size: 23px; margin: 16px 0 8px; } .dbody h2 { font-size: 19px; margin: 22px 0 6px; } .dbody h3 { font-size: 16.5px; margin: 18px 0 4px; }
+.dbody pre { overflow-x: auto; background: var(--bg); border: 1px solid var(--line); padding: 10px 12px; font-size: 13px; line-height: 1.4; }
+.dbody code { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: .9em; }
+.dbody table { border-collapse: collapse; font-size: 14px; display: block; overflow-x: auto; }
+.dbody td, .dbody th { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+@media (max-width: 760px) {
+  .find { grid-template-columns: minmax(0, 1fr); } .find .n { margin-bottom: 6px; font-size: 26px; }
+  .find .cols { grid-template-columns: minmax(0, 1fr); }
+  .lead-row summary { grid-template-columns: 28px minmax(0, 1fr); } .lead-row summary .tag { grid-column: 2; justify-self: start; } .body { padding-left: 0; }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 id="title">Majora's Mask glitch hunt</h1>
-  <p class="sub" id="sub">Loading the ledger.</p>
-  <div class="tiles" id="tiles"></div>
-  <div class="need" id="need" hidden><h2>What the hunt needs from you</h2><ul id="needList"></ul></div>
-  <div class="sec" id="machine" hidden><h2>The machine</h2><div class="scroll"><table id="machineTable"></table></div></div>
-  <div class="sec" id="newsBox" hidden><h2>Latest</h2><ul id="news"></ul></div>
-  <div class="sec">
-    <h2 style="font-family:var(--display);color:var(--max);font-size:19px;margin:0 0 8px">Leads</h2>
+  <header>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <div class="nums" id="tiles"></div>
+  </header>
+  <section id="findsBox" hidden><h2 id="findsHead">Try these first</h2><p class="lead" id="findsLead"></p><div id="finds"></div></section>
+  <section id="blindBox" hidden><h2 id="blindHead"></h2><div id="blind"></div></section>
+  <section id="eponaBox" hidden><h2 id="eponaHead"></h2><div id="epona" class="fig"></div></section>
+  <section id="need" class="need" hidden><h2>What the hunt needs from you</h2><ul id="needList"></ul></section>
+  <section id="machine" hidden><h2>The machine</h2><p class="lead" id="machineLead"></p><div class="scroll"><table class="t" id="machineTable"></table></div></section>
+  <section>
+    <h2>Every lead</h2>
+    <p class="lead" id="ledgerLead"></p>
     <div class="bar">
-      <input id="q" type="search" placeholder="Search leads: actor, function, effect" aria-label="Search leads">
-      <select id="kind" aria-label="Show which leads"><option value="all">All leads</option><option value="new">Not matched to a documented glitch</option><option value="known">Explains a documented glitch</option><option value="confirmed">Confirmed by running code</option></select>
-      <select id="minScore" aria-label="Minimum score"><option value="1">Any score</option><option value="5">Score 5 and up</option><option value="7" selected>Score 7 and up</option><option value="8">Score 8 and up</option></select>
+      <input id="q" type="search" placeholder="Search: actor, function, effect" aria-label="Search leads">
+      <select id="kind" aria-label="Show which leads"><option value="new">Not matched to a documented glitch</option><option value="known">Explains a documented glitch</option><option value="confirmed">Shown by running the game's code</option><option value="all">All leads</option></select>
+      <select id="minScore" aria-label="Minimum score"><option value="1">Any score</option><option value="4" selected>Score 4 and up</option><option value="6">Score 6 and up</option></select>
       <span id="count"></span>
     </div>
     <div id="leads"></div>
-  </div>
+  </section>
   <p class="foot" id="foot"></p>
 </div>
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dhead"><b id="dlgTitle"></b><button class="more" id="dlgClose">Close</button></div><div class="dbody" id="dlgBody"></div></dialog>
 <script type="application/json" id="d-status">/*STATUS*/{}</script>
 <script type="application/json" id="d-leads">/*LEADS*/[]</script>
+<script type="application/json" id="d-docs">/*DOCS*/{}</script>
 <script>
-(async function () {
+(function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let status = {}, leads = [];
-  try { status = JSON.parse($('d-status').textContent); } catch (e) {}
-  try { leads = JSON.parse($('d-leads').textContent); } catch (e) {}
-  $('sub').textContent = status.sub || '';
-  $('tiles').innerHTML = (status.tiles || []).map(t => `<div class="tile${t.hot ? ' hot' : ''}"><b>${esc(t.value)}</b><span>${esc(t.label)}</span></div>`).join('');
-  if ((status.need || []).length) { $('need').hidden = false; $('needList').innerHTML = status.need.map(n => `<li>${esc(n)}</li>`).join(''); }
-  if ((status.machine || []).length) { $('machine').hidden = false; $('machineTable').innerHTML = '<tr><th>Part</th><th>State</th><th>Measured</th></tr>' + status.machine.map(m => `<tr><td>${esc(m.part)}</td><td>${esc(m.state)}</td><td>${esc(m.measured)}</td></tr>`).join(''); }
-  if ((status.news || []).length) { $('newsBox').hidden = false; $('news').innerHTML = status.news.map(n => `<li>${esc(n)}</li>`).join(''); }
-  $('foot').textContent = status.foot || '';
-  const tagOf = l => l.confirmed ? ['conf', 'confirmed in code run'] : (l.novelty === 'new' ? ['new', 'no documented match'] : (l.novelty === 'known' ? ['', l.known_as || 'documented'] : ['', l.known_as ? l.known_as : 'unchecked']));
+  const J = id => { try { return JSON.parse($(id).textContent); } catch (e) { return null; } };
+  const S = J('d-status') || {}, leads = J('d-leads') || [], docs = J('d-docs') || {};
+  $('title').innerHTML = S.title || ''; $('sub').textContent = S.sub || '';
+  $('tiles').innerHTML = (S.tiles || []).map(t => `<div><b>${esc(t.value)}</b><span>${esc(t.label)}</span></div>`).join('');
+  const docBtn = (d, label) => d && docs[d] ? `<button class="more" data-doc="${esc(d)}">${esc(label || 'Full write-up')}</button>` : '';
+  if ((S.finds || []).length) {
+    $('findsBox').hidden = false; $('findsLead').textContent = S.findsLead || '';
+    $('finds').innerHTML = S.finds.map((f, i) => `<article class="find"><div class="n">${i + 1}</div><div><h3>${esc(f.title)}</h3><span class="ev${f.ran ? ' ran' : ''}">${esc(f.evidence)}</span><div class="cols${f.svg ? '' : ' nopic'}"><div>${f.paras.map(p => `<p><b>${esc(p[0])}</b> ${esc(p[1])}</p>`).join('')}${docBtn(f.doc)}</div>${f.svg ? `<figure>${f.svg}${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}</figure>` : ''}</div></div></article>`).join('');
+  }
+  if (S.blind) { $('blindBox').hidden = false; $('blindHead').textContent = S.blind.head; $('blind').innerHTML = S.blind.html + docBtn(S.blind.doc); }
+  if (S.epona) { $('eponaBox').hidden = false; $('eponaHead').textContent = S.epona.head; $('epona').innerHTML = S.epona.html + docBtn(S.epona.doc); }
+  if ((S.need || []).length) { $('need').hidden = false; $('needList').innerHTML = S.need.map(n => `<li>${esc(n)}</li>`).join(''); }
+  if ((S.machine || []).length) { $('machine').hidden = false; $('machineLead').textContent = S.machineLead || ''; $('machineTable').innerHTML = '<tr><th>Part</th><th>What it does</th><th>Measured</th></tr>' + S.machine.map(m => `<tr><td>${esc(m.part)}</td><td>${esc(m.state)}</td><td>${esc(m.measured)}</td></tr>`).join(''); }
+  $('ledgerLead').textContent = S.ledgerLead || ''; $('foot').textContent = S.foot || '';
+  const tagOf = l => l.confirmed ? ['conf', 'ran in game code'] : l.novelty === 'new' ? ['new', 'no documented match'] : l.novelty === 'variant' ? ['new', 'new twist on ' + (l.known_as || 'a known glitch')] : l.novelty === 'known' ? ['', l.known_as || 'documented'] : ['', 'not yet matched'];
   function draw() {
     const q = $('q').value.trim().toLowerCase(), kind = $('kind').value, min = +$('minScore').value;
     const rows = leads.filter(l => (l.score || 0) >= min)
-      .filter(l => kind === 'all' || (kind === 'new' && l.novelty === 'new') || (kind === 'known' && l.novelty === 'known') || (kind === 'confirmed' && l.confirmed))
+      .filter(l => kind === 'all' || (kind === 'new' && (l.novelty === 'new' || l.novelty === 'variant')) || (kind === 'known' && l.novelty === 'known') || (kind === 'confirmed' && l.confirmed))
       .filter(l => !q || JSON.stringify(l).toLowerCase().includes(q));
     $('count').textContent = rows.length + ' of ' + leads.length;
-    $('leads').innerHTML = rows.slice(0, 400).map(l => { const [c, t] = tagOf(l); return `<details class="lead"><summary><span class="score">${esc(l.score)}</span><span class="what"><b>${esc(l.title || l.summary)}</b><span class="where">${esc(l.file)}:${esc(l.line)} · ${esc(l.function)} · ${esc(l.bug_class)}</span></span><span class="tag ${c}">${esc(t)}</span></summary><div class="body"><dl>${l.title ? `<dt>The flaw</dt><dd>${esc(l.summary)}</dd>` : ''}<dt>How a player gets there</dt><dd>${esc(l.trigger)}</dd><dt>What happens</dt><dd>${esc(l.effect)}</dd><dt>The sceptic's check (reach ${esc(l.reachable)} of 3)</dt><dd>${esc(l.why)}</dd>${l.note ? `<dt>Since then</dt><dd>${esc(l.note)}</dd>` : ''}</dl></div></details>`; }).join('') || '<p style="color:var(--dim)">No leads match.</p>';
+    $('leads').innerHTML = rows.slice(0, 400).map(l => { const [c, t] = tagOf(l); return `<details class="lead-row"><summary><span class="score">${esc(l.score)}</span><span class="what">${esc(l.title || l.summary)}<span class="where">${esc(l.file)}:${esc(l.line)}</span></span><span class="tag ${c}">${esc(t)}</span></summary><div class="body"><dl>${l.title ? `<dt>The flaw</dt><dd>${esc(l.summary)}</dd>` : ''}<dt>How a player gets there</dt><dd>${esc(l.trigger)}</dd><dt>What happens</dt><dd>${esc(l.effect)}</dd><dt>The sceptic's check</dt><dd>${esc(l.why)}</dd>${l.note ? `<dt>Since then</dt><dd>${esc(l.note)}</dd>` : ''}</dl>${docBtn(l.doc)}</div></details>`; }).join('') || '<p style="color:var(--dim)">No leads match these filters.</p>';
   }
-  ['q', 'kind', 'minScore'].forEach(id => $(id).addEventListener('input', draw));
-  draw();
+  ['q', 'kind', 'minScore'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  document.addEventListener('click', e => { const b = e.target.closest('[data-doc]'); if (!b) return; $('dlgTitle').textContent = docs[b.dataset.doc].title; $('dlgBody').innerHTML = docs[b.dataset.doc].html; $('dlg').showModal(); $('dlg').scrollTop = 0; });
+  $('dlgClose').addEventListener('click', () => $('dlg').close());
+  $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
 })();
 </script>
 </body>

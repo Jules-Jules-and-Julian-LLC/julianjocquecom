@@ -1,11 +1,18 @@
 {
- "sub": "A computer search of The Legend of Zelda: Majora's Mask (N64, US) for glitches nobody has written down. Every lead below was found by reading or running the game's rebuilt source, then attacked by a second reader whose job was to refute it.",
- "need": [
-  "Your own copy of the game as a file (US, N64). Attach it in the Claude Code chat. Until it arrives, nothing here has been replayed in the real game.",
-  "One sentence on what the 2005 Epona fence trick is, so it becomes the machine's first test.",
-  "A runner you trust to judge each find new or known."
+ "title": "A computer is reading all of Majora's Mask, looking for <mark>new glitches</mark>",
+ "sub": "Hundreds of Claude agents are going through the game's rebuilt source, 520,000 lines of it. Each find is attacked by a second agent whose job is to prove it wrong. What survives is below.",
+ "tiles": [
+  {"value": "{{read}}", "label": "of the game's source read"},
+  {"value": "{{raw}}", "label": "possible flaws reported"},
+  {"value": "{{survived}}", "label": "survived a sceptic so far"},
+  {"value": "{{new}}", "label": "match no documented glitch"},
+  {"value": "{{ran}}", "label": "shown by running the game's code"}
  ],
- "machine": [],
- "news": [],
- "foot": "Leads are unverified in the running game until marked confirmed. Scores are the checker's estimate of value to a glitch hunter, 1 to 10. Code references point into the community decompilation of the game."
+ "need": [
+  "Your own copy of the game as a file (US, N64). Attach it in the Claude Code chat. Until then, nothing here has been seen in the running game.",
+  "One sentence on what the 2005 Epona fence trick is, so it becomes the machine's first test.",
+  "Any lead you try on your console: say what happened, in the chat or as a comment on this page."
+ ],
+ "ledgerLead": "Scores are the sceptic's estimate of what a lead is worth to a glitch hunter, 1 to 10. Open one for the flaw, how to reach it, and the sceptic's reasoning.",
+ "foot": "Code references point into the community's rebuilt source of the game. No game data is included or was used."
 }

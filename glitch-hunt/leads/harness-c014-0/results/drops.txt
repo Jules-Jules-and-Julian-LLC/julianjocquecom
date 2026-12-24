@@ -1,0 +1,31 @@
+[4] spiked roll (speed 18): 25 wall distances x 108 alignments per drop height
+  drop 100: never (2700 attempts, landing about 310 past the lip)
+  drop 140: never (2700 attempts, landing about 391 past the lip)
+  drop 150: never (2700 attempts, landing about 391 past the lip)
+  drop 158: never (2700 attempts, landing about 391 past the lip)
+  drop 160: goes through for walls 400-430 past the lip; best wall 406: 28% of alignments; fall step -22.5..-22.5; wall was 19.5-26.8 ahead
+  drop 162: goes through for walls 400-430 past the lip; best wall 406: 28% of alignments; fall step -22.5..-22.5; wall was 19.5-26.8 ahead
+  drop 170: goes through for walls 400-430 past the lip; best wall 406: 28% of alignments; fall step -22.5..-22.5; wall was 19.5-26.8 ahead
+  drop 182: never (2700 attempts, landing about 418 past the lip)
+  drop 184: goes through for walls 427-457 past the lip; best wall 433: 28% of alignments; fall step -24.0..-24.0; wall was 19.5-26.8 ahead
+  drop 200: goes through for walls 427-457 past the lip; best wall 433: 25% of alignments; fall step -24.0..-24.0; wall was 20.3-26.8 ahead
+  drop 230: goes through for walls 460-484 past the lip; best wall 460:  6% of alignments; fall step -25.5..-25.5; wall was 25.5-26.8 ahead
+  drop 260: goes through for walls 508-538 past the lip; best wall 514: 28% of alignments; fall step -28.5..-28.5; wall was 19.5-26.8 ahead
+  drop 300: goes through for walls 535-565 past the lip; best wall 541: 28% of alignments; fall step -30.0..-30.0; wall was 19.5-26.8 ahead
+  drop 400: goes through for walls 616-646 past the lip; best wall 622: 23% of alignments; fall step -30.0..-30.0; wall was 20.8-26.8 ahead
+  drop 500: goes through for walls 724-754 past the lip; best wall 730: 28% of alignments; fall step -30.0..-30.0; wall was 19.5-26.8 ahead
+  drop 700: goes through for walls 886-916 past the lip; best wall 892: 23% of alignments; fall step -30.0..-30.0; wall was 20.8-26.8 ahead
+[5] plain roll, no magic (speed 15.6): 25 wall distances x 94 alignments per drop height
+  drop  80: never (2350 attempts, landing about 217 past the lip)
+  drop 100: never (2350 attempts, landing about 241 past the lip)
+  drop 110: never (2350 attempts, landing about 241 past the lip)
+  drop 116: never (2350 attempts, landing about 241 past the lip)
+  drop 118: goes through for walls 255-279 past the lip; best wall 261: 17% of alignments; fall step -23.1..-23.1; wall was 19.6-23.3 ahead
+  drop 120: goes through for walls 255-279 past the lip; best wall 261: 17% of alignments; fall step -23.1..-23.1; wall was 19.6-23.3 ahead
+  drop 130: goes through for walls 255-279 past the lip; best wall 261: 17% of alignments; fall step -23.1..-23.1; wall was 19.6-23.3 ahead
+  drop 140: goes through for walls 258-279 past the lip; best wall 261:  3% of alignments; fall step -23.1..-23.1; wall was 22.7-23.3 ahead
+  drop 160: goes through for walls 278-302 past the lip; best wall 284: 17% of alignments; fall step -25.2..-25.2; wall was 19.6-23.3 ahead
+  drop 200: goes through for walls 325-349 past the lip; best wall 331: 17% of alignments; fall step -29.4..-29.4; wall was 19.5-23.4 ahead
+  drop 300: goes through for walls 395-419 past the lip; best wall 401: 17% of alignments; fall step -30.0..-30.0; wall was 19.6-23.3 ahead
+  drop 400: goes through for walls 469-490 past the lip; best wall 469: 10% of alignments; fall step -30.0..-30.0; wall was 21.4-23.4 ahead
+  drop 600: goes through for walls 629-653 past the lip; best wall 635: 17% of alignments; fall step -30.0..-30.0; wall was 19.6-23.3 ahead

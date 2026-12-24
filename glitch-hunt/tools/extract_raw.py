@@ -20,6 +20,9 @@ for jp in glob.glob(W + "/wf_*/journal.jsonl"):
             if not isinstance(r, dict) or "findings" not in r: continue
             if lab.startswith("audit:"): cid = lab[6:]
             elif lab.startswith("sweep:"): cid = "L-" + lab[6:]
+            elif lab.startswith("variant:"): cid = "V-" + lab[8:]
+            elif lab.startswith("gate:"): cid = "G-" + lab[5:]
+            elif lab.startswith("action:"): cid = "A-" + lab[7:]
             else: continue
             n += 1
             p = os.path.join(ROOT, "audit/raw", cid + ".json")

@@ -1,47 +1,73 @@
 #!/usr/bin/env python3
-"""Build page/leads.json and page/status.json from audit/leads.json, audit/novelty.json and tools/status_src.json."""
-import json, os, glob
+"""Build page/dist/index.html: one self-contained page from audit/leads.json, audit/novelty/*.json, leads/*.{json,md} and tools/status_src.json."""
+import glob, json, os, re, sys
+import markdown
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+R = lambda *p: os.path.join(ROOT, *p)
 def load(p, d):
-    try: return json.load(open(os.path.join(ROOT, p)))
+    try: return json.load(open(R(p)))
     except Exception: return d
-leads = load("audit/leads.json", [])
-nov = {}
-for _p in sorted(glob.glob(os.path.join(ROOT, "audit/novelty/*.json"))):
-    try:
-        for _k, _v in json.load(open(_p)).items(): nov.setdefault(_k, {}).update(_v)
-    except Exception as _e: print("bad novelty file", _p, _e)
-out = []
-for r in leads:
-    n = nov.get(r["id"], {})
-    known_guess = (r.get("known_as") or "").strip()
-    out.append(dict(
-        id=r["id"], score=int(r.get("score", 0) or 0), reachable=int(r.get("reachable", 0) or 0),
-        file=(r.get("file") or "").replace("/home/user/zeldaret/mm/", ""), line=r.get("line"), function=r.get("function"),
-        bug_class=r.get("bug_class"), title=n.get("title", ""), summary=r.get("summary"), trigger=r.get("trigger"),
-        effect=r.get("effect"), why=r.get("why"),
-        novelty=n.get("novelty") or ("known" if known_guess else ""), known_as=n.get("known_as") or known_guess,
-        note=n.get("note", ""), confirmed=bool(n.get("confirmed"))))
-out.sort(key=lambda l: (-l["confirmed"], -(l["novelty"] == "new"), -l["score"], -l["reachable"]))
-json.dump(out, open(os.path.join(ROOT, "page/leads.json"), "w"), separators=(",", ":"))
 src = load("tools/status_src.json", {})
-chunks_done = len(glob.glob(os.path.join(ROOT, "audit/verified/c*.json")))
-lenses_done = len(glob.glob(os.path.join(ROOT, "audit/verified/L-*.json")))
-total_chunks = len(load("audit/chunks.json", []))
-tiles = [
-    dict(value=f"{min(100, round(100 * chunks_done / max(1, total_chunks)))}%", label="of 520,000 source lines read and checked"),
-    dict(value=str(len(out)), label="leads that survived a sceptic"),
-    dict(value=str(sum(1 for l in out if l["score"] >= 7)), label="scored 7 or higher"),
-    dict(value=str(sum(1 for l in out if l["novelty"] == "new")), label="with no documented match", hot=True),
-    dict(value=str(sum(1 for l in out if l["confirmed"])), label="confirmed by running the game's code"),
-] + src.get("extra_tiles", [])
-status = dict(sub=src.get("sub", ""), tiles=tiles, need=src.get("need", []), machine=src.get("machine", []),
-              news=src.get("news", []), foot=src.get("foot", ""))
-json.dump(status, open(os.path.join(ROOT, "page/status.json"), "w"), indent=1)
-print("page data:", len(out), "leads;", chunks_done, "/", total_chunks, "chunks;", lenses_done, "lenses;", os.path.getsize(os.path.join(ROOT, "page/leads.json")) // 1024, "KB")
-# inline the data so the page is one file
-t = open(os.path.join(ROOT, "page/template.html")).read()
+if not src: sys.exit("tools/status_src.json is missing or not valid JSON")
+nov = {}
+for p in sorted(glob.glob(R("audit/novelty/*.json")), key=lambda p: (os.path.basename(p).startswith("dd-"), p)):
+    try:
+        for k, v in json.load(open(p)).items(): nov.setdefault(k, {}).update({a: b for a, b in v.items() if b not in ("", None)})
+    except Exception as e: print("bad novelty file", p, e)
+docs = {}
+for p in sorted(glob.glob(R("leads/*.md"))):
+    n = os.path.basename(p)[:-3]
+    t = open(p).read()
+    h = markdown.markdown(re.sub(r"<(?=/?(script|iframe|style|img|link|object|embed)\b)", "&lt;", t, flags=re.I), extensions=["tables", "fenced_code", "sane_lists"])
+    m = re.search(r"^#\s+(.+)$", t, re.M)
+    docs[n] = dict(title=(m.group(1).strip() if m else n), html=h)
+strip = lambda s: (s or "").replace("/home/user/zeldaret/mm/", "").replace("/home/user/julianjocquecom/glitch-hunt/", "")
+out = []
+for r in load("audit/leads.json", []):
+    n = nov.get(r["id"], {})
+    if n.get("novelty") == "refuted": continue
+    kg = (r.get("known_as") or "").strip()
+    out.append(dict(id=r["id"], score=int(r.get("score", 0) or 0), file=strip(r.get("file")), line=r.get("line"),
+        title=n.get("title", ""), summary=strip(r.get("summary")), trigger=strip(r.get("trigger")), effect=strip(r.get("effect")), why=strip(r.get("why")),
+        novelty=n.get("novelty") or ("known" if kg else ""), known_as=n.get("known_as") or kg, note=n.get("note", ""), confirmed=n.get("confirmed") is True,
+        doc=r["id"] if r["id"] in docs else ""))
+flat = lambda v: " ".join(f"{i + 1}. {x}" for i, x in enumerate(v)) if isinstance(v, list) else ("; ".join(f"{a}: {b}" for a, b in v.items()) if isinstance(v, dict) else str(v or ""))
+for p in sorted(glob.glob(R("leads/*.json"))):
+    n = os.path.basename(p)[:-5]
+    if n.endswith(".plan"): continue
+    try: d = json.load(open(p))
+    except Exception as e: print("bad lead file", p, e); continue
+    if not isinstance(d, list): d = d.get("leads") or d.get("variants") or []
+    for i, v in enumerate(d):
+        if not isinstance(v, dict) or not v.get("name"): continue
+        ref = v.get("code_refs") or [""]
+        ref = ref if isinstance(ref, list) else [ref]
+        f = strip(str(ref[0])); m = re.match(r"(.+?):(\d+)", f)
+        docu = str(v.get("documented", "")).lower()
+        ran = str(v.get("ran_natively", "")).lower()
+        out.append(dict(id=f"{n}-{i}", score=int(float(v.get("value") or 0)), file=(m.group(1) if m else f), line=(m.group(2) if m else ""), title=v["name"],
+            summary=strip(flat(v.get("mechanism"))), trigger=strip(flat(v.get("steps"))), effect="To confirm: " + strip(flat(v.get("confirm"))),
+            why=f"Confidence {v.get('confidence', '?')} of 5.", novelty="known" if docu.startswith("yes") else ("new" if docu.startswith("no") else ""),
+            known_as="", note=strip(flat(v.get("ran_natively"))) if ran and not ran.startswith("false") else "", confirmed=ran.startswith("true"), doc=n if n in docs else ""))
+order = {"new": 0, "variant": 0, "": 1, "known": 2}
+out.sort(key=lambda l: (-l["score"], order.get(l["novelty"], 1), -l["confirmed"]))
+total = len(load("audit/chunks.json", []))
+raw = {os.path.basename(p)[:-5] for p in glob.glob(R("audit/raw/c*.json"))}
+allraw = sum(len(json.load(open(p))["findings"]) for p in glob.glob(R("audit/raw/*.json")))
+isnew = [l for l in out if l["novelty"] in ("new", "variant")]
+auto = dict(read=f"{min(100, round(100 * len(raw) / max(1, total)))}%", raw=str(allraw), survived=str(len(out)), new=str(len(isnew)),
+            ran=str(sum(1 for l in out if l["confirmed"])), known=str(sum(1 for l in out if l["novelty"] == "known")))
+fill = lambda o: json.loads(re.sub(r"\{\{(\w+)\}\}", lambda m: auto.get(m.group(1), m.group(0)), json.dumps(o)))
+status = fill(src)
+for f in status.get("finds", []):
+    if f.get("svg_file"): f["svg"] = open(R("page/art", f.pop("svg_file"))).read()
+for k in ("blind", "epona"):
+    if status.get(k) and status[k].get("html_file"): status[k]["html"] = open(R("page/art", status[k].pop("html_file"))).read()
 safe = lambda o: json.dumps(o, separators=(",", ":")).replace("</", "<\\/")
-t = t.replace("/*STATUS*/{}", safe(status)).replace("/*LEADS*/[]", safe(out))
-os.makedirs(os.path.join(ROOT, "page/dist"), exist_ok=True)
-open(os.path.join(ROOT, "page/dist/index.html"), "w").write(t)
+t = open(R("page/template.html")).read()
+for tag, val in (("/*STATUS*/{}", status), ("/*LEADS*/[]", out), ("/*DOCS*/{}", docs)):
+    assert t.count(tag) == 1, tag
+    t = t.replace(tag, safe(val))
+os.makedirs(R("page/dist"), exist_ok=True)
+open(R("page/dist/index.html"), "w").write(t)
+print("page:", auto, "| docs", len(docs), "|", os.path.getsize(R("page/dist/index.html")) // 1024, "KB")

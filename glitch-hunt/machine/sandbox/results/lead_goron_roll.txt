@@ -1,0 +1,156 @@
+
+RAMP + WALL, roll 15.6, ramp goes on behind the wall: rows = ramp angle, columns = wall distance behind the foot of the ramp, cell = % of 54 approach phases that pass
+         6   8  10  12  14  16  18  20  22  24  26  28  30  32  34  36  38  40
+  40:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+  42:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+  44:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+  46:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+  48:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+  50:    0   0   0   0   0   0   0   0   5   0   0   0   0   0   0   0   0   0   speed 15.60
+  52:    0   0   0   0   0   0   0  14   5   0   0   0   0   0   0   0   0   0   speed 15.60
+  54:    0   0   0   0   0   0  16  14   5   0   0   0   0   0   0   0   0   0   speed 15.60
+  56:    0   0   0   0   0   0  16  14   5   0   0   0   0   0   0   0   0   0   speed 15.60
+  58:    0   0   0   0   0  16  16  14   5   0   0   0   0   0   0   0   0   0   speed 15.60
+  60:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+  62:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+
+RAMP + WALL, roll 15.6, flat floor behind the wall: rows = ramp angle, columns = wall distance behind the foot of the ramp, cell = % of 54 approach phases that pass
+         6   8  10  12  14  16  18  20  22  24  26  28  30  32  34  36  38  40
+  40:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+  42:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+  44:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+  46:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+  48:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+  50:    0   0   0   0   0   0   0   0   5   0   0   0   0   0   0   0   0   0   speed 15.60
+  52:    0   0   0   0   0   0   0  14   5   0   0   0   0   0   0   0   0   0   speed 15.60
+  54:    0   0   0   0   0   0  16  14   5   0   0   0   0   0   0   0   0   0   speed 15.60
+  56:    0   0   0   0   0   0  16  14   5   0   0   0   0   0   0   0   0   0   speed 15.60
+  58:    0   0   0   0   0  16  16  14   5   0   0   0   0   0   0   0   0   0   speed 15.60
+  60:    0   0   0   0   0   0  16   0   5   0   0   0   0   0   0   0   0   0   speed 15.60
+  62:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+
+RAMP + WALL, spikes 18.0, ramp goes on behind the wall: rows = ramp angle, columns = wall distance behind the foot of the ramp, cell = % of 54 approach phases that pass
+         6   8  10  12  14  16  18  20  22  24  26  28  30  32  34  36  38  40
+  40:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 18.00
+  42:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 18.00
+  44:    0   0   0   0   0   0   0   0   0   0   3   0   0   0   0   0   0   0   speed 18.00
+  46:    0   0   0   0   0   0   0   0   0  11   3   0   0   0   0   0   0   0   speed 18.00
+  48:    0   0   0   0   0   0   0   0   0  11   3   0   0   0   0   0   0   0   speed 18.00
+  50:    0   0   0   0   0   0   0   0  18  11   3   0   0   0   0   0   0   0   speed 18.00
+  52:    0   0   0   0   0   0   0  25  18  11   3   0   0   0   0   0   0   0   speed 18.00
+  54:    0   0   0   0   0   0  27  25  18  11   3   0   0   0   0   0   0   0   speed 18.00
+  56:    0   0   0   0   0   0  27  25  18  11   3   0   0   0   0   0   0   0   speed 18.00
+  58:    0   0   0   0   0  27  27  25  18  11   3   0   0   0   0   0   0   0   speed 18.00
+  60:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 18.00
+  62:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 18.00
+
+RAMP + WALL, spikes 18.0, flat floor behind the wall: rows = ramp angle, columns = wall distance behind the foot of the ramp, cell = % of 54 approach phases that pass
+         6   8  10  12  14  16  18  20  22  24  26  28  30  32  34  36  38  40
+  40:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 18.00
+  42:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 18.00
+  44:    0   0   0   0   0   0   0   0   0   0   3   0   0   0   0   0   0   0   speed 18.00
+  46:    0   0   0   0   0   0   0   0   0  11   3   0   0   0   0   0   0   0   speed 18.00
+  48:    0   0   0   0   0   0   0   0   0  11   3   0   0   0   0   0   0   0   speed 18.00
+  50:    0   0   0   0   0   0   0   0  18  11   3   0   0   0   0   0   0   0   speed 18.00
+  52:    0   0   0   0   0   0   0  25  18  11   3   0   0   0   0   0   0   0   speed 18.00
+  54:    0   0   0   0   0   0  27  25  18  11   3   0   0   0   0   0   0   0   speed 18.00
+  56:    0   0   0   0   0   0  27  25  18  11   3   0   0   0   0   0   0   0   speed 18.00
+  58:    0   0   0   0   0  27  27  25  18  11   3   0   0   0   0   0   0   0   speed 18.00
+  60:    0   0   0   0   0   0  27   0  18   0   3   0   0   0   0   0   0   0   speed 18.00
+  62:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 18.00
+
+RAMP + WALL, half stick, ramp goes on behind the wall: rows = ramp angle, columns = wall distance behind the foot of the ramp, cell = % of 54 approach phases that pass
+         6   8  10  12  14  16  18  20  22  24  26  28  30  32  34  36  38  40
+  40:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  42:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  44:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  46:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  48:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  50:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  52:    0   0   0   0   0   0   0   5   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  54:    0   0   0   0   0   0   7   5   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  56:    0   0   0   0   0   0   7   5   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  58:    0   0   0   0   0   7   7   5   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  60:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  62:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+
+RAMP + WALL, half stick, flat floor behind the wall: rows = ramp angle, columns = wall distance behind the foot of the ramp, cell = % of 54 approach phases that pass
+         6   8  10  12  14  16  18  20  22  24  26  28  30  32  34  36  38  40
+  40:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  42:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  44:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  46:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  48:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  50:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  52:    0   0   0   0   0   0   0   5   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  54:    0   0   0   0   0   0   7   5   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  56:    0   0   0   0   0   0   7   5   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  58:    0   0   0   0   0   7   7   5   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  60:    0   0   0   0   0   0   7   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+  62:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+
+RAMP + WALL, low stick, ramp goes on behind the wall: rows = ramp angle, columns = wall distance behind the foot of the ramp, cell = % of 54 approach phases that pass
+         6   8  10  12  14  16  18  20  22  24  26  28  30  32  34  36  38  40
+  40:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  42:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  44:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  46:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  48:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  50:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  52:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  54:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  56:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  58:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  60:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  62:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+
+RAMP + WALL, low stick, flat floor behind the wall: rows = ramp angle, columns = wall distance behind the foot of the ramp, cell = % of 54 approach phases that pass
+         6   8  10  12  14  16  18  20  22  24  26  28  30  32  34  36  38  40
+  40:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  42:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  44:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  46:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  48:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  50:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  52:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  54:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  56:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  58:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  60:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+  62:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+
+OBLIQUE APPROACH, ramp 54 deg, wall 18 behind the foot, roll 15.6: approach angle -> % pass
+   0: 16%   5: 14%  10: 14%  15: 12%  20: 11%  25:  7%  30:  3%  35:  0%  40:  0%  45:  0%  50:  0%  55:  0%  60:  0%
+
+OBLIQUE APPROACH, ramp 54 deg, wall 18 behind the foot, spikes 18.0: approach angle -> % pass
+   0: 27%   5: 27%  10: 27%  15: 25%  20: 24%  25: 20%  30: 16%  35: 11%  40:  5%  45:  0%  50:  0%  55:  0%  60:  0%
+
+DROP + WALL, roll 15.6, flat floor at the bottom: rows = drop height, columns = wall distance from the ledge edge (every 10), cell = % of (10 wall offsets x 27 phases) that pass
+        40  60  80 100 120 140 160 180 200 220 240 260 280 300 320 340 360 380 400
+  60:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 100:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 140:    0   0   0   0   0   0   0   0   0   0   0   3   1   0   0   0   0   0   0
+ 180:    0   0   0   0   0   0   0   0   0   0   0   0   0  12   7   0   0   0   0
+ 220:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   5   5   0   0   0
+ 260:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   4  15   0
+ 300:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   1  16
+ 340:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 380:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 420:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 460:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+
+DROP + WALL, spikes 18.0, flat floor at the bottom: rows = drop height, columns = wall distance from the ledge edge (every 10), cell = % of (10 wall offsets x 27 phases) that pass
+        40  60  80 100 120 140 160 180 200 220 240 260 280 300 320 340 360 380 400
+  60:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 100:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 140:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 180:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   7
+ 220:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 260:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 300:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 340:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 380:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 420:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+ 460:    0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+
+frames simulated: 368953 in 9.6 s

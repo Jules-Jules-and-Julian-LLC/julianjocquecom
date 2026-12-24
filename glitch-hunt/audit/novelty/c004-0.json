@@ -1,0 +1,44 @@
+{
+  "c004-0": {
+    "novelty": "known",
+    "known_as": "Stale Reference Manipulation (SRM), in its Carry SRM form",
+    "title": "Carrying an object out of its area off camera leaves Link holding a deleted object.",
+    "note": "This is the code-level cause of SRM: the catalogue's Carry SRM and Stale Reference Manipulation entries already say that a held object freed by a room change is never cleared from Link's hands. The only detail I did not find there is that Cuccos and dogs, unlike pots, bushes and bombs, keep their room number when lifted, so walking one out of its room off camera should be enough; I know of no area with several rooms that has either."
+  },
+  "c152-0": {
+    "novelty": "variant",
+    "known_as": "Stale Reference Manipulation (SRM); nearest documented forms are the superslide with a bush and the night-transition pick-up",
+    "title": "Lifting a bush while its area unloads leaves Link carrying a deleted object, corrupting memory.",
+    "note": "The catalogue already has SRM from a superslide with a bush and from a pick-up in progress at a day/night change; what I do not believe is documented is doing it at a room change with no superslide, which could work because a bush from a cluster is never drawn until lifted (so it is deleted at once) and invisible loading planes unload the old room by themselves. Test first: from the ROM's scene data, find a liftable bush cluster on or just past an invisible room-to-room plane, then backwalk over the plane, press A on the bush while the next room is still loading, and check whether Link ends up holding a freed object."
+  },
+  "c004-2": {
+    "novelty": "known",
+    "known_as": "Extended superslide (ESS) and Hyper extended superslide (HESS)",
+    "title": "Barely tilting the stick during a fast slide lets Link steer without slowing down.",
+    "note": "This is the code-level cause of ESS and HESS, both catalogued; the decompiled source's own comment says speedrunners call this state 'ESS Position' and links their wiki page. Nothing new to test."
+  },
+  "c004-1": {
+    "novelty": "known",
+    "known_as": "Infinite Sword Glitch (ISG)",
+    "title": "Interrupting a crouch stab by talking or grabbing something keeps the sword's hit active afterwards.",
+    "note": "This is the code-level cause of ISG: the catalogue entry gives the same method (interrupt the stab with a grab, talk or sign) and the same uncleared sword state. The lead's side remark, that Link also stops at ledges while the sword is active, checks out in the code but is not in the catalogue entry; it is a side effect of the same glitch, not a new one."
+  },
+  "c023-1": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "Watching enough different cutscenes in one area could make the next one lose its ending.",
+    "note": "The catalogued cutscene skips and wrong warps have other causes or none given, and I know of no documented glitch where earlier cutscenes fill a ten-entry actor list that is only cleared when an area loads. Test first on paper, from the ROM's scene data: count the distinct actor cue types across the cutscenes that can play in one visit to an area, starting with the Clock Tower rooftop (up to eight by my reading of its actors' code), and drop the lead if no area passes ten."
+  },
+  "c013-2": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "Hookshotting or opening a chest from a platform as scenery vanishes might warp Link elsewhere.",
+    "note": "I know of no documented glitch where the floor the game remembers for Link goes out of date like this; only the last step, an exit number read past the area's exit list, is catalogued (DynaPoly overflow / scene exit list index). By my reading the gap covers chest openings and also whole hookshot flights (which the lead does not mention and which do not freeze bombs), but not freestanding pick-ups, and the lead's ice-floe example cannot work because floes stop melting in both cases; test first on paper, by comparing the floor-type counts of platforms and breakable objects that share a room, and drop the lead if no pair can run past the list."
+  },
+  "c146-0": {
+    "novelty": "known",
+    "known_as": "Wizrobe defeated before its second-phase cutscene (documented as a bug in the comments of the public decompilation; not in the catalogue)",
+    "title": "Hitting the Wizrobe each time it reappears can kill it before its second phase starts.",
+    "note": "The public decompilation's own bug comment says the Wizrobe can be defeated with a well-timed attack before the second-phase cutscene starts, and describes the Secret Shrine softlock that can follow, so this is documented even though the catalogue has no Wizrobe entry and I know of no named speedrun trick for it. If the owner wants the time save, the part to try is repeating the hit on the same platform until it dies, in a room whose platforms are level."
+  }
+}

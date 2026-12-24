@@ -1,0 +1,44 @@
+{
+  "c006-5": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "Removing the Zora Mask as a Deep Python bites could leave Link stuck half-transformed.",
+    "note": "The nearest entry, the JP-only 'Swallowed by eel' glitch, looks like a different fault: comparing function sizes suggests the US fix only delays the python's retreat after it lets go, while this unchecked grab is still in the US code. The predicted result (Zora body while the game treats Link as human, with everything else frozen) resembles 'All Item Zora', but I know of no setup using a python. Test first: as Zora in Pinnacle Rock, press the Zora Mask on the single frame after the jaw touches him, then check after release whether enemies stay frozen and human items light up."
+  },
+  "c002-0": {
+    "novelty": "variant",
+    "known_as": "Deku drowning / Underwater Deku Mask (name only in the catalogue, steps and cause not retrieved)",
+    "title": "Deku Link caught deep underwater would be moved instantly to the surface, through anything above.",
+    "note": "The related entry is only a name, so I cannot tell whether it already covers this; the lead adds that the lift ignores depth and any ceiling, but its own suggested setup is blocked because the game disables the Deku Mask underwater. Test first: on 0th Day (US or PAL, where blocked items become usable), put on the Deku Mask as Zora on a deep sea floor with something solid overhead and see whether Link appears at the surface."
+  },
+  "c013-0": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "A Deku flower removed too early could make an unrelated door or block walk-through.",
+    "note": "Nothing in the catalogue or the lore I know has a flower switching off another object's collision, but the audit found no route to it, so this is a latent fault rather than a usable glitch. Test first: look for any way to walk between rooms while platforms stay frozen (a death that is interrupted and then healed is my untested guess from the code), because without that it cannot be tried."
+  },
+  "c022-2": {
+    "novelty": "variant",
+    "known_as": "Epona push (pause-buffered)",
+    "title": "Killing an enemy while touching Epona's head could shove Link several times farther than normal.",
+    "note": "The pause version of this lead is exactly the documented Epona push; the only part I do not know as documented is using the brief freeze after a killing blow, which by the code counts the push up to five times. Test first: in Termina Field, stand pressed against Epona's head, kill a ChuChu with the sword, and compare the shove with a pause-buffered one."
+  },
+  "c006-0": {
+    "novelty": "known",
+    "known_as": "Lunge Storage",
+    "title": "An interrupted forward stab is saved and gives a later attack its lunge.",
+    "note": "This is the code-level cause of Lunge Storage, which I know as a technique in both games and which the decompilation labels by that name. There is nothing new to test, but the catalogue has no entry for it and should gain one."
+  },
+  "c004-5": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "Link could keep swimming freely through some cutscenes if he is already underwater.",
+    "note": "This is not the cause of the catalogue's Great Bay Temple cutscene diving: by the code that cutscene does hold Link, and the hold is what lets him sink, whereas here he is never held at all. Treat it as minor: it may be intended, it does not let him steer Epona as the lead implies (her own code stops her during cutscenes), and I found no specific cutscene that qualifies. Test first: as Zora, be submerged when a scripted cutscene starts and see whether the stick still moves him; ordinary trigger zones hold Link directly, so look for one that starts some other way."
+  },
+  "c013-1": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "Picking up an item on a moving lift could leave Link hanging in mid-air.",
+    "note": "The catalogue's nearest entries (Elegy statue riding, Get Item Delay, GIM) do not cover this and I recall no named trick that uses it, but the audit says the code is inherited from Ocarina of Time, so it may be known there. Test first: take a first-time item on a rising lift, leave the text box open until the lift is well above Link, then close it and see whether he drops underneath."
+  }
+}

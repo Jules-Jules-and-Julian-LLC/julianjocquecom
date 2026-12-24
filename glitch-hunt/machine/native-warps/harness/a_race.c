@@ -1,0 +1,204 @@
+/* Harness A3 "transition race": two things that both want to change the scene, a few frames apart.
+ * Whole, unmodified game files are linked in: z_play.c (Play_UpdateMain, Play_UpdateTransition, the respawn helpers),
+ * z_fbdemo_fade.c / z_fbdemo_circle.c (the fades, so the number of frames is the game's own), z_en_test4.c (6 AM and
+ * midnight), z_parameter.c (moon-crash timer), z_player.c (telescope, Deku drowning), z_player_lib.c, z_lib.c,
+ * z_bg_crace_movebg.c (Deku Shrine closing door), z_obj_roomtimer.c, z_common_data.c, z_scene_table.c.
+ * Cut out of the source at build time: Environment_UpdateTime, sCategoryFreezeMasks, the entrance part of Play_Init.
+ * Mine: this file's Actor_UpdateAll (one actor per run, in the game's category order and with the game's freeze
+ * masks), the clock, and which event happens on which frame. Everything else is a stub that returns 0. */
+#include "global.h"
+#include "overlays/gamestates/ovl_daytelop/z_daytelop.h"
+#include "overlays/gamestates/ovl_opening/z_opening.h"
+#include "overlays/actors/ovl_En_Test4/z_en_test4.h"
+#include "overlays/actors/ovl_Bg_Crace_Movebg/z_bg_crace_movebg.h"
+#include "overlays/actors/ovl_Obj_Roomtimer/z_obj_roomtimer.h"
+#include "counts.h"
+int printf(const char*, ...); void* memset(void*, int, unsigned); int atoi(const char*); char* getenv(const char*);
+int strcmp(const char*, const char*);
+void nw_stub_hit(const char* n) { (void)n; }
+
+static u8 sEnvIsTimeStopped;
+#include "env_time.inc"      /* the real Environment_UpdateTime (z_kankyo.c) */
+#include "freeze_masks.inc"  /* the real sCategoryFreezeMasks (z_actor.c) */
+#include "entrance_create.inc"
+#include "entrance_from_spawn.inc"
+
+/* ---- entrance part of the real Play_Init, as in a_playinit.c ---- */
+static int nwEff, nwTelop;
+static s32 nwAbsScene(int e) { nwEff = e; return 0; }
+#undef SET_NEXT_GAMESTATE
+#define SET_NEXT_GAMESTATE(st, newInit, newSize) (nwTelop = 1)
+#define Entrance_GetSceneIdAbsolute(e) nwAbsScene(e)
+#define Entrance_GetSpawnNum(e) 0
+static void nwSpawnScene(PlayState* this, s32 a, s32 b) { (void)this; (void)a; (void)b; }
+#define Play_SpawnScene nwSpawnScene
+static void nwPlayInitEntrance(PlayState* this) {
+    GraphicsContext* gfxCtx = NULL; s32 i; s32 scene; u8 sceneLayer; (void)gfxCtx; (void)i;
+#include "play_init_a.inc"
+#include "play_init_b.inc"
+    (void)sceneLayer;
+}
+#undef Entrance_GetSceneIdAbsolute
+#undef Entrance_GetSpawnNum
+#undef Play_SpawnScene
+
+/* ---- externs from the real files ---- */
+extern s32 nwT4IsLoaded;                                  /* z_en_test4.c, made visible with objcopy */
+extern void Play_UpdateMain(PlayState*);
+extern void EnTest4_Init(Actor*, PlayState*);
+extern void func_8083A98C(Actor*, PlayState*);           /* telescope update */
+extern void func_8083BB4C(PlayState*, Player*);          /* water state, Deku drowning */
+extern void BgCraceMovebg_ClosingDoor_Close(BgCraceMovebg*, PlayState*);
+extern void func_80973D3C(ObjRoomtimer*, PlayState*);
+extern void Interface_DrawTimers(PlayState*);
+
+/* ---- small real-shaped replacements ---- */
+#include "z64transition.h"
+/* transition overlays are linked in directly: make the game's relocation arithmetic come out as zero */
+TransitionOverlayStatus TransitionOverlay_Load(TransitionOverlay* o) {
+    o->loadInfo.addr = o->vramStart ? (void*)((uintptr_t)o->vramStart - 0x80000000u) : NULL; return 0; }
+
+static PlayState P; static Player L; static EnTest4 T4; static BgCraceMovebg Door; static ObjRoomtimer RT;
+static CutsceneEntry CsE; static RegEditor Regs; RegEditor* gRegEditor = &Regs; static PlayerAgeProperties Age;
+static GraphicsContext Gfx_; static Gfx OvlBuf[4096]; static u8 LifeBuf[64];
+static OSTime Clock;
+OSTime osGetTime(void) { return Clock; }
+s32 FrameAdvance_Update(FrameAdvanceContext* c, Input* i) { return true; }
+s16 CutsceneManager_GetCurrentCsId(void) { return CS_ID_NONE; }
+CutsceneEntry* CutsceneManager_GetCutsceneEntry(s16 id) { return &CsE; }
+void Environment_Update(PlayState* play, EnvironmentContext* e, LightContext* l, PauseContext* p, MessageContext* m,
+                        GameOverContext* g, GraphicsContext* gfx) { Environment_UpdateTime(play, e, p, m, g); }
+
+enum { SEC_NONE, SEC_TELESCOPE, SEC_DROWN, SEC_SHRINEDOOR, SEC_ROOMTIMER, SEC_MAX };
+static const char* const secName[] = { "nothing", "telescope B press", "Deku Link sinks", "Deku Shrine door shuts", "room timer runs out" };
+enum { FIRST_DAWN, FIRST_MIDNIGHT, FIRST_TIMER, FIRST_MAX };
+static const char* const firstName[] = { "6:00 AM", "midnight of day 3", "moon-crash timer 0:00" };
+
+static struct { int sec, secFrame, secDone, t4Alive, runTimer; } S;
+static int dead(Actor* a) { return a->update == NULL && a->params == 0x7777; }
+void Actor_Kill(Actor* a) { a->update = NULL; a->params = 0x7777; }
+
+void Actor_UpdateAll(PlayState* play, ActorContext* ac) {
+    static int frame; int cat;
+    frame = play->gameplayFrames;
+    for (cat = 0; cat < ACTORCAT_MAX; cat++) {
+        if (L.stateFlags1 & sCategoryFreezeMasks[cat]) continue;
+        if (cat == ACTORCAT_SWITCH && S.t4Alive) {
+            T4.actionFunc(&T4, play);
+            if (dead(&T4.actor)) S.t4Alive = 0;
+        } else if (cat == ACTORCAT_BG && S.sec == SEC_SHRINEDOOR) {
+            if (Door.actionFunc) Door.actionFunc(&Door, play);
+        } else if (cat == ACTORCAT_PLAYER) {
+            if (S.sec == SEC_TELESCOPE) func_8083A98C(&L.actor, play);
+            if (S.sec == SEC_DROWN && frame == S.secFrame) func_8083BB4C(play, &L);
+        } else if (cat == ACTORCAT_PROP && S.sec == SEC_ROOMTIMER && !dead(&RT.actor)) {
+            func_80973D3C(&RT, play);
+        }
+        if (play->haltAllActors) break;
+    }
+}
+
+typedef struct { int first, day, csScene, ocarina, sec, scene, off, inverted; } Case;
+typedef struct { int fired, ent, eff, day, time, resp, next, telopFlag, telop, frames, trig, designedEff; } Res;
+
+static int designed(unsigned e) {
+    unsigned s = (e & 0xFFFF) >> 9, sp = (e >> 4) & 0x1F, l = e & 0xF;
+    return e <= 0xFFFF && s < NW_NUM_SCENES && nwSpawnCount[s] >= 0 && sp < (unsigned)nwSpawnCount[s] && l < nwLayerCount[s][sp];
+}
+
+/* frame on which the first event fires when nothing else happens, and the full run */
+static void run(const Case* c, int secFrame, Res* r) {
+    int f; static Input none;
+    memset(&P, 0, sizeof P); memset(&L, 0, sizeof L); memset(&T4, 0, sizeof T4); memset(&Door, 0, sizeof Door); memset(&RT, 0, sizeof RT);
+    memset(&gSaveContext, 0, sizeof gSaveContext); memset(&Regs, 0, sizeof Regs); memset(&S, 0, sizeof S); memset(r, 0, sizeof *r);
+    r->trig = -1; Clock = 0; sEnvIsTimeStopped = 0;
+    P.state.running = 1; P.state.framerateDivisor = 3; P.state.gfxCtx = &Gfx_; P.sceneId = c->scene;
+    P.cameraPtrs[0] = &P.mainCamera; P.actorCtx.actorLists[ACTORCAT_PLAYER].first = &L.actor;
+    P.interfaceCtx.parameterSegment = LifeBuf; P.view.fovy = 20.0f;
+    L.ageProperties = &Age; Age.unk_2C = 20.0f; L.transformation = PLAYER_FORM_DEKU; L.actor.depthInWater = 30.0f;
+    L.csAction = PLAYER_CSACTION_NONE; L.actor.world.pos.y = 100.0f;
+    P.roomCtx.prevRoom.num = -1;
+    if (c->sec == SEC_TELESCOPE) P.actorCtx.flags |= ACTORCTX_FLAG_TELESCOPE_ON;
+    R_TIME_SPEED = 3;
+    gSaveContext.save.timeSpeedOffset = c->inverted ? -2 : 0;
+    gSaveContext.nextCutsceneIndex = 0xFFEF; gSaveContext.save.day = c->day; gSaveContext.gameMode = GAMEMODE_NORMAL;
+    gSaveContext.save.saveInfo.playerData.health = 0x30;
+    gSaveContext.save.saveInfo.inventory.items[SLOT_OCARINA] = c->ocarina ? ITEM_OCARINA_OF_TIME : ITEM_NONE;
+    gSaveContext.save.entrance = c->scene == SCENE_00KEIKOKU ? ENTRANCE(TERMINA_FIELD, 10) : c->scene == SCENE_20SICHITAI ? ENTRANCE(SOUTHERN_SWAMP_POISONED, 10) :
+        c->scene == SCENE_30GYOSON ? ENTRANCE(GREAT_BAY_COAST, 11) : c->scene == SCENE_31MISAKI ? ENTRANCE(ZORA_CAPE, 6) : c->scene == SCENE_TORIDE ? ENTRANCE(PIRATES_FORTRESS_EXTERIOR, 0) :
+        c->scene == SCENE_AYASHIISHOP ? ENTRANCE(CURIOSITY_SHOP, 3) : c->scene == SCENE_DANPEI ? ENTRANCE(DEKU_SHRINE, 0) : ENTRANCE(SOUTH_CLOCK_TOWN, 0);
+    gSaveContext.respawn[RESPAWN_MODE_DOWN].entrance = gSaveContext.save.entrance & ~0x1F0;
+    gSaveContext.respawn[RESPAWN_MODE_TOP].entrance = gSaveContext.save.entrance & ~0x1F0;
+    gSaveContext.save.time = c->first == FIRST_DAWN ? CLOCK_TIME(6, 0) - 60 : c->first == FIRST_MIDNIGHT ? (u16)(CLOCK_TIME(0, 0) - 60) : CLOCK_TIME(3, 0);
+    T4.actor.csId = c->csScene ? 1 : CS_ID_NONE; CsE.additionalCsId = 2;
+    nwT4IsLoaded = 0; EnTest4_Init(&T4.actor, &P); S.t4Alive = !dead(&T4.actor);
+    P.state.running = 1;
+    S.sec = c->sec; S.secFrame = secFrame;
+    if (c->first == FIRST_TIMER) { /* one second left on the real timer */
+        gSaveContext.timerStates[TIMER_ID_MOON_CRASH] = TIMER_STATE_COUNTING; gSaveContext.timerDirections[TIMER_ID_MOON_CRASH] = TIMER_COUNT_DOWN;
+        gSaveContext.timerTimeLimits[TIMER_ID_MOON_CRASH] = SECONDS_TO_TIMER(1); gSaveContext.timerCurTimes[TIMER_ID_MOON_CRASH] = SECONDS_TO_TIMER(1);
+    }
+    gSaveContext.timerDirections[TIMER_ID_MINIGAME_2] = TIMER_COUNT_UP;
+    RT.actor.params = 0; Door.actionFunc = BgCraceMovebg_ClosingDoor_Close; Door.doorHeight = secFrame > 0 ? secFrame : 1;
+    for (f = 1; f < 400; f++) {
+        Input in = none;
+        if (c->sec == SEC_TELESCOPE && f == secFrame) in.press.button = in.cur.button = BTN_B;
+        P.state.input[0] = in;
+        Clock += OS_USEC_TO_CYCLES(50000);
+        if (c->sec == SEC_ROOMTIMER) gSaveContext.timerStates[TIMER_ID_MINIGAME_2] = (f >= secFrame) ? TIMER_STATE_OFF : TIMER_STATE_COUNTING;
+        Play_UpdateMain(&P);
+        if (r->trig < 0 && P.transitionTrigger != TRANS_TRIGGER_OFF) r->trig = f;
+        if (!P.state.running) break;
+        if (c->first == FIRST_TIMER) {
+            Gfx_.overlay.p = OvlBuf; Gfx_.overlay.d = OvlBuf + ARRAY_COUNT(OvlBuf);
+            Interface_DrawTimers(&P);
+            if (r->trig < 0 && P.transitionTrigger != TRANS_TRIGGER_OFF) r->trig = f + 1;
+        }
+    }
+    r->frames = f; r->fired = !P.state.running;
+    r->ent = gSaveContext.save.entrance; r->day = gSaveContext.save.day; r->time = gSaveContext.save.time; r->resp = gSaveContext.respawnFlag;
+    r->next = gSaveContext.nextCutsceneIndex; r->telopFlag = CHECK_EVENTINF(EVENTINF_TRIGGER_DAYTELOP) != 0;
+    if (r->fired) { nwEff = -1; nwTelop = 0; nwPlayInitEntrance(&P); r->telop = nwTelop; r->eff = nwEff; r->designedEff = nwEff >= 0 && designed(nwEff); }
+}
+
+static const struct { int sec, scene; } secs[] = {
+    { SEC_NONE, SCENE_00KEIKOKU }, { SEC_TELESCOPE, SCENE_00KEIKOKU }, { SEC_TELESCOPE, SCENE_AYASHIISHOP }, { SEC_TELESCOPE, SCENE_TORIDE },
+    { SEC_DROWN, SCENE_20SICHITAI }, { SEC_DROWN, SCENE_30GYOSON }, { SEC_DROWN, SCENE_31MISAKI }, { SEC_DROWN, SCENE_TORIDE },
+    { SEC_SHRINEDOOR, SCENE_DANPEI }, { SEC_ROOMTIMER, SCENE_CLOCKTOWER } };
+
+int main(int argc, char** argv) {
+    int first, day, cs, oc, s, off, inv, n = 0; Res r, base; Case c;
+    int verbose = argc > 1 && !strcmp(argv[1], "-v");
+    for (first = 0; first < FIRST_MAX; first++) for (day = 1; day <= 4; day++) for (cs = 0; cs < 2; cs++) for (oc = 0; oc < 2; oc++) for (inv = 0; inv < 2; inv++)
+        for (s = 0; s < (int)ARRAY_COUNT(secs); s++) {
+            int lo = 999, hi = -999, prevEnt = -2, prevEff = 0, prevDay = 0, prevResp = 0, prevTelop = 0, prevT = 0, o0 = 0;
+            c.first = first; c.day = day; c.csScene = cs; c.ocarina = oc; c.inverted = inv; c.sec = SEC_NONE; c.scene = secs[s].scene; c.off = 0;
+            /* same scene, first event alone: when does its transition start and where does it lead? */
+            run(&c, -1, &base); n++;
+            if (secs[s].sec == SEC_NONE) {
+                if (base.trig >= 0) printf("BASE %s day%d cs%d oc%d inv%d: starts frame %d, scene leaves on frame %d -> entrance %04X, Play_Init uses %04X (%s) day %d time %04X respawnFlag %d daytelop %d\n", firstName[first], day, cs, oc, inv,
+                    base.trig, base.frames, base.ent, base.eff & 0xFFFF, base.designedEff ? "designed" : "UNDESIGNED", base.day, base.time, base.resp, base.telop);
+                continue;
+            }
+            c.sec = secs[s].sec;
+            { int t0; Case c0 = c; Res b2; c0.sec = secs[s].sec; run(&c0, 5000, &b2); n++; t0 = b2.trig; /* telescope flag can change the first event */
+              if (t0 < 0) t0 = 40;
+              for (off = -12; off <= 45; off++) {
+                int same;
+                if (t0 + off < 1) continue;
+                c.off = off; run(&c, t0 + off, &r); n++;
+                if (verbose) printf("  %s d%d cs%d oc%d inv%d | %s sc%02X off %d: fired %d ent %04X eff %04X day %d resp %d next %04X telop %d/%d frames %d\n", firstName[first], day, cs, oc, inv, secName[c.sec], c.scene, off, r.fired, r.ent, r.eff & 0xFFFF, r.day, r.resp, r.next, r.telopFlag, r.telop, r.frames);
+                same = r.ent == prevEnt && r.eff == prevEff && r.day == prevDay && r.resp == prevResp && r.telop == prevTelop && r.telopFlag == prevT;
+                if (!same) {
+                    if (prevEnt != -2) printf("PAIR %s day%d cs%d oc%d inv%d + %s in scene %02X, offsets %d..%d: entrance %04X -> %04X %s day %d respawnFlag %d dayTelopFlag %d dayTelop %d\n", firstName[first], day, cs, oc, inv, secName[c.sec], c.scene, o0, off - 1, prevEnt, prevEff & 0xFFFF,
+                        prevEff >= 0 && designed(prevEff) ? "designed" : prevEff < 0 ? "(day card)" : "UNDESIGNED", prevDay, prevResp, prevT, prevTelop);
+                    o0 = off; prevEnt = r.ent; prevEff = r.eff; prevDay = r.day; prevResp = r.resp; prevTelop = r.telop; prevT = r.telopFlag;
+                }
+              }
+              printf("PAIR %s day%d cs%d oc%d inv%d + %s in scene %02X, offsets %d..%d: entrance %04X -> %04X %s day %d respawnFlag %d dayTelopFlag %d dayTelop %d\n", firstName[first], day, cs, oc, inv, secName[c.sec], c.scene, o0, 45, prevEnt, prevEff & 0xFFFF,
+                        prevEff >= 0 && designed(prevEff) ? "designed" : prevEff < 0 ? "(day card)" : "UNDESIGNED", prevDay, prevResp, prevT, prevTelop);
+            }
+        }
+    printf("SUMMARY simulated_histories=%d\n", n);
+    return 0;
+}

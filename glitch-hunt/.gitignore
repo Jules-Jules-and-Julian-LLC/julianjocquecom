@@ -10,3 +10,4 @@ page/dist/
 *.v64
 page/leads.json
 page/status.json
+asan_log.*

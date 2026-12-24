@@ -10,7 +10,10 @@ event queue, RCP registers, RSP memory, save media ...):
   C  power-on:       two fresh processes boot from power-on and run the same input (no savestate).
   D  transparency:   run N straight  ==  run N/2, save, load, run N/2.
   E  granularity:    run(N) in one call  ==  N calls of run(1).
-  F  sensitivity:    flipping one stick bit in one frame changes the result (the test can fail).
+  F  sensitivity:    flipping one stick bit in one frame changes RAM within the next 3 frames (so the
+                     comparison can fail). Whether the change is still there at the end is recorded as
+                     "one_bit_flip_persists_to_end": true for a program that remembers its input
+                     (ghtest.z64), false for one that only displays the live pad (m64p_test_rom.v64).
   G  re-creation:    a second Emu created in the same process after close() matches a fresh process.
 Every 500 frames a RAM fingerprint is logged so that a divergence can be located.
 Without --rom the two freely redistributable plumbing ROMs are used; results are plumbing results.
@@ -142,14 +145,22 @@ def test_rom(rom, cpu, frames, warmup, tmp):
     res["checks"]["E_single_frame_steps"] = same(d1, d5)
 
     # F: the test must be able to fail
-    e.load_state(st)
     bad = bytearray(inputs)
-    w, = struct.unpack_from("=I", bad, (frames // 2) * 16)
-    struct.pack_into("=I", bad, (frames // 2) * 16, w ^ 0x00010000)
-    e.run(frames, bytes(bad))
+    w, = struct.unpack_from("=I", bad, half * 16)
+    struct.pack_into("=I", bad, half * 16, w ^ 0x00010000)
+    near = []
+    for inp in (inputs, bytes(bad)):
+        e.load_state(st)
+        e.run(half, inp[:half * 16])
+        near.append([])
+        for k in range(half, min(half + 4, frames)):
+            e.run(1, inp[k * 16:(k + 1) * 16])
+            near[-1].append(e.ram_hash())
+    e.run(frames - half - 4, bytes(bad)[(half + 4) * 16:])
     d6 = digest(e)
     if res["polls_controller1_last_500_frames"] > 0:
-        res["checks"]["F_one_bit_changes_result"] = d6["ram"] != d1["ram"]
+        res["checks"]["F_one_bit_changes_ram"] = near[0] != near[1]
+        res["one_bit_flip_persists_to_end"] = d6["ram"] != d1["ram"]
     else:
         res["note"] = "ROM never reads the controller during the run: input sensitivity (F) not applicable"
     e.close()

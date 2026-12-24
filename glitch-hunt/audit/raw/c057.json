@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Bg_Spdweb/z_bg_spdweb.c",
+   "line": 330,
+   "function": "func_809CE4C8",
+   "bug_class": "other",
+   "summary": "The floor web launches Link at `unk_164 * 0.7f`, where `unk_164 = 2*sqrt(player->fallDistance)` less 0.8 per update (6.4 in total by launch), with no upper limit. With human gravity of -1.0 and the 1.5x movement scale, any drop over roughly 400 units comes back up higher than it started. Line 331 then stores `fallStartHeight` as only `SQ(unk_164)*0.15`, about 42% of the real apex, and line 329 skips the on-web check entirely once `unk_161` is set.",
+   "trigger": "Drop onto an unburnt floor web (params & 0xFF == 0) from a high ledge as human, Zora or Deku. A Goron pound on the web always counts as a 300-unit fall (sp3A = 300), so it needs no height at all. Keep speedXZ at 3 or below when the web throws you, otherwise the auto-jump in func_8083827C replaces the launch speed.",
+   "effect": "Calculated apex above the launch point: 397 units for a 400 drop, 520 for 500, 899 for 800, plus a little more because the web surface is above rest height at launch. A Goron pound gives about 195 units (Goron gravity is -1.4). This could reach ledges above the drop point, and the next landing is measured as a much shorter fall, so fall damage is reduced or avoided. Bounces do not build on each other, because the recorded height shrinks each time. The numbers come from re-running the arithmetic, not the game. Which rooms have a floor web under a tall drop is unknown, because no scene data is available.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Bg_Spdweb/z_bg_spdweb.c",
+   "line": 284,
+   "function": "func_809CE4C8",
+   "bug_class": "state-desync",
+   "summary": "A landing with fallDistance over 50 sets PLAYER_STATE1_20 on Link (line 312), and only line 333 clears it, about 7 updates later when `unk_162 == 4`. If the web catches fire in between, the early returns at lines 281-286 (lit Deku Stick) and 291-296 (fire arrow, dmgFlags 0x800) switch to the burning action and later Actor_Kill, so the clear never runs. Nothing in z_player.c clears this flag.",
+   "trigger": "Land on a floor web from more than 50 units up while holding a lit Deku Stick, so that the tip passes below the web's centre height, within 70 units of its centre, during the roughly 7 updates after landing. A jump slash onto the web is the natural candidate. A fire arrow hitting the web in the same window also works. If the tip is already in range on the first web update after landing, the web burns normally and nothing goes wrong. Whether the jump-slash animation dips the tip far enough was not checked, because no animation data is available.",
+   "effect": "The web burns away and Link is left with all input zeroed (z_player.c:12902). The pause menu is blocked as well (z_kaleido_setup.c:122). He falls through the hole and stays frozen until a scene reload, such as the 6 AM day change, a death, or drifting into an exit or void. In practice this is a softlock. Fall height is also reset every frame while it lasts.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Bg_Kin2_Shelf/z_bg_kin2_shelf.c",
+   "line": 187,
+   "function": "func_80B6FF28",
+   "bug_class": "collision",
+   "summary": "The shelf checks for space only once, with a single line along its own centre at y = 10, and then slides its full 40, 60 or 120 units (29, 48 or 93 updates) with no further test. While Link pulls, func_8083DD1C writes his position directly to wallCheckRadius + 5 in front of the moving face. Player_Action_47's own 60-unit check behind him can only clear PLAYER_STATE2_10; it cannot stop the shelf.",
+   "trigger": "In the Ocean Spider House, pull a drawer or bookshelf while gripping it off-centre, so that an obstacle lies behind Link but not on the shelf's centre line. Obstacles on the centre line are not enough: the ray allows 28 units and Link's centre is held at most 24.5 (Goron), so his centre stays in front of them.",
+   "effect": "The shelf keeps carrying Link backwards after the game has noticed the obstacle, and could place his centre behind the obstacle's front face. That would be a possible clip into or through a wall edge or a neighbouring shelf. It depends on room geometry, which is not available here, and has not been tested.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Bg_Last_Bwall/z_bg_last_bwall.c",
+   "line": 139,
+   "function": "BgLastBwall_InitCollider",
+   "bug_class": "oob-index",
+   "summary": "`arg4->indices += 3` advances a pointer stored in the overlay's static data (D_80C18A84 or D_80C18AB4) and never restores it. Each Init uses all 6 entries, so a second Init of the same wall type while the overlay is still loaded reads past the 6-entry table. It then uses the struct's own pointer halves (such as 0x80C1 and 0x8A60) as signed indexes into `posOffsets`.",
+   "trigger": "The same wall type must initialise twice without the overlay being freed. That means two walls of one type loaded together, or one wall reloaded while a wall of the other type is still alive. The overlay is ALLOCTYPE_NORMAL, so its data resets once the last wall is gone. No scene data is available to confirm that the Moon's Link trial allows this.",
+   "effect": "The second wall's hit triangles are built from unrelated memory, so explosions on the visible wall do nothing and the real hit area is somewhere arbitrary. It only reads out of bounds and writes nothing, so it could block the bombable passage rather than open one early.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Bg_Umajump/z_bg_umajump.c",
+   "line": 191,
+   "function": "func_8091A5A0",
+   "bug_class": "collision",
+   "summary": "DynaPoly_DisableFloorCollision is called for type 5 and 6 fences only once, in BgUmajump_Update (line 164). If the fence has no mesh at that point, bgId is BGACTOR_NEG_ONE and the call does nothing. When func_8091A5A0 loads the mesh later (lines 191 and 200), floor collision is never disabled.",
+   "trigger": "Be in the scene when WEEKEVENTREG_DEFENDED_AGAINST_ALIENS becomes set, which loads the type 5 fence. Or, with that flag already set, be there at 5:30 AM on the second night, which loads the type 6 fence. It lasts until the scene reloads.",
+   "effect": "The top of that horse fence is solid for a short time, so Link can climb or stand on it and cross where the game normally prevents it. What these fences block was not established, so any practical use is unknown.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "All 17 files of chunk c057 were read in full, with their headers: Bg_Kin2_Fence, Bg_Kin2_Picture, Bg_Kin2_Shelf, Bg_Ladder, Bg_Last_Bwall, Bg_Lbfshot, Bg_Lotus, Bg_Market_Step, Bg_Mbar_Chair, Bg_Numa_Hana, Bg_Open_Shutter, Bg_Open_Spot, Bg_Sinkai_Kabe, Bg_Spdweb, Bg_Spout_Fire, Bg_Tobira01, Bg_Umajump. Kin2_Fence, Kin2_Picture, Kin2_Shelf, Last_Bwall, Spdweb and Umajump were read a second time.\n\nAlso read in full: z_fireobj.c, z_eventmgr.c, z_bg_item.c, En_Dragon. Read only in the parts needed: z_player.c, z_actor.c, z_bgcheck.c, z_player_lib.c, z_kaleido_setup.c, z_camera.c, z_sram_NES.c, z_en_go.c.\n\nNothing was run in the game. There is no ROM, scene data or animation data here, so actor placement, room geometry and stick-tip positions are unverified. The only things executed were two small arithmetic scripts, for the web bounce heights and the shelf slide times.\n\nTwo leads were left out because they need scene data to mean anything. (1) Bg_Sinkai_Kabe line 38/66: the static `sCurrentPythonIndex` is never reset or bounded, and defeated pythons are saved by spawn order but checked by params on re-entry, which only matters if those two differ or the overlay outlives a reload. (2) Bg_Tobira01 line 47 uses exit index 6 as a floor marker, and Player_HandleExitsAndVoids ignores that index only in SCENE_11GORONNOSATO, not SCENE_11GORONNOSATO2. Nothing worth reporting was found in the other files."
+}
