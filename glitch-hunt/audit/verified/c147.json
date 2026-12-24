@@ -1,0 +1,38 @@
+[
+ {
+  "chunk": "c147",
+  "idx": 0,
+  "file": "src/overlays/actors/ovl_En_Wiz_Fire/z_en_wiz_fire.c",
+  "line": 433,
+  "function": "EnWiz_Pool",
+  "bug_class": "stale-pointer",
+  "summary": "The ice-pool fade-out branch (z_en_wiz_fire.c:433-438) writes `wiz->hasActiveProjectile = false` (s16 at EnWiz+0x3BA) through `this->actor.parent` after checking only `parent != NULL`, `parent->id == ACTOR_EN_WIZ` and `poolScale < 0.05f`. Every other parent access in the file also checks `parent->update != NULL` (lines 306-307, 365-366, 460-461, 482, 512). Actor_Delete (z_actor.c:3656-3693) frees the Wizrobe without clearing the child's parent pointer, so if the Wizrobe is already freed when the pool's 100-frame timer runs out, this is one 2-byte zero write into the old 0xD80-byte EnWiz block. The stale `id` test at offset 0 still guards it: any actor later allocated at the same address is zeroed and given a new id (z_actor.c:3524-3537), so the write only goes through while offset 0 of the old block still reads 0x015D. In practice that means the write lands in still-free memory unless the heap is arranged very specifically.",
+  "trigger": "Ice Wizrobe only. The pool must run EnWiz_Pool for the first time after the Wizrobe's Actor_Kill; if it forms while the Wizrobe is still dying, line 365-368 sees health == 0 (Actor_ApplyDamage clamps to 0, z_actor.c:4936-4938) and the write hits a live actor. Death takes about 78 frames from the killing hit (about 19 frames airborne in EnWiz_Damaged, about 58 in EnWiz_Dead), and a hit on the spawn frame pre-empts the shot (EnWiz_UpdateDamage runs before the action function). So the projectile must stay airborne at least about 78 frames and touch scene floor before its 100-frame timer ends: 940 to 1190 units of unobstructed straight flight at 12 units/frame, with the killing blow landed within a few frames of the shot. Hitting a wall, a non-scene floor never forming a pool, timer expiry and Mirror Shield reflection all take guarded paths. Both actors are ACTORCAT_ENEMY with UPDATE_CULLING_DISABLED and share room and object, so culling, category freeze and room unload cannot separate them; the Wizrobe's FREEZE_EXCEPTION flag is only set during its two cutscenes.",
+  "effect": "A single delayed write of 0x0000 at old-Wizrobe-address+0x3BA, at least 100 frames after the Wizrobe is freed. It is harmless unless that offset has been reallocated while offset 0 of the old block still holds 0x015D, which ordinary head-first actor allocation into the hole prevents. A weak, fixed-value, hard-to-aim primitive.",
+  "confidence": 4,
+  "interest": 2,
+  "known_as": "",
+  "real": true,
+  "reachable": 1,
+  "score": 3,
+  "why": "Code flaw confirmed: z_en_wiz_fire.c:433 lacks the `parent->update != NULL` check that lines 306-307, 365-366, 460-461, 482 and 512 have, and Actor_Delete (z_actor.c:3656-3693) leaves child->parent dangling. I found no other guard. Reachability is the weak point: the only route is a projectile airborne for 78-99 frames (940-1190 units) while the Wizrobe is killed just after firing (timings from z_en_wiz.c:1097-1209, projectile timer/speed at z_en_wiz_fire.c:158,173). Ice Wizrobes are, from memory, only in Snowhead Temple, and I doubt those rooms give 940+ units of clear flight; scene geometry is not in this checkout, so that is unverified either way. Rated 1 on that doubt, not because a second glitch is known to be required; it becomes 2 if a room is long enough. Value is low because the stale id check at offset 0 blocks the write whenever the hole is reused from its start (z_actor.c:3524-3537)."
+ },
+ {
+  "chunk": "c147",
+  "idx": 1,
+  "file": "src/overlays/actors/ovl_En_Wiz_Fire/z_en_wiz_fire.c",
+  "line": 652,
+  "function": "EnWizFire_Update",
+  "bug_class": "state-desync",
+  "summary": "Every EnWizFire instance does `if ((player->stateFlags2 & PLAYER_STATE2_4000) && (player->av2.actionVar2 < 90)) player->av2.actionVar2 = 90;` each frame it updates. For non-Zora forms frozen in Player_Action_82 this raises the mash-out counter to 90 of 100, so the freeze ends about 16 frames after it starts instead of about 106; this happens for any freeze source while a Wizrobe projectile, pool or flame is loaded, and looks like the intended short Wizrobe freeze rather than a bug. The claimed Zora case does not occur: when Player_Action_82 hands Zora Link to Player_Action_77 it sets PLAYER_STATE1_20000000, which freezes the whole ENEMY category, so EnWizFire_Update does not run and the -0x28 respawn delay is left alone.",
+  "trigger": "Get frozen in a non-Zora form while any EnWizFire actor is loaded (normally by the ice Wizrobe's own projectile or pool).",
+  "effect": "Non-Zora: Link thaws after roughly 16 frames, or sooner with two A/B presses. Zora: no change to the roughly 50-frame void-out delay; at most the counter reaches 100 on the hand-off frame and plays the ice-break effect before the void-out. No sequence-break use found.",
+  "confidence": 4,
+  "interest": 1,
+  "known_as": "",
+  "real": false,
+  "reachable": 3,
+  "score": 1,
+  "why": "The Zora void-out claim is refuted. func_80834104 sets PLAYER_STATE1_20000000 when it switches to Player_Action_77 (z_player.c:5916-5918), Player updates before enemies, and the ENEMY category freeze mask includes that bit (z_actor.c:2674-2676); EnWizFire is ACTORCAT_ENEMY without FREEZE_EXCEPTION (z_en_wiz_fire.c:12-14, 43), so Actor_UpdateActor skips it (z_actor.c:2618-2624) for as long as Player_Action_77 runs. Player_Action_77 is only entered through func_80834104, so the flag is always set there. What remains is the non-Zora shortened freeze in Player_Action_82 (z_player.c:18288-18311, counter in func_8082DE88 at z_player.c:642-653), which is easy to see (hence reachable 3) but is the line's evident purpose and only a timing difference."
+ }
+]

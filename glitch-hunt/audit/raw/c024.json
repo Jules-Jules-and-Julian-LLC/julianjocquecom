@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_effect_soft_sprite_old_init.c",
+   "line": 716,
+   "function": "EffectSsSolderSrchBall_Spawn",
+   "bug_class": "stale-pointer",
+   "summary": "The guard 'vision ball' effect is handed a raw `s16* playerDetected` pointing inside the spawning actor's instance (`&this->isPlayerDetected` at EnLookNuts+0x222, `&this->playerDetected` at EnSuttari+0x3F0). `EffectSsSolderSrchBall_Init` stores it in `this->actor` with `life = 10`, and `EffectSsSolderSrchBall_Update` (ovl_Effect_Ss_Solder_Srch_Ball lines 86/90) does `*playerDetected = true` with no check that the owner still exists. The EffectSs table is only cleared in Play_Destroy, so balls outlive an actor freed by a room change or Actor_Kill.",
+   "trigger": "Deku Palace (Z2_22DEKUCITY has 3 rooms): with no Stone Mask, be within 320 units of a patrolling EnLookNuts so it spawns one ball per frame, then complete a room transition so `Room_FinishRoomChange` kills the guard. For up to ~9 more frames, any in-flight ball that is not within 30 units of a wall and comes within 40 XZ / 80 Y of Link writes through the dangling pointer. Sakon (EnSuttari) being Actor_Kill'd while scanning is a second route.",
+   "effect": "A 16-bit write of 0x0001 at offset +0x222 of the freed 0x290-byte ZeldaArena block (or +0x3F0 of Sakon's 0x45C block). If something was allocated there in the window, one s16 field of it becomes 1. If a 0x211-0x220-byte allocation took the start of the block, the following ArenaNode's `isFree` field sits exactly at +0x222, so an allocated node would be marked free and later allocations could overlap it. I did not build a concrete heap layout for that; the window is short and the write value is fixed.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_effect_soft_sprite.c",
+   "line": 174,
+   "function": "EffectSs_Spawn",
+   "bug_class": "missing-check",
+   "summary": "Ranged detection by Deku Palace guards and Sakon is done entirely through `EffectSs_Spawn(play, EFFECT_SS_SOLDER_SRCH_BALL, 128, ...)`, which fails silently. It returns with no effect if `EffectSs_FindSlot` finds all 100 slots held by numerically lower priority effects, or if `ZeldaArena_MallocR` for the overlay fails (line 190). In-flight balls are also priority 128, so any other priority-128 spawn can evict them once the table is full.",
+   "trigger": "Fill the 100-slot table so that no slot is free and none is evictable at priority 128 (Kakera shards are 101, DeadDb/DeadDd 120, Extra/DeadDs 100, Bomb2 10) while in a guard's view. Alternatively sustain roughly 10 or more priority-128 effect spawns per frame so balls are evicted before they travel their 200 units. I did not find a practical way to sustain either in the Deku Palace.",
+   "effect": "While it holds, `isPlayerDetected` is never set and the guard only reacts at `xzDistToPlayer < 20.0f` (EnLookNuts_Update), i.e. Stone-Mask-like blindness without the mask. Probably only achievable for a second or two at a time.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_eff_tire_mark.c",
+   "line": 16,
+   "function": "func_800AE930",
+   "bug_class": "missing-check",
+   "summary": "`func_800AE930` and `func_800AEF44` (line 129) dereference `this->numElements` with no NULL check, yet every caller passes `Effect_GetByIndex(index)` directly. That returns NULL when `Effect_Add` found no free slot (index left at TOTAL_EFFECT_COUNT) or the slot was destroyed. There are only 15 tire mark slots (TIRE_MARK_COUNT) and `EffectTireMark_Update` never frees one.",
+   "trigger": "Have more than 15 tire-mark owners alive in one scene: Player, Kafei (EnTest3), each EnGoroiwa boulder/snowball, each rolling EnRg/EnGo/EnGeg Goron, each Majora top, plus one slot leaked by the Majora's Mask actor because `Boss07_Destroy` switches on the wrong type. The 16th owner crashes the first time it rolls. Scene actor lists are not extracted in this checkout, so I could not confirm any scene reaches that count; Wrath's tops live 370 frames each, which looks too short to stack 13.",
+   "effect": "NULL read at address 0x602, i.e. a hard crash. No useful corruption.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_eff_tire_mark.c",
+   "line": 131,
+   "function": "func_800AEF44",
+   "bug_class": "oob-index",
+   "summary": "With `numElements == 0`, `&this->elements[this->numElements - 1]` is `elements[-1]` and `elem->flags |= EFFECT_TIRE_MARK_ELEMENT_FLAG_2` writes 0x18 bytes before the effect. `func_800AE930` does the same at lines 29 and 114-116 with FLAG_1. Player_SetAction calls `func_800AEF44` on every action change (z_player.c:4394), so this runs constantly.",
+   "trigger": "Any action change while Link's skid-mark effect is empty, or the first frame of a Goron roll or skid. Link's effect is `tireMarks[0]`, so the write lands in `shieldParticles[2].effect.lightInfo.params.point.x` (EffectContext offset 0x3DDC). For other owners it lands in the previous tire mark's `elements[63].pad10`.",
+   "effect": "Bits 0/1 of the X coordinate of the third shield-spark point light get set, moving that light by at most 3 units. I traced the layout and found no gameplay consequence; reported so nobody re-audits it.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_effect.c",
+   "line": 151,
+   "function": "Effect_Init",
+   "bug_class": "state-desync",
+   "summary": "The third loop in `Effect_Init` resets `blures[i].status` again instead of `shieldParticles[i].status` (already marked @bug in the decomp). Separately, `Effect_DestroyAll` (line 352) calls `EffectShieldParticle_Destroy` on every slot, active or not, and that function (z_eff_shield_particle.c:59-63) removes `this->lightNode` whenever the stale `lightDecay == true`. A slot whose spark already expired therefore gets its LightNode unlinked and freed a second time, possibly after it was reallocated to another actor's light.",
+   "trigger": "Bounce any attack off a shield (spawns a light-decay shield particle), let it expire, then leave the scene.",
+   "effect": "No lasting effect that I could find. The double remove only happens inside Play_Destroy, `LightContext_Init` zeroes `sLightsBuffer` on the next scene, and `Effect_DestroyAll` always clears the `active` flags that `Effect_Init` forgets. No actor Destroy function spawns an effect after `Effect_DestroyAll`, so a shield particle cannot survive into the next scene.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/code/z_eff_blure.c (1-1055), z_eff_footmark.c, z_eff_shield_particle.c, z_eff_spark.c, z_eff_ss_dead.c, z_eff_tire_mark.c, z_effect.c, z_effect_soft_sprite.c, z_effect_soft_sprite_dlftbls.c, z_effect_soft_sprite_old_init.c (1-1048), z_elf_message.c. Also read the headers include/z64eff_*.h and z64effect_ss.h for struct layouts.\n\nRead in part, outside the chunk, to trace callers: ovl_Effect_Ss_Solder_Srch_Ball (whole file), the Kakera/Hahen/EnFire/EnIce/GSpk/FireTail effect overlays (grep plus the object-check and actor-pointer sections), EnLookNuts and EnSuttari search-ball call sites, all tire-mark callers (Player, EnGeg, EnRg, EnGo, EnGoroiwa, Boss07), Play_Destroy, Actor_CleanupContext, the Actor_Draw colour-filter block, Actor_SetColorFilter, z_lights.c node alloc/free, Room_FinishRoomChange.\n\nChecked and found clean: every `colorFilterTimer` direct write is preceded by an Actor_SetColorFilter with non-zero duration, so the `0x4000 / arg3` division in z_eff_ss_dead.c is not reachable with 0; frame advance cannot be enabled in retail; no actor Destroy spawns effects after EffectSs_ClearAll sets the table to NULL; Kakera and Hahen re-look-up their object slot every frame; all index arguments to the spawn helpers (colorIndex, scoreIndex, hitmark type) are hard-coded by callers; z_elf_message.c and z_eff_footmark.c have nothing exploitable.\n\nNot verified: scene actor lists (assets are not extracted here), so the tire-mark slot exhaustion count and guard placement relative to Deku Palace room boundaries are unconfirmed. Nothing in this report came from memory; the memory folder was empty."
+}

@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_kankyo.c",
+   "line": 2643,
+   "function": "Environment_FadeOutGameOverLights",
+   "bug_class": "state-desync",
+   "summary": "The two fairy-revive point lights are only unlinked when `sGameOverLightsIntensity == 1` exactly, but the fade-in adds 2 per draw for a fixed ~115 draws (GAMEOVER_REVIVE_RUMBLE 1 + WAIT_GROUND 50 + WAIT_FAIRY 64 = 230) and the fade-out subtracts 3 for exactly 50 updates, ending at ~80. `LightContext_RemoveLight` is therefore never called, and each revive permanently leaks 2 of the 32 `sLightsBuffer` nodes (z_lights.c `Lights_FindBufSlot`, line 239) until the next `LightContext_Init` on scene load.",
+   "trigger": "Die with a bottled fairy (`GAMEOVER_REVIVE_START`, set at z_player.c:4652) and repeat without changing scene. Env lights use 2 nodes, the player 1 and Tatl 2, so about 13 revives in one scene load fill the pool; fewer if torches or other light actors are present.",
+   "effect": "Rendering only, as far as I could trace. Two radius-255 point lights of colour ~(80,80,80) stay at each death spot. Once `numOccupied` reaches 32, `LightContext_InsertLight` returns NULL and new light sources (torches, En_Light, Tatl glow, shield-spark lights, song effects) no longer light anything. Leaked nodes sit ahead of the environment directional lights in the list, so 4 or more revives at one spot can fill all 7 slots of a `Lights` group and leave nearby actors without sun/ambient directional light. Every caller I checked is NULL-safe, so no crash.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_lights.c",
+   "line": 229,
+   "function": "Lights_BindAll",
+   "bug_class": "stale-pointer",
+   "summary": "`Lights_BindAll` calls `sBindFuncs[listHead->info->type]` / `sBindFuncsLegacy[listHead->info->type]` (lines 224 and 229) with no range check on `type` against the 3-entry tables. `Scene_CommandLightList` (z_scene.c:319) inserts `LightInfo` pointers that point straight into header segment data and never removes them. The same handler table runs for room headers (z_room.c:613), so a light list in a room header would leave nodes pointing into room memory after that room is unloaded and its page reused.",
+   "trigger": "Unverified: scene/room assets are not extracted in this checkout, so I could not confirm whether any room header (as opposed to scene header) carries command 0x0C. If one does, the path would be: load that room, then move through two more rooms so its memory page is overwritten.",
+   "effect": "If reachable, every actor draw would index a function-pointer table with a byte from the new room's data and jump through it (crash or wild call). At minimum, re-entering such a room re-inserts duplicate nodes on each load until the 32-node pool is exhausted. If only scene headers use the command, there is no effect.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/code/z_lib.c (745), src/code/z_lifemeter.c (445), src/code/z_lights.c (466), src/code/z_malloc.c (58), src/code/z_map_data.c (622).\n\nTraced outside the chunk (partial reads only): every LightContext_InsertLight / LightContext_RemoveLight call site in src (all actors pair Init/Destroy; En_Bigpo, En_Dno, En_Fishing, En_Light, Door_Warp1, FireObj, EffectShieldParticle and Player re-init checked individually); z_kankyo.c game-over light functions (2577-2672); z_game_over.c (1-135); z_play.c 1085-1108; z_scene.c Scene_CommandLightList; z_map_disp.c callers of the MapData_* functions (30-175, 1095-1185, 1285-1315, 1770-1795); sys_cmpdma.c CmpDma_GetFileInfo; Health_ChangeBy in z_parameter.c; Boss_05 lily-pad rotation (548-672); non-literal-scale callers of Math_SmoothStepToS / Math_ApproachS (grep only, a few opened).\n\nChecked and found not reportable:\n- z_lib.c: Math_SmoothStepToS / Math_ApproachS divide by `scale` with no zero check, but no caller I found can pass 0 (Boss_05's zero branch is unreachable with its 4-state enum). Math_StepToAngleS never snaps on overshoot but is unused. Lib_SegmentedToVirtual(NULL) returns 0x80000000, but a heuristic grep found no caller NULL-checking the result.\n- z_lifemeter.c: `sHeartTextures[health % 0x10]` would go negative-index only if health < 0; every writer clamps health to [0, healthCapacity].\n- z_lights.c: the documented Lights_FreeNode searchIndex bug has no functional effect; LightContext_DestroyList (skips nodes, NULL deref) is unused; no double-free path that could desync numOccupied and hang Lights_FindBufSlot.\n- z_map_data.c: all table indexes are gated by MapData_MID_GetType / MapData_CPID_GetType ranges and fed from scene data, not player state. MapData_GetMapCompactId can never return -1, and MapDisp_GetSizeOfMapITex is called with grand compact ids >= 0x3A (OOB read of sMapIStaticInfo) in MapDisp_AllocDungeonMap, but the bytes read give size 0 for at least ids 0x3A-0x63 and CmpDma bounds-checks the file id, so no effect.\n- z_malloc.c: thin wrappers; ZeldaArena_Calloc's num*size overflow has only constant-size callers.\n\nNot verifiable here: whether any room header uses the light-list command (finding 2), since scene assets are not extracted. No user memory notes were available or used."
+}

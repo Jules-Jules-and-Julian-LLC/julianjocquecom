@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Majora's Mask glitch hunt</title>
+<meta name="claude:search" content="A live board for a computer search of The Legend of Zelda: Majora's Mask for new glitches. It shows how much of the game's source has been read, every lead that survived checking, where it sits in the code, how a player would trigger it and whether it looks documented. Filter and open leads, and see what the hunt still needs. Dark typewriter-style page, also called a glitch tracker or bug board.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a hunter's ledger. Status strip on top, what is needed from you, then one long list of leads you can filter and open. */
+:root {
+  color-scheme: light;
+  --bg: #f8f8f8; --card: #ffffff; --line: #dddddd; --dim: #6f6f6f; --text: #3d3d3d; --max: #000000;
+  --mark: #ffe46b; --mark-ink: #1a1600; --new: #0b6b3a; --known: #7a7a7a;
+  --display: 'Courier Prime', 'Courier New', Courier, monospace;
+  --body: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #141414; --card: #0d0d0d; --line: #333333; --dim: #8f8f8f; --text: #c4c4c4; --max: #ffffff; --mark: #f2d544; --mark-ink: #141200; --new: #6fdc9c; --known: #8f8f8f; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #141414; --card: #0d0d0d; --line: #333333; --dim: #8f8f8f; --text: #c4c4c4; --max: #ffffff; --mark: #f2d544; --mark-ink: #141200; --new: #6fdc9c; --known: #8f8f8f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.5; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; }
+h1 { font-family: var(--display); color: var(--max); font-size: clamp(24px, 3.4vw, 36px); line-height: 1.15; margin: 26px 0 6px; text-wrap: balance; }
+.sub { color: var(--dim); margin: 0 0 22px; max-width: 70ch; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 22px; }
+.tile { border: 1px solid var(--line); background: var(--card); padding: 12px 14px; min-width: 0; }
+.tile b { display: block; font-family: var(--display); font-size: 28px; color: var(--max); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile span { color: var(--dim); font-size: 13.5px; }
+.tile.hot b { background: var(--mark); color: var(--mark-ink); display: table; padding: 2px 8px 0; margin-bottom: 2px; }
+.need { border: 1px solid var(--line); border-left: 6px solid var(--mark); background: var(--card); padding: 14px 18px; margin: 0 0 26px; }
+.need h2, .sec h2 { font-family: var(--display); color: var(--max); font-size: 19px; margin: 0 0 8px; }
+.need ul, .sec ul { margin: 0; padding-left: 1.1em; }
+.need li, .sec li { margin-bottom: 5px; max-width: 80ch; }
+.sec { margin: 0 0 26px; }
+.sec table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+.sec td, .sec th { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.sec th { color: var(--dim); font-weight: 400; font-family: var(--display); }
+.scroll { overflow-x: auto; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
+.bar input, .bar select { font: inherit; background: var(--card); color: var(--text); border: 1px solid var(--line); padding: 7px 10px; border-radius: 3px; min-width: 0; }
+.bar input { flex: 1 1 220px; }
+.bar label { color: var(--dim); font-size: 14px; display: flex; gap: 6px; align-items: center; }
+#count { color: var(--dim); font-size: 14px; font-family: var(--display); }
+.lead { border: 1px solid var(--line); background: var(--card); margin: 0 0 8px; }
+.lead summary { cursor: pointer; padding: 10px 14px; display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; list-style: none; }
+.lead summary::-webkit-details-marker { display: none; }
+.lead summary:focus-visible, .bar input:focus-visible, .bar select:focus-visible { outline: 2px solid var(--max); outline-offset: 2px; }
+.score { font-family: var(--display); font-weight: 700; color: var(--max); font-size: 19px; }
+.what { min-width: 0; overflow-wrap: anywhere; }
+.what b { color: var(--max); font-weight: 600; }
+.where { font-family: var(--display); font-size: 13px; color: var(--dim); display: block; overflow-wrap: anywhere; }
+.tag { font-family: var(--display); font-size: 12.5px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 2px; color: var(--known); max-width: 28ch; overflow-wrap: anywhere; }
+.tag.new { color: var(--new); border-color: var(--new); }
+.tag.conf { color: var(--mark-ink); background: var(--mark); border-color: var(--mark); }
+.body { padding: 2px 14px 14px 70px; font-size: 15px; }
+.body dt { font-family: var(--display); color: var(--dim); font-size: 13px; margin-top: 8px; }
+.body dd { margin: 0; max-width: 85ch; overflow-wrap: anywhere; }
+.foot { color: var(--dim); font-size: 13.5px; margin-top: 26px; max-width: 80ch; }
+@media (max-width: 640px) { .lead summary { grid-template-columns: 34px minmax(0, 1fr); } .lead summary .tag { grid-column: 2; justify-self: start; max-width: 100%; } .body { padding-left: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">Majora's Mask glitch hunt</h1>
+  <p class="sub" id="sub">Loading the ledger.</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="need" id="need" hidden><h2>What the hunt needs from you</h2><ul id="needList"></ul></div>
+  <div class="sec" id="machine" hidden><h2>The machine</h2><div class="scroll"><table id="machineTable"></table></div></div>
+  <div class="sec" id="newsBox" hidden><h2>Latest</h2><ul id="news"></ul></div>
+  <div class="sec">
+    <h2 style="font-family:var(--display);color:var(--max);font-size:19px;margin:0 0 8px">Leads</h2>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Search leads: actor, function, effect" aria-label="Search leads">
+      <select id="kind" aria-label="Show which leads"><option value="all">All leads</option><option value="new">Not matched to a documented glitch</option><option value="known">Explains a documented glitch</option><option value="confirmed">Confirmed by running code</option></select>
+      <select id="minScore" aria-label="Minimum score"><option value="1">Any score</option><option value="5">Score 5 and up</option><option value="7" selected>Score 7 and up</option><option value="8">Score 8 and up</option></select>
+      <span id="count"></span>
+    </div>
+    <div id="leads"></div>
+  </div>
+  <p class="foot" id="foot"></p>
+</div>
+<script type="application/json" id="d-status">/*STATUS*/{}</script>
+<script type="application/json" id="d-leads">/*LEADS*/[]</script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let status = {}, leads = [];
+  try { status = JSON.parse($('d-status').textContent); } catch (e) {}
+  try { leads = JSON.parse($('d-leads').textContent); } catch (e) {}
+  $('sub').textContent = status.sub || '';
+  $('tiles').innerHTML = (status.tiles || []).map(t => `<div class="tile${t.hot ? ' hot' : ''}"><b>${esc(t.value)}</b><span>${esc(t.label)}</span></div>`).join('');
+  if ((status.need || []).length) { $('need').hidden = false; $('needList').innerHTML = status.need.map(n => `<li>${esc(n)}</li>`).join(''); }
+  if ((status.machine || []).length) { $('machine').hidden = false; $('machineTable').innerHTML = '<tr><th>Part</th><th>State</th><th>Measured</th></tr>' + status.machine.map(m => `<tr><td>${esc(m.part)}</td><td>${esc(m.state)}</td><td>${esc(m.measured)}</td></tr>`).join(''); }
+  if ((status.news || []).length) { $('newsBox').hidden = false; $('news').innerHTML = status.news.map(n => `<li>${esc(n)}</li>`).join(''); }
+  $('foot').textContent = status.foot || '';
+  const tagOf = l => l.confirmed ? ['conf', 'confirmed in code run'] : (l.novelty === 'new' ? ['new', 'no documented match'] : (l.novelty === 'known' ? ['', l.known_as || 'documented'] : ['', l.known_as ? l.known_as : 'unchecked']));
+  function draw() {
+    const q = $('q').value.trim().toLowerCase(), kind = $('kind').value, min = +$('minScore').value;
+    const rows = leads.filter(l => (l.score || 0) >= min)
+      .filter(l => kind === 'all' || (kind === 'new' && l.novelty === 'new') || (kind === 'known' && l.novelty === 'known') || (kind === 'confirmed' && l.confirmed))
+      .filter(l => !q || JSON.stringify(l).toLowerCase().includes(q));
+    $('count').textContent = rows.length + ' of ' + leads.length;
+    $('leads').innerHTML = rows.slice(0, 400).map(l => { const [c, t] = tagOf(l); return `<details class="lead"><summary><span class="score">${esc(l.score)}</span><span class="what"><b>${esc(l.title || l.summary)}</b><span class="where">${esc(l.file)}:${esc(l.line)} · ${esc(l.function)} · ${esc(l.bug_class)}</span></span><span class="tag ${c}">${esc(t)}</span></summary><div class="body"><dl>${l.title ? `<dt>The flaw</dt><dd>${esc(l.summary)}</dd>` : ''}<dt>How a player gets there</dt><dd>${esc(l.trigger)}</dd><dt>What happens</dt><dd>${esc(l.effect)}</dd><dt>The sceptic's check (reach ${esc(l.reachable)} of 3)</dt><dd>${esc(l.why)}</dd>${l.note ? `<dt>Since then</dt><dd>${esc(l.note)}</dd>` : ''}</dl></div></details>`; }).join('') || '<p style="color:var(--dim)">No leads match.</p>';
+  }
+  ['q', 'kind', 'minScore'].forEach(id => $(id).addEventListener('input', draw));
+  draw();
+})();
+</script>
+</body>
+</html>

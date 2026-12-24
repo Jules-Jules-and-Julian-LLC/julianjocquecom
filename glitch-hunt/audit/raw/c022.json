@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_collision_check.c",
+   "line": 3511,
+   "function": "CollisionCheck_ApplyDamage",
+   "bug_class": "state-desync",
+   "summary": "Damage and effect are stored once per actor but merged by different rules across hit elements: `col->actor->colChkInfo.damageEffect = effect` is overwritten by every hit element (last processed wins), while `colChkInfo.damage` keeps the maximum. The effect is also written before the `AC_HARD` test, so a blocked hit still sets `damageEffect` with damage 0. With two attacks on different elements or colliders of one actor in the same frame, the actor sees the damage of one attack paired with the effect of the other.",
+   "trigger": "Land two different attack types on different elements (or different AC colliders) of the same enemy in one collision pass, e.g. bomb explosion plus arrow, sword plus Fierce Deity beam. `CollisionCheck_ApplyDamageJntSph` walks elements in ascending index, so the effect comes from the highest-index hit element and the damage from the strongest. A cylinder AT such as an explosion hits every overlapping JntSph element (no early exit in `CollisionCheck_AC_CylVsJntSph`); a quad AT stops at its lowest-index element.",
+   "effect": "Handlers that branch on the actor-level effect apply the wrong branch to the damage value. Example consumer: Boss_01 (Odolwa) switches on `actor.colChkInfo.damageEffect` and then does `health -= colChkInfo.damage`; DAZE-class attacks (normal arrow, Goron pound, Deku spin) normally cost no HP, but paired with a DAMAGE_TIMER_CHECK effect from another element their damage is subtracted. The reverse order turns a real hit into a harmless stun or daze. Not tested in game.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_collision_check.c",
+   "line": 3423,
+   "function": "CollisionCheck_ResetDamage",
+   "bug_class": "state-desync",
+   "summary": "`CollisionCheck_Damage` writes `colChkInfo.damage` and `damageEffect` at the start of the frame, and `Actor_UpdateActor` (z_actor.c 2622 and 2676) calls `CollisionCheck_ResetDamage` every frame even when the actor's update is skipped (category freeze, `freezeTimer`, outside culling volume). `ResetDamage` also clears `acHitEffect`. The collider's `AC_HIT`, `ac`, `acHit` and `acHitElem` are only cleared when the collider is next registered via `CollisionCheck_SetAC`, so they survive the skipped frames.",
+   "trigger": "Have a hit land on the first frame the victim stops updating. For Link: get hit by any AT on the frame a ReDead or Gibdo stare sets `player->actor.freezeTimer` (En_Rd 40/60, En_Railgibud 60, En_Talk_Gibud 60; En_Jso and En_Bomjimb use 3). For enemies: hit them on the frame a textbox, ocarina or cutscene state freezes their category, or as they leave the culling volume.",
+   "effect": "When the victim resumes it processes a hit with damage 0 and effect 0. Link's handler (z_player.c ~6112) takes the `AC_HIT` branch, dereferences the old `cylinder.base.ac` (possibly a freed projectile), and calls `func_80833B18` with damage 0: normal knockback, no health loss, no invincibility timer, and fire/ice/shock effects dropped. While frozen Link registers no colliders at all, so he has no hurtbox or push box after the first frame. Enemies frozen this way lose the damage and flinch later, even from attacks whose table effect would have been 'immune'.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_collision_check.c",
+   "line": 3099,
+   "function": "CollisionCheck_SetOCvsOC",
+   "bug_class": "missing-check",
+   "summary": "Displacement is purely additive (`displacement.x += ...`) per overlapping collider pair, and `CollisionCheck_OC` does not de-duplicate list entries. The lists are only cleared inside the Play_UpdateMain branch that is skipped while paused and during the 4 freeze-flash frames. A collider registered from a draw function is therefore appended once per drawn frame, and each copy pushes again. En_Horse (`EnHorse_PostDraw`, z_en_horse.c 4659, already marked @bug in the decomp) and En_Horse_Link_Child (line 635) register their head JntSph this way.",
+   "trigger": "Overlap Epona's head sphere (radius 20, `MASS_HEAVY`, so Link takes 100% of the push) on the frame the update block stops. Either kill an enemy so `Enemy_StartFinishingBlow` sets `freezeFlashTimer = 5` (4 skipped updates, 5 copies of the collider), or pause and unpause, which draws the world for a frame or two without updating.",
+   "effect": "On the first resumed frame Link, or any other actor touching the horse head, receives N times the overlap as one-frame XZ displacement; with 5 copies that is roughly 50 to 150 units. This is a strong shove off ledges or across gaps. The wall line test in `Actor_UpdateBgCheckInfo` still runs afterwards, so it is not by itself a wall clip.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": "decomp @bug note in EnHorse_PostDraw (duplicate OC entries when pausing)"
+  },
+  {
+   "file": "src/code/z_collision_check.c",
+   "line": 3391,
+   "function": "CollisionCheck_OC",
+   "bug_class": "stale-pointer",
+   "summary": "`CollisionCheck_AT`, `CollisionCheck_AC` and `CollisionCheck_SetHitEffects` skip colliders whose `actor->update == NULL`, but `CollisionCheck_OC` (and `CollisionCheck_LineOC`) have no such check. An actor that registered its OC collider and was then killed in the same frame still collides on the next pass: `CollisionCheck_SetOCvsOC` sets `OC1_HIT` and `leftCol->oc = rightActor` (lines 3033-3041) on the survivor and applies displacement. The dead actor is freed later in that same `Actor_UpdateAll`.",
+   "trigger": "Touch an actor on the frame after it was killed by another actor that updates later than its own `CollisionCheck_SetOC` call. The survivor reads `collider.base.oc` after the dead actor's category has been processed (earlier category, or earlier in the same list).",
+   "effect": "One extra frame of push from an actor that no longer exists, plus use-after-free reads and writes through `oc`. Consumers include z_player.c 10715-10731 (`cylinderOc->id`, then `cylinderOc->home.rot.y = 1` on a bonk), En_Bigslime 2082-2085 (writes `oc->params`, stores the pointer as `minislimeToThrow`), En_Fu_Kago 128-129 (stores `oc` as `child`, then writes `bom->timer` and `child->world.pos`), En_Bom, En_Rat and En_Horse. Usually reads stale but intact data; corrupts whatever reuses the slot if something is allocated in between. I did not find a reliable same-frame register-then-kill setup.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_collision_check.c",
+   "line": 3736,
+   "function": "Collider_UpdateCylinder",
+   "bug_class": "int-overflow",
+   "summary": "The actor's float world position is stored into `Cylinder16.pos` (s16) with no clamp: `cyl->dim.pos.x = actor->world.pos.x`. `Collider_UpdateSpheres`, `Collider_UpdateSpheresElement` and `Collider_UpdateSphere` do the same for sphere centres. Any coordinate beyond +/-32767 wraps modulo 65536, and all positions are truncated to whole units.",
+   "trigger": "Get Link or another actor past |x| or |z| of 32767 while still updating, for example a long out-of-bounds hover or superslide. Y is clamped at -25000 by `Actor_UpdateActor`, so only very high Y or far XZ qualifies.",
+   "effect": "The hurtbox and push cylinder sit 65536 units away from the model: Link cannot be hit or pushed where he stands, and can be hit or pushed by actors at the wrapped location. Sword quads use float vertices and do not wrap. Mostly a curiosity given how far out this is.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/code/z_collision_check.c lines 2093-4184 (the remaining AC overlap functions from CylVsTris onward, hit-effect functions, CollisionCheck_AC/AT, SetOCvsOC and all OC functions, CollisionCheck_OC, the Info/Damage functions, LineOC, collider update helpers, particle spawners, CollisionCheck_CylSideVsLineSeg).\n\nAlso read for definitions (other agents' ranges): the same file lines 1-260, 1096-1395 and 1539-1830 (damage/effect lookup, base and element resets, ClearContext, SetAT/SetAC/SetOC, HitEffects, SetATvsAC).\n\nSkimmed or targeted reads only: z_actor.c (Actor_UpdateActor, Actor_UpdateAll, Actor_UpdatePos, Actor_Kill, room and half-day kill functions, Enemy_StartFinishingBlow), z_play.c Play_UpdateMain 920-1050, z_player.c around 5700-5800, 6040-6180, 10695-10760, 12740-12850, z_en_horse.c collider init and PostDraw, z_boss_01.c damage table and handler, z_en_fu_kago.c 105-235, z_snap.c 170-215, z_camera.c LineOC call sites, include/z64collision_check.h structs and flags.\n\nNothing was run in game; every finding is from reading the code.\n\nChecked and found not reportable:\n- CollisionCheck_CylSideVsLineSeg has no callers in MM.\n- SAC mode is never enabled.\n- No collider is ever created with a NULL actor, so the NULL-actor paths are unreachable.\n- Every Actor_Delete path outside Actor_UpdateAll is followed by CollisionCheck_ClearContext, so the collider lists themselves never hold freed colliders.\n\nOutside my range, for whoever owns those lines:\n- SetAT/SetAC/SetOC reset the collider before the list-full check (caps 50/60/50), so later-updating actors silently lose their colliders when a list fills.\n- Collider_QuadSetNearestAC resets the whole base of the previously hit AC collider, erasing hits from other ATs that frame.\n- En_Suttari, En_Jso and En_Bomjimb set PLAYER_STATE1_10000000 on the player from outside; while it is set Link's mass is MASS_IMMOVABLE and most actor categories are frozen.\n\nMemory: no notes existed for this session and none were used."
+}

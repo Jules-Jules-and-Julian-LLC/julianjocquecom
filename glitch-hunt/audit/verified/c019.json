@@ -1,0 +1,20 @@
+[
+  {
+    "chunk": "c019",
+    "idx": 0,
+    "file": "src/code/z_camera_data.inc.c",
+    "line": 2680,
+    "function": "sCamSetBossOdolwaModes / sCamSetBossMajoraModes / sCamSetBossTwinmoldModes / sCamSetBossGohtModes (CAM_MODE_CLIMBZ entry, consumed by Camera_Parallel1)",
+    "bug_class": "oob-index",
+    "summary": "The CAM_MODE_CLIMBZ entry of four boss camera settings pairs CAM_FUNC_PARALLEL1 with a 9-value CAM_FUNCDATA_JUMP2 array (sSetDungeon0ModeClimbZData at z_camera_data.inc.c:2680, 2989, 3047; sSetNormal0ModeClimbZData at 3018). Camera_Parallel1 (z_camera.c:2722-2738) reads 12 values, so it reads the 9 JUMP2 values in the wrong layout and takes interfaceFlags, unk_1C and unk_24 from the first 3 values of the next array in ROM. Read-only data overread; the result is a wrong Z-camera while climbing, nothing else. Reaching it needs a climbable wall or ladder inside an area that uses one of these four settings, and none is confirmed.",
+    "trigger": "Be on a climbable wall or ladder (PLAYER_STATE1_200000, set only at z_player.c:7440 and 9678, both from wall collision polygons) and hold Z with no lock-on target (Player_UpdateCamAndSeqModes requests CAM_MODE_CLIMBZ, z_player.c:12019) while the main camera setting is CAM_SET_BOSS_ODOLWA, CAM_SET_BOSS_MAJORA, CAM_SET_BOSS_TWINMOLD or CAM_SET_BOSS_GOHT. No actor code selects these settings, so only scene floor camera data can. Scene collision is not extracted here, so whether any such area has a climbable surface is unchecked; the only hint is the header comment that BOSS_ODOLWA is also used at the Great Bay Temple entrance (include/z64camera.h:198).",
+    "effect": "Camera only. Odolwa/Majora/Goht: interfaceFlags = 0, unk_1C = 2.5, unk_24 = -20 (from sSetDungeon0ModeChargeData), unk_22 = CAM_DEG_TO_BINANG(999), fov 40. With no PARALLEL1 flags the default case at z_camera.c:2855 sets the target yaw to current yaw + unk_22 and the camera swings there over 6 frames (timer2 = 6, timer3 = -20 so the timer3 == 0 branch that sets CAM_STATE_DISABLE_MODE_CHANGE at z_camera.c:2953 is not taken). Twinmold: interfaceFlags = 0xFFEC, unk_1C = 2.4, unk_24 = 340 (from sSetNormal0ModeJumpData); timer3 > 0 holds the current view for 340 frames. No memory write, no crash, no state flag left behind.",
+    "confidence": 4,
+    "interest": 1,
+    "known_as": "",
+    "real": true,
+    "reachable": 1,
+    "score": 1,
+    "why": "The data mismatch is real and unguarded. z_camera_data.inc.c:2680, 2989, 3018 and 3047 pair CAM_FUNC_PARALLEL1 with JUMP2 arrays; CAM_FUNCDATA_JUMP2 emits 9 values (include/z64camera.h:690) while Camera_Parallel1 consumes 12 (z_camera.c:2722-2738). All four settings have validModes 0x03FFFFFF (z_camera_data.inc.c:3571, 3588-3590), so Camera_ChangeModeFlags (z_camera.c:7571) accepts CAM_MODE_CLIMBZ, and nothing special-cases the mode. Every other setting uses CAM_FUNC_JUMP2 with these arrays, or gives PARALLEL1 the 13-value sSetVerticalClimbModeClimbData (lines 2618, 2709). The neighbouring values the original report quotes are correct (z_camera_data.inc.c:525-533 and 106-115). Reachability is the weak point: climbing is only entered from climbable wall polygons (z_player.c:7429-7440, 9678), these settings are only chosen by scene collision data (no CAM_SET_BOSS_* reference anywhere in src outside the data table), and the scene data is not available to check. The four boss arenas are not known to contain ladders or vines, and the Great Bay Temple entrance claim rests on one header comment. Rated 1 on that basis; it would be 3 if a ladder turns out to sit on BOSS_ODOLWA floor in Great Bay Temple. Value is cosmetic either way: the overread stays inside read-only camera tables and Parallel1 only moves the camera."
+  }
+]

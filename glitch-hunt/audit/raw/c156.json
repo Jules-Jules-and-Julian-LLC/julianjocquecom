@@ -1,0 +1,89 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Obj_Skateblock/z_obj_skateblock.c",
+   "line": 226,
+   "function": "func_80A216D4 (via func_80A21934 in func_80A224A4)",
+   "bug_class": "state-desync",
+   "summary": "While an ice block is sliding, its travel axis is latched in `unk_170`/`unk_16C`, but the wall probe that stops it (`func_80A216D4`) casts its 5 rays along the live `this->dyna.yRotation` (flipped only if `pushForce < 0`). Player rewrites that field every frame it pushes the block (`func_808479F4` -> `func_800B72F8`: `dyna->yRotation = player world.rot.y; pushForce += 2`), and the sliding state never resets or ignores it. A single push frame from another face mid-slide re-aims the probe backwards or sideways.",
+   "trigger": "Push a block so it slides more than 400 units (the block frees Link from PLAYER_CSACTION_WAIT once `xzDistToPlayer > 400.0f`, line 590). Get ahead of or beside it (e.g. Goron roll), grab the moving block's front or side face with A and push for one frame. Needs a slide long enough to overtake a 14 units/frame block; no scene data was available to confirm such a room exists.",
+   "effect": "Front-face push: rays point backwards, `func_80A21934` never reports a hit, so the block slides through the wall ahead at 14 units/frame (shoving Link into it) until it runs out of floor and falls; with no void floor below it never respawns. Side-face push with a wall within about 14 units of the far side: the block is shifted sideways off its 30-unit grid and stops mid-slide, which ice-block puzzles assume is impossible.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Skateblock/z_obj_skateblock.c",
+   "line": 592,
+   "function": "func_80A224A4",
+   "bug_class": "state-desync",
+   "summary": "The block freezes Link with `Player_SetCsActionWithHaltedActors(play, &this->dyna.actor, PLAYER_CSACTION_WAIT)` (line 536) and later issues `PLAYER_CSACTION_END` unconditionally when it stops, falls, or gets 400 units away. `player->csAction` is one shared field with no owner check; CutsceneManager uses the same WAIT/END pair (z_eventmgr.c `CutsceneManager_StartWithPlayerCs` / `CutsceneManager_End`). `Player_InCsMode` is checked only when the push starts, not when the END is sent.",
+   "trigger": "Arrange a delayed trigger for a player-freezing actor cutscene (e.g. a bomb next to a crystal switch, bombable wall or last enemy), then push an ice block so the cutscene starts while the block is still sliding. When the block hits its wall, its END cancels the cutscene's WAIT.",
+   "effect": "Link regains full control while the actor cutscene is still playing (cutscene camera active). The later `CutsceneManager_End` END is a no-op because `Player_SetCsAction` returns false when csAction is already NONE. The reverse also holds: a player-cs cutscene ending mid-slide frees Link next to a moving block.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Roomtimer/z_obj_roomtimer.c",
+   "line": 56,
+   "function": "func_80973CD8 / func_80973D3C",
+   "bug_class": "missing-check",
+   "summary": "ObjRoomtimer spawns in ACTORCAT_ENEMY and on its first update calls `Actor_ChangeCategory(..., ACTORCAT_PROP)`. At the end of `Actor_UpdateAll` (z_actor.c ~2748-2766) the move goes through `Actor_RemoveFromCategory`, which calls `Flags_SetClearTemp(curRoom)` whenever the removed actor was the last one in the ENEMY list (z_actor.c ~3420). If no other ENEMY actor exists at that instant, the roomtimer clears its own room. Next frame `func_80973D3C` sees `Flags_GetClearTemp`, and `func_80973DE0` sets `Flags_SetClear` and `Flags_SetSwitch(this->switchFlag)`.",
+   "trigger": "Enter a roomtimer room when its enemies are not in the ENEMY list on the load frame: enemies spawned lazily (snowballs, spawners), time-gated by halfDaysBits, or failing `Actor_Spawn` (actor heap full, or `totalLoadedActors >= 255`). Scene data was not available to confirm which rooms use this actor or whether such a state is reachable.",
+   "effect": "The \"defeat all enemies\" objective completes instantly with no fight: permanent room-clear flag and the roomtimer's switch flag are set, its cutscene plays, and any countdown timer is stopped. The permanent clear flag also stops ENEMY-category actors from spawning in that room afterwards.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Snowball/z_obj_snowball.c",
+   "line": 103,
+   "function": "func_80B02CD0 / func_80B02E54 / func_80B03FF8",
+   "bug_class": "missing-check",
+   "summary": "Large snowballs with `home.rot.y` 2/3/4 only spawn their Wolfos/Tektite/Snapper when broken (`Actor_SpawnAsChildAndCutscene` in `func_80B02CD0`/`func_80B02E54`). The snowball itself is ACTORCAT_PROP, so the hidden enemy is not in the ENEMY list until then. `Actor_RemoveFromCategory` sets the temp-clear flag as soon as the ENEMY list is empty, so unbroken snowballs do not count toward \"all enemies defeated\".",
+   "trigger": "In a room whose door, chest or roomtimer waits on `Flags_GetClearTemp` (z_door_shutter.c:312, z_en_box.c:392, z_obj_roomtimer.c:61) and that contains enemy snowballs, kill only the enemies currently spawned (or break one snowball and kill that one enemy) and leave the other snowballs intact. No scene data was available to confirm a room with this combination.",
+   "effect": "The room-clear reward (door unbars, chest appears, switch flag set) fires early. Once a consumer sets the permanent clear flag, `Actor_Spawn` refuses ENEMY actors in that room, so the remaining snowballs break empty.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Skateblock/z_obj_skateblock.c",
+   "line": 692,
+   "function": "ObjSkateblock_Draw -> func_80A21E9C",
+   "bug_class": "state-desync",
+   "summary": "The \"another ice block is resting on me, so I can't be pushed\" bit (`unk_1C1 |= 2`, tested at line 531) is set on the lower block only from the upper block's Draw function (`func_80A21E9C`), and cleared at the end of every Update (line 675). The actor has only ACTOR_FLAG_UPDATE_CULLING_DISABLED, so on any frame the upper block is not drawn (outside its culling volume, or actor drawing skipped) the lower block's lock is absent.",
+   "trigger": "With two ice blocks stacked, push the lower one for the required 11+ frames while the upper block is outside the draw culling volume. The culling margins (cullingVolumeScale 150, cullingVolumeDownward 200) are larger than the 60-unit stack offset, so in normal play both blocks are drawn together; this is probably hard to reach.",
+   "effect": "The lower block slides out from under the upper one, which then simply falls under gravity in its idle state. It only permits a block arrangement the stacking lock was meant to forbid.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Raillift/z_obj_raillift.c",
+   "line": 181,
+   "function": "ObjRaillift_Teleport",
+   "bug_class": "missing-check",
+   "summary": "A teleport-type lift at the end of its path disables its own collision and waits only for `!DynaPolyActor_IsPlayerOnTop(&this->dyna)`, i.e. the platform's own mesh, before snapping to the other end of the path. For DEKU_FLOWER_PLATFORM lifts the child ObjEtcetera flower is a separate dyna actor (initialised with DYNA_TRANSFORM_POS) whose `world.pos` is overwritten every frame at lines 247-250, and `DynaPolyActor_UpdateCarriedActorPos` has no distance cap.",
+   "trigger": "On a Deku-flower raillift with the teleport bit (`params & 0x1000`) and differing first/last path points, stand on (or burrow into) the flower rather than the platform rim when it reaches the end point. No scene data was available to confirm a flower lift with the teleport bit exists; without one this is inert.",
+   "effect": "The platform teleports in the same frame and the flower's one-frame position jump carries Link the whole path length instantly. Any non-player actor standing on the platform itself is also carried, since only the player is checked.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Rotlift/z_obj_rotlift.c",
+   "line": 67,
+   "function": "ObjRotlift_MoveDekuFlowers",
+   "bug_class": "missing-check",
+   "summary": "`dekuFlowers[i]` is filled from `Actor_SpawnAsChild` (line 103) with no NULL check, and `ObjRotlift_MoveDekuFlowers` immediately dereferences `curDekuFlower->dyna.actor.update`. The function also stores NULL into the slot when a flower's update is NULL and then dereferences that NULL on the next frame.",
+   "trigger": "Load the Deku moon-trial room with rotating flower platforms while `Actor_Spawn` fails for ObjEtcetera (actor heap exhausted or `totalLoadedActors >= 255`). ObjEtcetera never kills itself, so spawn failure is the only route found.",
+   "effect": "Read through a NULL pointer in Init/Update, which on console is a crash. No useful outcome identified.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: z_obj_purify.c (297), z_obj_pzlblock.c (372), z_obj_raillift.c (282), z_obj_roomtimer.c (92), z_obj_rotlift.c (152), z_obj_shutter.c (87), z_obj_skateblock.c (695), z_obj_smork.c (149), z_obj_snowball.c (837), z_obj_snowball2.c (629), z_obj_sound.c (74), plus all nine matching headers under /home/user/zeldaret/mm/src/overlays/actors/. Read in part to trace callers: src/code/z_actor.c (clear-flag functions, Actor_RemoveFromCategory, Actor_ChangeCategory and the category-move loop in Actor_UpdateAll, Actor_Spawn checks, Player_SetCsAction/WithHaltedActors), src/code/z_eventmgr.c (CutsceneManager_End, StartWithPlayerCs), src/code/z_bg_item.c (DynaPolyActor_ValidateMove), src/code/z_bg_collect.c (carried-actor transform), src/code/z_parameter.c (timer state machine), src/code/z_player_lib.c (Player_InCsMode), src/code/z_play.c (func_80169EFC), src/code/z_en_item00.c (func_800A8150/func_800A817C), and the push/pull and csAction sections of z_player.c. Only grepped: z_obj_etcetera.c, z_en_wf.c. Not verifiable: no baserom or extracted scene data is present, so actor placements and params (which rooms use ObjRoomtimer, teleporting flower lifts, stacked or long-sliding ice blocks, snowball enemies in clear-flag rooms) could not be checked; the trigger fields say where a finding depends on that. Nothing was run on console or emulator. No exploitable flaw found in Obj_Purify, Obj_Pzlblock, Obj_Shutter, Obj_Smork, Obj_Sound or Obj_Snowball2 (table indices there come from scene params or are range-checked; Snowball2's carry/throw/melt states check parent first and set room = -1 while held). Memory: no notes existed for this session and none were used."
+}

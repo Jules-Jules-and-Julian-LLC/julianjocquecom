@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Wdhand/z_en_wdhand.c",
+   "line": 564,
+   "function": "EnWdhand_GrabbedPlayer",
+   "bug_class": "collision",
+   "summary": "While a Dexihand holds Link it overwrites `player->actor.world.pos` (line 564) and `player->actor.shape.rot` (line 557) every frame from its limb matrix chain, with no BgCheck. Player's own movement, damage and water code is skipped while `actor.parent != NULL` (z_player.c:12556, 12614, 8970), so nothing corrects the position. Both release paths leave Link where the hand tip was: the timer==4 throw (lines 566-578, which also adds `2.0f * this->actor.velocity` unchecked) and the kill-drop in `EnWdhand_UpdateDamage` (lines 740-746), which fires on any `AC_HIT` at any swing frame.",
+   "trigger": "Get grabbed by a Dexihand whose base is within about 120-155 units of a wall, ceiling or floor boundary, and have it killed mid-swing. Only explosives, Zora fins, Zora barrier and Powder Keg register a hit (damage table entries of 1). Easiest setup: be holding a lit bomb when grabbed; `Player_GrabPlayer` -> `func_8085B170` -> `func_8082DE50` drops it and the fuse expires during the 76-frame hold. Returning Zora fins also work. The limb yaws are random (`Rand_CenteredFloat(12288.0f)` at lines 519/521), so the tip sweeps a roughly 120-unit hemisphere (3 + 3*23*1.5 + 15); the kill must land on a frame where the tip is past the geometry. Alternatively rely on the natural throw: at timer 4 all limb yaws are 0 and the release point is about 57-77 units forward and 100-120 units out from the base, plus 2x the param velocity.",
+   "effect": "Link is released behind or inside collision (out of bounds, through a wall or ceiling) and then knocked back by `func_800B8D50` using the hand's param speed. `prevPos` is already past the wall, so Player's wall line test does not pull him back. Link also takes no collider damage while held. `Player_HandleExitsAndVoids` (z_player.c:12571) still runs on the hand-set position, so an exit or void polygon under the swing arc can fire while grabbed. Not verified against actual Dexihand placements: scene data is not extracted in this checkout.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_play.c",
+   "line": 1909,
+   "function": "func_80169ECC",
+   "bug_class": "state-desync",
+   "summary": "Outside the chunk; found while tracing the Wallmaster's `func_80169FDC`. Dying or voiding in Sakon's Hideout is redirected to `ENTRANCE(IKANA_CANYON, 6)` with `gSaveContext.respawnFlag = -7`. `Player_Init` only refreshes `respawn[RESPAWN_MODE_TOP]` when `respawnFlag == 0` (z_player.c:11307), so after the ejection `RESPAWN_MODE_TOP` still holds the hideout's entrance, room and position. Every user of `func_80169F78`/`func_80169FDC` (game over at z_game_over.c:78, Wallmaster grab at z_en_wallmas.c:503, crush at z_player.c:6054, soar-to-entrance in z_en_test7.c:661) then loads that stale entrance.",
+   "trigger": "Enter Sakon's Hideout normally, which sets TOP to the hideout entry. Die inside as Link (game over -> `func_80169F78` -> `func_80169ECC` override) and arrive in Ikana Canyon. Without leaving Ikana Canyon, die again (bomb damage, enemies, with no fairy). `func_80169F78` sets `nextEntrance = respawn[RESPAWN_MODE_TOP].entrance` and z_game_over.c sets `respawnFlag = -6`, so z_room.c:543 and z_player.c:11281 use TOP's room and position.",
+   "effect": "Link respawns inside Sakon's Hideout at its entrance after having been thrown out, bypassing the door. What the hideout does in that state (retry the Kafei sequence, or softlock) was not traced. The same staleness applies to any cross-scene load made with `respawnFlag != 0`.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Weather_Tag/z_en_weather_tag.c",
+   "line": 497,
+   "function": "EnWeatherTag_Update",
+   "bug_class": "timing",
+   "summary": "While the telescope overlay text 0x5E6 is up, `Environment_UpdateTime` does not advance the clock (z_kankyo.c:1204), so every `EnWeatherTag` instance of any type adds `R_TIME_SPEED + timeSpeedOffset` to `gSaveContext.save.time` itself. `Dm_Stk` contains the identical block (z_dm_stk.c:1869). Telescope time speed is therefore the count of live `EnWeatherTag` plus `Dm_Stk` actors times normal, and zero if none are loaded.",
+   "trigger": "Use the Astral Observatory telescope (Termina Field: `Dm_Stk` plus whatever weather tags that layer has; the type-1 tag kills itself in Init once `WEEKEVENTREG_CLEARED_STONE_TOWER_TEMPLE` is set) or the Pirates' Fortress telescope, and keep the controls text displayed. Compare clock speed before and after clearing Stone Tower Temple in the same cycle.",
+   "effect": "In-game time passes at an integer multiple of normal speed while looking through a telescope, and the multiple changes with which tag actors are alive. This is a small time-skip or time-save depending on the scene. The actual instance counts could not be checked because scene actor lists are not extracted here, so the multiplier may be exactly 1 in practice.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: z_en_wallmas.c (790), z_en_warp_uzu.c (127), z_en_warp_tag.c (269), z_en_water_effect.c (713), z_en_wdhand.c (850), z_en_weather_tag.c (505), plus their headers. Traced, in selected ranges only: z_player.c (Player_SetAction, func_8082DD2C/DE50/DE88, func_80833B18, func_80834600, Player_UpdateUpperBody, func_8083BB4C, telescope update, Player_Init respawn block, the Player_UpdateCommon section around 12500-12750, Player_Action_72, Player_GrabPlayer, Player_StartCsAction, Player_ActionHandler_13), z_actor.c (Player_SetCsAction, func_800B8D50, sCategoryFreezeMasks), z_play.c respawn helpers, z_room.c respawn room selection, z_player_lib.c (Player_InBlockingCsMode, func_801226E0), z_game_over.c, z_kankyo.c Environment_UpdateTime, z_parameter.c EVENTINF_34 handling, and snippets of En_Lift_Nuts, En_Encount1, Dm_Stk, Boss_04, Bg_Ikana_Rotaryroom. Scene and room actor lists are not extracted in this checkout, so placement-dependent claims (Dexihand distance to walls, weather tag counts per scene) are unverified. Nothing was built or run. Checked and found nothing reportable: Wallmaster (the grab always ends in a void-out to RESPAWN_MODE_TOP, enemies freeze during talk and cutscenes, no AC during Drop/TakePlayer); En_Warp_tag (trigger column is unbounded below and RespawnPlayer is irrevocable, but every path ends in a scene reload, and Interface_Init clears the Deku Playground timer state); En_Warp_Uzu (fixed entrances; respawn DOWN is rebuilt on load); En_Water_Effect (effect pools are bounds-safe; the falling-rock burn is by design). No memory notes were used."
+}

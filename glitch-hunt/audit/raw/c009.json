@@ -1,0 +1,77 @@
+{
+ "findings": [
+  {
+   "file": "src/code/sys_math3d.c",
+   "line": 1044,
+   "function": "Math3D_TriChkPointParaYImpl",
+   "bug_class": "collision",
+   "summary": "The point-in-triangle test accepts a point when all three edge determinants are `<= detMax` (or all `>= -detMax`). Each determinant is edge length times perpendicular distance, so with `detMax` = 300.0f a triangle is treated as extending 300/edgeLength units past every edge, limited only by the bounding-box pre-check `Math3D_CirSquareVsTriSquareZX` (+`chkDist`). `Math3D_TriChkPointParaXImpl` (line 1243) and `Math3D_TriChkPointParaZImpl` (line 1359) have the same logic; the 300.0f callers are at lines 1088, 1115, 1144, 1279, 1292, 1321, 1399, 1412 and 1442.",
+   "trigger": "Stand or move next to a non-axis-aligned (diagonal) edge of a short-edged collision triangle. The 300 tolerance is used for static and dyna walls (`CollisionPoly_CheckXIntersectApprox` / `CollisionPoly_CheckZIntersectApprox`), ceilings (`CollisionPoly_CheckYIntersectApprox2`) and dynapoly floors (`CollisionPoly_CheckYIntersectApprox1`, z_bgcheck.c:3213). Static floors use the exact `detMax` 0.0f variant (z_bgcheck.c:367), so behaviour differs between scene floors and actor platforms.",
+   "effect": "Moving-platform floors, walls and ceilings exist in thin air past their diagonal edges; the shorter the edge, the larger the phantom area. A re-implementation of the test on a 16-sided platform of radius 100 (rim edge 39 units) still found the floor 4 units past the rim, where the exact test stops at 1 unit. Very small triangles (edges under roughly 17 units) effectively collide as their whole bounding box. Link can stand off the rim of round or angled dynapoly platforms and is blocked by invisible wall slivers above slanted wall tops.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/sys_cmpdma.c",
+   "line": 62,
+   "function": "CmpDma_GetFileInfo",
+   "bug_class": "oob-index",
+   "summary": "The bounds check `if (refOff > (dataStart - sizeof(u32)))` is off by one. A yar archive with N files has dataStart = (N+1)*4, so id == N passes; the code then reads the end-of-archive offset as `start` and the first file's 'Yaz0' magic (0x59617A30) as `end`, and calls `Yaz0_Decompress` on ROM bytes just past the archive with a huge size. Separately, `CmpDma_LoadFileImpl` never uses its `size` argument, so the destination buffer size is not enforced.",
+   "trigger": "Get an id exactly equal to the archive's file count into a loader: item 0xBE (`ITEM_BE`, 190) on a B/C button for `Interface_LoadItemIconImpl` (icon_item_static_yar has 190 entries per its XML); pause cursor item 0x78 (`ITEM_KEY_SMALL`, 120) for `Kaleido_LoadItemNameStatic`; a textbox icon of 0x7C or 0xD0 in `Message_LoadItemIcon`; or map-name index 16. I found no legitimate way to produce these values; it needs a glitched item id in an inventory or button slot.",
+   "effect": "The bytes read are archive padding or the next archive's header, not 'Yaz0', so `Yaz0_DecompressImpl` returns -1 and `Fault_AddHungupAndCrashImpl` hangs the game. This assumes the retail archives are laid out as tools/buildtools/makeyar.py builds them. Ids above N load nothing and leave a stale icon; button items 98..189 load pause-menu textures as the icon.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/sys_flashrom.c",
+   "line": 133,
+   "function": "SysFlashrom_AttemptWrite",
+   "bug_class": "state-desync",
+   "summary": "`SysFlashrom_AttemptWrite` calls `SysFlashrom_EraseSector(pageNum)` (a whole 128-page sector) before `SysFlashrom_ExecWrite` checks `(pageNum % FLASH_BLOCK_SIZE) != 0` and crashes at line 109, so an unaligned start page destroys a sector and then hangs. The cycle save's main and backup copies (pages 0x00-0x3F and 0x40-0x7F) share one sector and are written by one erase plus 0x80 sequential page programs, so the backup gives no protection against an interrupted write. `SysFlashrom_NeedsToErase` (line 158) never advances its pointers, but both of its branches do the same thing.",
+   "trigger": "(a) Power off or reset during a Song of Time save (`Sram_StartWriteToFlashDefault` with `gFlashSpecialSaveNumPages` = 0x80), after the erase and before about page 0x21 is programmed. (b) Reach the leftover pause/game-over save prompt in z_kaleido_scope_NES.c:3077 or 3344, which indexes `gFlashSaveStartPages[gSaveContext.fileNum]` instead of `[fileNum * 2]`. On File 2 that is page 0x40. I found no code that sets `PAUSE_STATE_SAVEPROMPT` or the game-over prompt state, so (b) needs a corrupted `pauseCtx->state`.",
+   "effect": "(a) Both copies of the cycle save are blank or partial; I did not trace how the loader in z_sram_NES.c then treats the file. (b) From File 2, sector 0 (File 1's main and backup cycle save) is erased, then the flash thread hits `Fault_AddHungupAndCrash(\"../sys_flashrom.c\", 275)`.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/sys_math3d.c",
+   "line": 1971,
+   "function": "Math3D_CylVsLineSeg",
+   "bug_class": "missing-check",
+   "summary": "Intersections with the cylinder's top and bottom caps are recorded in `intFlags` (bits 1 and 2), but the side-wall analysis then returns 0 when both side roots fall outside [0,1] (line 1971), or when the segment has no XZ movement (line 1960), before the cap flags are used. Any segment whose endpoints both lie inside the cylinder's XZ radius is reported as a miss unless both endpoints are inside the volume. Also, the final loop breaks before `count++`, so it returns 1 even with two hits, and its ordering test compares the wrong distances, so `intersectA` can be the far point.",
+   "trigger": "Have a line test run steeply through an actor's OC cylinder from above or below: through both caps, in through the top and ending inside, or exactly vertical. Callers are `CollisionCheck_LineOC_Cyl` via `CollisionCheck_LineOCCheck`: the pictograph occlusion check (z_snap.c:197, subject position to camera eye) and camera placement (z_camera.c:667 and 4349).",
+   "effect": "A re-implementation returned 0 for segments through both caps, exactly vertical, and from above into the interior. An actor cylinder that blocks the subject is not detected, so the pictograph does not get `PICTO_VALID_BEHIND_COLLISION`; the camera can also be placed with an actor between it and Link. Triangle-vs-cylinder hits (sword, arrows) are mostly rescued by the axis and cap-sphere fallbacks in `Math3D_CylTriVsIntersect`.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/sys_math3d.c",
+   "line": 1519,
+   "function": "Math3D_TriLineIntersect",
+   "bug_class": "missing-check",
+   "summary": "Each axis is skipped only when the normal component is exactly 0 (`nx == 0.0f || Math3D_TriChkPointParaX(...)`), but `Math3D_TriChkPointParaX`/`ParaY`/`ParaZ` return false whenever `IS_ZERO(n)` (|n| < 0.008). A triangle with any normal component in (0, 0.008) can therefore never be hit by a line in this function.",
+   "trigger": "A tris or quad collider whose plane is within about 0.46 degrees of axis-aligned but not exactly so, for example the sword or arrow quad, or Link's shield quad when he faces within about 83 binang units of a cardinal direction. Scene-placed actors use whole-degree yaws, so this only arises for freely rotating colliders on individual frames.",
+   "effect": "`Math3D_TriVsTriIntersect` (all quad/tris AT-vs-AC pairs in z_collision_check.c) loses the three tests of the other shape's edges against that triangle; only the dead triangle's own edges piercing the other shape still count. A small quad such as an arrow passing through the interior of such a triangle registers no hit that frame.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/sys_math3d.c",
+   "line": 128,
+   "function": "Math3D_LineClosestToPoint",
+   "bug_class": "missing-check",
+   "summary": "When `IS_ZERO(dirMagnitudeSq)` the function copies `pos` to `closestPoint` but does not return (the source marks this with @bug), then divides by `dirMagnitudeSq`. With an exactly zero direction this is 0.0f/0.0f, and the FPU invalid-operation exception is enabled (`__osSetFpcCsr(FPCSR_FS | FPCSR_EV)` in src/libultra/os/initialize.c:42), so it faults.",
+   "trigger": "`Camera_Unique0` (z_camera.c:5422, the START0/1/2 room-entry camera) builds `rwData->unk_1C.dir` with length equal to the distance from Link's head to the fixed camera eye. That distance would have to be exactly 0, which I could not make reachable: this camera ends once Link moves 10 units or a button is pressed. The Obj_Wind caller always passes a unit vector.",
+   "effect": "CPU floating-point exception and crash if the zero vector is ever produced. For small non-zero directions the fall-through computes the correct result, so there is no gameplay effect.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/code/su_mtx.c (1-367), sys_cfb.c (1-152), sys_cmpdma.c (1-126), sys_flashrom.c (1-260), sys_freeze.c (1-11), sys_initial_check.c (1-142), sys_math.c (1-100), sys_math3d.c (1-2451), sys_math_atan.c (1-141).\n\nRead in part, for caller tracing only: z_bgcheck.c (300-462, 560-600, 655-790, 2150-2275, 3185-3235, 3325-3350, 4680-4715), z_collision_check.c (3600-3716), z_camera.c (640-680, 1095-1175, 4335-4365, 5330-5500), z_snap.c (180-205), z_sram_NES.c (flash page tables, 1862-1995), z_message.c (1900-1975, 6000-6085), z_parameter.c (2470-2510), z_play.c (1040-1062), z_kaleido_scope_NES.c (240-270, 1120-1145, 3055-3105, 3325-3365), z_kaleido_map.c (120-150), z_actor.c (4340-4470), src/boot/yaz0.c, src/code/osFlash.c (sector erase and page write), tools/buildtools/makeyar.py, the archive XMLs, and the En_Twig, Obj_Wind, En_Honotrap, Obj_Spidertent call sites.\n\nTwo Python re-implementations were run to confirm the Math3D_CylVsLineSeg false negatives and the 300-determinant edge extension. Nothing was built or run on console.\n\nChecked and not reported:\n- Math3D_LineVsCube's documented missing half-face and the duplicated test in Math3D_PointRelativeToCubeVertices: a segment through the cube always crosses a second, covered face, so there are no false negatives.\n- SysCfb_GetZBufferPixel has no bounds check, but it is a read used only for lens-flare and glow visibility.\n- Math_GetAtan2Tbl and the su_mtx float-to-fixed conversions fault only on NaN, infinity or translations of 32768 or more, which I could not reach from play.\n- The su_mtx rotation sign bug is rendering only (En_Paper confetti).\n- Math_Factorial, Math3D_CircleLineIntersections and func_8017FD44 have no callers.\n- Math3D_SphVsCylOverlapCenterDist treats the sphere as a cylinder, a slight hitbox enlargement I judged to be an approximation.\n- Math3D_Vec3fReflect is only correct for unit vectors; the one non-unit caller (En_Honotrap) is cosmetic.\n\nMemory: no notes exist for this session and none were used."
+}

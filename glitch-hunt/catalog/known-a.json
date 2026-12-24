@@ -1,0 +1,3651 @@
+[
+ {
+  "name": "Infinite Sword Glitch",
+  "aliases": [
+   "ISG"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Crouch-stab (shield + B) and interrupt the stab by interacting with something (grab a bomb/object, talk, read a sign, get hit by an explosion on the right frame).",
+  "effect": "The sword's attack hitbox stays active after the swing; walking into things hits them. Ends on a new sword swing, crouch, some damage, or leaving the area.",
+  "cause": "Community: the sword hitbox 'remains in its attacking state after the attack has finished'. Decomp (read): Player.meleeWeaponState is set by func_8082FA5C and cleared only by func_8082DC38 (called on specific action changes) or at the end of the swing in Player_Action_29; the crouch stab (func_8083FD80) is not an action of its own, so an interaction that replaces the action mid-stab leaves the state non-zero and the sword quads stay armed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082FA5C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082DC38",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808401F4",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCommon",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_29",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083FD80"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/infinite-sword-glitch",
+   "https://tcrf.net/Bugs:The_Legend_of_Zelda:_Majora%27s_Mask",
+   "https://zeldadungeon.net/wiki/Infinite_Sword_Glitch",
+   "https://www.zeldaxtreme.com/majoras-mask/glitches/",
+   "https://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Infinite_Sword_Glitch.html"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Power crouch stab (inherited damage)",
+  "aliases": [
+   "power crouch stab",
+   "crouch stab glitch (JP)"
+  ],
+  "versions": "JP N64 only; fixed in US per TCRF (the US decomp carries the fix); some MM rule lists still name it as allowed",
+  "do": "Do a strong attack (jump slash etc.), then crouch-stab; an ISG started from it keeps that power.",
+  "effect": "Crouch stab / ISG deals the damage of the previous attack.",
+  "cause": "Decomp (read): func_8083FD80 calls func_8083375C(PLAYER_MWA_STAB_1H) with the comment that this 'sets the meleeWeaponQuads' damage properties correctly, patching Power Crouch Stab'.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082FA5C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083FD80",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083375C"
+  ],
+  "year": null,
+  "sources": [
+   "https://zeldadungeon.net/wiki/Infinite_Sword_Glitch",
+   "https://pastebin.com/QTLsN52h",
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Bomb hover",
+  "aliases": [
+   "hovering",
+   "ISG hover",
+   "long bomb hover",
+   "extremely long bomb hover"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "With ISG active, backflip and hold shield so an explosion is blocked in mid-air; repeat with another bomb each hop.",
+  "effect": "Each shielded mid-air hit freezes Link's height and gives a fresh backflip, gaining height or crossing any gap. Typical uses: Great Bay Coast without Epona, Pirates' Fortress interior without Hookshot.",
+  "cause": "Community: 'shielded damage in midair makes Link stick in place'. Decomp (read): the shield-hit branch of func_80834600 (AC_BOUNCED on shieldQuad/shieldCylinder) switches to the shield-recoil action Player_Action_19 and sets speedXZ = -18 without checking that Link is on the ground, so the fall is replaced by a ground recoil state in mid-air.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082FA5C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082DC38",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808401F4",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_En_Bom/z_en_bom.c:EnBom_Explode",
+   "src/overlays/actors/ovl_En_Bom/z_en_bom.c:EnBom_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_19"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/hovering",
+   "https://zeldaspeedruns.fandom.com/wiki/Hovering_(MM)",
+   "https://zeldaspeedruns.fandom.com/wiki/Bomb_Hover",
+   "https://www.zeldaxtreme.com/majoras-mask/glitches/",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Bombchu hover",
+  "aliases": [
+   "chu hover"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Same as bomb hover, but drop a Bombchu and backflip onto its explosion; chus explode on a fixed timer so hovers can be chained fast.",
+  "effect": "Hover without waiting for bomb fuses.",
+  "cause": "Same mechanism as Bomb hover.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_En_Bom_Chu/z_en_bom_chu.c:EnBomChu_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/hovering",
+   "https://zeldaspeedruns.fandom.com/wiki/Hovering_(MM)"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Blast Mask hover",
+  "aliases": [
+   "blast mask-only hover"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "With ISG, backflip and trigger the Blast Mask (B) while shielding; needs the mask cooldown between hops.",
+  "effect": "Hover with no ammo.",
+  "cause": "Same mechanism as Bomb hover; explosion spawned by the Blast Mask item action.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessItemButtons"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/hovering",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Hover unstick with Ocarina",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "While stuck in a hover, pull out the Ocarina.",
+  "effect": "Link unsticks and falls but ISG is kept.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80838A20"
+  ],
+  "year": null,
+  "sources": [
+   "https://zeldaspeedruns.fandom.com/wiki/Hovering_(MM)"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Recoil flip",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Backflip (or sidehop) and shield an explosion or enemy hit in mid-air.",
+  "effect": "Link flies backward at full knockback speed until landing; crosses large gaps and, with the right angle, passes through thin actors (ice, doors).",
+  "cause": "Community (TAS notes): 'blocking damage mid-jump or backflip gives full superslide speed until you land'. Decomp (read): shield-hit branch of func_80834600 sets speedXZ = -18.0 and yaw = facing unless stateFlags1 has one of four hanging/climbing bits; nothing decays it in the air.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/Forum/Topics/11405",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://www.speedrun.com/mm/guides/f9c7u"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Recoil flip through ice / doors",
+  "aliases": [
+   "STT boss key skip (recoil flip)",
+   "ice recoil clip"
+  ],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Recoil flip directly against an ice block (Termina Field, Twin Islands, Snowhead Temple) or a boss door, using only a shield or Zora Mask.",
+  "effect": "Link passes through the obstacle.",
+  "cause": "Community: listed as a trick only. Decomp: speed per frame exceeds the actor's collider/dyna thickness (tunnelling); not verified.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision",
+   "src/overlays/actors/ovl_Obj_Ice_Poly/z_obj_ice_poly.c:ObjIcePoly_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Recoil flip off enemies",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Shield an enemy's attack during a backflip instead of an explosion.",
+  "effect": "Recoil flip with no explosives; very precise.",
+  "cause": "Same as Recoil flip.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Mega flip",
+  "aliases": [
+   "megaflip"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Roll into an explosion so that the hit lands on one of the roll's invulnerable frames, then backflip.",
+  "effect": "The backflip keeps superslide speed; can be done out of a hover ('mega hover') to hover much farther per bomb. Credited to Petrie911 in TAS notes.",
+  "cause": "Community: hit on specific roll frames ('frog frames') preserves knockback speed for the next move. Decomp (read): Player_Action_26 (roll) sets invincibilityTimer = -10 on animation frame 8. While the timer is negative, a body hit is routed into the shield-bounce branch of func_80834600, which skips the recoil action (that needs timer >= 0) but still sets speedXZ = -18 and yaw = facing, so the current action continues with full knockback speed and no damage.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_26",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "year": null,
+  "sources": [
+   "https://zeldaspeedruns.fandom.com/wiki/Mega_Flip",
+   "https://www.zeldaspeedruns.com/mm/knowledge/general-tips",
+   "https://tasvideos.org/9546S",
+   "https://tasvideos.org/Forum/Topics/11405"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Mega sidehop",
+  "aliases": [
+   "megasidehop"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "As Mega flip but sidehop instead of backflip.",
+  "effect": "Sideways launch at superslide speed.",
+  "cause": "Decomp (read): Player_Action_26 (roll) sets invincibilityTimer = -10 on animation frame 8. While the timer is negative, a body hit is routed into the shield-bounce branch of func_80834600, which skips the recoil action (that needs timer >= 0) but still sets speedXZ = -18 and yaw = facing, so the current action continues with full knockback speed and no damage.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_26",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S",
+   "https://www.zeldaspeedruns.com/mm/knowledge/general-tips"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Frog frames (roll i-frame speed preservation)",
+  "aliases": [
+   "HESS/weirdshot/megaflip frames"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Get hit on one of two specific frames of Link's roll.",
+  "effect": "Speed from the hit is preserved instead of producing a normal damage stagger; entry point for HESS, megaflip and weirdshot.",
+  "cause": "Community: frame data on the General Tips page. Decomp (read): Player_Action_26 (roll) sets invincibilityTimer = -10 on animation frame 8. While the timer is negative, a body hit is routed into the shield-bounce branch of func_80834600, which skips the recoil action (that needs timer >= 0) but still sets speedXZ = -18 and yaw = facing, so the current action continues with full knockback speed and no damage.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_26",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/knowledge/general-tips"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Superslide",
+  "aliases": [
+   "bomb superslide"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Place a bomb and stand just far enough away that A does not say Grab; hold Z and R, and press A to roll forward shortly before the bomb explodes. Keep R held.",
+  "effect": "Link slides at speed 18 (equal to Goron spike roll and HESS) with no steering until R is released; releasing R can convert to an ESS. Grabbing the bomb or rolling too early stores a ground jump instead.",
+  "cause": "Community: 'blocking damage while grabbing an object keeps you sliding'; MMR: 'preserve recoil momentum after taking damage during roll invulnerability frames'. Decomp (read): Player_Action_26 (roll) sets invincibilityTimer = -10 on animation frame 8. While the timer is negative, a body hit is routed into the shield-bounce branch of func_80834600, which skips the recoil action (that needs timer >= 0) but still sets speedXZ = -18 and yaw = facing, so the current action continues with full knockback speed and no damage. Why the grab keeps the speed from decaying was not traced.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ActionHandler_2",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_26",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/knowledge/movement-mechanics",
+   "https://tasvideos.org/Forum/Topics/267",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://www.zeldaspeedruns.com/mm/tech/superslide",
+   "https://gamefaqs.gamespot.com/n64/197770-the-legend-of-zelda-majoras-mask/answers/405776-how-do-you-do-the-superslide-glitch"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Extended superslide",
+  "aliases": [
+   "ESS"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "From a superslide hold the control stick in the ESS position, let go of R, and press Z/L once Link starts turning to lock the camera.",
+  "effect": "Steerable slide capped at speed 10 (a superslide or HESS is 18).",
+  "cause": "Community: stick magnitude below the walk threshold turns Link without resetting speed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_GetMovementSpeedAndYaw"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/knowledge/movement-mechanics",
+   "https://tasvideos.org/9546S",
+   "https://www.zeldaspeedruns.com/mm/tech/ess-and-hess"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Hyper extended superslide",
+  "aliases": [
+   "HESS"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Roll into an explosion/enemy on a frog frame while holding the ESS stick position and target.",
+  "effect": "Superslide speed with ESS steering, no grabbable object needed. Used e.g. with a ChuChu to clip behind the Observatory fence and for Lullaby skip.",
+  "cause": "Community: superslide speed plus ESS turning. Decomp (read): Player_Action_26 (roll) sets invincibilityTimer = -10 on animation frame 8. While the timer is negative, a body hit is routed into the shield-bounce branch of func_80834600, which skips the recoil action (that needs timer >= 0) but still sets speedXZ = -18 and yaw = facing, so the current action continues with full knockback speed and no damage.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_26",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/knowledge/general-tips",
+   "https://tasvideos.org/5678S",
+   "https://tasvideos.org/Forum/Topics/23547",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Weird extended superslide",
+  "aliases": [
+   "WESS"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Variant of ESS listed with Superslide/HESS in the banned-technique lists.",
+  "effect": "A Zelda Dungeon article glosses WESS as the superslide variant that slides through water; exact MM inputs were not retrieved.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S",
+   "https://www.zeldaspeedruns.com/mm/",
+   "https://www.zeldadungeon.net/zelda-runners-dawn-of-a-new-run/"
+  ],
+  "category": "movement-collision",
+  "confidence": "name-only"
+ },
+ {
+  "name": "A-slide",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Slide variant started with A after recoil; leads into weirdshot and other tech.",
+  "effect": "Maintains recoil speed.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S",
+   "https://tasvideos.org/5678S"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Z-slide",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "After gaining speed (e.g. Blast Mask during a roll's invincibility), press Z every other frame.",
+  "effect": "The slide keeps the speed it started with; turning costs speed.",
+  "cause": "Community (TAS low% notes): Z-target toggling each other frame prevents deceleration.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateZTargeting"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/5678S"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Superswim",
+  "aliases": [],
+  "versions": "N64 (all, per movement page); allowed or banned depending on the ruleset",
+  "do": "Zora speed kept in water by re-pressing on a rhythm, like a Z-slide but not frame-perfect because water changes the timing.",
+  "effect": "High sustained swim speed.",
+  "cause": "Community: same deceleration bypass as Z-slide. Decomp: not traced.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S",
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask",
+   "https://www.zeldaspeedruns.com/mm/knowledge/movement-mechanics"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Long jump (bomb long jump)",
+  "aliases": [
+   "harder long jumps",
+   "Zora/FD Blast Mask long jump"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Drop a bomb behind Link and jump off a ledge as it explodes.",
+  "effect": "Explosion recoil is added to the jump, covering a long distance.",
+  "cause": "Community: recoil speed carried into the jump. Decomp: jump start (func_808373F8) uses current speedXZ.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://www.speedrun.com/mm/guides/f9c7u",
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Gainer",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Backflip away from a wall/ledge, then re-target the wall one frame later.",
+  "effect": "Link's facing flips so the backflip travels onto/over the ledge; used to climb the Clock Tower ledge as Deku and in GBT iceless.",
+  "cause": "Community: retargeting snaps Link's yaw mid-backflip while velocity direction is kept.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateZTargeting",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://tasvideos.org/9546S",
+   "https://tasvideos.org/6946S"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Ocarina dive",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Ledge method (all versions except JP 1.0): face the ledge, do a horizontal slash from its edge and press the Ocarina button near the end of the slash. Hover method: out of a hover hold a direction and mash the Ocarina button (a separate method works on JP 1.0 only).",
+  "effect": "Link pulls out the Ocarina while falling. Used for Captain's Hat early (grave entry) and Song Storage. Found by EmuraloZ.",
+  "cause": "Unexplained in sources reached. Decomp: item use is normally refused while airborne; not traced.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80838A20",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_63"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask",
+   "https://www.zsr.gg/mm/tech/ocarina-dive"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Item dive",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "While hovering over water, use the Ocarina or a cutscene item.",
+  "effect": "Link sinks/dives without Zora Mask.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80838A20"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Damage boost",
+  "aliases": [
+   "damage buffering"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Take damage in mid-air from any source.",
+  "effect": "Small extra distance/height; e.g. into Business Scrub flowers.",
+  "cause": "Decomp: knockback in func_80833B18.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Business Scrub flower theft",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Damage boost into a Deku flower occupied by a Business Scrub.",
+  "effect": "Link uses the flower without buying/trading.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_94",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_93"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Jump slash through one-sided geometry",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Jump slash into the back face of single-sided collision (South Clock Town chest, Doggy Racetrack roof chest).",
+  "effect": "Link passes through and lands on the far side.",
+  "cause": "Community: walls with one-sided polygons do not collide from behind.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Seam walking",
+  "aliases": [
+   "Termina stump with no items",
+   "Mountain Village early seamwalk",
+   "Ikana Castle seamwalk"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Walk slowly along the seam between two steep polygons.",
+  "effect": "Link climbs slopes that should be unclimbable.",
+  "cause": "Community: at a seam the floor raycast alternates between polygons so slide never starts.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Momentary anti-gravity",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Slide into the corner of a roof.",
+  "effect": "Link briefly floats/rises.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Hookshot clip",
+  "aliases": [
+   "hookshot clipping"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Hookshot a torch (or similar target) that sits right next to a wall.",
+  "effect": "Link is pulled through the wall out of bounds.",
+  "cause": "Decomp: ArmsHook_Shoot/PullPlayer moves the player toward the hook point without a full wall check; not verified.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_PullPlayer"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Weirdshot",
+  "aliases": [
+   "weird shot"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Roll into an explosion and pull the Hookshot during the resulting camera distortion.",
+  "effect": "The first-person camera is displaced so the Hookshot can latch targets that are out of reach or sight. Found in OoT by DANS611, in MM by ROCMOX.",
+  "cause": "Community: different timings shift the camera to different positions. Decomp: first-person aim uses camera/focus data left over from the damage state; not verified.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/weirdshot",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://www.zeldaspeedruns.com/mm/knowledge/general-tips"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Weirdshot upward camera frame",
+  "aliases": [],
+  "versions": "JP 1.0/1.1 only (the frame crashes US/EU)",
+  "do": "Weirdshot with the specific timing that moves the camera above Link.",
+  "effect": "Hookshot from high above Link; on English versions the same frame crashes.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/weirdshot"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Weirdshot off a Powder Keg explosion",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Weirdshot using a Powder Keg blast.",
+  "effect": "Weirdshot without bombs; can crash.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes",
+   "src/overlays/actors/ovl_En_Bom/z_en_bom.c:EnBom_Explode"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Remote Hookshot",
+  "aliases": [
+   "hookshot target storage"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Pull the Hookshot while holding an empty bottle, then drink milk.",
+  "effect": "A hookshot target is 'stored'; Link is later pulled to it remotely.",
+  "cause": "Community: listed as a trick; Decomp: bottle and hookshot upper-body actions share state (Player_Action_67 drink).",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_67"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://www.zeldaspeedruns.com/mm/"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Zora clips",
+  "aliases": [
+   "fin clip",
+   "jump attack clip",
+   "ledge clip",
+   "Zora clipping",
+   "Zora ledge clip",
+   "hang clip"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Jump-attack clip: jumpslash (or fin-clip input) as Zora and press/hold B in mid-air. Fin clip: walk into a corner, hold B for the fins, hold Z, press A. Ledge clip: walk or dry-roll off a ledge in a corner and retarget while holding A on the first frame of the ledge grab.",
+  "effect": "Zora Link teleports a short distance forward / through the corner, clipping obstacles and going out of bounds.",
+  "cause": "Community: Zora attack animations move the model root; collision is resolved from the displaced position.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision",
+   "src/overlays/actors/ovl_En_Boom/z_en_boom.c:EnBoom_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaxtreme.com/majoras-mask/glitches/",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask",
+   "https://www.zeldaspeedruns.com/mm/tech/zora-clipping",
+   "https://zeldaspeedruns.fandom.com/wiki/Clipping_(MM)"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Zora high ledge grab",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Transform from human to Zora in water next to a high ledge.",
+  "effect": "Zora's body starts well above swim height, so ledges out of reach can be grabbed.",
+  "cause": "Community (General Tips): top of Zora Link's body starts above its normal swim position on transformation.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_86",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/knowledge/general-tips",
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Flying Zora glitch",
+  "aliases": [
+   "flying zora",
+   "Air Surfing"
+  ],
+  "versions": "N64 (versions not stated)",
+  "do": "Shoreline method: swim toward land at the right distance and angle. Dolphin-dive method: release A and hold back before the next dive. ZeldaChaos 'Air Surfing': use a Like Like at Zora Cape with the Zora Mask. Then keep tapping A.",
+  "effect": "Zora Link swims in the air above the water; holding A descends. (The ZSR page text may describe MM3D; ZeldaChaos documents the N64 version.)",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "year": null,
+  "sources": [
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask",
+   "https://www.zeldaspeedruns.com/mm/tech/flying-zora-glitch",
+   "http://jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Air_Surfing.html"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Shallow Zora",
+  "aliases": [],
+  "versions": "N64 (ZeldaChaos; see its version guide)",
+  "do": "In Southern Swamp by the dock, mash B while tapping the C button holding the Zora Mask.",
+  "effect": "B icon goes blank and Zora behaves as if swimming in shallow water; base for All Item Zora and Day Reset.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "year": null,
+  "sources": [
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask",
+   "https://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Day_Reset.html",
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Zora boomerangs through walls",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Hug a wall at an angle and throw the fins.",
+  "effect": "Fins pass through the wall and hit switches/items behind it.",
+  "cause": "Decomp: fins spawn at hand position which is past the wall poly.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Boom/z_en_boom.c:EnBoom_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Zora dolphin dive onto ledges",
+  "aliases": [
+   "STT Eyegore bridge dolphin dive"
+  ],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Swim fast into a bridge support at a precise angle.",
+  "effect": "Zora leaps out of water onto the bridge.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Zora swim start: JP vs English",
+  "aliases": [],
+  "versions": "JP vs US/EU difference",
+  "do": "Start a fast swim.",
+  "effect": "JP: Link swims in one direction for about the first second. English: horizontal direction can change in that period but not pitch.",
+  "cause": "Version difference in the Zora swim action.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/Forum/Topics/23547"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Zora barrier while sinking",
+  "aliases": [],
+  "versions": "US/EU only",
+  "do": "Use the electric barrier (R) while sinking.",
+  "effect": "Works on English; JP only allows it while swimming.",
+  "cause": "Version difference.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_56",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_28"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/Forum/Topics/23547"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Goron bomb jump",
+  "aliases": [
+   "bomb jump fences as Goron"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Drop a bomb/Powder Keg, Goron pound, and get hit mid-air (uncurl in the air).",
+  "effect": "Goron gains height and clears fences.",
+  "cause": "Decomp: damage knockback applied during the pound's airborne phase.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts",
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Goron megapound",
+  "aliases": [
+   "WFT megapound",
+   "Goron Mega Pound"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "During Deku void-out invulnerability, switch to Goron and get hit by an explosion while pounding.",
+  "effect": "Very high launch (reaches Woodfall Temple 2F).",
+  "cause": "Community: explosion during i-frames keeps speed (same family as megaflip). Decomp (read): the void-respawn action Player_Action_1 calls func_808339B4(this, -40) when the fade-in ends, giving 40 frames of the same negative invincibility timer the roll uses (hits give speedXZ = -18 with no damage or action change).",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_1",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://tasvideos.org/9546S"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Goron missile",
+  "aliases": [],
+  "versions": "N64: English versions only (needs 0th Day); may crash. MM3D has its own Pictobox method.",
+  "do": "Goron pound while 'holding' a first-person item. On N64 this state is reached through 0th Day: save at the hidden owl, reload into the Mayor's Residence, store the Song of Time text box (Owl Save Storage 'Return A' is the fastest route), then trigger it.",
+  "effect": "Massive horizontal and vertical speed. Used for grotto / fairy fountain alternate exits, Lullaby skip, the Stone Tower climb and skipping every boss key.",
+  "cause": "Community: Goron should never have a first-person item in hand; pound velocity is computed in that inconsistent state. Decomp: not traced.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S",
+   "https://www.zsr.gg/mm3d/tech/goron-missile",
+   "https://www.zeldaspeedruns.com/mm/misc/0th-day"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Goron spike roll ramp launches",
+  "aliases": [
+   "difficult Goron spike rolls",
+   "Lullaby skip (spikes)"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Spike-roll up a steep slope or along gap edges.",
+  "effect": "Goron launches through the air; used to cross gaps and reach high areas.",
+  "cause": "Community: 'rolling and spike rolling are designed to launch by going up steep slopes like a ramp' (speeds 15.6 / 18).",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/knowledge/movement-mechanics",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Goron pound onto ledges",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Goron pound next to a low roof/ledge (Swamp Tourist Centre roof, Lulu's room, SCT straw roof).",
+  "effect": "The pound's rise lands Goron on the ledge.",
+  "cause": "Decomp: pound gives upward velocity without ledge-grab check.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ActionHandler_12"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Goron roll item grabs",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Roll past freestanding rupees/items.",
+  "effect": "Items out of normal reach are collected by the larger roll hitbox.",
+  "cause": "Decomp: item pickup range uses the Goron roll cylinder.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96",
+   "src/code/z_en_item00.c:EnItem00_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Goron damage boost",
+  "aliases": [],
+  "versions": "N64 (versions not stated)",
+  "do": "Goron pound and take damage (bomb) during it.",
+  "effect": "Clears larger obstacles; used to get into the Clock Tower early and to reach Ikana Canyon without Epona.",
+  "cause": "See Damage boost.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96"
+  ],
+  "year": null,
+  "sources": [
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask",
+   "https://tasvideos.org/9546S",
+   "https://www.zeldaxtreme.com/majoras-mask/glitches/"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Goron roll over Swamp Shooting Gallery fence",
+  "aliases": [],
+  "versions": "JP 1.0/1.1 only (fixed in US)",
+  "do": "Roll at the low fence as Goron.",
+  "effect": "Goron goes over the fence into the scenery behind.",
+  "cause": "Community (TCRF): the fence collision is too low; raised in US.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96"
+  ],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Goron grotto void respawn",
+  "aliases": [
+   "void warping (grotto)"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Void out as Goron inside a grotto.",
+  "effect": "Goron respawns using the coordinates of the previous area, ending up outside the grotto out of bounds or in another unloaded grotto.",
+  "cause": "Community: respawn position is taken from the last area's stored coordinates. Decomp: respawn data written by Play/Player void handlers.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/lz/alternate-exit",
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Deku recoil",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "As Deku, shield an explosion at a ledge.",
+  "effect": "Deku slides off the ledge at high speed.",
+  "cause": "Decomp (read): in the shield-hit branch of func_80834600 the recoil action is skipped for Goron and Deku (Player_IsGoronOrDeku) but speedXZ = -18 is still set, so Deku keeps moving in his current action at knockback speed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Deku spin speed carry",
+  "aliases": [
+   "spin after sidehop boost"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Start a Deku spin right out of a backwalk or the frame after landing a sidehop/backflip.",
+  "effect": "The spin keeps current speed for one frame and its early-frame speed cap exceeds backwalk speed.",
+  "cause": "Community (TAS notes): spin initiation maintains current speed for 1 frame; first 3 frames have a higher cap.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_94",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_93"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/Forum/Topics/23547",
+   "https://tasvideos.org/6946S"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Deku untargeted sidehop steering",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Release Z during a Deku sidehop.",
+  "effect": "Deku can change angle mid-air to reach ledges and skip flowers.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/6946S"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Deku void invulnerability",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Void out as Deku (deep water) and act during the respawn's invulnerable frames.",
+  "effect": "Link passes hazards/enemies (Big Octo) or sets up megapound.",
+  "cause": "Decomp (read): the void-respawn action Player_Action_1 calls func_808339B4(this, -40) when the fade-in ends, giving 40 frames of the same negative invincibility timer the roll uses (hits give speedXZ = -18 with no damage or action change).",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_1",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808339B4"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Deku drowning / Underwater Deku Mask",
+  "aliases": [],
+  "versions": "N64 (versions not stated)",
+  "do": "Listed techniques; inputs not retrieved.",
+  "effect": "Deku form persists under water.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC"
+  ],
+  "year": null,
+  "sources": [
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask"
+  ],
+  "category": "movement-collision",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Icicle clip",
+  "aliases": [
+   "SHT boss key skip",
+   "Snowhead hover to boss door"
+  ],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Face the boss door as Goron (or backwalk as human) next to the icicle so it pushes Link through; older routes hover to the door with 5 or 9 explosives.",
+  "effect": "Link is pushed through the wall/boss door.",
+  "cause": "Decomp: icicle collider pushes the player (OC) past the wall check.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Bg_Icicle/z_bg_icicle.c:BgIcicle_Update",
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://www.youtube.com/watch?v=ek6fVVNcAG0",
+   "https://scripterswar.com/zelda/mm",
+   "https://speeddemosarchive.com/ZeldaMajorasMask.html"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Sun block clip",
+  "aliases": [
+   "STT sun block clip",
+   "Beneath the Well sun block clip"
+  ],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Clip past the sun block with bombs (and Zora Mask) at the STT/ISTT compass chest or the end of Beneath the Well.",
+  "effect": "Skips needing Mirror Shield/Light Arrows.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Lightblock/z_obj_lightblock.c:ObjLightblock_Wait",
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Melt sun blocks / hit sun switches with water",
+  "aliases": [
+   "spring water switch activation",
+   "flip Stone Tower without Light Arrows",
+   "Secret Shrine without Light Arrows"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Pour or drop bottled water (from height) onto a sun block, sun switch or the Stone Tower emblem.",
+  "effect": "The block disappears / the switch triggers as if hit by light.",
+  "cause": "Decomp: the water drop's collider type is accepted by the light-sensitive actors' AC checks; not verified.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Lightblock/z_obj_lightblock.c:ObjLightblock_Wait",
+   "src/overlays/actors/ovl_Obj_Lightswitch/z_obj_lightswitch.c:ObjLightswitch_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://tasvideos.org/9546S"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Day 1/2/3 grave clips",
+  "aliases": [
+   "grave clip"
+  ],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Day 1: sidehop into the Ikana grave at an angle. Day 2: get on top and read the grave from above, or unload it. Day 3: ocarina dive from above.",
+  "effect": "Enter the grave holes without the Captain's Hat sequence.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Hakaisi/z_obj_hakaisi.c:ObjHakaisi_Update",
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Termina Field boulder clip at day/night transition",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Stand at a boulder-covered grotto during a day/night transition.",
+  "effect": "Link gets into the grotto under the boulder.",
+  "cause": "Decomp (read): Actor_InitHalfDaysBit computes halfDaysBit = HALFDAYBIT_DAY0_DAWN >> (CURRENT_DAY * 2 + night); scene actor entries carry a halfDaysBits mask and are spawned or deleted by comparing against it (Actor_SpawnSetupActors, Actor_KillAllOnHalfDayChange). Inference: the boulder is deleted and respawned across the transition, leaving the grotto reachable for a moment.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleDayNightSwap",
+   "src/code/z_actor.c:Actor_KillAllOnHalfDayChange",
+   "src/code/z_actor.c:Actor_InitHalfDaysBit",
+   "src/code/z_actor.c:Actor_SpawnSetupActors"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Leever hover",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Shield Leever attacks in mid-air with ISG.",
+  "effect": "Hover into Great Bay Coast early with only a shield.",
+  "cause": "See Bomb hover.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_En_Neo_Reeba/z_en_neo_reeba.c:EnNeoReeba_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Like Like elevator",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Let a Like Like near a ledge swallow and spit Link out.",
+  "effect": "Link is shot onto the ledge (Great Bay Coast cow grotto).",
+  "cause": "Decomp: release position/velocity set by the enemy.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Rr/z_en_rr.c:EnRr_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_GrabPlayer"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Twisted backflip",
+  "aliases": [
+   "Zora Hall doors as human"
+  ],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Backflip with a turned angle past NPCs blocking a door.",
+  "effect": "Link lands behind the guards.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Shield drop",
+  "aliases": [],
+  "versions": "N64 (versions not stated)",
+  "do": "Listed technique; inputs not retrieved.",
+  "effect": "Unknown.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://zeldaspeedruns.fandom.com/wiki/Majora's_Mask"
+  ],
+  "category": "movement-collision",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Forward backflip",
+  "aliases": [],
+  "versions": "N64 and MM3D",
+  "do": "Listed as returning from the original game on the MM3D glitch page; inputs not retrieved.",
+  "effect": "Backflip animation while moving forward.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "year": null,
+  "sources": [
+   "https://zelda.fandom.com/wiki/Glitches_in_Majora's_Mask"
+  ],
+  "category": "movement-collision",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Restricted items",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Equip and use an item on the frame of a ledge popup (climb-up).",
+  "effect": "Items that are disabled indoors/in the area can be used.",
+  "cause": "Decomp: item-restriction flags are not applied on that frame of the climb action.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ItemToItemAction",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessItemButtons",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UseItem",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpperAction_ChangeHeldItem"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Action swap",
+  "aliases": [
+   "quickdraw"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "While holding an item and crouching, pull out another item and immediately interact with an actor. As Deku/Goron/Zora with a blank B, pressing B triggers the item that shares the action's ID.",
+  "effect": "Link uses a different item/action than the button shows; basis of several setups (timestop, ISG without sword).",
+  "cause": "Community (TAS notes): 'the game uses the ID number of the B-button action to pick whichever item shares that number'.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ItemToItemAction",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessItemButtons",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UseItem",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpperAction_ChangeHeldItem"
+  ],
+  "year": null,
+  "sources": [
+   "https://zeldaspeedruns.com/mm/tech/action-swap",
+   "https://tasvideos.org/5678S",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Time stop",
+  "aliases": [
+   "timestop",
+   "Stop Time"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "With a bottle item in hand, hold R to shield while targeting and press the bottle's button on the next frame (or interrupt a bottle use/death).",
+  "effect": "Camera sticks beside Link, the clock stops and cutscene triggers do not fire; movement becomes camera-relative. Used for Mikau cutscene skip.",
+  "cause": "Community: interrupting the bottle action leaves the 'in cutscene item' state set.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_67",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_69",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_70"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/timestop",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://web.zeldaspeedruns.com/mm/area/ocean",
+   "https://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Stop_Time.html"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Powder Keg storage",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Throw the trial Powder Keg to the Hungry Goron, then Soar away.",
+  "effect": "Link keeps a Powder Keg outside the trial.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Bom/z_en_bom.c:EnBom_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Open upside-down chests",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Hover to chests belonging to the other orientation of Stone Tower Temple.",
+  "effect": "ISTT chests opened from STT and vice versa.",
+  "cause": "Decomp: chest interaction has no orientation check.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Box/z_en_box.c:EnBox_WaitOpen"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Ignore fire rings",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Approach a fire-ringed chest from an angle/height that avoids the flames.",
+  "effect": "Chest opened without clearing the room.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Box/z_en_box.c:EnBox_WaitOpen"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Elegy statue riding",
+  "aliases": [
+   "climb Stone Tower with one transformation"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Play Elegy of Emptiness while standing on a moving block.",
+  "effect": "Link/the statue rides the block, so fewer forms are needed to climb Stone Tower.",
+  "cause": "Decomp: statue spawns at Link's position on the dyna actor.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Torch2/z_en_torch2.c:EnTorch2_UpdateIdle"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Become Them (Goron roll fence collision)",
+  "aliases": [],
+  "versions": "N64 (old FAQ)",
+  "do": "Time a Goron roll against a fence and an enemy.",
+  "effect": "Unusual collision result.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96"
+  ],
+  "year": null,
+  "sources": [
+   "https://zelda-archive.fandom.com/wiki/The_Legend_of_Zelda:_Majora's_Mask_Glitches"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Super Speed Link",
+  "aliases": [],
+  "versions": "N64 (old FAQ)",
+  "do": "Listed; can be done once per three-day cycle; inputs not retrieved.",
+  "effect": "Very high speed.",
+  "cause": "Unexplained.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://zelda-archive.fandom.com/wiki/The_Legend_of_Zelda:_Majora's_Mask_Glitches"
+  ],
+  "category": "movement-collision",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Zora ledge grab in Stock Pot Inn",
+  "aliases": [],
+  "versions": "JP 1.0/1.1 only (fixed in US)",
+  "do": "Grab a ledge as Zora inside the inn.",
+  "effect": "Reaches an unintended spot.",
+  "cause": "Community (TCRF): collision changed in US.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Inn balcony jumps",
+  "aliases": [
+   "inn balcony with cucco"
+  ],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Jump to the Stock Pot Inn balcony as Zora, or glide there with a hide-and-seek Cucco.",
+  "effect": "Enter the inn's upper door without the room key route.",
+  "cause": "Intended physics; sequence break.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "ISG hot spring water ice melt",
+  "aliases": [
+   "Powder Keg challenge with hot spring water"
+  ],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "With ISG active, use Hot Spring Water on the ice at Medigoron's cave.",
+  "effect": "Ice melted from a distance human Link normally cannot.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082FA5C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082DC38",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808401F4"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "movement-collision",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Bomber guard skip",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Backflip over the Bomber guarding the hideout entrance.",
+  "effect": "Enter the hideout without the code.",
+  "cause": "Decomp: guard only blocks by talk trigger/collider height.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Bombers2/z_en_bombers2.c:EnBombers2_AwaitTalk"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Backflip over the East Clock Town Bomber",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Backwalk at an angle next to the kid so the Speak prompt disappears, then backflip over him.",
+  "effect": "Passes the kid without the notebook sequence.",
+  "cause": "Decomp: talk prompt depends on facing angle.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ActionHandler_Talk"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Clock Tower gainer as Deku",
+  "aliases": [
+   "Bombers' Notebook skip"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Gainer in front of the Clock Tower entrance as Deku.",
+  "effect": "Climbs up to the door, skipping the Bombers' Notebook sidequest.",
+  "cause": "See Gainer.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/6946S",
+   "https://tasvideos.org/7685S"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Lost Woods flower and Tatl text skip",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Backwalk precisely around the text trigger and do a very precise spin-jump to pop up on the ledge.",
+  "effect": "Skips Tatl's textbox and the Deku flower at the end of the opening woods.",
+  "cause": "Trigger volume has a gap.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_94",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_93"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/6946S"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Deku Palace guard skip",
+  "aliases": [
+   "backflip over Deku guards"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Backflip from on top of the fence over the entrance guards as human.",
+  "effect": "Enter the palace without talking to the guards.",
+  "cause": "Decomp: guards detect by range/height.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Guard_Nuts/z_en_guard_nuts.c:EnGuardNuts_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts",
+   "https://web.zeldaspeedruns.com/mm/area/swamp"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Deku Palace bean skip",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Backflip onto the door frame/gate on the left side, then jump to the fence.",
+  "effect": "Reach the Sonata area without planting beans.",
+  "cause": "Geometry oversight.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Deku Guard SRM",
+  "aliases": [
+   "Deku Palace SRM"
+  ],
+  "versions": "version-dependent (see source)",
+  "do": "SRM setup in Deku Palace using the patrol guards.",
+  "effect": "Memory write via stale reference; part of the test-room / wrong-warp routes.",
+  "cause": "See Stale Reference Manipulation.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor",
+   "src/overlays/actors/ovl_En_Look_Nuts/z_en_look_nuts.c:EnLookNuts_SendPlayerToSpawn"
+  ],
+  "year": null,
+  "sources": [
+   "https://zeldaspeedruns.com/mm/srm/deku-guard-srm",
+   "https://kotaku.com/majoras-mask-glitch-warps-players-into-developer-test-r-1840199065"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Big Octo skip",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Left: precise jump plus Deku void i-frames. Right: Goron roll from above.",
+  "effect": "Pass the Big Octo without killing it.",
+  "cause": "Decomp: enemy collider gap / i-frames.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Bigokuta/z_en_bigokuta.c:EnBigokuta_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833998"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://tasvideos.org/9546S"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Woodfall Temple 2F skip",
+  "aliases": [
+   "WFT recoil jump"
+  ],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Hookshot the torch in the main room, or recoil jump with a bomb and a Bombchu.",
+  "effect": "Reach the second floor early.",
+  "cause": "Sequence break.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Woodfall bow skip",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Carry a lit Deku Stick to the torches that open the pre-boss doors.",
+  "effect": "Skips the Hero's Bow.",
+  "cause": "Intended fire interaction.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Woodfall boss key skip",
+  "aliases": [
+   "Hookshot to Boss Door"
+  ],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Hover across (or Hookshot) to the boss door loading zone.",
+  "effect": "Fight Odolwa without the key.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Door_Shutter/z_door_shutter.c:DoorShutter_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://speeddemosarchive.com/ZeldaMajorasMask.html",
+   "https://scripterswar.com/zelda/mm",
+   "https://www.speedrun.com/mm/guides/ftv5w"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Woodfall megaflip to the bow",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Two hovers and a megaflip across the gap to the bow room.",
+  "effect": "Early bow.",
+  "cause": "See Mega flip.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://speeddemosarchive.com/ZeldaMajorasMask.html"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Snowball skip",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Backflip past the large snowballs on the Path to Mountain Village.",
+  "effect": "No explosives/fire needed.",
+  "cause": "Collider gap.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Snowball/z_obj_snowball.c:ObjSnowball_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Lullaby skip",
+  "aliases": [
+   "Goron Lullaby skip"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Get past the invisible Biggoron's wind with Goron spikes or a HESS.",
+  "effect": "Enter Snowhead Temple without the Goron Lullaby.",
+  "cause": "Decomp: the wind only pushes within the giant's actor range/state.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Dai/z_en_dai.c:EnDai_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_96"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://speeddemosarchive.com/ZeldaMajorasMask.html"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Rock sirloin superslide",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Superslide while carrying the rock sirloin.",
+  "effect": "Skips carrying it slowly over the icy slopes.",
+  "cause": "See Superslide.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://web.zeldaspeedruns.com/mm/area/mountain"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Path to Snowhead without magic / with nothing",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Roll along the sides of the gaps, or mash jump slashes on the gap edges.",
+  "effect": "Cross without Goron magic.",
+  "cause": "Geometry.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Snowhead pillar skip",
+  "aliases": [
+   "SHT pillarless"
+  ],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Destroy the snowballs and jump down instead of raising the pillar.",
+  "effect": "Skips raising the central pillar.",
+  "cause": "Sequence break.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Snowball/z_obj_snowball.c:ObjSnowball_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Snowhead fireless (flame storage)",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Thaw ice with arrows shot through torches, raise the pillar with 'flame storage', roll into ice at the compass switch.",
+  "effect": "Snowhead Temple without Fire Arrows.",
+  "cause": "Unexplained.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Mikau cutscene skip",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Use timestop and a superslide while pushing Mikau to shore.",
+  "effect": "Skips his cutscene.",
+  "cause": "Community: timestop prevents the cutscene trigger.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Zog/z_en_zog.c:EnZog_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://web.zeldaspeedruns.com/mm/area/ocean"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Zora Mask cutscene shortcut",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Right after getting the Zora Mask, transform to Deku then to Zora.",
+  "effect": "The first-time Zora transformation cutscene can be skipped.",
+  "cause": "Community (General Tips).",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_86"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/knowledge/general-tips"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Pirates' Fortress sewers as Deku",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Void into a water stream as Deku to clip into the sewers from behind.",
+  "effect": "Enter the sewers without Zora.",
+  "cause": "Decomp: void respawn position.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Great Bay Temple boss key skip",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Zora ledge ('hang') clip out of bounds, then a Zora-form recoil to the boss-room loading zone; or hover there.",
+  "effect": "Fight Gyorg without the key.",
+  "cause": "Decomp: the door actor is not loaded from OOB, so only the loading plane remains.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Door_Shutter/z_door_shutter.c:DoorShutter_Update",
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://www.speedrun.com/post/jvg9v",
+   "https://pastebin.com/0E3db74y",
+   "https://scripterswar.com/zelda/mm"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Great Bay Temple cutscene diving",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Freeze and unfreeze the water blocking the green pump room; sink during the cutscene.",
+  "effect": "Human Link reaches deep parts of the temple without Zora Mask.",
+  "cause": "Decomp: player keeps sinking while the cutscene suspends the swim state.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Great Bay Temple iceless / fireless / hookless exit",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Long jump + gainer to reverse the flow; precise jumps; leave via the turtle's geometry.",
+  "effect": "Temple completed without Ice Arrows, Fire Arrows or Hookshot exit.",
+  "cause": "Sequence breaks.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Ikana Canyon iceless",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Hookshot the first stump from a precise riverside position.",
+  "effect": "Climb to Ikana without Ice Arrows.",
+  "cause": "Range oversight.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Ikana Castle falling ceiling skip",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Get on top of the falling ceiling with a sidehop + jump slash and ride it up.",
+  "effect": "Reach the switch early.",
+  "cause": "Dyna platform ride.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Flip Stone Tower without Elegy",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Shoot a Light Arrow at the emblem and roll over the switch nearly simultaneously.",
+  "effect": "No statues needed.",
+  "cause": "Timing window on the switch.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Lightswitch/z_obj_lightswitch.c:ObjLightswitch_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Stone Tower Temple boss key skip",
+  "aliases": [
+   "Boss Key Skip via Chest",
+   "BK Skip Eyegore"
+  ],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Recoil flip through the boss door or hover to the Twinmold loading zone.",
+  "effect": "Fight Twinmold without the key.",
+  "cause": "See Recoil flip through ice / doors.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/overlays/actors/ovl_Door_Shutter/z_door_shutter.c:DoorShutter_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://www.youtube.com/watch?v=Nw8i5XeLbew",
+   "https://scripterswar.com/zelda/mm"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "ISTT early boss key / early Eyegore",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Drop from the Dexihand (Deku or sidehop + jump slash); hookshot or recoil flip to the central bridge.",
+  "effect": "Skips part of Inverted Stone Tower Temple.",
+  "cause": "Sequence break.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Stone Tower updrafts without Deku Mask",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Use recoil flips or Goron to cross the updraft rooms.",
+  "effect": "No Deku Mask needed.",
+  "cause": "Sequence break.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://github.com/OoTMM/OoTMM/blob/master/packages/core/src/settings/tricks.ts"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Deliver Deku Princess without Deku Mask",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Hover over the Deku King's chamber and drop the princess from above.",
+  "effect": "Completes the delivery as human.",
+  "cause": "Decomp: delivery is a proximity check on the bottle release.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Dnp/z_en_dnp.c:EnDnp_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Sakon's Hideout cutscene skip",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Enter in a way that skips Sakon's own entry cutscene (per SDA run comments).",
+  "effect": "Skips the long cutscene and his reaction.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Suttari/z_en_suttari.c:EnSuttari_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://speeddemosarchive.com/ZeldaMajorasMask.html"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Observatory fence clip with ChuChu HESS",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "HESS off a nearby ChuChu to clip behind the Observatory fence.",
+  "effect": "Skips the Bombers' route to the Observatory / Moon's Tear.",
+  "cause": "See HESS.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18",
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/Forum/Topics/23547"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Index warp",
+  "aliases": [
+   "Indextic warp",
+   "hidden owl warp"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Activate only the hidden owl statue. Put the pause-map cursor on the region whose index matches the wanted owl, unpause, play Song of Soaring and confirm without moving the cursor.",
+  "effect": "Soar to owl statues never activated (cursor values 0-9 map to the ten owls; Stone Tower's value sends you to the start of the current dungeon; value 10 softlocks). Found by Indextic.",
+  "cause": "Decomp (read): Message_Update lets Soaring open the map if owlActivationFlags != 0 (the hidden owl's bit counts). KaleidoScope_Update's PAUSE_STATE_OWL_WARP_2 does not reset cursorPoint[PAUSE_WORLD_MAP], which still holds the region index from the normal map, and on confirm writes sCursorPointsToOcarinaModes[cursorPoint] without checking that owl is activated (the 10-entry table is read out of bounds for index 10).",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_map.c:KaleidoScope_UpdateWorldMapCursor",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:KaleidoScope_Update",
+   "src/code/z_sram_NES.c:Sram_ActivateOwl",
+   "src/overlays/actors/ovl_En_Test7/z_en_test7.c:EnTest7_WarpCsWarp",
+   "src/code/z_message.c:Message_Update"
+  ],
+  "year": 2014,
+  "sources": [
+   "https://www.nintendolife.com/news/2014/01/speedrunner_alert_majoras_mask_glitch_allows_unexpected_warps",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+   "https://tasvideos.org/7685S",
+   "https://www.zeldaspeedruns.com/mm/warpglitches/index-warp"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Stale Reference Manipulation",
+  "aliases": [
+   "SRM"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Get the game to unload an actor that a loaded actor (usually Link's held actor) still points to, e.g. superslide with a pot/bush or pick something up across a night transition; then manipulate the heap so other data sits at the stale address.",
+  "effect": "Link's carry code writes the stale actor's position/rotation into whatever now occupies that memory; used to edit save data, entrance values and code.",
+  "cause": "Community: 'overwrite data on the actor heap with the position and angle data of an unloaded actor' that is still attached to a loaded one. Decomp (read): Actor_Delete clears Player.focusActor and three attention pointers, then frees the instance with ZeldaArena_Free; it does not clear Player.heldActor, interactRangeActor or actor parent/child links.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCommon"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/srm-primer",
+   "https://www.zeldaspeedruns.com/mm/srm/srm-setups",
+   "https://kotaku.com/players-find-holy-grail-of-majoras-mask-speedrunning-1839861856"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "SRM via night transition pickup",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Pick up an actor during or just after a day/night transition (credited to ProbablyButter).",
+  "effect": "Held stale reference without a superslide.",
+  "cause": "Decomp (read): Actor_KillAllOnHalfDayChange deletes actors not flagged for the new half-day and first calls func_80123590, which clears Player.heldActor only if PLAYER_STATE1_CARRYING_ACTOR is already set and heldActor is that actor. Inference: a pickup still in progress is not covered, leaving the stale pointer.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleDayNightSwap",
+   "src/code/z_actor.c:Actor_KillAllOnHalfDayChange",
+   "src/code/z_player_lib.c:func_80123590"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/srm-primer"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Owl statue SRM (moon warp)",
+  "aliases": [
+   "moon warp"
+  ],
+  "versions": "US/EU (and GC/VC builds of them); not JP (needs owl saves)",
+  "do": "Use SRM to overwrite the variable recording the last owl statue saved at, then save and reload.",
+  "effect": "The file loads at an arbitrary entrance, including the Moon / Majora's Lair, because the index can run past the owl entrance table.",
+  "cause": "Community: the owl entrance table is indexed with 16 possible values but has 10 entries, so 6 indices read past it; Mayor's Office (0x0000) with offset 6 lands on Majora's Lair (0x0200). Decomp (read): Sram_OpenSave does save.entrance = sOwlWarpEntrances[save.owlWarpId] with no bounds check.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor",
+   "src/code/z_sram_NES.c:Sram_OpenSave"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/owl-statue-srm",
+   "https://kotaku.com/players-find-holy-grail-of-majoras-mask-speedrunning-1839861856"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Grotto overlay SRM (wrong warp anywhere)",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "SRM a grotto's stored entrance data so the next load uses a chosen entrance index (65536 possible); do not touch another loading zone if chaining.",
+  "effect": "Warp to nearly any scene including the Moon, without ACE.",
+  "cause": "Community: the reload entrance index is set when entering a loading zone and then zeroed, so the edited value is used once.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC"
+  ],
+  "year": 2020,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/grotto-overlay-srm"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Debug/test room warp",
+  "aliases": [],
+  "versions": "JP 1.0/1.1 only (English versions crash)",
+  "do": "SRM setup in Deku Palace with Zora Mask and bombs.",
+  "effect": "Warps to an unused developer test map.",
+  "cause": "Community: wrong-warp entrance whose scene only loads cleanly on JP.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://kotaku.com/majoras-mask-glitch-warps-players-into-developer-test-r-1840199065"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "ACE credits warp",
+  "aliases": [
+   "game end glitch",
+   "arbitrary code execution"
+  ],
+  "versions": "JP 1.0 used in TAS; version-dependent",
+  "do": "Use SRM to redirect execution into controller-influenced memory (TAS uses extra controller ports).",
+  "effect": "Arbitrary code runs; the run warps straight to the credits.",
+  "cause": "Community: stale pointer overwritten so a function pointer targets player-controlled data.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_Kill",
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_DetachHeldActor"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/4351M",
+   "https://tasvideos.org/7685S",
+   "https://kotaku.com/players-find-holy-grail-of-majoras-mask-speedrunning-1839861856"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "0th Day",
+  "aliases": [
+   "Mayor's warp",
+   "day 0",
+   "0th Day warp"
+  ],
+  "versions": "US/EU (and GC/VC builds of them); not JP (needs owl saves)",
+  "do": "Save at the hidden owl statue and set the glitch up while falling into the void (Song of Time storage), then reload.",
+  "effect": "Time is 5:59 AM on Day 0. The Milk Road boulder is gone; C-button dimmed states are not refreshed if forms are switched quickly, so restricted items work; an earlier item state is copied back after 41 frames.",
+  "cause": "Community: day counter ends at 0 through an owl-save/Song of Time interaction. Decomp: day handling in Sram_SaveEndOfCycle / Sram_IncrementDay.",
+  "code_refs": [
+   "src/code/z_sram_NES.c:Sram_SaveEndOfCycle",
+   "src/code/z_sram_NES.c:Sram_IncrementDay"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/0th-day",
+   "https://tasvideos.org/Forum/Topics/23547",
+   "https://www.zeldaspeedruns.com/mm/warpglitches/0th-day-warp",
+   "https://tasvideos.org/5678S"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "4th Day",
+  "aliases": [
+   "Day 4"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Timing-heavy setup around the final-hours transition.",
+  "effect": "Link plays during the 'fourth day' (the post-ending celebration day state).",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleEvents"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldadungeon.net/?p=36940",
+   "https://setsideb.com/?p=11515",
+   "https://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_The_4th_Day.html"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Alternate exit",
+  "aliases": [
+   "fairy fountain / grotto exit"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Leave a Fairy Fountain or grotto after changing which scene the game thinks it came from.",
+  "effect": "Exit to a different location; once mislabelled a wrong warp. Grottos either take the return entrance from the current scene or from a global list.",
+  "cause": "Community: exit lookup uses stored return data, not the scene actually entered from.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/lz/alternate-exit"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "DynaPoly overflow / scene exit list index",
+  "aliases": [],
+  "versions": "N64 crashes on overflow; other releases do not",
+  "do": "Overflow the dynamic collision polygon buffers or use an exit-list index outside the scene's list.",
+  "effect": "Wrong exits or a crash.",
+  "cause": "Community (LZ technical details): exit taken from the scene exit list by index from the floor polygon; DynaPoly buffers have fixed size.",
+  "code_refs": [
+   "src/code/z_bgcheck.c:DynaPoly_UpdateBgActorTransforms"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/lz/lz-technical-details"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Song storage",
+  "aliases": [
+   "Song of Time storage",
+   "Owl Save Storage"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "ISG + Bombchu hover over a void in East Clock Town, play the Song of Time while falling before the fade; after respawn any A-button text brings up the stored song prompt.",
+  "effect": "Choosing Yes saves and resets cycle events without going back in time. Song of Double Time can be stored; Soaring can be stored but does not warp. Ends when the Ocarina is taken out.",
+  "cause": "Community: the song's text box/ocarina mode stays pending through the void respawn. Decomp: msgCtx.ocarinaMode handling in Message_Update; not traced.",
+  "code_refs": [
+   "src/code/z_message.c:Message_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/knowledge/misc-resources-and-tutorials",
+   "https://tasvideos.org/9546S",
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches_-_Song_of_Time_Storage.html"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Enter Sakon's Hideout early",
+  "aliases": [],
+  "versions": "N64 (old FAQ)",
+  "do": "Old FAQ method; not retrieved.",
+  "effect": "Inside the hideout without the Kafei sequence.",
+  "cause": "Unexplained.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://zelda.fandom.com/wiki/Glitches_in_Majora's_Mask"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Any Item Epona (owl save on Epona)",
+  "aliases": [
+   "use any item on Epona",
+   "owl statue Epona save"
+  ],
+  "versions": "US only (EU does not save Epona; JP has no owl saves)",
+  "do": "Ride Epona to an owl statue, save there, and reload.",
+  "effect": "Link loads mounted and can use every item (not just the bow) on horseback, including the Ocarina and masks (basis of Fierce Deity outside boss rooms, see half B). A forum report says only about one reload in ten resumes on Epona.",
+  "cause": "Community (ZeldaChaos/TCRF): the game 'remembers you were on Epona'; owl saves added for US introduced it; EU fixed by not saving Epona. Decomp (read): gHorseIsMounted is a global outside the save data, set in Player_HandleExitsAndVoids when leaving a scene while riding and cleared on dismount (Player_Action_53) but not on file load; Horse_SpawnOverworld then spawns En_Horse under Link and calls Player_MountHorse directly, bypassing the normal mount action (Player_ActionHandler_3). Why item restrictions are skipped was not traced.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Init",
+   "src/code/z_horse.c:Horse_ResetHorseData",
+   "src/code/z_actor.c:Player_MountHorse",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Any_Item_Epona",
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences",
+   "https://zelda.fandom.com/wiki/Glitches_in_Majora's_Mask",
+   "https://gamefaqs.gamespot.com/boards/197770-the-legend-of-zelda-majoras-mask/50983315"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Epona Anywhere",
+  "aliases": [],
+  "versions": "US only",
+  "do": "With Any Item Epona active, play the Song of Soaring (or otherwise warp).",
+  "effect": "Epona appears with Link wherever he warps.",
+  "cause": "Decomp (read): in Horse_SpawnOverworld the gHorseIsMounted branch spawns Epona at Link's position after only Horse_IsValidSceneLayer (always true for layer 0); the Horse_IsValidSpawn scene whitelist (11 outdoor scenes) is only applied to the other branches.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "http://www.jaytheham.com/zcw/Majora's_Mask_Any_Item_Epona_-_Epona_Anywhere.html"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Epona Ikana Canyon crash",
+  "aliases": [],
+  "versions": "US only",
+  "do": "Epona Anywhere warp to Ikana Canyon before Twinmold is defeated in the cycle.",
+  "effect": "Game crashes.",
+  "cause": "Community (ZeldaChaos): tied to the Garos in Ikana Canyon; fine once Twinmold is defeated in the cycle.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "http://www.jaytheham.com/zcw/Majora's_Mask_Any_Item_Epona_-_Epona_Anywhere.html"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Unforge the Sword (via Any Item Epona)",
+  "aliases": [],
+  "versions": "US only",
+  "do": "Sub-trick of Any Item Epona.",
+  "effect": "Sword upgrade state is reverted.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora's_Mask_Any_Item_Epona_-_Unforge_the_Sword.html"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Epona in Clock Town (day transition)",
+  "aliases": [
+   "ride Epona in Clock Town"
+  ],
+  "versions": "N64 US and VC per wiki",
+  "do": "Park Epona by the Clock Town entrance boundary and mount her at 5:58 AM so the mount animation is unfinished when the day-transition fires.",
+  "effect": "Link arrives in Clock Town on horseback; Epona vanishes after leaving the area.",
+  "cause": "Decomp (read): on the day-change reload EnTest4_HandleEvents sets gHorseIsMounted = true if Link has the riding state flag (days 1-2), and the reload then goes through the mounted branch of Horse_SpawnOverworld with no scene whitelist.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleDayNightSwap",
+   "src/code/z_actor.c:Actor_KillAllOnHalfDayChange",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleEvents"
+  ],
+  "year": null,
+  "sources": [
+   "https://gamefaqs.gamespot.com/boards/877120-the-legend-of-zelda-majoras-mask-3d/71383760",
+   "https://www.zeldaxtreme.com/majoras-mask/glitches/",
+   "https://zelda.fandom.com/wiki/Glitches_in_Majora's_Mask",
+   "https://glitches.fandom.com/wiki/The_Legend_of_Zelda:_Majora's_Mask"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Teleport Epona (two files)",
+  "aliases": [],
+  "versions": "N64 US and VC per wiki",
+  "do": "Use Song of Soaring and Epona's Song across two save files as described on the wiki.",
+  "effect": "Link ends up riding Epona at Zora Cape.",
+  "cause": "Community: horse position data carried between files. Decomp: gSaveContext horseData reset path.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_ResetHorseData",
+   "src/code/z_horse.c:Horse_SpawnOverworld"
+  ],
+  "year": null,
+  "sources": [
+   "https://zelda.fandom.com/wiki/Glitches_in_Majora's_Mask",
+   "https://zeldawiki.wiki/wiki/Glitches_in_Majora%27s_Mask"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Epona past steep hills at Zora Cape",
+  "aliases": [
+   "riding Epona off a cliff"
+  ],
+  "versions": "N64 US and VC per wiki",
+  "do": "Ride Epona off the cliff near Zora Hall (no horse boundary there).",
+  "effect": "Epona reaches the area below.",
+  "cause": "Community: missing horse-blocking collision at that cliff.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_UpdateBgCheckInfo"
+  ],
+  "year": null,
+  "sources": [
+   "https://zelda.fandom.com/wiki/Glitches_in_Majora's_Mask",
+   "https://www.youtube.com/watch?v=9EvSt-pUt5Q",
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Epona in Goron Shrine freeze",
+  "aliases": [],
+  "versions": "N64 US and VC per wiki",
+  "do": "Bring Epona into the Goron Elder's son's room.",
+  "effect": "Epona disappears and the game freezes.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://zelda.fandom.com/wiki/Glitches_in_Majora's_Mask"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Day transition Epona teleport",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Be on/near Epona when a day transition reloads the area.",
+  "effect": "Epona is moved with Link (banned in glitchless).",
+  "cause": "See Epona in Clock Town.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleDayNightSwap",
+   "src/code/z_actor.c:Actor_KillAllOnHalfDayChange"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Remote control Epona",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Banned glitchless technique: control Epona while not mounted.",
+  "effect": "Epona moves under player input from a distance.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S"
+  ],
+  "category": "epona-horses",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Epona hovering",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Banned glitchless technique.",
+  "effect": "Epona gains height/crosses gaps.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_UpdateBgCheckInfo"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S"
+  ],
+  "category": "epona-horses",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Epona push",
+  "aliases": [],
+  "versions": "N64 US (documented as a randomizer logic trick; vanilla behaviour)",
+  "do": "Stand against Epona during her idle animation and pause-buffer to amplify the collision push.",
+  "effect": "Link is pushed through/over obstacles.",
+  "cause": "Community: actor-actor push (OC) accumulates per unpaused frame.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "epona-horses",
+  "confidence": "fetched-list"
+ },
+ {
+  "name": "Gorman track fence jump",
+  "aliases": [],
+  "versions": "N64",
+  "do": "Jump Epona over the Gorman Track fence at a specific spot (video title).",
+  "effect": "Leave/enter the track over the fence.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_GetJumpingFencePathIndex"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.youtube.com/watch?v=krEp-s81CW0"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Any Item Epona into the Gorman race",
+  "aliases": [],
+  "versions": "US only",
+  "do": "Set up Any Item Epona before challenging the Gorman Brothers.",
+  "effect": "Items usable during the race.",
+  "cause": "See Any Item Epona.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_In/z_en_in.c:EnIn_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://zelda.fandom.com/wiki/Glitches_in_Majora's_Mask"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "EU fix: Epona not saved at owl statues",
+  "aliases": [],
+  "versions": "EU 1.0/1.1",
+  "do": "Save at an owl while riding.",
+  "effect": "Epona is absent on reload; the two US Epona save bugs do not occur.",
+  "cause": "Community (TCRF).",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Epona wrong warp",
+  "aliases": [],
+  "versions": "US (owl save needed); destinations differ per version",
+  "do": "Owl-save on Epona, reload, and play the Song of Soaring while still mounted so Epona loads in an area she is not meant to be in; then leave the area.",
+  "effect": "The area's exit data is overwritten, so leaving warps to an unrelated scene or crashes. Dying returns to where the wrong warp started. Great Bay Temple, Ikana Canyon and Stock Pot Inn crash when entered on Epona.",
+  "cause": "Community: 'the exit data for the current area gets overwritten with incorrect values' when Epona loads there. Decomp: not traced (candidate: En_Horse init writing through scene-specific path/exit tables).",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Init"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/warpglitches/epona-wrong-warp",
+   "https://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Wrong_Warp.html"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Housetrained Horse",
+  "aliases": [],
+  "versions": "US (ZeldaChaos)",
+  "do": "Any Item Epona, ride to Romani Ranch about 3:00 AM night 1, pause-buffer to 3:49 as the aliens enter the barn, play Song of Double Time.",
+  "effect": "Link appears in the 'alternate ranch' without Epona; afterwards he appears on Epona in every area entered, including interiors.",
+  "cause": "Decomp: gHorseIsMounted left true through the alien cutscene reload (En_Invadepoh clears it only on the success path).",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_Invadepoh/z_en_invadepoh.c:EnInvadepoh_InvasionHandler_SuccessCutscene"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora's_Mask_Any_Item_Epona_-_Housetrained_Horse.html"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Grotto Epona",
+  "aliases": [],
+  "versions": "US (ZeldaChaos)",
+  "do": "After beating Goht, Epona Anywhere to Snowhead, uncover the grotto on the Goron jumps path and enter.",
+  "effect": "Link is on Epona inside a grotto.",
+  "cause": "See Epona Anywhere.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "http://www.jaytheham.com/zcw/Majora's_Mask_Any_Item_Epona_-_Grotto_Epona.html",
+   "https://www.youtube.com/watch?v=YTLs5TnywpA"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Defy Tatl (ride Epona as any form)",
+  "aliases": [],
+  "versions": "US (ZeldaChaos)",
+  "do": "Any Item Epona with a transformation mask on C; press it, then move Epona a short distance.",
+  "effect": "Goron and Zora Link start floating above Epona (fixed by changing area); Deku starts normal and sinks into her after an area change. Pressing B as Goron and using the Giant's Mask are reported to freeze the game.",
+  "cause": "Mask use is not blocked in the restored mounted state.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "http://jaytheham.com/zcw/Majora's_Mask_Any_Item_Epona_-_Defy_Tatl",
+   "https://gamefaqs.gamespot.com/boards/197770-the-legend-of-zelda-majoras-mask/49983801",
+   "https://zelda.fandom.com/wiki/Glitches_in_Majora's_Mask"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Mayor's Horse Warp",
+  "aliases": [],
+  "versions": "US (ZeldaChaos)",
+  "do": "Any Item Epona variant combined with the Mayor's warp.",
+  "effect": "Link appears inside the Mayor's Residence on Epona.",
+  "cause": "See Any Item Epona and Mayor's warps.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "http://jaytheham.com/zcw/Majora's_Mask_Any_Item_Epona_-_Mayors_Horse_Warp.html"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Epona void exploration",
+  "aliases": [
+   "Void Exploration"
+  ],
+  "versions": "US (ZeldaChaos)",
+  "do": "Any Item Epona sub-trick.",
+  "effect": "Ride Epona around in a void (unloaded area).",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "http://jaytheham.com/zcw/Majora's_Mask_Any_Item_Epona_-_Defy_Tatl"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Wrong Sky (Epona)",
+  "aliases": [],
+  "versions": "US (ZeldaChaos)",
+  "do": "Any Item Epona sub-trick; steps not retrieved.",
+  "effect": "Wrong skybox after warping with Epona.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "http://jaytheham.com/zcw/Majora's_Mask_Any_Item_Epona_-_Wrong_Sky.html"
+  ],
+  "category": "epona-horses",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Elegy of Emptiness on Epona freeze",
+  "aliases": [],
+  "versions": "N64 (board report)",
+  "do": "Play the Elegy of Emptiness while riding Epona (needs Any Item Epona).",
+  "effect": "The game may freeze.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/overlays/actors/ovl_En_Torch2/z_en_torch2.c:EnTorch2_Init"
+  ],
+  "year": null,
+  "sources": [
+   "https://gamefaqs.gamespot.com/boards/197770-the-legend-of-zelda-majoras-mask/67212600"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Giant's Mask on Epona",
+  "aliases": [],
+  "versions": "N64 (old glitch page)",
+  "do": "Use the Giant's Mask while on Epona (Any Item Epona).",
+  "effect": "Link is stuck in the transformation while still controlling Epona.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_SpawnOverworld",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_52",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "http://wilmabainbridge.com/centerforglitchstudies/majora1.html"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Milk Road boulder gone on 0th Day",
+  "aliases": [],
+  "versions": "US/EU (and GC/VC builds of them); not JP",
+  "do": "Enter 0th Day and go to Milk Road.",
+  "effect": "The boulder blocking the ranch is absent, giving early Romani Ranch / Epona access.",
+  "cause": "Community (TAS low% notes): day-0 state removes the boulder. Decomp (read): Actor_InitHalfDaysBit computes halfDaysBit = HALFDAYBIT_DAY0_DAWN >> (CURRENT_DAY * 2 + night); scene actor entries carry a halfDaysBits mask and are spawned or deleted by comparing against it (Actor_SpawnSetupActors, Actor_KillAllOnHalfDayChange). On day 0 only the day-0 bits are set, so entries limited to days 1-3 never spawn. The boulder's own entry mask was not inspected (needs the ROM's scene data).",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Hugebombiwa/z_obj_hugebombiwa.c:ObjHugebombiwa_Init",
+   "src/code/z_actor.c:Actor_InitHalfDaysBit",
+   "src/code/z_actor.c:Actor_SpawnSetupActors"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/5678S",
+   "https://www.zeldaspeedruns.com/mm/misc/0th-day"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Ikana cliff without Epona or Garo's Mask",
+  "aliases": [
+   "skip Epona"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Scale the Ikana cliff with hovers or a Goron damage boost instead of jumping the Road to Ikana fences on Epona.",
+  "effect": "Epona and the Garo's Mask are skipped.",
+  "cause": "Sequence break using Bomb hover / Goron damage boost.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://archive.org/details/ZeldaMajorasMask_337",
+   "https://www.zeldaxtreme.com/majoras-mask/glitches/",
+   "https://speeddemosarchive.com/ZeldaMajorasMask.html"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Bottle damage overwrite (2026)",
+  "aliases": [
+   "powder keg damage from spring water"
+  ],
+  "versions": "N64 cartridge and Switch Online (reported for OoT and MM)",
+  "do": "Do a magic spin attack and use a bottled item (spring water, or drop a fairy) at the moment the lingering attack hitbox would vanish.",
+  "effect": "The lingering hitbox's damage value is overwritten; in MM it becomes 'powder keg damage', breaking the boulders to the Goron Racetrack and Romani Ranch without a Powder Keg. Found by ZFG, October 2026.",
+  "cause": "Community (ZFG via press): 'has to do with memory loading and unloading'; setups are situational. Decomp: not traced (candidates: melee quad damage fields in func_8083375C and bottle actions).",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083375C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_67",
+   "src/overlays/actors/ovl_Obj_Hugebombiwa/z_obj_hugebombiwa.c:ObjHugebombiwa_Update"
+  ],
+  "year": 2026,
+  "sources": [
+   "https://www.gamesradar.com/games/the-legend-of-zelda/after-28-years-new-zelda-ocarina-of-time-glitch-completely-changes-2-major-boss-fights-and-speedrunners-are-scrambling-to-figure-out-the-implications/",
+   "https://nintendowire.com/news/2026/10/14/zelda-ocarina-of-time-speedrunner-discovers-new-glitch-that-may-change-speedrunning-after-28-years/"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Index warp text overflow (debug menu)",
+  "aliases": [],
+  "versions": "reported on JP 1.1; differs per version",
+  "do": "Index warp with cursor values that load a glitchy, very long destination name.",
+  "effect": "The text overruns the text box buffer and overwrites following memory, including the flag that opens the debug/inventory menu.",
+  "cause": "Community: the cursor index fetches a location name; out-of-range indices give thousands of bytes that overflow the buffer. Decomp: owl-warp name lookup in z_message.c.",
+  "code_refs": [
+   "src/code/z_message.c:Message_Update",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:KaleidoScope_Update"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.resetera.com/threads/new-majoras-mask-glitch-allows-for-debug-menu-access-index-warp-text-overflow.134231/",
+   "https://www.zeldaspeedruns.com/mm/warpglitches/index-warp",
+   "https://kotaku.com/majoras-mask-speedrunners-get-world-record-under-an-hou-1837521070"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Cutscene wrong warp",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Enter a loading zone as a cutscene starts (owl statue save, Romani Ranch alien abduction, a dungeon's blue warp, the Clock Tower opening).",
+  "effect": "The cutscene's offset is added to the exit's entrance value, loading a different entrance.",
+  "cause": "Community: 'each cutscene has an offset which is added to the exit value'. Decomp (read): Play_Init loads Entrance(save.entrance + sceneLayer) where sceneLayer = (cutsceneIndex & 0xF) + 1; Play_UpdateTransition does the same with nextCutsceneIndex.",
+  "code_refs": [
+   "src/code/z_play.c:Play_Init",
+   "src/code/z_play.c:Play_UpdateTransition"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/warpglitches/cutscene-wrong-warp"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Owl wrong warp",
+  "aliases": [],
+  "versions": "US/EU (and GC/VC builds of them); not JP",
+  "do": "Enter a loading zone or void out while saving at an owl statue.",
+  "effect": "A cutscene-0 wrong warp: entrance index + 1 and scene setup 1 of the destination (actors missing or moved); cutscenes in the destination do not play.",
+  "cause": "See Cutscene wrong warp.",
+  "code_refs": [
+   "src/code/z_play.c:Play_Init",
+   "src/overlays/actors/ovl_Obj_Warpstone/z_obj_warpstone.c:ObjWarpstone_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/warpglitches/owl-wrong-warp"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Mayor's warps",
+  "aliases": [
+   "Mayor's warp"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Take an exit whose stored data is zero/uninitialised, e.g. alternate-exit to a global grotto never entered, or owl-save storage at the hidden owl.",
+  "effect": "Link is sent to the Mayor's Residence (entrance index 0x0000); some cases softlock.",
+  "cause": "Community: entrance 0x0000 is the Mayor's Residence, so zeroed entrance data lands there.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_HandleExitsAndVoids",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/code/z_play.c:func_80169EFC",
+   "src/code/z_play.c:func_80169FDC"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/warpglitches/mayors-warps",
+   "https://www.zeldaspeedruns.com/mm/warpglitches/0th-day-warp"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Day Reset",
+  "aliases": [
+   "Day Reset I",
+   "Day Reset II"
+  ],
+  "versions": "N64 (ZeldaChaos; see its version guide)",
+  "do": "I: Shallow Zora setup in Southern Swamp. II: Bombchu hover in the Clock Tower and play the Song of Double Time.",
+  "effect": "Arrive at the dawn of the previous day.",
+  "cause": "Unexplained in sources reached. Decomp: day arithmetic in Sram_IncrementDay / En_Test4.",
+  "code_refs": [
+   "src/code/z_sram_NES.c:Sram_IncrementDay",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleEvents"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Day_Reset.html",
+   "http://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Day_Reset_II.html",
+   "https://www.zeldaxtreme.com/majoras-mask/glitches/"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Alternate Ranch",
+  "aliases": [],
+  "versions": "N64 (ZeldaChaos)",
+  "do": "At Romani Ranch about 3:00 AM night 1 let the aliens enter the barn, pause-buffer to 3:49, play Song of Double Time and accept.",
+  "effect": "Dawn of the second day arrives at the ranch but time does not pass and the Milk Bar music plays.",
+  "cause": "Unexplained. Decomp: alien invasion state machine.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Invadepoh/z_en_invadepoh.c:EnInvadepoh_InvasionHandler_SuccessCutscene"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Alternate_Ranch.html"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Clock Town guard skip as Deku",
+  "aliases": [
+   "Skip Guard as Deku Scrub"
+  ],
+  "versions": "N64 (glitch database)",
+  "do": "Listed in the ScriptersWar database with a video; steps not retrieved.",
+  "effect": "Deku Link leaves Clock Town in the first cycle.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Stop_heishi/z_en_stop_heishi.c:EnStopheishi_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://scripterswar.com/zelda/mm"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Happy Mask Salesman cutscene skip",
+  "aliases": [
+   "Intro HMS skip",
+   "Skip Salesman CS"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Listed in routes and the glitch database; steps not retrieved.",
+  "effect": "Skips the Salesman cutscene in the Clock Tower.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Osn/z_en_osn.c:EnOsn_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://scripterswar.com/zelda/mm",
+   "https://www.speedrun.com/mm/guides/ftv5w"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Curiosity Shop / backroom early",
+  "aliases": [
+   "Curiosity Shop Early",
+   "Enter Backroom Early"
+  ],
+  "versions": "N64 (glitch database)",
+  "do": "Listed; steps not retrieved.",
+  "effect": "Enter the Curiosity Shop or its back room outside their schedule.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ActionHandler_1",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Door_Sliding",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Door_Knob"
+  ],
+  "year": null,
+  "sources": [
+   "https://scripterswar.com/zelda/mm"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Hover to Clock",
+  "aliases": [],
+  "versions": "N64 (glitch database)",
+  "do": "Hover up the Clock Tower in South Clock Town.",
+  "effect": "Reach the clock/tower door before midnight of the final day.",
+  "cause": "See Bomb hover.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": null,
+  "sources": [
+   "https://scripterswar.com/zelda/mm",
+   "https://www.zeldaxtreme.com/majoras-mask/glitches/"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Deku Shrine via clip / skip fire gate",
+  "aliases": [
+   "Deku Shrine via Clip",
+   "Skip Fire Gate",
+   "Skip Guards Hover"
+  ],
+  "versions": "N64 (glitch database)",
+  "do": "Listed; steps not retrieved.",
+  "effect": "Enter the Deku Shrine by clipping; skip its fire gate; hover over the palace guards.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "year": null,
+  "sources": [
+   "https://scripterswar.com/zelda/mm"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Enter Ikana grave without Captain's Hat",
+  "aliases": [
+   "Enter Grave without Mask"
+  ],
+  "versions": "N64 (glitch database)",
+  "do": "See Day 1/2/3 grave clips.",
+  "effect": "Grave entered without the mask.",
+  "cause": "See grave clips.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Hakaisi/z_obj_hakaisi.c:ObjHakaisi_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://scripterswar.com/zelda/mm",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Great Bay Temple: skip boss green pump / warp to boss from entrance",
+  "aliases": [
+   "Skip Boss Green Pump",
+   "Warp to Boss from Entrance",
+   "ultra sequence break"
+  ],
+  "versions": "N64",
+  "do": "Listed in the glitch database; the TAS forum calls the 'ultra sequence break' a skip of nearly the whole temple.",
+  "effect": "Reach Gyorg without the pump puzzle.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "year": null,
+  "sources": [
+   "https://scripterswar.com/zelda/mm",
+   "https://tasvideos.org/Forum/Topics/267?Highlight=383215&CurrentPage=65&PageSize=25&Sort=CreateTimestamp"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Gyorg intro cutscene skip",
+  "aliases": [
+   "Skip Gyorg Intro CS"
+  ],
+  "versions": "N64 (glitch database)",
+  "do": "Listed; steps not retrieved.",
+  "effect": "Skips Gyorg's intro.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Boss_03/z_boss_03.c:Boss03_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://scripterswar.com/zelda/mm"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Song of Double Time cutscene skips",
+  "aliases": [
+   "GBT intro skip",
+   "Mikau walk skip",
+   "turtle awakening skip"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Play the Song of Double Time right before the loading zone / trigger (TAS).",
+  "effect": "Skips the Great Bay Temple intro, the Mikau walk and the turtle awakening cutscenes.",
+  "cause": "Community (TAS notes): the time-skip reload replaces the pending cutscene.",
+  "code_refs": [
+   "src/code/z_play.c:Play_Init"
+  ],
+  "year": 2011,
+  "sources": [
+   "https://tasvideos.org/3194S",
+   "https://tasvideos.org/Forum/Topics/11405"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Termina Field gate hover to Great Bay",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "HESS then hover past the fence in Termina Field.",
+  "effect": "Great Bay reached without Epona.",
+  "cause": "See Bomb hover.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80834600",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_80833B18"
+  ],
+  "year": 2011,
+  "sources": [
+   "https://tasvideos.org/3194S"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Stone Tower climb skips",
+  "aliases": [
+   "Stone Tower with Hookshot only"
+  ],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Hookshot/precise jumps (and in the glitchless TAS a shortcut to near the top) instead of the block puzzles.",
+  "effect": "Skips several Elegy of Emptiness uses.",
+  "cause": "Sequence break.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_InitHookshotIA",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S",
+   "https://www.zeldadungeon.net/forum/threads/sequence-breaking.34374/"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Majora's Incarnation instant fall",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Rare interaction at the start of the Incarnation fight.",
+  "effect": "Incarnation falls down almost immediately without player action.",
+  "cause": "Unexplained (described as extremely rare in TAS notes).",
+  "code_refs": [
+   "src/overlays/actors/ovl_Boss_07/z_boss_07.c:Boss07_Incarnation_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S",
+   "https://tasvideos.org/3194S"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Quick boss and miniboss kills",
+  "aliases": [
+   "Quick Goht",
+   "Quick Gyorg",
+   "Quick Twinmold",
+   "Quick Eyegore",
+   "Quick Garo Master",
+   "Quick Gekko",
+   "Quick Wart Kill",
+   "Quick Majora"
+  ],
+  "versions": "N64 (glitch database)",
+  "do": "Listed with videos; steps not retrieved.",
+  "effect": "Fast kills, mostly ISG/damage stacking.",
+  "cause": "Mostly ISG.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082FA5C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8082DC38",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808401F4"
+  ],
+  "year": null,
+  "sources": [
+   "https://scripterswar.com/zelda/mm",
+   "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Great Fairy mask and Cremia cutscene skips",
+  "aliases": [],
+  "versions": "all N64-engine releases (JP 1.0/1.1, US, EU 1.0/1.1, GC, VC); not re-checked per build",
+  "do": "Listed in the 100% JP route.",
+  "effect": "Skips those cutscenes.",
+  "cause": "Unexplained.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.speedrun.com/mm/guides/yax5s"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Sakon's Hideout freezes",
+  "aliases": [
+   "Hideout Freeze",
+   "Hookshot Freeze",
+   "Ocarina Freeze"
+  ],
+  "versions": "N64 (old FAQs)",
+  "do": "Take out the Hookshot during the hideout events / use the Ocarina around the Kafei cutscene.",
+  "effect": "The game locks up.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Suttari/z_en_suttari.c:EnSuttari_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://gamefaqs.gamespot.com/n64/197770-the-legend-of-zelda-majoras-mask/faqs/10492",
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches",
+   "http://wilmabainbridge.com/centerforglitchstudies/majora1.html"
+  ],
+  "category": "skips-sequence-breaks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Ground jump",
+  "aliases": [],
+  "versions": "N64 (ZSR superslide page note; banned in a JP glitchless ruleset)",
+  "do": "A failed superslide (grabbing the bomb or rolling too early) 'stores a ground jump'; the next jump input then launches Link from flat ground.",
+  "effect": "Jump from the ground without a ledge.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_808373F8",
+   "src/overlays/actors/ovl_player_actor/z_player.c:func_8083827C",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_25"
+  ],
+  "year": null,
+  "sources": [
+   "https://pastebin.com/QTLsN52h",
+   "https://www.zeldaspeedruns.com/mm/tech/superslide",
+   "https://gamefaqs.gamespot.com/n64/197770-the-legend-of-zelda-majoras-mask/answers/405776-how-do-you-do-the-superslide-glitch"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Spider clip",
+  "aliases": [],
+  "versions": "N64",
+  "do": "Clip into a hole in the Oceanside Spider House.",
+  "effect": "Out of bounds inside the house.",
+  "cause": "Unexplained.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateBgCheckInfo",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessSceneCollision"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/zora-clipping"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Pixelshot",
+  "aliases": [],
+  "versions": "N64 (guide)",
+  "do": "Hookshot a target through a one-pixel gap in a dungeon.",
+  "effect": "Skips a room section.",
+  "cause": "Hookshot ray passes between collision polygons.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot"
+  ],
+  "year": null,
+  "sources": [
+   "https://avidachievers.com/speedruns/majoras-mask-speedrun-guide/"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Air Walker / Stuck Camera / 1st Person Deku / High Hanger",
+  "aliases": [],
+  "versions": "N64 (ZeldaChaos list)",
+  "do": "Listed with one-line descriptions: walk on air; camera refuses to move; first-person view while running as Deku; hang at height.",
+  "effect": "As named.",
+  "cause": "Unexplained in sources reached.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateCamAndSeqModes"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches",
+   "http://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_High_Hanger.html"
+  ],
+  "category": "movement-collision",
+  "confidence": "name-only"
+ },
+ {
+  "name": "Crooked cartridge",
+  "aliases": [],
+  "versions": "N64 hardware",
+  "do": "Tilt the cartridge in the console while the game runs (hardware trick, not a software glitch).",
+  "effect": "Walk through solid objects; corrupts game data.",
+  "cause": "Bus errors from poor cartridge contact.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "http://jaytheham.com/zcw/Majora's_Mask_Glitches.html"
+  ],
+  "category": "movement-collision",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Epona storage (blank B)",
+  "aliases": [
+   "Epona Storage"
+  ],
+  "versions": "N64 (ZSR b-button page)",
+  "do": "Keep the on-horse button state after leaving Epona.",
+  "effect": "B stays blank for the current form, enabling the B-button item glitches catalogued in half B.",
+  "cause": "Community: horse/minigame B state restored from a saved copy that no longer matches. Decomp: not traced.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_53",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UpdateInterface"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/b-button-item-glitches"
+  ],
+  "category": "epona-horses",
+  "confidence": "search-confirmed"
+ }
+]

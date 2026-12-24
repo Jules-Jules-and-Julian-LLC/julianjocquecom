@@ -1,0 +1,77 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 8626,
+   "function": "func_8083A98C",
+   "bug_class": "missing-check",
+   "summary": "The telescope/peephole update handles the B-button exit with no check for a transition already in flight. It calls func_80169EFC(play), which overwrites play->nextEntrance with the RESPAWN_MODE_DOWN entrance (ASTRAL_OBSERVATORY,2) and re-arms the transition. Interface_StartMoonCrash (src/code/z_parameter.c:5612, called from EnTest4 at src/overlays/actors/ovl_En_Test4/z_en_test4.c:443 and from the moon-crash timer at z_parameter.c:5868) has by then already committed save.day = 4, eventDayCount = 4, time = 6:00+10 and nextCutsceneIndex = 0, and EnTest4 has killed itself. EnTest4 only sets PLAYER_STATE1_200 (which would freeze the Player actor) when the telescope flag is NOT set (z_en_test4.c:475), so in telescope mode the player stays live during the fade. Time does advance in the telescope (Dm_Stk/EnWeatherTag add it), so 6:00 of the Final Day can arrive there.",
+   "trigger": "On the final night, look through the Astral Observatory telescope shortly before 6:00 AM. When the clock rolls over and the screen starts fading for the moon-crash cutscene, press B during the fade.",
+   "effect": "The scene that loads is the Astral Observatory instead of the moon-crash cutscene, with day = 4 and no EnTest4 day/clock handler queued for a crash: the player walks around on a '4th day' that never ends by moonfall.",
+   "confidence": 4,
+   "interest": 5,
+   "known_as": "4th Day glitch"
+  },
+  {
+   "file": "src/overlays/actors/ovl_Door_Warp1/z_door_warp1.c",
+   "line": 608,
+   "function": "func_808B9ED8",
+   "bug_class": "cutscene",
+   "summary": "The boss blue warp gives the remains (Actor_OfferGetItem + Item_Give in func_808B9CE8, line 557-598) and only afterwards, 110 frames after the textbox closes, runs func_808BA10C (line 652), which is what sets gDungeonBossWarpSceneId, the CLEARED_*_TEMPLE week-event flags (lines 749/764/774) and the forced transition to the Giants' Chamber cutscene. The player has full control during those 110 frames, and the countdown lives in an actor declared with FLAGS 0x00000000 (line 10): it does not update while the ocarina is out (z_actor.c:2618, no ACTOR_FLAG_UPDATE_DURING_OCARINA), during the soaring/Song of Time cutscene (soaringCsOrSoTCsPlaying mask), or whenever the warp is outside the culling volume (z_actor.c:2634 requires INSIDE_CULLING_VOLUME).",
+   "trigger": "Collect the remains, then within about 5.5 seconds pull out the ocarina (or simply turn/walk so the warp is off-camera, which pauses the timer indefinitely) and leave with Song of Soaring or Song of Time.",
+   "effect": "Remains are kept but func_808BA10C never runs: no Giants' Chamber cutscene, no temple-cleared flag or area-cleared cutscene, no gDungeonBossWarpSceneId write. I believe this is the mechanism behind the speedrun practice of playing a song right after the remains; that naming is from memory, not verified.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Door_Warp1/z_door_warp1.c",
+   "line": 652,
+   "function": "func_808BA10C",
+   "bug_class": "state-desync",
+   "summary": "Nothing normalises gSaveContext.save.playerForm when a boss room is left by anything other than a void-out or death. The only resets are func_808345C8 (z_player.c:6032, void-outs) and GameOver (src/code/z_game_over.c:86). The only Fierce Deity restriction is the C-button being disabled outside the five boss scenes (src/code/z_parameter.c:2085-2096), which also means the mask cannot be taken off again there. func_808BA10C starts the warp-out transition without touching the form; EnTest7_WarpCsWarp (z_en_test7.c:646) likewise. In scripted cutscenes CS_MISC_PLAYER_FORM_HUMAN (src/code/z_demo.c:314) stores the form in sCutsceneStoredPlayerForm and CS_MISC_PLAYER_FORM_RESTORED (z_demo.c:345) writes it back with no scene check; the store is not gated on isFirstFrame and the static defaults to 0 = PLAYER_FORM_FIERCE_DEITY. Whether specific cutscenes use those commands could not be checked (cutscene data is not extracted in this checkout).",
+   "trigger": "Put on the Fierce Deity's Mask in a boss room, beat the boss and take the blue warp (or soar to the dungeon entrance).",
+   "effect": "Link arrives in the overworld/dungeon still as Fierce Deity, with the mask button greyed out so it cannot be removed normally; the form persists until a void-out, death or other form change.",
+   "confidence": 3,
+   "interest": 4,
+   "known_as": "Fierce Deity outside boss rooms"
+  },
+  {
+   "file": "src/overlays/actors/ovl_Dm_Stk/z_dm_stk.c",
+   "line": 1868,
+   "function": "DmStk_Update",
+   "bug_class": "timing",
+   "summary": "While the telescope textbox 0x5E6 is open, Environment_UpdateTime does not advance the clock (src/code/z_kankyo.c:1204 only exempts text ids 0xF7, 0x20D2, 0x140C and 0x100-0x200). Instead the clock is advanced by actors: Dm_Stk (z_dm_stk.c:1868-1876) and, with an identical block, every EnWeatherTag instance (src/overlays/actors/ovl_En_Weather_Tag/z_en_weather_tag.c:493-501). Each instance independently adds a full R_TIME_SPEED + timeSpeedOffset step per frame, so the clock rate in the telescope is multiplied by the number of these actors loaded, rather than being 1x. The instance count depends on the Termina Field telescope setup, which is not extracted here.",
+   "trigger": "Look through the Astral Observatory telescope and wait.",
+   "effect": "In-game time runs at a multiple of normal speed while looking through the telescope (and not at all in a telescope scene with none of these actors). This also makes the 6:00 Final Day rollover easy to reach from inside the telescope for the 4th-day setup.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_eventmgr.c",
+   "line": 388,
+   "function": "CutsceneManager_Start",
+   "bug_class": "cutscene",
+   "summary": "CutsceneManager_Start returns the requested csId (a success-looking value) when another cutscene is already running: 'if ((csId <= CS_ID_NONE) || (sCutsceneMgr.csId != CS_ID_NONE)) return csId;'. CutsceneManager_StartWithPlayerCs (line 348) and ...AndSetFlag (line 364) test only 'startCsId > CS_ID_NONE', so for a cutscene that never started they still put the player in PLAYER_CSACTION_WAIT, set actor->flags |= ACTOR_FLAG_FREEZE_EXCEPTION and overwrite sCutsceneMgr.startMethod. CutsceneManager_End (line 216-218) then does sCutsceneMgr.targetActor->flags &= ~FREEZE_EXCEPTION for CS_START_2, and targetActor is NULL when the running cutscene is CS_ID_GLOBAL_TALK or CS_ID_GLOBAL_DOOR (Start only assigns it for csType != 0). sNextCutsceneList is not invalidated when a cutscene starts mid-frame, so IsNext stays true for the rest of that frame.",
+   "trigger": "Needs two actors whose IsNext check passes on the same frame: two actors sharing one csId, or priority -1 entries (all of which are marked next together). Every caller I scanned guards on IsNext, and scene cutscene tables are not extracted, so I could not confirm a concrete pair.",
+   "effect": "The second actor believes its cutscene is running: it keeps ACTOR_FLAG_FREEZE_EXCEPTION permanently (End only clears the first actor's flag), and with a csType-0 cutscene active the End path dereferences a NULL targetActor (crash).",
+   "confidence": 2,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Warp_tag/z_en_warp_tag.c",
+   "line": 97,
+   "function": "EnWarpTag_WaitForPlayer",
+   "bug_class": "missing-check",
+   "summary": "The warp tag's trigger volume is '!Player_InCsMode(play) && xzDistToPlayer <= 30.0f && playerHeightRel <= 10.0f' with no lower bound on height, so it is an infinitely deep column rather than a pad: any position within 30 units horizontally and anywhere below the tag (or up to 10 above) starts the warp cutscene and respawn/exit.",
+   "trigger": "Get underneath a warp tag at any depth (a lower floor, a pit, or out of bounds below it) while not in a cutscene state. Which rooms have reachable space under a tag depends on scene data not extracted here.",
+   "effect": "The warp fires from below without standing on it, moving the player to the tag's destination (EnWarpTag_RespawnPlayer line 140 / EnWarpTag_GrottoReturn line 231).",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Enumerated (ripgrep, full lists, not samples): 1,868 CutsceneManager_* call sites in 209 files (Queue 446, Stop 380, IsNext 288, GetCurrentCsId 225, StartWithPlayerCs 176, GetCurrentSubCamId 83, Start 79, StartWithPlayerCsAndSetFlag 37); 1,018 player cs-action token matches in 67 files, of which about 215 are external Player_SetCsAction* calls in 60 files; 46 gSaveContext.nextCutsceneIndex writers; 163 transition/void-out trigger sites in 71 files, of which the 80 that do not write nextCutsceneIndex were listed individually. Read in full or at function level: z_eventmgr.c (all 570 lines), the cs helpers in z_actor.c and z_player_lib.c, about 60% of z_demo.c, about 2,100 lines of the cutscene-relevant parts of z_player.c, the transition/init path in z_play.c, and the cutscene functions of about 35 actor files (En_Test4/6/7, Door_Warp1, En_Time_Tag, En_Invadepoh, En_Kakasi, En_Elforg, En_Box, Bg_Ingate, Obj_Um, En_Warp_tag, Dm_Stk, En_Weather_Tag and others). That is roughly 320 of the 1,868 manager sites and about 130 of the external cs-action sites actually read; most boss, shop and minigame actors were enumerated but not read. Limits: no scene, cutscene-script or CutsceneEntry data is extracted in this checkout (no baserom), so priorities, lengths, shared csIds, actor placement and script contents are unverified; nothing was built or run. Candidates checked and rejected: (1) Song of Time save racing the boss-warp timer - all actors without UPDATE_DURING_OCARINA are frozen while the ocarina is out; (2) get-item during csAction 19 (Player_CsAction_39) - Actor_OfferGetItem refuses under PLAYER_STATE1_20000000 except three hard-coded items; (3) EnTimeTag exact-minute kick-out skip - time does not advance in cs mode; (4) scarecrow dance into day 4 - isNight is refreshed every frame; (5) Day-3-midnight telescope wrong warp - EnTest4 sets PLAYER_STATE1_200, freezing the Player actor; (6) alien-invasion failure racing a song warp - alien progress is clock-driven and the clock is halted. Nothing from memory was used (index empty); the repo was not modified."
+}

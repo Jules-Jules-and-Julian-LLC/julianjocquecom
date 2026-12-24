@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Zog/z_en_zog.c",
+   "line": 915,
+   "function": "func_80B94E34",
+   "bug_class": "missing-check",
+   "summary": "Mikau's push hook is `Actor_OfferGetItem(&this->actor, play, GI_NONE, 60.0f, 40.0f)`, which is the generic carry offer. `Player_ActionHandler_2` (z_player.c ~9530) lets any non-Deku, non-swimming Link (`PLAYER_STATE1_8000000` clear) lift an `interactRangeActor` with `getItemId == GI_NONE`; `ACTOR_EN_ZOG` is not excluded and `Player_Action_37` sets `heldActor`/`parent`. EnZog never checks `Actor_HasParent`, so its swim/path/ground logic keeps running while carried.",
+   "trigger": "After the first talk, while Mikau is in `func_80B94E34`, stand (not swim) within 60 XZ / 40 Y behind him, facing him, and press A at the 'Grab' prompt. Human Link stands in water up to `unk_2C`=32 deep (22 when leaving a swim) and Goron up to 56, while Mikau only grounds at roughly 14 deep or less, so there is a depth band near the shore where Link wades and Mikau still floats.",
+   "effect": "Link lifts Mikau overhead and can walk, drop or throw him. Dropping him where the floor is within reach (shallows or low beach) sets `BGCHECKFLAG_GROUND`, and line 926 then starts the washed-ashore cutscene and sets `WEEKEVENTREG_88_10` wherever he is, skipping the rest of the slow push (push speed is only `speedXZ * 0.5`). The carry path follows directly from the code but was not run in game, and I could not check the Great Bay Coast depths.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Zog/z_en_zog.c",
+   "line": 387,
+   "function": "func_80B93BE0",
+   "bug_class": "state-desync",
+   "summary": "Path progress is decided by `ABS_ALT(temp_v0 - this->actor.world.rot.y) > 0x4000`, assuming only this function writes `world.rot.y`. While Mikau is carried, `Player_PostLimbDrawGameplay` (z_player_lib.c ~3751) overwrites `heldActor->world.rot.y` with Link's facing every frame. Each frame Link faces more than 90 degrees away from the next path point, `unk_2EC++` fires, until `(unk_2EC + 1) >= path->count` sets `unk_30A |= 1`.",
+   "trigger": "Lift Mikau (previous finding) and face away from his next path point for about `path->count` frames, then drop him.",
+   "effect": "With `unk_30A & 1` set, every update pins Mikau's X/Z to the last path point (line 379), so on release he warps to the end of his path. If he grounds there, the ashore cutscene and `WEEKEVENTREG_88_10` fire immediately; in `func_80B94A00` the walk-up-the-beach phase also ends at once because this function returns true. The whole path is consumed in a few frames instead of being pushed along. Depends on the lift being achievable; not run in game.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Zog/z_en_zog.c",
+   "line": 406,
+   "function": "func_80B93D2C",
+   "bug_class": "missing-check",
+   "summary": "`this->actor.world.pos.y += (this->actor.depthInWater - 10.0f) + ...` uses `depthInWater` with no validity check. `Actor_UpdateBgCheckInfo` sets it to `BGCHECK_Y_MIN` (-32000) when there is no waterbox under the actor, and to a large negative value when he is above the surface. The function assumes Mikau is always floating in the sea.",
+   "trigger": "Get Mikau out of his float position while `func_80B94E34`/`func_80B95128` still runs, i.e. carry or throw him onto land or over an X/Z with no waterbox (needs the lift finding).",
+   "effect": "On release he is snapped to water level minus 10 under the beach, or to about y = -32000 where no waterbox exists, in one frame. He either re-grounds via the floor raycast from `prevPos.y + 50` (triggering the ashore cutscene) or vanishes under the map until the area is reloaded; if the ground flag was set that same frame, `WEEKEVENTREG_88_10` is still set and he reappears on the beach on re-entry.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Zog/z_en_zog.c",
+   "line": 184,
+   "function": "func_80B93468",
+   "bug_class": "oob-index",
+   "summary": "`func_80B93BE0` increments `unk_2EC` and calls this function before testing `(this->unk_2EC + 1) >= this->path->count`. On the final increment `unk_2EC == count - 1`, and `points->x`/`points->z` are read from `points[count]`, one `Vec3s` past the end of the path. `world.rot.y` is set from that out-of-bounds data.",
+   "trigger": "Happens in normal play every time Mikau reaches the end of his path (walking up the beach); no special setup.",
+   "effect": "`world.rot.y` becomes an angle toward whatever scene data follows the path points. Normally invisible because speed is zeroed and the yaw is not used afterwards; it only shows as a wrong facing/push direction if the end-of-path flag is reached while still in `func_80B94E34` (line 943 copies it to `shape.rot.y`).",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Zoraegg/z_en_zoraegg.c",
+   "line": 343,
+   "function": "func_80B320E0",
+   "bug_class": "missing-check",
+   "summary": "A collectable egg makes itself `interactRangeActor` every frame with `Actor_OfferGetItem(&this->actor, play, GI_MAX, 80.0f, 60.0f)`. For a non-`GI_NONE` id `Actor_OfferGetItem` skips the facing test, and `Player_Action_68` bottles any `interactRangeActor` whose id matches `D_8085D798` (`ACTOR_EN_ZORAEGG`, any params). The catch is therefore purely an 80 XZ / 60 Y box with no line-of-sight, facing or bottle-reach check, after which `Actor_HasParent` sets the switch flag and kills the egg.",
+   "trigger": "Swing an empty bottle anywhere within 80 units horizontally and 60 vertically of an egg, including on the other side of aquarium glass or a wall, or from a ledge above or below it, facing any direction.",
+   "effect": "The egg is bottled through geometry without entering the tank or hole it sits in. Whether a usable standing spot exists within that box for each Pirates' Fortress / Pinnacle Rock egg was not checked against the scene geometry.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/overlays/actors/ovl_En_Zog/z_en_zog.c (1115 lines), src/overlays/actors/ovl_En_Zoraegg/z_en_zoraegg.c (884 lines), src/overlays/actors/ovl_En_Zos/z_en_zos.c (769 lines), plus the three headers. Nothing was run in game; all findings are from reading the code.\n\nRead in part to trace callers and constants: src/overlays/actors/ovl_player_actor/z_player.c (Player_ActionHandler_2, func_808379C0, Player_Action_37/39/41, func_80847ED4/func_80847F1C Mikau push, Player_Action_68 bottle catch table, Player_Action_70 bottle dump, unk_B2B handling, sPlayerAgeProperties swim depths, swim enter/exit logic), src/code/z_player_lib.c (held-actor positioning, func_8012300C), src/code/z_actor.c (Actor_OfferGetItem, Actor_UpdateBgCheckInfo, func_800B7678, Actor_CleanupContext), src/code/z_demo.c (Cutscene_GetCueChannel, Cutscene_IsCueInChannel, Cutscene_ActorTranslateAndYaw), src/code/z_eventmgr.c (CutsceneManager_IsNext), src/code/z_message.c (WEEKEVENTREG_52_10 and OCARINA_MODE_PLAYED_FULL_EVAN_SONG handling), src/code/z_sram_NES.c (persistent week-event table), src/code/z_play.c (Play_Destroy).\n\nNot checked: scene data. Assets are not extracted, so Mikau's path points, the Great Bay Coast depths and waterbox extent, and the egg switch-flag numbers and tank geometry are unverified; the Mikau and egg findings depend on them for practical reach.\n\nLooked at and found not exploitable:\n- En_Zos: WEEKEVENTREG_52_10 (the jam-mode ocarina flag) is cleared in EnZos_Destroy, and Actor_CleanupContext does run on every scene exit, so it does not leak out of Evan's room. WEEKEVENTREG_41_10 is set before the heart piece is delivered, but I found no player-controllable way to break the flow in between.\n- En_Zoraegg: the unguarded Cutscene_GetCueChannel uses in func_80B32820, func_80B32928 and func_80B326F4 only fault if the hatch cutscene ends early, which the player cannot cause. The egg count is clamped to 0..7. The unk_1DC pointer is held only a few frames while the dropped egg cannot die.\n\nMemory: no notes were present; nothing from memory was used."
+}

@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c",
+   "line": 575,
+   "function": "KaleidoScope_UpdateItemCursor",
+   "bug_class": "state-desync",
+   "summary": "`cursorItem` is seeded from last frame's `pauseCtx->cursorItem[PAUSE_ITEM]` (line 372) and only re-read from `inventory.items[cursorPoint]` when `moveCursorResult` is not `PAUSE_CURSOR_RESULT_SPECIAL_POS`. A blocked vertical move (stick up on row 0, or down on row 3) sets exactly that result (lines 544/556), overwriting the `SLOT` result of a same-frame move off the page arrow. `cursorSlot` is still taken from the new `cursorPoint`, so lines 650-651 store `equipTargetItem` = stale item and `equipTargetSlot` = a different slot; the `ITEM_NONE` test at 579 also uses the stale value, so an empty slot passes. `Inventory_UpdateBottleItem` (z_parameter.c:3228) additionally forces `cursorItem[PAUSE_ITEM] = item` on every bottle catch/empty regardless of where the cursor is.",
+   "trigger": "Two routes, both needing a fresh stick push plus a C press on one specific pause frame (pause runs at framerate divisor 2). The stick must be newly pushed that frame, because the repeat logic in KaleidoScope_Update zeroes a held `stickAdjY` for 10 frames. (A) Same pause: hover item X on the item page, press R then Z (X stays in `cursorItem[PAUSE_ITEM]`, cursor returns on `PAUSE_CURSOR_PAGE_RIGHT`). On the frame `KaleidoScope_UpdateSwitchPage` sets `PAUSE_MAIN_STATE_IDLE`, push the stick left+up and press a C button. The search lands on slot 5 (`SLOT_TRADE_DEED`) if it holds an item, up is blocked, and X is equipped with `C_SLOT_EQUIP` = 5. Cycling R four times arrives from the left and lands on slot 0 (`SLOT_OCARINA`). (B) Across pauses in one scene: leave the cursor on any top-row or bottom-row slot (may be empty), unpause, catch or empty something with a bottle, re-pause, and on the frame the opening finishes push up (top row) or down (bottom row) and press C.",
+   "effect": "A C button holds item X while its `cButtonSlots` entry points at an unrelated slot Y. If X is bottle contents, using it calls `Inventory_UpdateBottleItem`, which writes `ITEM_BOTTLE` to `inventory.items[Y]` while the real bottle stays full. That gives a new bottle over a top-row slot (trade deed, bow, magic arrows, or the Ocarina) and unlimited reuse of any bottled content. Zora eggs are a likely target: the lab count is a 0-7 counter in `permanentSceneFlags[].unk_14`, though I did not trace the increment path. If X is `ITEM_BOTTLE`, the next catch writes the caught item ID into slot Y. Route B also leaves a traded-away Moon's Tear or title deed usable on C after slot 5 has changed. Nothing re-syncs C items against their slots afterwards.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": "Same logic as OoT Equip Swap; likely the cause of MM bottle duplication over top/bottom-row items (name recalled from memory, not verified)"
+  },
+  {
+   "file": "src/code/z_parameter.c",
+   "line": 3232,
+   "function": "Inventory_UpdateBottleItem",
+   "bug_class": "oob-index",
+   "summary": "For `ITEM_HOT_SPRING_WATER` it calls `Interface_StartBottleTimer(60, GET_CUR_FORM_BTN_SLOT(btn) - SLOT_BOTTLE_1)` with no check that the button's slot is a bottle slot (18-23). With a C button bound to top-row slot S (0-5) the timer id is S-18, and `Interface_StartBottleTimer` (lines 886-891) writes through negative indices of five `gSaveContext` arrays. The cool-down loop at 6154-6183 only walks ids 0-5, so the water in slot S is never converted to `ITEM_SPRING_WATER`.",
+   "trigger": "Use the stale-cursor equip above to get `ITEM_BOTTLE` on a C button whose slot is 0-5. This is also the state left behind after emptying a bottle duplicated onto a top-row slot. Then scoop hot spring water (`EN_TEST5` or `BG_GORON_OYU`) with that button.",
+   "effect": "Slot S holds hot spring water that never cools. The stray writes are: 1 to `gSaveContext + 0x1008 + S`, the u64 6000 (bytes 00 00 00 00 00 00 17 70) to `0xFF0 + 8*S` and to `0xFC0 + 8*S`, `osGetTime()` into `scarecrowSpawnSong`, and 0 to `bottleTimerStartOsTimes[S]`. By slot: S=5 (trade slot) sets `eventInf[1]` = 1, zeroes `rupeeAccumulator` and `bottleTimerStates[0..3]` (cancelling cool-down on real bottles), and overwrites `bombersCaughtOrder[1..4]` and part of `lotteryCodes`. S=4 sets `eventInf[0]` = 1, clears `eventInf[4..7]` (boss-intro-watched and three-day-reset flags), `bButtonStatus` = 0, `jinxTimer` = 0x1770. S=3 clears `eventInf[0..1]` and sets `eventInf[2]` = 0x17, `eventInf[3]` = 0x70 (Deku playground flags). S=1 sets `bomberCode` to {0,0,0,0x17,0x70}. S=0 zeroes part of `lotteryCodes` and sets `spiderHouseMaskOrder[1..2]` = 0x17, 0x70.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c",
+   "line": 728,
+   "function": "KaleidoScope_UpdateItemEquip",
+   "bug_class": "missing-check",
+   "summary": "Equipping `ITEM_ARROW_FIRE`/`ICE`/`LIGHT` always passes through `EQUIP_STATE_MAGIC_ARROW_HOVER_OVER_BOW_SLOT`, which rewrites `equipTargetItem` to `ITEM_BOW_FIRE + n` and `equipTargetSlot` to `SLOT_BOW`. Nothing checks `INV_CONTENT(ITEM_BOW)`, and the later `>= 0xB5` branches are dead. `KaleidoScope_UpdateItemCursor` likewise applies no ownership or `gPlayerFormSlotRestrictions` check before starting the equip.",
+   "trigger": "Obtain a magic arrow without the Hero's Bow (for example reaching the Snowhead Fire Arrow chest on a route that skips Woodfall) and equip it to C.",
+   "effect": "The C button holds a bow-plus-arrow combo bound to the empty `SLOT_BOW`. With no quiver `CUR_CAPACITY(UPG_QUIVER)` is 0, so `AMMO(ITEM_BOW)` stays 0 and it probably cannot fire. Only useful if arrow ammo can be obtained another way; I did not trace the player bow code.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c",
+   "line": 912,
+   "function": "KaleidoScope_UpdateItemEquip",
+   "bug_class": "state-desync",
+   "summary": "In the `equipTargetItem == ITEM_BOW` special case for the C-down and C-right targets (lines 912, 916, 974, 978), the displaced button receives only `BUTTON_ITEM_EQUIP` and not `C_SLOT_EQUIP`. The C-left target (lines 848-849, 853-854) copies both. The displaced item therefore keeps the bow combo's old slot value.",
+   "trigger": "Not reachable with consistent C data, because a bow combo always has slot `SLOT_BOW` and the earlier slot-match swap handles it. It needs a bow combo on one button plus `ITEM_BOW` equipped with a non-bow slot, which the stale-cursor equip can produce.",
+   "effect": "A second way to leave an item on C with a mismatched slot (for example bottle contents bound to `SLOT_BOW`), leading to the same bottle-write outcome as the first finding. Adds nothing on its own.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: z_kaleido_item.c (1-1001), z_kaleido_collect.c (1-988), z_kaleido_debug.c (1-1102).\n\nz_kaleido_debug.c is unreachable on retail: `pauseCtx->debugEditor` is only ever assigned `DEBUG_EDITOR_NONE` (kaleido scope, flg_set.c), so `KaleidoScope_UpdateInventoryEditor` and `KaleidoScope_DrawInventoryEditor` never run. Nothing reported from it.\n\nz_kaleido_collect.c: nothing exploitable found. `cursorPoint[PAUSE_QUEST]` only takes values from `sCursorPointLinks` (0-22), `gOcarinaSongItemMap` indices are in range (including the Lullaby Intro case via `QUEST_BOMB_BAG`), the played-button arrays are bounded, and the song and notebook paths are gated on `msgCtx->msgLength == 0`. The remaining oddities are cosmetic: one frame of `ITEM_MASK_GIANT` as cursor item when returning from the right arrow, and the skull-token vertices.\n\nRead in part to trace the findings (not audited as a whole):\n- z_kaleido_scope_NES.c: `KaleidoScope_MoveCursorToSpecialPos`/`FromSpecialPos`, `KaleidoScope_SwitchPage`, `KaleidoScope_HandlePageToggles`, `KaleidoScope_UpdateSwitchPage`, `KaleidoScope_UpdateOpening`, the `PAUSE_STATE_MAIN` switch, stick-repeat logic and cursor dispatch\n- z_kaleido_setup.c (lines 1-200) and z_kaleido_scope_call.c (lines 40-110)\n- z_parameter.c: `Inventory_UpdateBottleItem`, `Inventory_ConsumeFairy`, `Inventory_UpdateItem`, `Interface_StartBottleTimer`, the bottle-timer loop, the `Item_Give` bottle branch\n- z_player.c bottle actions (about 17770-17980), z_player_lib.c `Player_UpdateBottleHeld`\n- z64save.h `SaveContext`/`SaveInfo` offsets and macros\n\nNot verified: nothing was run or built. The known_as on the first finding is from memory of community glossaries, not checked. The `gSaveContext` offsets in the hot-spring-water finding are computed from the US-version struct comments in z64save.h. The Zora-egg counter increment and the player bow code were not traced.\n\nMemory: no notes existed for this session and nothing from memory was used."
+}

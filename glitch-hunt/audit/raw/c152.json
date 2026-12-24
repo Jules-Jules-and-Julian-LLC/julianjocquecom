@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Obj_Grass_Carry/z_obj_grass_carry.c",
+   "line": 233,
+   "function": "ObjGrassCarry_Main",
+   "bug_class": "stale-pointer",
+   "summary": "The liftable-bush proxy actor is offered to the player with `Actor_OfferCarry` while it is still room-bound (`actor.room` = the grass unit's room) and has `draw == NULL` (profile draw is NULL; `ObjGrassCarry_Draw` and `room = -1` are only set at lines 215-220 after `Actor_HasParent`). Because it is never drawn, `isDrawn` is false, so on a room unload `func_800BA798` (z_actor.c:3283-3292) calls `Actor_Delete` on it immediately instead of the `Actor_Kill` + deferred delete that drawn actors get, leaving the freed block's `update` pointer non-NULL. Player latches `interactRangeActor` from the A press (z_player.c:9548-9552 sets PLAYER_STATE1_CARRYING_ACTOR, so 12721-12724 stops clearing it) until animation frame 4 of `Player_Action_37` (15911-15917), and its only validity tests are `interactRangeActor->update == NULL` / `heldActor->update == NULL` (12892-12897), which a freed-but-unscrubbed carry passes.",
+   "trigger": "Stand next to an ObjGrassUnit bush belonging to room A at a seamless EnHoll room boundary (z_en_holl.c:188/300 call `Room_FinishRoomChange` while Link is controllable). Press A to start lifting the bush and have Link cross the EnHoll unload threshold (slide/backwalk momentum) during the item put-away plus first 4 animation frames, so room A unloads before the grab frame. Not verified: which scenes place grass units within 50 units of an EnHoll plane (scene data is not extracted in this checkout).",
+   "effect": "Link 'lifts' a freed ObjGrassCarry: `heldActor` points at freed actor-heap memory, `parent` and `bgCheckFlags` are written into it on the grab frame, and every frame Player writes `heldActor->world.pos` / `world.rot` / `shape.rot` (z_player_lib.c:3743-3751) into whatever gets allocated there. This is a heap corruption primitive that persists until the reused memory happens to hold 0 at the `update` offset.",
+   "confidence": 4,
+   "interest": 5,
+   "known_as": "Stale Reference Manipulation (SRM)"
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Grass_Unit/z_obj_grass_unit.c",
+   "line": 120,
+   "function": "ObjGrassUnit_Init",
+   "bug_class": "stale-pointer",
+   "summary": "Each carry gets its back-pointer set individually (`sGrassCarry0->grassManager = sGrassManager;` lines 120-125), but the manager's forward registration `sGrassManager->grassCarry[0/1]` only happens at lines 126-132 when BOTH carries exist. If exactly one `ObjGrassCarry` spawns, `ObjGrass_Destroy` (z_obj_grass.c:167-174) never NULLs that carry's `grassManager`, and `ObjGrassCarry_Destroy` does not find itself in the manager either.",
+   "trigger": "Make the second `Actor_Spawn(ACTOR_OBJ_GRASS_CARRY)` fail while the manager and first carry succeed: `totalLoadedActors` reaching 255 (z_actor.c:3505) or actor-heap exhaustion during the room's actor-spawn pass. The units themselves count toward the cap until deleted later that frame, and the overlay statics are discarded afterwards, so there is no retry. Then lift a bush (carry gets `room = -1`) and leave the room so the ObjGrass manager is freed. Reaching the cap exactly there is hard and unverified.",
+   "effect": "The surviving carry keeps a dangling `grassManager`. After the throw it reads `grassManager->actor.room` and `->activeGrassCarry` from freed memory, then in `ObjGrassCarry_Main` treats `grassManager->carryGrassElem` as a pointer: it copies position/rotY/dropTable from it and, on the next pickup, writes `grassElem->flags |= 4` and `grassManager->activeGrassCarry ^= 1` into reused heap memory. Result is a garbage-positioned liftable bush plus small heap writes.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Grass/z_obj_grass.c",
+   "line": 183,
+   "function": "ObjGrass_ProcessColliders",
+   "bug_class": "state-desync",
+   "summary": "`ObjGrass_ProcessColliders` drops a collectible for any collider with AC_HIT without checking `OBJ_GRASS_ELEM_REMOVED`, and `ObjGrassCarry_Main` (z_obj_grass_carry.c:210-234) keeps the `grassElem` / `dropTable` it copied on an earlier frame whenever `carryGrassElem` is NULL, with no re-check at pickup that the bush still exists. Cutting and lifting are two independent paths to the same drop, with no shared guard.",
+   "trigger": "Press A to lift a bush and have the same bush cut by another damage source during the wind-up (item put-away plus 4 animation frames before `parent` is set) or on the pickup frame itself, e.g. an expanding bomb blast or a returning Zora fin, with no other bush within 50 units and 45 degrees in front of Link.",
+   "effect": "The cut bush gives its random drop on the ground, and Link still lifts a bush from the empty spot, which gives a second roll of the same drop table when thrown. If another bush is in the cone, the proxy silently retargets and Link lifts that one from up to 50 units away. Minor drop duplication only.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Flowerpot/z_obj_flowerpot.c",
+   "line": 467,
+   "function": "func_80A1C838",
+   "bug_class": "stale-pointer",
+   "summary": "The `Actor_HasParent` branch (line 445) takes priority over the hit branches and never clears `collider.elements[0].base.acElemFlags & ACELEM_HIT`. While carried (`func_80A1CC0C`) the pot never calls `CollisionCheck_SetAC`, so the per-element flag and `acHitElem` are never reset. When the pot is set down and returns to `func_80A1C838`, line 467-468 dereferences the old `acHitElem->atDmgInfo.dmgFlags`, which may belong to a long-freed actor such as a bomb explosion or arrow.",
+   "trigger": "Have the pot hit by an attack (bomb blast, Zora fin, arrow already in flight) on the frame before Link's grab frame, so the pot becomes carried with ACELEM_HIT pending. Carry it any distance, then set it down gently instead of throwing it.",
+   "effect": "The pot survives the hit while carried, then shatters (or not, depending on stale memory contents) the frame after it is put down and gives its drop there. Read-only stale dereference with no useful gameplay effect found.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line, all 14 assigned files: z_obj_fireshield.c, z_obj_flowerpot.c, z_obj_funen.c, z_obj_ghaka.c, z_obj_grass.c, z_obj_grass_carry.c, z_obj_grass_unit.c, z_obj_hakaisi.c, z_obj_hamishi.c, z_obj_hana.c, z_obj_hariko.c, z_obj_hgdoor.c, z_obj_hsstump.c, z_obj_hsblock.c, plus their headers.\n\nRead in part, to trace the findings: z_actor.c (Actor_OfferGetItem/OfferCarry, Actor_SpawnAsChildAndCutscene, Actor_AddToCategory, update-loop deletion, func_800BA798, Actor_KillAllOnHalfDayChange, Actor_Delete, draw-loop isDrawn), z_player.c (Player_ActionHandler_2, func_808379C0, Player_Action_37/38, interactRangeActor/heldActor checks near 12720 and 12892, Player_DetachHeldActor), z_player_lib.c held-actor writes, z_room.c Room_FinishRoomChange, z_collision_check.c AC reset, z_en_item00.c func_800A8150/func_800A817C, z_eventmgr.c CutsceneManager_Update, z_kankyo.c Environment_UpdateTime. Skimmed only: z_en_rail_skb.c (the parts touching ObjHakaisi) and z_en_holl.c (call sites only).\n\nNothing was run on console or emulator; all findings are from reading code. Scene and room actor placement data is not extracted in this checkout, so I could not confirm which scenes put grass units next to EnHoll planes.\n\nChecked and not reported:\n- ObjFlowerpot is not a stale-reference vector while drawn: it is killed first and Player detaches at z_player.c:12895. It would only be one if the pot were culled on the unload frame.\n- ObjFireshield static bitfields are indexed by flag>>5 with flag <= 0x7F, so in range. The cross-instance pulse logic looked sound.\n- ObjHakaisi: EnRailSkb decrements the u8 health and the grave finishes only on `health == 0`, but with path-count skbs all revived, the player locked and time stopped during the cutscene, I found no player-reachable miss.\n- ObjGhaka slides +Z for 100 frames with no re-check of the player; no clip found.\n- ObjHgdoor NULL `child`, ObjHsblock `params & 3 == 3` reading past sColHeaders/sFocusHeights/sDisplayLists, and ObjHsStump isHidden > 1 leaving actionFunc NULL are all scene-data-only, not player-reachable.\n- ObjHamishi, ObjHana, ObjHariko, ObjFunen: nothing.\n- The Player_PlaySfx cast bug in ObjFlowerpot (already marked @bug in the source) is audio-only.\n\nMemory: no notes existed for this session; nothing from memory was used."
+}

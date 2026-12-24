@@ -1,0 +1,38 @@
+[
+ {
+  "chunk": "c028",
+  "idx": 0,
+  "file": "src/code/z_kankyo.c",
+  "line": 2643,
+  "function": "Environment_FadeOutGameOverLights",
+  "bug_class": "state-desync",
+  "summary": "The two fairy-revive point lights are only unlinked when `sGameOverLightsIntensity == 1` exactly. In the revive path the fade-in runs 115 times (+2 each, from 0 to 230: 1 draw in GAMEOVER_REVIVE_RUMBLE, 50 in WAIT_GROUND, 64 in WAIT_FAIRY) and the fade-out runs exactly 50 times (-3 each), ending at 80; 230 is 2 mod 3 so the value 1 is never visited at all. `LightContext_RemoveLight` is therefore never called and each fairy revive leaks 2 of the 32 `sLightsBuffer` nodes until the next `LightContext_Init` (Play_InitScene, i.e. a scene load; room changes do not reset it). Correction to the original: all leaked nodes point at the same two static structs `sNGameOverLightInfo` / `sSGameOverLightInfo` (z_kankyo.c:43,45), so the leftover lights do not stay at each death spot; every leaked node sits at the most recent revive spot with the most recent colour (80,80,80 after a revive), and all of them brighten together during the next revive or death.",
+  "trigger": "Die with a bottled fairy (`GAMEOVER_REVIVE_START`, z_player.c:4652). One revive already leaves the pair of radius-255 grey lights behind. Repeat without a scene load to stack nodes: 4 revives give 8 nodes on the same two lights. Baseline use is 2 environment + 1 player + 2 Tatl nodes, so the 14th revive in one scene load exhausts the pool (needs fairy refills inside one scene, e.g. sources that respawn on room change).",
+  "effect": "Rendering only. After each revive a dim grey point light pair remains at the revive spot until the scene reloads. Leaked nodes are at the head of the list, ahead of the two environment directional lights inserted at scene init (z_kankyo.c:592,595), so from 4 revives on the 7 slots of a `Lights` group (Lights_FindSlot, z_lights.c:86) are filled by the grey point lights for actors within 255 units of the last revive spot (and for room geometry in rooms with positional lights while the spot is in view), dropping the sun/moon directional lights there. Once `numOccupied` reaches 32, `LightContext_InsertLight` returns NULL and new lights (torches, En_Light, Tatl glow, shield sparks, song effects) are not created. No crash path found: RemoveLight and FreeNode are NULL-safe, and the one direct deref of a node (z_eff_shield_particle.c:61) is guarded by a compare against the non-NULL list head.",
+  "confidence": 4,
+  "interest": 1,
+  "known_as": "",
+  "real": true,
+  "reachable": 3,
+  "score": 2,
+  "why": "Confirmed by counting calls. GameOver_Update (z_game_over.c:92-127) runs REVIVE_START then RUMBLE, WAIT_GROUND (timer 50), WAIT_FAIRY (timer 64), FADE_OUT (timer 50); GameOver_FadeLights is called once per frame from Play_PostWorldDraw (z_play.c:1104) and fades in only for states RUMBLE..WAIT_FAIRY (z_game_over.c:17-19), giving 115 calls of +2 = 230 (z_kankyo.c:2604-2605). Fade-out subtracts 3 per update for 50 updates = 80, and 230 is never congruent to 1 mod 3, so the `== 1` test at z_kankyo.c:2643 never fires. The only writers of sGameOverLightsIntensity are in these three functions; the only buffer reset is LightContext_Init at z_play.c:1581 (scene init). The nodes point at static storage, so there is no stale pointer and no memory corruption: the result is purely visual. Not run on console or emulator (no ROM available); verdict is from source reading only."
+ },
+ {
+  "chunk": "c028",
+  "idx": 1,
+  "file": "src/code/z_lights.c",
+  "line": 229,
+  "function": "Lights_BindAll",
+  "bug_class": "stale-pointer",
+  "summary": "`Lights_BindAll` indexes the 3-entry `sBindFuncs` / `sBindFuncsLegacy` tables with `listHead->info->type` without a range check (z_lights.c:224,229), and `Scene_CommandLightList` (z_scene.c:314-321) inserts `LightInfo` pointers straight into header data and never removes them. This is only a hazard if a room header (run through the same handler table at z_room.c:613) carries command 0x0C, which could not be confirmed: the code facts are right, but no data showing such a room exists was found.",
+  "trigger": "Unverified and data-dependent. Would need a room header with a light-list command; then load that room and move on until its memory is reused.",
+  "effect": "Hypothetical: a call through a function-pointer table indexed by a byte of unrelated room data (crash or wild jump), plus duplicate nodes on each reload of that room. No effect if only scene headers use the command, since scene data stays loaded for the whole scene and LightContext_Init runs before the scene commands (z_play.c:1581,1585).",
+  "confidence": 2,
+  "interest": 2,
+  "known_as": "",
+  "real": false,
+  "reachable": 0,
+  "score": 3,
+  "why": "Not established. The missing range check (z_lights.c:224,229) and the lack of removal (z_scene.c:319) are as described, but every `type` value reaching the table comes from code that sets it to one of the three valid enum values or from fixed ROM header data, and the player has no way to write it. The claimed dangling-pointer path needs a room header containing command 0x0C; scene and room assets are not extracted in this checkout (assets/ holds only xml descriptions, no ROM), so there is no evidence any room has one, and the original report says so itself. For scene headers the pointers stay valid for the life of the scene (LightContext_Init at z_play.c:1581 precedes Scene_ExecuteCommands at z_play.c:1585). As an inference only: a room header with a light list would index the table with an arbitrary byte after two room changes, which would be an everyday crash, so its absence from normal play argues against it. Worth one re-check of room headers for command 0x0C once a ROM is supplied."
+ }
+]

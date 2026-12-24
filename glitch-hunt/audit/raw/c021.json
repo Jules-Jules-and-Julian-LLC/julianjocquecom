@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_collision_check.c",
+   "line": 1168,
+   "function": "CollisionCheck_SetAT",
+   "bug_class": "state-desync",
+   "summary": "A collider's AT result state (AT_HIT, `at`, `atHit`, `atHitElem`) is only cleared by `sATResetFuncs[col->shape]` inside `CollisionCheck_SetAT`, i.e. when the owner re-registers. Hits are computed by `CollisionCheck_AT` at the start of the next Play_Update, before `Actor_UpdateAll`; if the owner then skips its update (category freeze, `freezeTimer`, or update culling via `ACTOR_FLAG_INSIDE_CULLING_VOLUME` in z_actor.c `Actor_UpdateActor`), AT_HIT stays latched indefinitely. Concrete consumer: En_Rr `func_808FAC80` (z_en_rr.c:504) calls `play->grabPlayer` on a latched AT_HIT with no distance check (`Player_GrabPlayer` has none either), then `func_808FB1C0` steps `player->actor.world.pos` toward the Like Like at 30 units/frame per axis.",
+   "trigger": "Let a Like Like in its reaching state (`func_808FB088`, AT registered) touch Link on the exact frame it stops updating: either swing the camera so it leaves the culling volume that frame (EnRr FLAGS lack ACTOR_FLAG_UPDATE_CULLING_DISABLED), or have a cutscene/talk/item-get state begin that frame (ENEMY freeze mask is evaluated after the player's update; `csAction != NONE` also makes the player ignore the hit). Move away within the same room, then bring the Like Like back on screen or let the freeze end.",
+   "effect": "On its first resumed update the Like Like swallows Link from any distance, dragging him toward it at 30 units/frame per axis with no visible collision handling in that action: a possible in-room pull across gaps or barriers. Not console-tested. Any other enemy that grabs or acts on AT_HIT without clearing it while idle has the same exposure.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_collision_check.c",
+   "line": 1231,
+   "function": "CollisionCheck_SetAC",
+   "bug_class": "state-desync",
+   "summary": "AC result state (AC_HIT, `ac`, `acHit`, `acHitElem`) is cleared only by `sACResetFuncs` in `CollisionCheck_SetAC`, but `Actor_UpdateActor` (z_actor.c) calls `CollisionCheck_ResetDamage(&actor->colChkInfo)` every frame even when the actor's update is skipped (frozen category, `freezeTimer != 0`, or culled). A hit landing on the first skipped frame keeps AC_HIT latched while `colChkInfo.damage`, `damageEffect` and `acHitEffect` are zeroed, and `acHitElem` / `ac` keep pointing at an attacker that may be freed by the time the actor resumes.",
+   "trigger": "Hit an enemy (arrow, explosion, sword) on the frame it leaves the update-culling volume, or on the frame a freeze state starts (talk, cutscene, item get, ocarina). For Link: take a hit on the frame something sets `player->actor.freezeTimer` (En_Talk_Gibud, En_Raf, great fairy En_Elforg/En_Elfgrp, En_Test6).",
+   "effect": "The hit's damage is voided. When the actor resumes, its handler sees AC_HIT with damage 0 and damageEffect 0, so attacks its damage table marks with a nonzero 'immune' or 'hookshot' effect are treated as an ordinary 0-damage hit (e.g. En_Ik z_en_ik.c:786 `damageEffect != DMG_EFF_IMMUNE` gives a stagger and thaw; En_Tite, En_Wf, En_Floormas, En_Dodongo have similar `!= 0xF` checks). Handlers also read `acHitElem->atDmgInfo.dmgFlags` (En_Ik:788, En_Rr:460, `Actor_SetDropFlag`) from a possibly freed attacker: a use-after-free read. For Link the hit is voided; whether he gets a 0-damage knockback on resume depends on whether `Player_ResetCylinder` runs before `func_80834600`, which I did not trace.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_collision_check.c",
+   "line": 961,
+   "function": "Collider_QuadSetNearestAC",
+   "bug_class": "missing-check",
+   "summary": "For ATELEM_NEAREST quads (Link's `meleeWeaponQuads`, Arms_Hook, En_Arrow, En_Boom), `Collider_QuadSetNearestAC` updates `quad->dim.acDist` and wipes the previously hit collider (`Collider_ResetACBase(quad->elem.atHit)` / `Collider_ResetACElement(quad->elem.atHitElem)`) before `CollisionCheck_SetATvsAC` runs. Every caller (e.g. lines 2447-2455) ignores that function's return value, which is 0 when the new target is immune (damage table gives <1 damage and effect 0, line 1663-1669). The wipe also erases a hit another AT recorded on that collider earlier in the same frame.",
+   "trigger": "Have the sword, arrow, hookshot or boomerang quad overlap two AC colliders in one frame where the one nearer to the quad's `dcMid` is immune to that attack. Or let an arrow/hookshot/sword quad (late in the AT list; sword quads are registered from draw in z_player_lib.c:2719) overlap enemy X that an explosion already hit this frame, plus a nearer collider Y.",
+   "effect": "The valid hit on the farther target is erased (its AC_HIT is cleared, so `CollisionCheck_ApplyDamage` gives it no damage) while the quad keeps AT_HIT / `atHit` pointing at it: Link gets hit feedback or the hookshot believes it struck X, but X registers nothing. An immune object near the blade can absorb hits, and a sword or arrow can cancel bomb damage on an enemy.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_collision_check.c",
+   "line": 1173,
+   "function": "CollisionCheck_SetAT",
+   "bug_class": "missing-check",
+   "summary": "The per-frame collider lists are fixed (`colAT[50]`, `colAC[60]`, `colOC[50]`, `colLine[3]`); when full, `CollisionCheck_SetAT` / `SetAC` (line 1236) / `SetOC` (line 1302) return -1 after already resetting the collider, and no caller checks. Colliders are dropped in registration order: actor category order SWITCH, BG, PLAYER, EXPLOSIVES, NPC, ENEMY, PROP, ITEMACTION, MISC, BOSS, DOOR, CHEST, then colliders registered from draw (Link's sword quads and shield quad).",
+   "trigger": "Be in a room where 50+ AT, 60+ AC or 50+ OC colliders are registered in one frame by earlier-category actors (many pots, bushes, enemies, NPCs, explosions). I did not check whether any real scene reaches these counts.",
+   "effect": "Late-category actors silently lose their hurtbox, hitbox or push collision for that frame: BOSS/DOOR/CHEST/MISC actors become walk-through or unhittable, late attackers cannot damage Link, and with 50 ATs registered during updates Link's sword quads are dropped so slashes hit nothing.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/code/z_collision_check.c lines 1-2152 (damage/effect lookup, all Collider_Init/Set/Reset/Destroy functions, CollisionCheck_ClearContext, SAC functions, SetAT/SetAC/SetOC/SetOCLine, blood and hit effects, CollisionCheck_SetATvsAC, and the AC_JntSphVs* and AC_CylVs* functions).\n\nRead in part, to trace callers and consumers: the same file at 2152-2200, the Collider_QuadSetNearestAC call sites (2400-2590), CollisionCheck_SetHitEffects/AC/AT (2880-3010), CollisionCheck_ResetDamage (3423) and CollisionCheck_ApplyDamage (3474-3525); /home/user/zeldaret/mm/src/code/z_play.c 965-1030 (Play_Update ordering); /home/user/zeldaret/mm/src/code/z_actor.c 2540-2760 and 3268-3336 (Actor_UpdateActor, Actor_UpdateAll, room and half-day actor deletion); /home/user/zeldaret/mm/src/code/z_player_lib.c 2690-2750; /home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c 2860-2925, 6040-6180, 12755-12835; /home/user/zeldaret/mm/src/overlays/actors/ovl_En_Rr/z_en_rr.c (hit handling and update); /home/user/zeldaret/mm/src/overlays/actors/ovl_En_Ik/z_en_ik.c 770-830. Other actors were only grepped.\n\nNothing was tested on console or emulator; all four findings come from reading the code.\n\nChecked and not reported:\n- CollisionCheck_SetOC_SAC writes colAT[index] instead of colOC (line 1333), but SAC mode is never enabled and the _SAC setters have no callers.\n- CollisionCheck_GetDamageAndEffectOnElementAC would read attack[32] out of bounds if dmgFlags were 0, but CollisionCheck_NoSharedFlags blocks that. It also dereferences acCol->actor without a NULL check, but I found no collider created with a NULL actor.\n- Stale collider pointers in the AT/AC/OC lists: every path that frees actors outside Actor_UpdateAll (func_800BA798, Actor_KillAllOnHalfDayChange) calls CollisionCheck_ClearContext, and killed actors are skipped by the update == NULL checks.\n- Collider_SetJntSphAllocType1, Collider_SetTrisAllocType1 and Collider_SetJntSphToActor (malloc-failure paths) have no callers.\n\nNo memory notes existed for this session, so nothing in this report comes from memory."
+}

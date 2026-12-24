@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Obj_Mure/z_obj_mure.c",
+   "line": 315,
+   "function": "ObjMure_SetChildToFollowPlayer",
+   "bug_class": "missing-check",
+   "summary": "The inner loop evaluates `this->children[j]->child == this->children[i]` for every j != i with no NULL check on `this->children[j]`. `ObjMure_CheckChildren` sets `this->children[i] = NULL` (state `OBJMURE_CHILD_STATE_DEAD`) whenever a child's `update` becomes NULL, and `ObjMure_SpawnActors0` never respawns DEAD slots, so NULL entries persist. The outer loop and `ObjMure_SetFollowTargets` do check for NULL; only this inner loop does not.",
+   "trigger": "Needs an `OBJMURE_TYPE_FISH` or `OBJMURE_TYPE_BUGS` group, the only types that run `ObjMure_GroupBehavior0`. Catch one member in a bottle (EnInsect/EnFish kill themselves after being caught) while at least one other member is alive, and stay within 120 XZ units of the spawner so `unk_1A0 >= 80` (line 353) and `ObjMure_SetChildToFollowPlayer(this, 1)` runs. The counter keeps running during the catch animation and textbox, because ACTORCAT_ITEMACTION is only frozen by `PLAYER_STATE1_2`. A failed `Actor_SpawnAsChildAndCutscene` also leaves a NULL slot. I could not confirm that any retail scene places a fish/bug ObjMure: the repo has no extracted scene actor lists. Butterfly groups use `ObjMure_GroupBehavior1` and are safe.",
+   "effect": "Read of NULL->child (address 0x124), which should be a TLB-miss crash on N64 hardware; emulators or VC that tolerate low-address reads would carry on. If such groups exist in retail, this is a repeatable crash a few seconds after bottling one fish or bug from a school.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Oshihiki/z_obj_oshihiki.c",
+   "line": 352,
+   "function": "ObjOshihiki_CheckWall",
+   "bug_class": "collision",
+   "summary": "Whether a push block may move is decided by six `BgCheck_EntityLineTest3` rays only, all on the two vertical edges of the face (x = +/-(30*scale*10 - 1); heights 1, 20*scale*10+3 and 60*scale*10-1 from `sFaceVtx`/`sFaceDirection`), testing walls only (checkWall=true, floor=false, ceiling=false). Nothing between the edge rays is tested: a 58-unit gap for scale 0.1, 118 for 0.2, 238 for 0.4. The test runs once, when `ObjOshihiki_OnScene`/`ObjOshihiki_OnActor` start the push; `ObjOshihiki_Push` then moves the block 60 units over 30 frames with no further wall check.",
+   "trigger": "Push or pull a block (especially the 0.2/0.4-scale ones, which need Zora/Goron strength) toward an obstacle narrower than the block face and centred in it, such as a pillar, a smaller push block or another dyna actor, or toward a floor- or ceiling-type poly. Anything that moves into the path after the push starts (a closing door, a moving platform) is also ignored.",
+   "effect": "The block slides into or through geometry and dyna actors that should stop it, ending up overlapping them or in cells the puzzle layout meant to be unreachable. That could let a block reach a switch or serve as a step where it was supposed to be blocked.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Oshihiki/z_obj_oshihiki.c",
+   "line": 593,
+   "function": "ObjOshihiki_Draw / ObjOshihiki_MoveWithBlockUnder / ObjOshihiki_Push",
+   "bug_class": "state-desync",
+   "summary": "A block resting on another block is carried along only inside `ObjOshihiki_Draw` (via `ObjOshihiki_MoveWithBlockUnder`), which adds the lower block's per-frame delta to `world.pos` and adjusts `home.pos` only in whole 60-unit steps (`ObjOshihiki_UpdateInitPos`). If the lower block stops part-way (it enters `ObjOshihiki_SetupFall` mid-push when `ObjOshihiki_CheckFloor` fails) or the upper block is not drawn on some frames, the upper block is left with `world.pos != home.pos`. Its next push computes `world.pos.x/z = home.pos.x/z + pushDistSigned * yawSin/yawCos` (lines 495-496), so it snaps back by the residual (under 60 units per axis) on the first frame, after `ObjOshihiki_CheckWall` was evaluated from the pre-snap position. The cached `this->blockUnder` pointer is also only cleared in Draw.",
+   "trigger": "Needs two stacked ObjOshihiki. Push the lower one over a ledge whose edge is not on the 60-unit grid so it falls mid-push, or have the upper block culled while the lower moves (hard: culling margin is 500 units). Then push the upper block directly. I could not confirm that MM has any stacked push-block layout.",
+   "effect": "The upper block teleports horizontally by up to about 60 units with no collision check, possibly into walls or off its support. Low practical value unless a stacked-block room exists.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: z_obj_mine.c (1233 lines) and z_obj_mine.h; z_obj_moon_stone.c and .h; z_obj_mu_pict.c and .h; z_obj_mure.c and .h; z_obj_mure2.c and .h; z_obj_mure3.c and .h; z_obj_nozoki.c and .h; z_obj_ocarinalift.c and .h; z_obj_oshihiki.c and .h.\n\nCross-checked by reading parts of: src/code/z_actor.c (Actor_UpdateActor, sCategoryFreezeMasks, Actor_UpdateAll, Actor_AddToCategory, Actor_InitContext, func_800B72F8); z_player.c push/pull code (func_8083E14C, Player_Action_45/46/47, func_808479F4); z_en_insect.c, z_en_fish.c and z_en_butte.c (child-pointer use and kill paths); z_en_hgo.c (init); z_en_test3.c (Sakon's Hideout flag handling); src/code/z_bg_item.c.\n\nNothing was built or run, and the repo has no extracted scene actor lists, so I could not confirm where ObjMure fish/bug groups or stacked push blocks are placed in retail. That is why findings 1 and 3 are rated low on interest.\n\nLooked at and judged not reportable:\n- ObjMine: path, speed and link-count indexing depends only on scene params; hit flags are cleared correctly; no player-reachable flaw found.\n- ObjMoonStone: `WEEKEVENTREG_74_40` is set only when the get-item textbox closes, after the item is given, but the Moon's Tear is re-collectable every cycle anyway.\n- ObjMuPict: `this->actor.parent` (EnHgo) is dereferenced unguarded in func_80C06CD8, but EnHgo is never killed.\n- ObjMure2 / ObjMure3: table indices come from scene params only; child pointers are cleared before deletion because of list order and identical freeze masks. ObjMure3 sets its switch flag on the first rupee collected, which only loses rupees.\n- ObjNozoki: overlay statics are reset on overlay reload; indices are in range; the enemy-door test is a half-plane check whose exploitability depends on room geometry.\n- ObjOcarinalift: appears unused.\n\nNo memory notes were available or used."
+}

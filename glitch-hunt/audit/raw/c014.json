@@ -1,0 +1,89 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_bgcheck.c",
+   "line": 1940,
+   "function": "BgCheck_CheckWallImpl",
+   "bug_class": "missing-check",
+   "summary": "When the prev->next line test's NEAREST hit is a floor-class poly (ny > 0.5), `*outPoly` becomes that floor and `BGCHECKFLAG_PLAYER_1000` is set (line 1940 in the falling branch `(checkHeight + dy) < 5.0f`, line 1992 in the normal branch). The later sphere-vs-wall passes can never replace `*outPoly` (`BgCheck_ComputeWallDisplacement` only writes when it is NULL). Actor_UpdateBgCheckInfo (z_actor.c:1712-1721) then, for `UPDBGCHECKINFO_FLAG_200` (Player only, curled Goron `PLAYER_STATE3_1000|PLAYER_STATE3_80000` with `speedXZ >= 8.0f`, z_player.c:11686-11689), clears BGCHECKFLAG_WALL and does NOT copy `pos` back, so ALL wall collision for that frame is discarded and `world.pos` stays at the unclamped posNext.",
+   "trigger": "Roll as Goron at speed (step up to 18*1.5 = 27 units/frame, wallCheckRadius 19.5). Case A: fall with velocity.y < about -14.6 (dy < -21.8, so 26.8 + dy < 5) and land so the foot-level segment hits the floor before it reaches a wall you are rolling into (prev within ~22 units above the floor and 19.5-23 units in front of the wall). Case B: on the ground at speed > 13 (SQ(radius) < dx^2+dz^2 so floors are included) roll into a steep floor-class skirt/slope (45-60 degrees) that sits in front of a wall, so the +26.8 horizontal line hits the slope first. colChkInfo.displacement must be < 10 (US check).",
+   "effect": "Goron keeps its full 27-unit step with no wall push and no line clamp, ending up to ~7.5 units behind the wall plane. Next frame the sphere test ignores walls it is more than 4 units behind (`test * nz <= 4.0f`), so the Goron is through the wall: either out of bounds/falling under the map, or standing on whatever floor exists behind the wall (floor raycast is from prevPos.y + 50 at the new XZ). Needs in-game verification; window is narrow but only needs positioning.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_bgcheck.c",
+   "line": 2014,
+   "function": "BgCheck_CheckWallImpl",
+   "bug_class": "missing-check",
+   "summary": "The displaced result of `BgCheck_SphVsStaticWall` is never re-validated: the confirming line test at line 2027 only runs `if (dynaPolyCollision || (*outBgId != BGCHECK_SCENE))`, and even then uses `BGCHECK_CHECK_ONE_FACE | BGCHECK_CHECK_WALL` (no BGCHECK_CHECK_DYNA) from foot height. Inside BgCheck_SphVsStaticWall walls are applied sequentially (all Z-facing in min-Y list order, then all X-facing), each push using the already-moved `resultPos`, so one wall's push can carry the actor behind another wall. Dyna walls are resolved first and static last, so static always wins.",
+   "trigger": "Walk/slide into an acute concave corner between two static walls (interior angle well under 90 degrees), or stand between a static wall and a moving dynapoly wall (pushed block, sliding door, moving platform side) so the two keep pushing in opposing directions.",
+   "effect": "Static-static: repeated pushes ratchet Link a few units behind one of the walls; once more than ~4 units behind it he is no longer ejected and is through the corner. Static-dyna: Link is never crushed against the static wall; he is placed radius in front of the static wall inside the dyna object and passes through the moving block/door.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": "corner clipping / being pushed through a moving block or door (generic wall clip mechanics)"
+  },
+  {
+   "file": "src/code/z_bgcheck.c",
+   "line": 771,
+   "function": "BgCheck_SphVsStaticWall",
+   "bug_class": "collision",
+   "summary": "A wall only ejects an actor if `test * nz <= 4.0f` (line 771) / `test * nx <= 4.0f` (line 859), i.e. the centre is at most ~4 units behind the wall plane; anything deeper is ignored entirely. The only other protection is the single zero-width line test in BgCheck_CheckWallImpl, which is skipped when `dx == 0 && dz == 0`, when `argA & 1`, and does not cover position changes made outside prevPos->world.pos (prevPos is reset at the start of each actor update, z_actor.c:2626).",
+   "trigger": "Get the actor centre more than ~4 units past a wall plane in a way the prev->next line test does not see: displacement applied by another actor/cutscene after Link's own update, the ignored-wall frame in the Goron finding, a wall that is absent at the tested height, or a corner push (previous finding).",
+   "effect": "Walls are effectively one-sided with a 4-unit skin: once past it Link walks freely behind the wall (out of bounds or into the next area), and can walk back out through the back face at will.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": "one-sided walls / standard wall clip"
+  },
+  {
+   "file": "src/code/z_bgcheck.c",
+   "line": 2259,
+   "function": "BgCheck_CheckLineImpl",
+   "bug_class": "missing-check",
+   "summary": "When posA and posB clamp to the same static subdivision and `BgCheck_PosInStaticBoundingBox(colCtx, posA) == false`, the function does `return false` before reaching `BgCheck_CheckLineAgainstDyna`, so dynapoly actors are never tested (and static polys are skipped even if posB is inside the box). The same early-out pattern skips dyna in `BgCheck_CheckCeilingImpl` (line 2123, returns before `BgCheck_CheckDynaCeiling`) and `BgCheck_SphVsFirstPolyImpl` (line 2416-2418). Floor raycasts and BgCheck_SphVsDynaWall have no such gate, so the checks are inconsistent.",
+   "trigger": "Be more than 50 units (BGCHECK_SUBDIV_OVERLAP) outside the scene's static collision bounding box (above its highest vertex, or out of bounds in X/Z) near a dynapoly actor, with the tested segment short enough to stay in one clamped subdivision (per-frame movement, hookshot/arrow steps, Player wall-interact probes).",
+   "effect": "There, dynapoly actors keep floors and sphere-walls but lose all line collision and ceilings: Link can jump up through the underside of dyna platforms, fast movement is not line-clamped against dyna walls (tunnelling if step > radius+4), hookshot/arrows/camera pass through dyna objects, and ledge/wall-interaction probes do not see them.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_bgcheck.c",
+   "line": 1966,
+   "function": "BgCheck_CheckWallImpl",
+   "bug_class": "collision",
+   "summary": "Walls are only ever tested at one height: the line test is a horizontal segment at `posNext->y + checkHeight` (lines 1966-1971) and both sphere tests use `sphCenter.y += checkHeight` (2002-2004), with BgCheck_SphVsStaticWall evaluating every wall at `pos->y` only (lines 707, 767, 855). For Player checkHeight is 26.8 regardless of form height (40-84). Wall-class polys include steep overhangs (normal.y between -0.8 and 0), which get no ceiling test.",
+   "trigger": "Approach a wall-class surface that does not cross feet+26.8: an overhang or sloped ceiling-wall whose lower edge is higher than 26.8 above the floor, or a wall whose top is below 26.8.",
+   "effect": "Link's body above/below the 26.8 sample passes through such geometry; he can walk under overhanging wall polys far lower than his height and, where the floor raycast (from prevPos.y + 50) then finds a surface, be snapped onto it. Basis for getting into geometry under sloped walls.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": "walls checked at a single height (generic clip setup)"
+  },
+  {
+   "file": "src/code/z_bgcheck.c",
+   "line": 2127,
+   "function": "BgCheck_CheckCeilingImpl",
+   "bug_class": "collision",
+   "summary": "Static ceilings are looked up only in the single subdivision containing `pos` (feet: prevPos.y + 4) via `BgCheck_GetNearestStaticLookup`, but polys are only registered in neighbouring subdivisions within BGCHECK_SUBDIV_OVERLAP (50) of the boundary. `checkHeight` is ceilingCheckHeight + dy - 4, and ceilingCheckHeight is 84 (Fierce Deity), 70 (Goron), 56 (Zora), so a flat ceiling more than 50 units above a Y-subdivision boundary is invisible while the feet are still below that boundary.",
+   "trigger": "As Fierce Deity/Goron/Zora, be in a spot where a Y subdivision boundary (minBounds.y + k*subdivLength.y, usually 4 Y cells per scene) lies between feet+4 and the ceiling, with the flat ceiling more than 50 above the boundary but lower than the form's ceilingCheckHeight above the feet.",
+   "effect": "BGCHECKFLAG_CEILING is not set: the tall form can enter passages lower than its ceiling height (the XZ reset / BGCHECKFLAG_CRUSHED logic in func_800B7678 never fires) and jumps are not stopped until the feet cross the boundary, at which point Link is slammed down by up to ~34 units in one frame. No full ceiling clip by itself.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_bgcheck.c",
+   "line": 619,
+   "function": "BgCheck_RaycastFloorStatic",
+   "bug_class": "other",
+   "summary": "Floor raycasts with arg5 0x1C also scan the wall list (line 619, only `normal.y < 0` skipped), and CollisionPoly_CheckYIntersect (lines 342-369) calls Math3D_TriChkPointParaYNoRangeCheckIntersectInsideTri with checkDist 1.0, which returns true whenever (x,z) is within 1 unit of ANY vertex and then evaluates the infinite plane `y = (-nx*x - nz*z - dist)/ny`. For a steep wall poly (ny as small as 0.008, the IS_ZERO threshold) one unit of XZ offset behind the plane extrapolates up to 1/ny (tens of units) above the vertex.",
+   "trigger": "Stand on a ledge with Link's XZ within 1 unit of the top vertex of a slightly leaning wall-class poly (0.008 <= ny <= 0.5) below it, on the inner side of that wall's plane, with the extrapolated height below prevPos.y + 50.",
+   "effect": "The raycast returns a phantom floor higher than the real one with `floorPoly` = the wall poly: Link is snapped upward (up to 50 units) and is then standing on a near-vertical 'floor', forcing the steep-slope slide and taking floor type/property from the wall's surface type for that frame.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/code/z_bgcheck.c lines 1-2414 (the whole assigned chunk). Read outside the chunk to trace findings: z_bgcheck.c 2415-2520 (BgCheck_SphVsFirstPolyImpl tail, SSNodeList helpers), 2848-2990 (DynaPoly_AddBgActorToLookup limits), 3557-3612 (BgCheck_SphVsDynaWall), 3829-3900 (BgCheck_CheckLineAgainstDyna); /home/user/zeldaret/mm/src/code/z_actor.c 1608-1814 (func_800B761C, func_800B7678, Actor_UpdateBgCheckInfo) and 2600-2640; /home/user/zeldaret/mm/src/code/sys_math3d.c 385-430, 1003-1110, 1164-1300, 1340-1420; /home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c 11650-11960 (Player_ProcessSceneCollision), 6400-6535 (Player_HandleExitsAndVoids), 9605-9700, and the age-property table values. Skimmed only (grep hits): BgCheck_SphVsDynaWallInBgActor body, Goron roll action (Player_Action_96) speed constants, thrown-object callers using UPDBGCHECKINFO_FLAG_80. Considered and rejected as not player-reachable or not exploitable: DynaSSNodeList_GetNextNodeIdx returning SS_NULL then indexing tbl[0xFFFF] (node count is bounded by the 544/600 poly limit, which hangs first); SSNodeList_GetNextNodeIdx having no bound (static per scene); BgCheck_RaycastFloorImpl looping forever / float-to-int exception for Inf, NaN or huge coordinates; the documented dest[2] bug in CollisionPoly_GetVerticesByBgId (only on NULL poly or bgId > 50); thrown pots/rocks skipping the line test (step never exceeds radius + 4). The Goron finding is derived from code only and was not confirmed in game; no scene collision data was inspected, so which rooms have suitable geometry is unknown. Not followed up (other chunk): z_player.c:6482 stores the BgCheck_EntityRaycastFloor7 poly into actor.floorPoly while discarding its bgId (local sp30), leaving floorPoly/floorBgId possibly mismatched for that frame while swimming over a void. No memory notes were available or used."
+}

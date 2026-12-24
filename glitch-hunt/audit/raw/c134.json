@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Snowman/z_en_snowman.c",
+   "line": 869,
+   "function": "EnSnowman_SetupCombine",
+   "bug_class": "state-desync",
+   "summary": "`fwork` is a union of `frameToStartHoldingSnowball`, `frameToThrowSnowball` and `targetScaleDuringCombine`. `EnSnowman_SetupCombine` only writes `targetScaleDuringCombine = 0.01f` when `this->actionFunc != EnSnowman_Submerge`, so an Eeno already submerging keeps a stale value (6.0f, 15.0f or 17.0f frame numbers, a leftover 0.02f, or 0.0f) as its target scale. Line 883 then calls `EnSnowman_SetupSubmerge` a second time because `actor.draw` is still `EnSnowman_Draw`.",
+   "trigger": "Split a large Eeno. All three get `combineTimer = 600` (30 s). Arrange for one split Eeno to be in `EnSnowman_Submerge` when a sibling in `EnSnowman_MoveSnowPile` reaches `combineTimer == 0` (line 375) and calls `EnSnowman_SetupCombine` on all three. Either hit one once (health 2 to 1) about 20 frames before expiry, or let it finish its 3 snowballs plus 60 idle frames at that moment.",
+   "effect": "With a stale 15.0f the Eeno enters `EnSnowman_Combine` and `Math_StepToF(&scale.x, 15.0f, 0.0005f)` grows it without limit while it absorbs its siblings. In that state hits only make it emerge and resubmerge, so only a fire arrow (Melt) kills it. With a stale 0.02f it becomes `EN_SNOWMAN_TYPE_LARGE` alone while both siblings stay alive. With 0.0f it shrinks to nothing. No warp or item effect found.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": "Mega Eeno"
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Snowman/z_en_snowman.c",
+   "line": 853,
+   "function": "EnSnowman_AbsorbEeno",
+   "bug_class": "state-desync",
+   "summary": "`EnSnowman_AbsorbEeno` marks the victim `EN_SNOWMAN_COMBINE_STATE_BEING_ABSORBED_OR_DONE`, clears its `OC1_ON`/`AC_ON` and zeroes `fwork.targetScaleDuringCombine`, but never changes its `actionFunc`. A victim that is not in `EnSnowman_Combine` never shrinks: `EnSnowman_UpdateDamage` (line 980) puts a hit Combine-state Eeno into `EnSnowman_Emerge` while it stays `COMBINE_STATE_ACTIVE`, and `EnSnowman_Emerge` then goes to `EnSnowman_SetupReadySnowball`, overwriting `fwork` with 6.0f. The absorber is still credited +0.005.",
+   "trigger": "While the three split Eenos converge as snow piles (after the 30 s `combineTimer`), hit one with any non-fire attack so it pops up, and let a sibling touch it during its emerge or submerge animation.",
+   "effect": "The toucher grows and can re-form the large Eeno while the 'absorbed' one stays alive and attacking with `OC1_ON` cleared (no body collision). When it later returns to `EnSnowman_MoveSnowPile` with `combineTimer == 0`, it calls `EnSnowman_SetupCombine` on the reformed large Eeno (shrinking it to 0.01 with params still LARGE) and on the scale-0 sibling in `EnSnowman_SplitDoNothing` (health still 2, so it is revived). Without `OC1_ON` on both sides contact merging cannot happen; after the 400-frame timeout two piles sit in `EnSnowman_Combine` at 0.015 and 0.01 indefinitely, killable only by fire arrows. No skip or item effect found.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Snowman/z_en_snowman.c",
+   "line": 916,
+   "function": "EnSnowman_Combine",
+   "bug_class": "missing-check",
+   "summary": "`EnSnowman_SetupMelt` leaves `combineState == EN_SNOWMAN_COMBINE_STATE_ACTIVE` and `OC1_ON` set, and `EnSnowman_Melt` (line 650) rewrites `scale.x` to `0.014 - 0.4 * scale.y`, i.e. 0.0101 to 0.014. A healthy 0.01 sibling touching it satisfies `this->actor.scale.x < this->actor.parent->scale.x` (or the `child` test at line 923) and is absorbed by the dying Eeno. `EnSnowman_SetupSplitDoNothing` (line 793) then treats `actionFunc == EnSnowman_SplitDoNothing` as dead even though the absorbed siblings have health 2.",
+   "trigger": "During the combine phase, shoot one converging split Eeno with a fire arrow so that one or both siblings touch it during its 50-frame melt.",
+   "effect": "Healthy siblings shrink into `EnSnowman_SplitDoNothing`. When the melted one finishes, `EnSnowman_SetupKill` runs on both and the whole trio is deleted with a single drop. If only one sibling touched it, the other absorbs the melted one remotely and sits at target 0.015 in `EnSnowman_Combine` indefinitely, damageable only by fire arrows.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Slime/z_en_slime.c",
+   "line": 192,
+   "function": "EnSlime_Init",
+   "bug_class": "stale-pointer",
+   "summary": "`sEyeTextures[]` and `sSlimeTexAnim` are converted with `Lib_SegmentedToVirtual` once per overlay load, guarded by the static `sTexturesDesegmented`. The cached RAM addresses are tied to where `OBJECT_SLIME` sat at that moment, not to the object's lifetime. If the object is reloaded at another address while the overlay stays loaded, new Chuchus draw with stale pointers.",
+   "trigger": "Go through a door between two rooms that both contain Chuchus and whose object lists differ before the `OBJECT_SLIME` entry. `Scene_CommandObjectList` invalidates and reloads the later slots, `Actor_KillAllWithMissingObject` only marks the old Chuchus killed, and `Actor_SpawnSetupActors` spawns the new ones before the old are deleted, so `numLoaded` never reaches 0 and the flag stays true. Whether any real room pair has this layout was not checked: scene data is not extracted in this checkout.",
+   "effect": "Eye textures read from stale object memory, and `AnimatedMat_Draw(play, sSlimeTexAnim)` walks a garbage `AnimatedMaterial`. `AnimatedMat_DrawMain` indexes `sMatAnimDrawHandlers[matAnim->type]` with no range check, so the likely result is garbled Chuchus or a crash through a wild function pointer.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/overlays/actors/ovl_En_Slime/z_en_slime.c (1-1250), src/overlays/actors/ovl_En_Snowman/z_en_snowman.c (1-1218), src/overlays/actors/ovl_En_Snowwd/z_en_snowwd.c (1-133), and their three headers.\n\nRead in part for cross-checks: src/code/z_actor.c (Actor_InitHalfDaysBit, Actor_SpawnSetupActors, Actor_UpdateActor, func_800BA798, Actor_KillAllOnHalfDayChange, Actor_KillAllWithMissingObject, Actor_SpawnAsChildAndCutscene, Actor_SpawnAsChild, Actor_Delete, Actor_FreeOverlay); src/overlays/actors/ovl_Obj_Iceblock/z_obj_iceblock.c (lines 850-1000 and 1380-1510 only); src/code/z_scene.c (Scene_CommandObjectList); src/code/z_scene_proc.c (AnimatedMat_DrawMain); src/code/z_en_item00.c (start of Item_DropCollectibleRandom); src/code/z_eventmgr.c (CutsceneManager_IsNext); z_player.c lines 10700-10740 (tree bonk setting home.rot.y).\n\nNothing was built or run; all findings are from reading the code. Scene/room actor and object lists are not extracted in this checkout, so the room layout needed for the En_Slime stale-pointer finding is unverified.\n\nChecked and rejected:\n- En_Snowman parent/child ring: all three share halfDaysBits and room and are only ever killed together, so no dangling pointer was found even though Actor_Delete does not clear parent/child links.\n- En_Slime ice block child pointer: ObjIceblock nulls parent->child when it kills itself; the only stale window is an external kill during a room transition, and it is read-only and self-healing.\n- En_Slime EnSlime_Freeze clears ACTOR_FLAG_HOOKSHOT_PULLS_PLAYER while EnSlime_Thaw sets ACTOR_FLAG_HOOKSHOT_PULLS_ACTOR (wrong flag). Not reported: a non-blue Chuchu has 1 health and the ice arrow entry is a x2 multiplier, so the frozen state should only last 3 frames with AC off. The arrow's base damage was not checked.\n- En_Snowwd: nothing found. The drop table index is range-checked, Item_DropCollectibleRandom handles the NULL actor, and the once-per-load drop flag in home.rot.z is by design.\n\nMemory: no notes existed for this session and nothing from memory was used."
+}

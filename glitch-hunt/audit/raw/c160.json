@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Oceff_Wipe5/z_oceff_wipe5.c",
+   "line": 41,
+   "function": "OceffWipe5_Destroy (same in OceffWipe_Destroy :41, OceffWipe2/3/4/7_Destroy :43, OceffWipe6_Destroy :39, OceffStorm_Destroy :95, OceffSpot_Destroy :73)",
+   "bug_class": "timing",
+   "summary": "Every ocarina song-effect actor calls Magic_Reset(play) unconditionally in Destroy, and Magic_Reset (z_parameter.c:3501) forces gSaveContext.magicState = MAGIC_STATE_IDLE from any state except STEP_CAPACITY/FILL. The actor lives a fixed number of game frames (100 updates; 70 for OceffStorm; 50 for OceffWipe4), but the song playback that keeps Link locked is timed in audio ticks (AudioOcarina_PlaybackSong: noteTimerStep = sOcarinaUpdateTaskStart - sOcarinaPlaybackTaskStart, 3 per frame at 20 fps, more under lag). Only Song of Soaring waits on msgCtx->ocarinaSongEffectActive (z_message.c:5777); for every other song nothing ties the return of control to the actor's death.",
+   "trigger": "Play a song while the game runs at about 15 fps or lower for the whole playback (control returns at roughly ticks/step + 28 frames after the effect spawns; Magic_Reset fires at about frame 102, or 72 for Storms). By my arithmetic Epona (288 ticks), Sonata (287), Healing (294) and Storms (179) all return control first at about 4+ ticks per frame. In the frames between regaining control and the effect actor being deleted, start a magic action: turn on Lens of Truth, or nock a magic arrow / fire a Deku bubble 1-2 frames before the deletion. Not reachable at a steady 20 fps; not tested on console.",
+   "effect": "Lens of Truth: magicState goes CONSUME_LENS -> IDLE while play->actorCtx.lensActive stays true, so the lens stays on with no magic drain until toggled off; other magic use no longer cancels it because Magic_Consume only clears lensActive when the state is CONSUME_LENS. Magic arrow / Deku bubble / spin attack: if the reset lands between MAGIC_STATE_CONSUME_SETUP and the subtraction in MAGIC_STATE_CONSUME, the cost is never deducted. Giant's Mask calls Magic_Consume(GIANTS_MASK) only once (z_player.c:18773), so the same reset would stop its drain, but the transformation is probably too long to fit the window.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_TG_Sw/z_tg_sw.c",
+   "line": 43,
+   "function": "TGSw_Idle",
+   "bug_class": "missing-check",
+   "summary": "The bonk detector's range test is `(scaledAbsoluteRotZ < this->actor.xzDistToPlayer) || (scaledAbsoluteRotY < this->actor.playerHeightRel)`: the vertical test is one-sided on a signed value, so any distance below the trigger passes. It also ignores play->actorCtx.playerImpact.pos/dist and uses Link's own position. TGSw_Die (lines 65/81) then stores &this->actor in the matching En_Sw's parent and kills itself; En_Sw only reads parent->id in func_808DB100 (z_en_sw.c:1066), so a skulltula in another action (path walker, func_808DAA60) keeps a dangling parent.",
+   "trigger": "Bonk into anything, or Goron ground-pound, while inside the XZ radius (world.rot.z * 4) of a TG_Sw at any height below it, e.g. on a lower floor of a spider house.",
+   "effect": "The hidden Gold Skulltula tied to that trigger (same params FC bits) is shaken out without touching the intended tree/crate/level. The stale parent only changes which launch-velocity branch En_Sw uses (id compared against 0xF9/0x82/0xE4/0xE5), so that part is cosmetic. No sequence break identified.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_kankyo.c",
+   "line": 790,
+   "function": "Environment_Init (traced from Object_Kankyo's shared PRECIP_SNOW_* counters; outside chunk c160)",
+   "bug_class": "state-desync",
+   "summary": "On scene load, if gSaveContext.retainWeatherMode or respawnFlag != 0 and gWeatherMode == WEATHER_MODE_SNOW, the game sets precipitation[PRECIP_SNOW_CUR] = precipitation[PRECIP_SNOW_MAX] = 128 in the new scene whether or not it is a snow scene, and gWeatherMode is not cleared. Every normal exit sets retainWeatherMode (z_player.c:6390, z_en_holl.c:192); Song of Soaring (respawnFlag -6), Song of Time, game over and day transition set respawnFlag. Only Object_Kankyo ever lowers SNOW_CUR, and Demo_Kankyo uses SNOW_MAX as the loop bound over effects[64] (z_demo_kankyo.c:71, 319, 601).",
+   "trigger": "Stand inside an En_Weather_Tag winter-fog radius so gWeatherMode == WEATHER_MODE_SNOW, then leave by Song of Soaring or a normal exit; the mode keeps propagating through further exits until a load with neither flag or a weather tag clears it.",
+   "effect": "The destination scene has SNOW_CUR = 128 permanently: Day 2 rain is suppressed (EnTest4_UpdateWeatherClear requires SNOW_CUR == 0, z_en_test4.c:584) and the Song of Storms rain checks that test SNOW_CUR == 0 are blocked. If a scene containing Demo_Kankyo can be reached with the mode still set, its loop runs to 128 over a 64-entry array and writes 0x1500 bytes past the actor (heap corruption or crash). I have no scene actor lists, so I could not confirm such a scene is reachable; the boss blue warp to the Giants' Chamber sets neither flag and is safe.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Object_Kankyo/z_object_kankyo.c",
+   "line": 215,
+   "function": "func_808DC454 (counter changed in func_808DCB7C :320/:324 and func_808DCBF8 :335)",
+   "bug_class": "oob-index",
+   "summary": "The snow loop runs `for (i = 0; i < play->envCtx.precipitation[PRECIP_SNOW_CUR]; i++)` over unk_14C[128] with no clamp; the counter is a u8 stepped by +/-2 (func_808DCB7C) and -9 (func_808DCBF8). An odd value breaks the invariant: 127 -> 129 when SNOW_MAX is 128, or 1 -> 255 by u8 wrap when SNOW_MAX is 0. unk_14C[128].unk_00 aliases unk_114C/unk_114E, unk_14C[128].unk_04 aliases this->actionFunc (0x1150), and higher indices write up to 0xFE0 bytes past the 0x1154-byte actor.",
+   "trigger": "Needs an odd PRECIP_SNOW_CUR while a params 1 or 3 instance is running. The only source of odd values is a params 2 instance (the -9 fade). I could not confirm any vanilla scene layer holds both a params 2 and a params 1/3 Object_Kankyo, because scene actor lists are not in the repo.",
+   "effect": "If reached: this->actionFunc is overwritten with a float (crash on the next update) or neighbouring actor-heap blocks are corrupted with snowflake position floats.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Shot_Sun/z_shot_sun.c",
+   "line": 119,
+   "function": "ShotSun_TriggerFairy",
+   "bug_class": "missing-check",
+   "summary": "The fairy-spawner variant spawns ACTOR_DEMO_KANKYO with params 0x11. DemoKankyo_Init's default case never sets actionFunc, so DemoKankyo_Update calls a NULL pointer (already marked @bug in the decomp). ShotSun_UpdateForOcarina also has no distance check and sets play->msgCtx.ocarinaMode = OCARINA_MODE_END, taking the song event from actors that update later.",
+   "trigger": "Play Song of Storms anywhere in a scene that contains a Shot_Sun with params 0x41 (or Sun's Song with 0x40). I believe no vanilla scene places this actor, but could not confirm without scene data.",
+   "effect": "Crash (jump to NULL) on the frame after the trigger, about 50 frames before the fairy would have spawned.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": "Decomp-documented @bug: Shot_Sun spawns Demo_Kankyo with invalid params 0x11"
+  }
+ ],
+ "coverage": "Read in full, line by line, all 25 assigned files: z_object_kankyo.c, z_oceff_spot.c, z_oceff_storm.c, z_oceff_wipe.c, z_oceff_wipe2.c through z_oceff_wipe7.c, z_shot_sun.c, z_tg_sw.c, z_eff_en_ice_block.c, z_eff_ss_blast.c, z_eff_ss_bomb2.c, z_eff_ss_bubble.c, z_eff_ss_d_fire.c, z_eff_ss_dead_db.c, z_eff_ss_dead_dd.c, z_eff_ss_dead_ds.c, z_eff_ss_dt_bubble.c, z_eff_ss_dust.c, z_eff_ss_en_fire.c, z_eff_ss_en_ice.c, z_eff_ss_extra.c, plus the headers z_object_kankyo.h, z_tg_sw.h, z_shot_sun.h and z_demo_kankyo.h.\n\nRead in part to trace callers: z_parameter.c (Magic_Reset, Magic_Consume, Magic_Update, C-button restrictions, minigame points), z_message.c (song-played state machine, Message_SpawnSongEffect, text closing), code_8019AF00.c (song note tables, AudioOcarina_PlaybackSong), z_player.c (lens toggle, ocarina action, Zora barrier / Goron spikes, Giant's Mask, exit handling), z_actor.c (player impact, lens deactivation), z_kankyo.c (Environment_Init weather carry-over), z_en_weather_tag.c, z_demo_kankyo.c, z_en_sw.c, z_door_warp1.c, z_en_test4.c, z_en_holl.c. These were skimmed only around the relevant functions.\n\nLimits: scene and room actor lists are not in the repo (assets are not extracted), so placement-dependent triggers (Object_Kankyo params mix, Shot_Sun placement, which scenes hold Demo_Kankyo) are unverified and marked as such. Nothing was built or run; the lag thresholds in the first finding are my arithmetic from the note tables and frame counters.\n\nChecked and dropped as having no gameplay effect: EffectSsEnFire / EffectSsEnIce keep a raw Actor* and only test actor->update (read-only use-after-free, visual only); EffectSsExtra sets interfaceCtx.minigamePoints but the real shooting-gallery score is kept separately in EnSyatekiMan.score; the divide-by-life paths in EffectSsBlast / DeadDd / DeadDs / DtBubble have only constant non-zero callers; EffectSsBubble's sVecAdjMaximums[conveyorSpeed - 1] is indexed by scene collision data only; OceffSpot's Sun's Song time skip needs a song that is not obtainable.\n\nMemory: no notes existed for this session and nothing from memory was used."
+}

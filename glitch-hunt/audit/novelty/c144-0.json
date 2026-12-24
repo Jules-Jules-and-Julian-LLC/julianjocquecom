@@ -1,0 +1,14 @@
+{
+  "c144-0": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "Bombing a Beamos while being hookshot-pulled to it drags Link up to the flying head.",
+    "note": "No catalogue entry mentions Beamos or a hook anchor that moves when its target dies (Hookshot clip, Pixelshot, Remote Hookshot and Hookshot SRM are different mechanisms), and I recall no OoT/MM trick of this kind; the hook following a moving actor is intended engine behaviour, but the death code lifting the Beamos's position by its head height is not something I know to be documented. Test first: hookshot a Beamos head from near maximum range with a bomb timed to explode during the pull, and compare Link's peak height with a normal pull (the anchor stops following once Link is within about 80 units of it)."
+  },
+  "c007-0": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "After Song of Double Time, a cutscene textbox could corrupt freed memory; no route known.",
+    "note": "Nothing in the catalogue or in SRM lore covers the cutscene-camera pointer left aimed at the freed Double Time effect actor; the known Double Time tricks (cutscene skips, Day Reset II, Alternate Ranch, Song Storage) do not describe it. It is a latent bug with no vanilla trigger, so test first whether a stored Song of Double Time (Song Storage) can be released from a textbox inside a scene-entry scripted cutscene, since those scripts are not held by the cutscene manager and nothing would re-aim the pointer before the next textbox command."
+  }
+}

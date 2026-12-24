@@ -1,0 +1,11 @@
+{
+ "sub": "A computer search of The Legend of Zelda: Majora's Mask (N64, US) for glitches nobody has written down. Every lead below was found by reading or running the game's rebuilt source, then attacked by a second reader whose job was to refute it.",
+ "need": [
+  "Your own copy of the game as a file (US, N64). Attach it in the Claude Code chat. Until it arrives, nothing here has been replayed in the real game.",
+  "One sentence on what the 2005 Epona fence trick is, so it becomes the machine's first test.",
+  "A runner you trust to judge each find new or known."
+ ],
+ "machine": [],
+ "news": [],
+ "foot": "Leads are unverified in the running game until marked confirmed. Scores are the checker's estimate of value to a glitch hunter, 1 to 10. Code references point into the community decompilation of the game."
+}

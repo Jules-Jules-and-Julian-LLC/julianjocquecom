@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Obj_Bell/z_obj_bell.c",
+   "line": 172,
+   "function": "func_80A357A8",
+   "bug_class": "missing-check",
+   "summary": "The Stock Pot Inn bell knocks the player back whenever `this->collider1.base.ocFlags1 & OC1_HIT` is set, without checking `OC2_HIT_PLAYER`, `collider1.base.oc`, or distance. Any OC-bearing actor touching the bell sphere (collider is `OC1_TYPE_ALL`) while `unk_21C / 18000.0f > 0.18f` makes it call `func_800B8D98(play, &this->dyna.actor, 8.0f * temp_f0, yawTowardsPlayer, 11.0f * temp_f0)` on the player wherever he is. That sets `player->unk_B75 = 3`, which z_player.c:6065 processes even when `invincibilityTimer != 0`.",
+   "trigger": "Get a non-player OC actor resting inside the bell's 70-unit sphere (for example a second bomb, placed outside the first bomb's blast so it does not chain-detonate; `EnBom` registers OC once dropped). Detonate an explosive on the bell: damage effect 0xE adds 9000 to `unk_21C`. While the swing stays above 3240 and `|yawTowardsPlayer - unk_212| < 0x3FFC`, the knockback fires every 30 frames (`unk_214`) regardless of the player's distance. Not verified on console; whether a bomb can be made to sit inside the sphere depends on the East Clock Town geometry.",
+   "effect": "A zero-damage knockback (speed up to about 4, upward velocity about 5.5 after a bomb) hits the player anywhere in East Clock Town, pushed directly away from the bell, and ignores i-frames. It could serve as a free damage-less knockback source for interrupting player states.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Bean/z_obj_bean.c",
+   "line": 872,
+   "function": "func_80938AD8",
+   "bug_class": "other",
+   "summary": "While a bean plant grows or regrows (30 frames, `unk_1B2 = 30`), any player with `xzDistToPlayer < 74.0f` has `player->actor.world.pos.x/z` written directly, up to 8 units per frame along `yawTowardsPlayer`. There is no height check, no player-state check and no collision test. ObjBean is `ACTORCAT_BG`, which updates before `ACTORCAT_PLAYER`, so the push lands before the player's `prevPos` snapshot (z_actor.c:2626) and is never line-tested against walls; only the radius-based wall check sees it.",
+   "trigger": "Be within 74 xz units of the plant's path start, at any height, when it grows. This happens in the growth cutscene after watering the sprout (bottle water, Song of Storms within 300 units, or day-2 rain), with the player held in `PLAYER_CSACTION_1`. It also happens on regrow, 100 frames after Epona (any `ACTOR_EN_HORSE` within 100 units) has shredded the plant and left.",
+   "effect": "The player is slid horizontally up to 8 units per frame for up to 30 frames, including during the cutscene or while on a ledge, vine or ladder above or below the soil. I did not find a wall clip: the player's own wall radius should correct an 8-unit step. It is a lead for forced displacement in odd states, not a confirmed skip.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Bombiwa/z_obj_bombiwa.c",
+   "line": 369,
+   "function": "func_80939EF4",
+   "bug_class": "collision",
+   "summary": "Bombable boulders are a plain `Actor` with no DynaPoly mesh; the only thing stopping the player is the `MASS_IMMOVABLE` OC cylinder (radius 55, height 70; or 75 by 130). It is re-registered each frame only on this path: the actor must be updating (`FLAGS 0x00000000`, so update is culled when outside the culling volume), in `func_80939EF4`, with `xzDistToPlayer < 1400.0f`. The cylinder is positioned once in Init at `home.pos.y` and never updated.",
+   "trigger": "Reach the boulder in a state where the player's own OC is not registered (z_player.c:12806-12816): `Player_Action_SlideOnSlope`, the ledge climb/hang flags `PLAYER_STATE1_4`/`_2000`/`_4000`, the Deku flower action `Player_Action_93`, riding (`PLAYER_STATE1_800000`), or `actor.draw == NULL`. Alternatively cross more than 70 (or 130) units above its base, or have the boulder's update culled by a detached camera. Separately, an explosive left beside a boulder does nothing once the player is more than 1400 xz units away or the boulder is culled, because AC is gated the same way.",
+   "effect": "The player passes through or over an unbroken boulder without explosives, since nothing but a soft OC push blocks the path. No specific boulder was checked against scene data, so which blockades this actually skips is unknown.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Bean/z_obj_bean.c",
+   "line": 615,
+   "function": "func_80938298",
+   "bug_class": "state-desync",
+   "summary": "After starting the bug cutscene and freezing the player (`CutsceneManager_StartWithPlayerCs` plus `Player_SetCsActionWithHaltedActors(..., PLAYER_CSACTION_1)` in `func_809381C4`), the soft soil waits with no timeout for `unk_1E0 >= 3` or `unk_1E4 == 4`. Bugs only count a successful burrow if `bean->unk_1E4 == 2` at that instant (`func_80A6A058` in z_en_mushi2.c:710); a bug that burrows while the soil is still at `unk_1E4 == 1` (cutscene queued, not yet next) is silently dropped and never cancels.",
+   "trigger": "Release a bottle of bugs within 100 units of soft soil, then keep the soil's cutscene from becoming next until all three bugs have burrowed. The route I see is buffering another player item cutscene (ocarina, another bottle) so it chains from the bottle-drop action's `Player_ActionHandler_13` call at z_player.c:17966. This only works if that cutscene outranks the soil's in the scene's cutscene priority data, which is not in the repo. A failed child-bug spawn (`Actor_SpawnAsChildAndCutscene` returning NULL on a full actor heap) would also leave fewer than three counters.",
+   "effect": "When the soil cutscene finally starts, the player is frozen and nothing can ever end it: a softlock if the cutscene entry has length -1. If the entry has a positive length the cutscene times out and the soil is merely stuck in this state until reload. No useful side effect found.",
+   "confidence": 2,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: z_mir_ray3.c (420), z_obj_aqua.c (299), z_obj_armos.c (392), z_obj_bean.c (970), z_obj_bell.c (309), z_obj_bigicicle.c (320), z_obj_blockstop.c (73), z_obj_boat.c (205), z_obj_bombiwa.c (527), z_obj_boyo.c (207), plus all ten headers.\n\nRead in part to trace callers: z_en_mushi2.c (bean pointer handling, init, action functions, update), z_player.c (exchange-item and bean-planting handler, talk handler, bottle-drop action, knockback processing, pushedSpeed, OC registration), z_actor.c (talk offer, knockback helpers, prevPos), z_eventmgr.c (cutscene queue/start/stop/end), z_collision_check.c (AT-vs-AC same-actor rule), z_en_bom.c (OC registration), z_obj_ice_poly.c (switch-flag reaction), z_kankyo.c (func_800FE9B4).\n\nScene and room data are not extracted in this checkout (assets/ holds only xml), so nothing that depends on actor placement, path lengths, cutscene priorities/lengths or object lists could be confirmed. Nothing was run on console or emulator.\n\nChecked and rejected as not player-reachable or unverifiable:\n- ObjBoat: `curPoint[this->direction]` reads index -1, then `curPointIndex` wraps to 255, but only for a non-0x4000 boat whose path points all lie within about 200-310 units; a vanilla boat like that would visibly sail away.\n- ObjBigicicle: `D_80AE9878` is converted with `Lib_SegmentedToVirtual` once per overlay load, so it goes stale if the object relocates while the overlay stays loaded; that would affect drawing or crash, and depends on room object lists.\n- MirRay3: two simultaneous instances could light each other's cylinder and sustain the beam without a light source; a single instance is protected by the same-actor skip in `CollisionCheck_AC`. Needs two instances loaded at once.\n- ObjBean: no free planting (A-press talk resets `exchangeItemAction` in `Player_StartTalking`, and the ammo decrement and the planted flag are set on the same path), and no use-after-free from EnMushi2's soil pointer (it re-checks `update == NULL` every frame and is never update-culled).\n- ObjArmos, ObjBlockstop, ObjAqua, ObjBoyo: no exploitable flaw found; table indices are bounded and actor casts are guarded by id checks.\n\nMemory: no notes existed for this session; nothing from memory was used."
+}

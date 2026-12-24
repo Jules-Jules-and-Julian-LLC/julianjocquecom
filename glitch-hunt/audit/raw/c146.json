@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Wiz/z_en_wiz.c",
+   "line": 775,
+   "function": "EnWiz_Appear / EnWiz_SetupSecondPhaseCutscene / EnWiz_UpdateDamage",
+   "bug_class": "missing-check",
+   "summary": "After phase 1 the Wizrobe reappears with fightState == EN_WIZ_FIGHT_STATE_SECOND_PHASE_CUTSCENE. EnWiz_Appear sets action = EN_WIZ_ACTION_RUN_IN_CIRCLES (line 763) and only then hands off to EnWiz_SetupSecondPhaseCutscene, which must Queue the cutscene and wait for CutsceneManager_IsNext. EnWiz_Update enables the cylinder for any action >= RUN_IN_CIRCLES (line 1342) and EnWiz_UpdateDamage accepts hits on the same test (line 1220), so the Wizrobe is hittable for at least two collision frames before the cutscene, longer if another cutscene is active. A hit calls EnWiz_SetupDamaged, which replaces actionFunc so the cutscene is never started, and EnWiz_Damaged (line 1115) lets it die whenever fightState != FIRST_PHASE.",
+   "trigger": "Defeat phase 1, then stand at platforms[0]; in this state EnWiz_SelectPlatform always places it there (line 609) and the 200-unit proximity disappear check only applies to FIRST_PHASE. Have an attack active (sword, explosion, arrow) on the frame the Wizrobe finishes growing (scale >= 0.0138). Each hit sends it through Damaged, Disappear, Appear and back to the same platform with the same window. Repeat until health (reset to 6 ice / 8 fire) reaches 0.",
+   "effect": "The second-phase cutscene and the whole ghost phase are skipped: the Wizrobe dies in the pre-cutscene state and sets its switch flag. Only safe where all platforms are level; otherwise see the softlock finding.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Wiz/z_en_wiz.c",
+   "line": 609,
+   "function": "EnWiz_SelectPlatform / EnWiz_Damaged",
+   "bug_class": "state-desync",
+   "summary": "In the EN_WIZ_FIGHT_STATE_SECOND_PHASE_CUTSCENE case, EnWiz_SelectPlatform puts the Wizrobe on platforms[0] but leaves this->curPlatformIndex at the random value picked on line 599. EnWiz_Damaged only leaves the launched state when timer == 1 or when velocity.y < 0 and world.pos.y < platforms[curPlatformIndex]->world.pos.y + 11.0f (lines 1139-1141). EnWiz_SetupDamaged sets timer = 0 for lethal hits, fire/light-orb effects and freezes, so only the height test remains, and it uses the wrong platform. The decomp marks this with a @bug comment.",
+   "trigger": "In a room where platforms[0] sits more than about 11 units above the randomly chosen platform (the code comment names the Secret Shrine), hit the Wizrobe in the pre-cutscene window described in the other finding with a killing blow, a fire arrow on the ice type, an ice arrow on the fire type, or a light arrow.",
+   "effect": "The Wizrobe lands on platform 0 and stays in EnWiz_Damaged forever. Its action is EN_WIZ_ACTION_DAMAGED, so its colliders are never registered again and it cannot be hit. The switch flag is never set, so the room stays locked: a softlock that needs Song of Time or a reset. If the chosen platform is higher instead, the Wizrobe just stops in mid-air and carries on.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Wf/z_en_wf.c",
+   "line": 404,
+   "function": "func_80990948 / func_8099357C / func_80990EAC",
+   "bug_class": "stale-pointer",
+   "summary": "A Wolfos with params & 0x80 spawns an ObjIcePoly with plain Actor_Spawn and keeps it in this->actor.child. The pointer is only cleared in the circling states (func_80993018, func_80993194, func_809933A0 via func_80990ED4). The fight states are entered without clearing it (func_809933A0 calls func_80991438 at line 1317; any hit goes through func_8099386C), and nothing in z_actor.c clears child on delete. func_80990948 then tests child->update != NULL on possibly freed memory, and func_8099357C / func_80990EAC read ((ObjIcePoly*)child)->unk_148, world.pos, xzDistToPlayer and yawTowardsPlayer from whatever now occupies that address.",
+   "trigger": "Draw the ice-block Wolfos into its fight state. Melt the block with a fire arrow (ObjIcePoly kills itself 40 frames later) while staying within 160 units, or within unk_2A8 of its home, so the return-to-ice branch does not run during the melt. Let a new actor be allocated at the freed address, then back away past 160 units so the first condition of func_80990948 passes.",
+   "effect": "The Wolfos treats the new actor as its ice block: it runs to it, and func_80993194 / func_809933A0 write its world.pos x/z onto a circle of radius unk_2A4 around that actor, keeping the actor between itself and Link. This only persists if the byte at +0x148 of the new actor is >= 200; otherwise child is cleared harmlessly. Read-only on the foreign actor, so no memory corruption. I could not confirm from scene data where 0x80-param Wolfos are placed (scenes are not extracted).",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Wiz_Fire/z_en_wiz_fire.c",
+   "line": 438,
+   "function": "EnWiz_Pool (ice branch); related: EnWiz_Dead at z_en_wiz.c:1204",
+   "bug_class": "stale-pointer",
+   "summary": "Outside this chunk's files, found while tracing hasActiveProjectile. EnWiz_Dead calls Actor_Kill on the Wizrobe without detaching its EnWizFire child. The ice-pool fade-out path at line 434-438 checks only parent != NULL and parent->id == ACTOR_EN_WIZ before writing wiz->hasActiveProjectile = false. The sibling paths at lines 307, 461 and 482 all also check parent->update != NULL. If the Wizrobe has been deleted, the id is read from freed memory and an s16 zero is written at old EnWiz address + 0x3BA.",
+   "trigger": "In phase 2, land the killing hit on an Ice Wizrobe right after it fires (action EN_WIZ_ACTION_ATTACK is hittable). By my estimate the death sequence takes about 75 frames, while the projectile's flight plus the 100-frame poolTimer runs longer, so the pool reaches its fade-out branch after the EnWiz instance has been freed.",
+   "effect": "A 2-byte zero write into a freed 0xD80-byte actor-heap block at a fixed offset. It is harmless if the block is still free or has been reused by a zeroed actor (the id check then fails). It only corrupts something if a tail allocation such as ZeldaArena_MallocR for an overlay has split the block so that live data or an arena node header lies at +0x3BA while the stale id bytes at +0 survive. Theoretical heap-corruption primitive, very hard to steer.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Wiz/z_en_wiz.c",
+   "line": 907,
+   "function": "EnWiz_SecondPhaseCutscene / EnWiz_Draw / EnWiz_UpdateDamage / EnWiz_SelectPlatform",
+   "bug_class": "oob-index",
+   "summary": "The ghost arrays are sized 10 but indexed one past the platform count. EnWiz_SecondPhaseCutscene reads ghostPos[platformCount] (line 878) and its shift loop writes ghostPos[platformCount] and ghostRot[platformCount].y (lines 907-909). EnWiz_Draw writes ghostColliders.elements[i + 1].dim for i up to 9 (lines 1522-1527, with platformCount forced to 10 during the cutscene state), and EnWiz_UpdateDamage reads elements[i + 1] (line 1284). elements[10] is the main this->collider: the write lands on collider.elem.atHit / acHit / atHitElem. Separately, EnWiz_SelectPlatform stores platforms[i] with no bound (line 568) and its while loop (line 593) never terminates with fewer than 2 platforms.",
+   "trigger": "Not player-controlled: depends on the number of EnWizBrock actors in the PROP list when EnWiz_SelectPlatform runs. Needs a room with 9 or 10 platforms for the off-by-one, more than 10 for the platforms[] overflow, or 0-1 for the hang. Scene actor lists are not extracted here, so I could not check which rooms qualify.",
+   "effect": "With 9-10 platforms: ghost rotations and joint data get garbage during the cutscene, and the main cylinder's atHit/acHit/atHitElem pointers are overwritten with ghost coordinates each draw. Nothing in EnWiz reads those pointers, so this is latent. With 0-1 platforms the game would hang in the selection loop.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/overlays/actors/ovl_En_Wf/z_en_wf.c (1-1636), /home/user/zeldaret/mm/src/overlays/actors/ovl_En_Wiz/z_en_wiz.c (1-1580), /home/user/zeldaret/mm/src/overlays/actors/ovl_En_Wiz_Brock/z_en_wiz_brock.c (1-137), plus the three headers (z_en_wf.h, z_en_wiz.h, z_en_wiz_brock.h). Read in full for tracing: ovl_Obj_Ice_Poly/z_obj_ice_poly.c and .h. Partially read: ovl_En_Wiz_Fire/z_en_wiz_fire.c (lines 95-140, 150-330, 376-600). Skimmed via grep only: src/code/z_actor.c (Actor_Delete, spawn/parent-child linking, overlay allocation), src/code/z_eventmgr.c (CutsceneManager_Update/Queue/IsNext), src/code/z_collision_check.c (CollisionCheck_SetAC), z_en_arrow.c (Deku Nut flash register), assets/xml/objects/object_wf.xml and object_wiz.xml (limb counts). Not verified: scene actor placement (platform counts per Wizrobe room, where 0x80-param Wolfos exist, relative platform heights) because scene data is not extracted in this checkout; nothing was built or run, so all findings are from reading the code. Two things looked at and not reported as findings: EnWiz_Attack sets hasActiveProjectile = true without checking the Actor_SpawnAsChild result (line 980-983; only matters on actor-spawn failure, after which the Wizrobe would dance forever while vulnerable), and EnWiz_Destroy calls Audio_RestorePrevBgm even when the miniboss BGM was never started (audio only). EnWizBrock itself has nothing exploitable. Memory: no notes were present and nothing from memory was used."
+}

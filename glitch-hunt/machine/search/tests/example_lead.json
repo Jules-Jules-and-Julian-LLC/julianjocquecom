@@ -1,0 +1,10 @@
+{
+ "name": "EXAMPLE for the fake RAM image only: item appears in the far corner on B",
+ "start_state": null,
+ "inputs": [["", 80, -80, 60], ["B", 80, -80, 1], ["", 0, 0, 5]],
+ "confirm": [
+  {"field": "save.save.saveInfo.inventory.items", "index": 5, "op": "!=", "value": 255},
+  {"oracle": "unexplained_gain"}
+ ],
+ "confirm_mode": "all"
+}

@@ -1,0 +1,125 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 15679,
+   "function": "Player_Action_WaitForPutAway",
+   "bug_class": "timing",
+   "summary": "afterPutAwayFunc only runs once Player_UpdateUpperBody returns false, and the shield upper-action returns true for as long as R is held, so the follow-up (pick up, open chest/get item, talk, mount, climb, push) can be delayed indefinitely. The side effects of the A-press are already committed (chest->unk_1EC, interactRangeActor->parent = player, STATE1_400/CARRYING/20000000, position snap to the chest at 9508-9515, ACTOR_FLAG_TALK), while interactRangeActor / getItemId / talkActor are re-read only when the delay ends. The decomp comment at 15664-15673 documents the quirk.",
+   "trigger": "Have an item in hand that needs putting away, press A on a carriable / chest / item giver / NPC, and hold R (shield) through the put-away. Release R whenever desired. For the pickup case (9549-9551) CARRYING is set with heldActor NULL, so interactRangeActor is no longer cleared per frame (12721) and Player_Action_37 frame 4 (15912-15921) attaches it with no distance re-check.",
+   "effect": "Player sits in a locked, half-committed state for an arbitrary time: a carriable that walks or is pushed away is still grabbed from any distance when R is released; chest/get-item/talk follow-ups run against whatever the pointers and getItemId hold at release time. Useful as a setup primitive for the other findings (it widens their timing windows). Not verified on console.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 11307,
+   "function": "Player_Init (reached from Player_Action_77 / func_80169F78)",
+   "bug_class": "entrance-math",
+   "summary": "respawn[RESPAWN_MODE_TOP] (the game-over / func_80169FDC destination) is only refreshed when the scene was loaded with respawnFlag == 0. func_80169ECC (z_play.c:1908) redirects any void/game-over inside Sakon's Hideout to ENTRANCE(IKANA_CANYON, 6) with respawnFlag = -7, and Player_Init skips both the respawn block (11271) and the TOP refresh (11307) for -7, so in Ikana Canyon TOP still holds the hideout's entrance, room and position. Line is outside my assigned range; found while tracing Player_Action_77 (18192).",
+   "trigger": "Get kicked out of Sakon's Hideout through func_80169ECC: game over inside as Link (z_game_over.c:78-81 keeps -7) or an Obj_Roomtimer expiry (z_obj_roomtimer.c:69). Then, in Ikana Canyon and before any other scene load, get a game over (health is 3 hearts after the first death). func_80169F78 loads respawn[TOP].entrance with respawnFlag -6, which uses TOP room and position.",
+   "effect": "The second death should respawn Link back inside Sakon's Hideout at its entry point, i.e. a re-entry after the door has closed, potentially a retry of the hideout in the same cycle. I verified the data flow by reading; I did not verify that the hideout is entered with respawnFlag 0 beyond finding no writer for it, nor what state Kafei / the conveyor are in on re-entry (depends on time and En_Test3 schedule). Unverified on console.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 17575,
+   "function": "Player_Action_65 / func_808482E0",
+   "bug_class": "item-logic",
+   "summary": "The item actually given is sGetItemTable[this->getItemId - 1] read at animation end (func_808482E0, 13643-13647; also 17607), not the value accepted in Player_ActionHandler_2 when the giver's parent was set (9459). Actor_OfferGetItem (z_actor.c:2246-2252) still overwrites getItemId and interactRangeActor during CARRYING|STATE1_20000000 if the GI is CIRCUS_LEADER / PENDANT_OF_MEMORIES / DEED_LAND, or if player->heldActor != NULL (or actor == talkActor) with a positive GI. With the hookshot in hand heldActor is the ArmsHook actor and Player_DetachHeldActor does not clear it, so it stays non-NULL through the put-away.",
+   "trigger": "Hold the hookshot, stand inside the offer range of two item givers (e.g. two overlapping En_Item00 GI collectibles, or a collectible next to an NPC that is offering an item), and accept the first; the second giver's Actor_OfferGetItem call during the put-away frames replaces getItemId. Holding shield (finding 1) may widen the window if shield is usable with that item. For a chest (negative getItemId accepted at 9503) an override to a positive ID makes func_80837C78 take the av2 = 1 branch.",
+   "effect": "First giver is consumed (parent set, so it sets its flag and dies) but the second giver's item is the one granted, and the second giver was never marked as taken, so it can be collected again. Chest case: chest opens but its contents are replaced. Analogous in mechanism to OoT get-item manipulation; whether a practical two-giver setup exists in MM is unverified.",
+   "confidence": 3,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 15912,
+   "function": "Player_Action_37 / Player_Action_39 / Player_Action_41",
+   "bug_class": "stale-pointer",
+   "summary": "interactRangeActor and heldActor are validated only by `->update == NULL` (12891-12897). Actors removed by func_800BA798 on room change (z_actor.c:3277) when !isDrawn are passed straight to Actor_Delete and freed without update being NULLed, so the player keeps a dangling pointer. Action_37 then writes parent and bgCheckFlags through it (15917-15920) and Action_39/41 write world.rot.y, speed and velocity.y (15958-15960, 15991-15992) into freed or reallocated heap.",
+   "trigger": "Hold or be mid-pickup of an actor that is culled (not drawn) at the moment its room unloads, so it is freed while still referenced; then throw, drop or finish the pickup after another allocation has reused the block.",
+   "effect": "Controlled writes of a player pointer, an angle and float speed values into whatever now occupies the freed actor slot: the write primitive behind stale reference manipulation.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": "Stale Reference Manipulation (SRM)"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 18196,
+   "function": "Player_Action_77",
+   "bug_class": "entrance-math",
+   "summary": "After func_80169EFC/func_80169FDC, respawnFlag is unconditionally overwritten with -5 when the floor is not a wall-damage surface (floorPoly NULL counts as not). In Sakon's Hideout func_80169ECC has just set nextEntrance = ENTRANCE(IKANA_CANYON, 6) and respawnFlag = -7, so the overwrite produces Ikana Canyon loaded with respawnFlag -5, which takes the room index (z_room.c:536-547) and Link's position/yaw (11274-11291) from respawn[RESPAWN_MODE_DOWN], i.e. the hideout's values. The grounded-void path at 6497-6506 has the same overwrite.",
+   "trigger": "Reach the falling void-out action inside Sakon's Hideout: fall below y = -4000 or onto a void floor property there (probably needs an out-of-bounds clip; I could not check the scene collision for void floors).",
+   "effect": "Ikana Canyon loads with a room number and coordinates taken from the hideout: a wrong-room / wrong-position spawn, and respawn[DOWN] is then re-saved at that position so later voids return there. Could be a softlock loop or an out-of-bounds placement depending on where the coordinates land. Unverified on console.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 16066,
+   "function": "Player_Action_Talk",
+   "bug_class": "stale-pointer",
+   "summary": "this->talkActor is dereferenced at text close (16066, flags) and at animation end (16102, category) with no NULL or liveness check; nothing clears talkActor when the actor is deleted, and it is NULLed every frame once ACTOR_FLAG_TALK is clear (12713). func_80847994 (13403-13411) returns true even when Player_ActionHandler_13 did nothing, leaving the action as Player_Action_Talk with ACTOR_FLAG_TALK already cleared. The same unchecked use is in Player_Action_65 (17596, Player_StartTalking with possibly NULL talkActor when only PLAYER_STATE3_20 is set) and Player_Action_ExchangeItem (17999, talkActor->textId).",
+   "trigger": "Have the talk partner freed mid-conversation (room unload / half-day actor purge while a textbox is open), or end a conversation with PLAYER_STATE3_20 set (only En_Zob's jam session sets it) when the ocarina cutscene cannot start that frame.",
+   "effect": "Read through a freed actor decides lock-on flag and idle animation (minor), or a NULL dereference crash / talk-state softlock in the PLAYER_STATE3_20 case. Low reachability.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 17460,
+   "function": "Player_Action_63",
+   "bug_class": "missing-check",
+   "summary": "When the ocarina ends with tatlTextId < 0 the code does talkActor = tatlActor and writes tatlActor->textId with no NULL check; tatlActor is only spawned if hasTatl, actor.draw != NULL and the scene is not SPOT00 (11322-11328). Separately 17445-17446 dereferences ocarinaInteractionActor->id guarded only by the player's ACTOR_FLAG_OCARINA_INTERACTION, not by the actor still existing.",
+   "trigger": "Finish playing the ocarina inside an Elf_Msg hint region (negative tatlTextId) in a state where Tatl was not spawned; or have the ocarina-interaction actor freed between the offer and the ocarina animation start.",
+   "effect": "Write to address 0x116-ish / read of freed memory: crash on console in the no-Tatl case, wrong free-play vs. scripted staff otherwise. Probably only reachable in no-Tatl cutscene-ish states.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 15937,
+   "function": "Player_Action_38 / Player_Action_39",
+   "bug_class": "missing-check",
+   "summary": "The silver-boulder lift copies interactRangeActor into heldActor and writes interactRangeActor->parent on frame 27 with no NULL check (unlike Player_Action_37/41, which go through the NULL-safe func_808313A8), and Player_Action_39 writes heldActor->world.rot.y/speed/velocity.y on frame 6 with no check either. The per-frame guard at 12891-12897 NULLs these pointers if the actor was killed in between.",
+   "trigger": "As Goron, start lifting a large En_Ishi boulder and have it killed or unloaded during the 27-frame lift, or lose heldActor during the first 6 frames of the throw.",
+   "effect": "NULL dereference (crash) or, if the boulder was freed without update being cleared, the same stale write as SRM. The boulder cannot be destroyed while idle, so this needs a room unload or similar; low reachability.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 15749,
+   "function": "Player_Action_35 / Player_Action_36",
+   "bug_class": "state-desync",
+   "summary": "The staircase branch sets the global R_PLAY_FILL_SCREEN_ON (15749/15774) and only clears it on the action's normal end (15830); Player_Action_36 only calls Room_FinishRoomChange and Play_SetupRespawnPoint on its normal end (15883-15888). Both actions can be replaced without cleanup: Action_35 calls Player_ActionHandler_13 at its top, and a scripted cutscene start (PLAYER_CSACTION_5 handling at 12629-12655) pulls the player out of any action.",
+   "trigger": "Have a cutscene or cutscene-item action take over the player during a spiral-staircase fade or mid knob-door room swap. I did not find a concrete in-game trigger; speculative.",
+   "effect": "Screen fill left on (black screen with gameplay running), or two rooms left loaded with the respawn point not updated for the new room. Lead only.",
+   "confidence": 2,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 15825,
+   "function": "Player_Action_35",
+   "bug_class": "state-desync",
+   "summary": "this->unk_397 (door type of the door being used) is only written by the staircase and sliding-door setups (6622, 6668) and never reset, so after one spiral staircase (value 4) every later Player_Action_35 in the same scene instance, including plain exit walks, is treated as a staircase: Player_ProcessSceneCollision drops floor/wall checks and clears GROUND (11657-11669), 12624-12626 pins pos.y to prevPos.y, and the action end runs Map_InitRoomData (15825).",
+   "trigger": "Use a spiral staircase, then trigger any other Player_Action_35 walk (loading-zone exit walk) before the scene reloads.",
+   "effect": "Collision is ignored and height frozen during that walk. A transition is normally already in progress so it is likely cosmetic; only interesting if the exit walk can be entered without a transition.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c lines 15201-18306 (tail of Player_Action_25 through the start of Player_Action_82), which is the whole c005 assignment. Read in part, to follow definitions, in the same file: 579-628, 3303-3345, 3450, 3782-3890, 3943, 4061-4093, 4337-4443, 4465-4626, 4666-4794, 5916-5935, 6314-6525, 6611-6860, 7273-7352, 7703-8090, 8501-8700, 8795-8825, 9451-9589, 10860, 11258-11345, 11650-11698, 12575-12800, 12880-12900, 13362-13412, 13613-13690, 21137-21239. Skimmed for specific definitions only: src/code/z_actor.c (Actor_OfferGetItem, update loop, func_800BA798, Actor_KillAllOnHalfDayChange, Actor_Delete), src/code/z_player_lib.c, src/code/z_play.c (respawn helpers, Play_Init head/tail), src/code/z_room.c 530-550, src/code/z_game_over.c 55-110, src/code/z_parameter.c (Inventory_UpdateBottleItem), src/code/z_kaleido_setup.c, src/code/z_en_item00.c, src/code/z_bgcheck.c (SurfaceType_GetData), src/code/z_kankyo.c 3085-3092, and small parts of En_Ishi, En_Zob, En_Door, Door_Shutter, En_Test3, En_Test7, En_Warp_Uzu, Door_Warp1, Obj_Roomtimer, kaleido_scope. Everything is from static reading; nothing was built, run or tested on console or emulator, and scene collision data was not available, so every in-game effect is unverified. Findings 2 and 5 have their root cause outside the assigned range (Player_Init / z_play.c) and were reached by tracing Player_Action_77. Checked and rejected as not exploitable: ocarina button index ranges in Action_63 helpers, horse animation table indices in Action_52/53, bottle table indices in Action_67/70 (the D_8085D790 underflow needs an itemAction that no actor supplies), the OoT-style bottle dupe in Action_68 (patched by the heldItemButton == ITEM_BOTTLE check at 17854), sPlayerControlInput = NULL in Action_59 (no later dereference), Action_77 floorPoly NULL (SurfaceType_GetData is NULL-safe). The mm repo was not modified and no files were written. Memory had no notes; nothing in this report comes from memory."
+}

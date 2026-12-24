@@ -1,0 +1,113 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_msgevent.c",
+   "line": 1203,
+   "function": "MsgEvent_RunScript",
+   "bug_class": "state-desync",
+   "summary": "The interpreter resumes at `script += *pos` with no check that `pos` belongs to the script passed this frame, and calls `sMsgScriptCmdHandlers[cmdId]` even when `cmdId >= ARRAY_COUNTU(sMsgScriptCmdSizes)` (51 entries; the code's own `//! @bug` note). Four callers re-select the script every frame while keeping the saved `msgScriptPos`: `EnTab_GetMsgScript` (Deku form, Romani/Kafei mask, `save.day == 3`), `EnAh_GetMsgScript` (Kafei mask, day; can return NULL), `EnJa_GetMsgScript`, `EnGo_GetMsgScript` (`sleepState`).",
+   "trigger": "Change the selecting condition while a script is parked on a waiting command. Example: buy Chateau from Mr. Barten wearing Romani's Mask (script `D_80BE19A0` parks at offset 0x40 on `MSCRIPT_CMD_OFFER_ITEM` after `MSCRIPT_CMD_CLOSE_TEXT`), then remove the mask before the item-get starts. `EnTab_GetMsgScript` then returns the 5-byte `D_80BE1998` and offset 0x40 lands mid-command in the neighbouring script. Whether a free frame exists between text close and item-get was not verified in z_player.c.",
+   "effect": "Script bytes are decoded at the wrong offset. In the Barten example execution lands on an `AWAIT_TEXT` that never completes: 200 rupees gone, no Chateau, NPC stuck in its talk action. Other offsets could run arbitrary `SET_WEEK_EVENT_REG`, `CHANGE_RUPEES` or `OFFER_ITEM` operands, or hit a byte >= 51 and jump through a pointer read past the handler table (the adjacent `sMsgScriptCmdSizes` bytes), which most likely crashes.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_message_nes.c",
+   "line": 195,
+   "function": "Message_LoadTimeNES",
+   "bug_class": "int-overflow",
+   "summary": "`TIME_UNTIL_MOON_CRASH` is `(4 - CURRENT_DAY) * DAY_LENGTH - (u16)(CURRENT_TIME - CLOCK_TIME(6, 0))` stored in a `u32`. When `save.day % 5 == 4` it underflows to about 2^32, and the hour count is then truncated into an `s16` digit that comes out as -k (k = hours since 6 AM). The byte written to `decodedBuffer` is `'0' - k`, i.e. 0x2F down to 0x18. The same flaw is in the `MESSAGE_HOURS_UNTIL_MOON_CRASH` branch of `Message_DecodeNES` (lines 1676-1678).",
+   "trigger": "Be in control on day 4. `Interface_StartMoonCrash` and the moon-crash timer stop both set `gSaveContext.save.day = 4`, so this needs the fourth-day state where the player keeps control. Then open any message containing control code 0xCF or 0xE7 (time-remaining text), from roughly 10 PM onward for the control-code range. Which text IDs contain these codes could not be checked because the message data is not extracted in this checkout.",
+   "effect": "Earlier in the day the hour digit shows as punctuation. Late at night the byte falls in 0x18-0x1F, which `Message_DrawTextNES` executes as a control code: 0x1F `MESSAGE_DELAY` with a timer of about 0x3A30 frames (textbox stalls for minutes), 0x1E `MESSAGE_SFX`, 0x1C/0x1D `MESSAGE_FADE` (box auto-closes and the rest of the message, including any choice or event code, is never reached), 0x1B `MESSAGE_BOX_BREAK_DELAYED`, 0x1A `MESSAGE_PERSISTENT` (cannot be closed by input), 0x19 `MESSAGE_EVENT`.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_msgevent.c",
+   "line": 147,
+   "function": "MsgEvent_OfferItem",
+   "bug_class": "missing-check",
+   "summary": "The range check is defeated on purpose: `xzRange = actor->xzDistToPlayer + 1.0f`, `yRange = fabsf(actor->playerHeightRel) + 1.0f`, re-offered every frame. The script treats the item as delivered as soon as `Actor_HasParent` is true, i.e. when the player starts the get-item action, not when `Item_Give` runs. `MsgEvent_Autotalk` (line 178) does the same for talking: it sets `ACTOR_FLAG_TALK_OFFER_AUTO_ACCEPTED`, zeroes `xzDistToPlayer` for the offer, and the flag stays until a later `MSCRIPT_CMD_UNSET_AUTOTALK`.",
+   "trigger": "Any scripted reward (Barten milk/Chateau, postbox, Anju's grandmother, Anju's room key, postman's hat, swamp tourist guide, toilet hand, Medigoron). After the NPC's `CLOSE_TEXT`, be in a state `Actor_OfferGetItem` rejects (explosive in hand, or `stateFlags1` airborne/climbing/hanging bits) so the offer stays pending while you move away. Whether the player can enter such a state before the first offer is consumed was not verified.",
+   "effect": "The item or forced conversation is delivered at any distance or height once the blocking state ends. Scripts apply costs before the offer (`CHANGE_RUPEES(-200)` precedes `OFFER_ITEM(GI_CHATEAU)` in En_Tab) and set received flags after a later `AWAIT_TEXT` (`WEEKEVENTREG_81_08` for the postbox heart piece, `WEEKEVENTREG_RECEIVED_ROOM_KEY`), so an interruption between those points leaves cost, item and flag out of step.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_msgevent.c",
+   "line": 437,
+   "function": "MsgEvent_SetCollectible",
+   "bug_class": "flag-range",
+   "summary": "Every script passes the GetItem id of the reward it just offered as the argument, and the handler feeds it to `Flags_SetCollectible(play, flag)` as a collectible flag of the current scene. Examples: `OFFER_ITEM(GI_HEART_PIECE)` then `SET_COLLECTIBLE(0x000C)`; rupees give 0x01/0x02/0x04/0x05/0x06; `GI_PICTOGRAPH_BOX` 0x43; Powder Keg 0x34. Ids >= 0x80 (Postman's Hat 0x84, Room Key 0xA0, Chateau 0x91, Milk 0x92) are silently dropped by the range check.",
+   "trigger": "Receive a scripted reward: postbox heart piece or green rupee in any Clock Town district (En_Pst), Anju's grandmother or toilet-hand heart piece in Stock Pot Inn (En_Nb, En_Bjt), swamp tourist centre rewards (En_Shn, En_Dnh), Medigoron Powder Keg (En_Go).",
+   "effect": "Collectible flag 0x0C (or 1, 2, 4, 5, 6, 0x34, 0x43) is set in that scene. Any En_Item00 or pot/crate drop in the same scene using that flag number will count as already collected and not spawn until flags reset. Whether a real collectible shares those numbers in the affected scenes could not be checked (scene data not extracted here).",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_message_nes.c",
+   "line": 1567,
+   "function": "Message_DecodeNES",
+   "bug_class": "uninitialized",
+   "summary": "The `MESSAGE_STRAY_FAIRIES_LEFT_WOODFALL..STONE_TOWER` branch increments `decodedBufPos` after each digit but has no trailing `decodedBufPos--`, unlike its sibling branches. The JP decoder in z_message.c writes a counter character into that slot; the NES port dropped the write. One `decodedBuffer` slot after the number is therefore never written, and `decodedBuffer` is never cleared between messages.",
+   "trigger": "Display a message containing control code 0xD7-0xDA (stray fairies remaining for a temple) after another message whose decoded byte at the same buffer index is not a space.",
+   "effect": "`Message_DrawTextNES` interprets the leftover byte. A printable byte draws an extra glyph and shifts every later glyph texture by one; a leftover control byte (0xBF `MESSAGE_END`, 0x10 box break, 0xC2/0xC3 choice, 0x19 event) truncates the box or changes its end type. The player can influence it by choosing which textbox was shown just before.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_message_nes.c",
+   "line": 287,
+   "function": "Message_LoadOwlWarpTextNES",
+   "bug_class": "oob-index",
+   "summary": "`owlWarpId = play->pauseCtx.cursorPoint[PAUSE_WORLD_MAP]` indexes `sOwlWarpTextLengthENG[OWL_WARP_MAX]` and `sOwlWarpTextENG[OWL_WARP_MAX][16]` with no range check. `func_800F4A10` only resets the cursor if one of owl bits 0-9 is set, so with `owlActivationFlags != 0` but none of those bits the value is whatever the normal world map left: a region index 0-10, or `REGION_NONE` (-1) / `REGION_MAX` (11) if the cursor was last parked on a page-switch arrow.",
+   "trigger": "Have only a non-standard owl bit set (the hidden-owl setup used for Index Warp), leave the map cursor where you want it, play Song of Soaring and press A on the map so text 0x1B93 is decoded.",
+   "effect": "The confirm prompt names a location by region index rather than owl index. For -1 and 11 the length read lands on zero bytes (tail of \"Entrance\" and the padding before `D_801D07DC`), so the name is blank and `decodedBufPos` steps back one; no crash on the retail layout. The same unchecked index feeds `sCursorPointsToOcarinaModes[]` in z_kaleido_scope_NES.c:3520, which is the actual warp.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": "Index Warp (confirm-text side)"
+  },
+  {
+   "file": "src/code/z_message_nes.c",
+   "line": 1601,
+   "function": "Message_DecodeNES",
+   "bug_class": "oob-index",
+   "summary": "`MESSAGE_LOTTERY_CODE` reads `gSaveContext.save.saveInfo.lotteryCodes[CURRENT_DAY - 1][0..2]` where `CURRENT_DAY` is `save.day % 5` and the table is `s8 lotteryCodes[3][3]`. Day 4 reads row 3, which is `spiderHouseMaskOrder[0..2]`; day 0 or 5 reads row -1, which is `bombersCaughtOrder[2..4]`. En_Kujiya (z_en_kujiya.c:48-52) compares the guess against the same expression.",
+   "trigger": "Reach the lottery shop with `save.day == 4` (fourth-day state). Whether the shop NPC is present then was not verified.",
+   "effect": "The displayed and checked winning number becomes the first three Oceanside Spider House mask-order values (each 0-3), which the player can learn in advance, so the 50-rupee prize would be guaranteed.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_msgevent.c",
+   "line": 315,
+   "function": "MsgEvent_AwaitText",
+   "bug_class": "missing-check",
+   "summary": "`MsgEvent_AwaitText`, `MsgEvent_AwaitTextJump`, `MsgEvent_AwaitTextEnd`, `MsgEvent_AwaitTextDone` and `MsgEvent_CheckItemAction` poll the global `Message_GetState(&play->msgCtx)` without checking `msgCtx->talkActor` or the text id, and return \"keep waiting\" for every state other than CHOICE/EVENT/CLOSING, including `TEXT_STATE_NONE`. `MsgEvent_CheckTextChoice` likewise trusts whatever `msgCtx.choiceIndex` currently holds.",
+   "trigger": "Leave a script parked on an AWAIT command with no textbox of its own open (for example its get-item was accepted via `actor->parent` but never showed text), then open and close any other textbox.",
+   "effect": "If the script never sees a closing frame the NPC stays in its talk action indefinitely and stops following its schedule. If a different textbox closes, the parked script resumes and runs its following commands (`SET_WEEK_EVENT_REG`, `AUTOTALK`, notebook events) off that unrelated box, possibly branching on a stale `choiceIndex`.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_message_nes.c",
+   "line": 1652,
+   "function": "Message_DecodeNES",
+   "bug_class": "oob-index",
+   "summary": "`MESSAGE_BOMBER_CODE` loops `i < 5` writing `digits[i]` into `s16 digits[4]`. On the IDO stack layout `digits[4]` is `numLines`, so `numLines` becomes `bomberCode[4]` (1-5). This is the decomp's own `//! @bug` note.",
+   "trigger": "Read any message that prints the Bombers' code.",
+   "effect": "`msgCtx->lineCount` and the `textPosYTarget` selection use the last code digit instead of the real line count, so the text's vertical position varies per save file. Cosmetic only.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/code/z_message_nes.c (1-1962), src/code/z_message_staff.c (1-675), src/code/z_msgevent.c (1-1213), src/code/z_nmi_buff.c (1-37), src/code/z_nulltask.c (1-29). Nothing reportable in z_message_staff.c, z_nmi_buff.c or z_nulltask.c.\n\nRead in part to trace callers and layouts (outside the chunk): z_kaleido_setup.c func_800F4A10; z_kaleido_map.c KaleidoScope_UpdateWorldMapCursor; z_kaleido_scope_NES.c owl-warp states (3440-3575); z_actor.c Actor_OfferGetItem, Actor_OfferTalkExchange, Actor_ChangeFocus, Flags_Get/SetCollectible; z_parameter.c Inventory_DeleteItem and the two `save.day = 4` sites; z_player_lib.c func_80123810; z_inventory.c gItemPrices; the JP stray-fairies branch in z_message.c; script tables and script-selection functions in En_Tab, En_Ah, En_Ja, En_Go, En_Pm, En_Nb, En_Pst, En_An; include/z64message.h, z64font.h, z64save.h, z64scripts.h, message_data_fmt_nes.h; tools/disasm/n64-us/variables.txt for data addresses.\n\nNot verifiable in this checkout: assets/text holds only stubs and scene actor lists are not extracted, so I could not confirm which text IDs contain control codes 0xCF/0xE7/0xD7-0xDA/0xDC or which scenes have collectibles on flags 1-6/0x0C. z_player.c was only skimmed (Player_ProcessItemButtons), so the frame-window triggers in the MsgEvent_RunScript and MsgEvent_OfferItem findings are hypotheses. Nothing was built or run; all findings are from reading source.\n\nMemory: no notes existed for this session, so nothing in this report comes from memory and there is nothing to flag from it."
+}

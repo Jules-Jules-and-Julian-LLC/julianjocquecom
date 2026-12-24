@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Wiz_Fire/z_en_wiz_fire.c",
+   "line": 433,
+   "function": "EnWiz_Pool",
+   "bug_class": "stale-pointer",
+   "summary": "The ice-pool fade-out branch writes `wiz->hasActiveProjectile = false` (s16 at EnWiz+0x3BA) through `this->actor.parent` after checking only `parent != NULL`, `parent->id == ACTOR_EN_WIZ` and `poolScale < 0.05f`. It omits the `parent->update != NULL` liveness check that every other parent access in this file has (lines 306, 365, 460, 482, 512). `Actor_Delete` never clears a child's `parent`, so if the Wizrobe has been freed this is a two-byte zero write into freed or reallocated ZeldaArena memory.",
+   "trigger": "Ice Wizrobe only (`isIceType`). The pool normally sees `parent->colChkInfo.health == 0` at line 365 while the Wizrobe is still dying and finishes safely, so the pool must form after the Wizrobe is already deleted. That means landing the killing blow just after it fires (attack anim frame 6) while the projectile is still airborne. By my reading of EnWiz_Damaged/EnWiz_Dead the death takes roughly 75-80 frames; the projectile lives 100 frames at 12 units/frame, so it must travel about 940-1200 units before touching scene floor, i.e. the player must be that far away and lower when it fires. The write then happens 100 frames after the pool forms (`poolTimer = 100`), and only if the s16 at the old block's offset 0 still reads ACTOR_EN_WIZ. I could not confirm any Wizrobe room is large enough; scene geometry is not extracted in this checkout.",
+   "effect": "A delayed use-after-free write of 0x0000 at old-Wizrobe-address+0x3BA, about 180+ frames after the kill. If the heap has been regroomed in the meantime (drops, chest, arrows, bombs), it zeroes two bytes inside whatever now occupies that spot. Otherwise it is harmless. It is a weak, fixed-value corruption primitive.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Wiz_Fire/z_en_wiz_fire.c",
+   "line": 652,
+   "function": "EnWizFire_Update",
+   "bug_class": "state-desync",
+   "summary": "Every EnWizFire instance of any type (projectile, pool, arcing shot, small flame) does `if ((player->stateFlags2 & PLAYER_STATE2_4000) && (player->av2.actionVar2 < 90)) player->av2.actionVar2 = 90;` each frame without checking which Player action owns the `av2` union. PLAYER_STATE2_4000 is set by both Player_Action_82 (frozen, where actionVar2 is the mash-out counter against 0x64 in func_8082DE88) and Player_Action_77 with a NULL animation (Zora frozen, where actionVar2 is the respawn delay initialised to -0x28 and tested with `actionVar2++ >= 9`).",
+   "trigger": "Get frozen by any source while any Wizrobe fire/ice actor is loaded; the simplest case is being hit by the ice Wizrobe's projectile or pool. For the second case, be Zora Link when frozen.",
+   "effect": "Human/Deku/Goron: the freeze counter jumps to 90, so Link breaks out within about 10 frames or two A/B presses. Zora: Player_Action_82 hands off to Player_Action_77 with actionVar2 = -0x28, EnWizFire overwrites it to 90 the same frame, and the void-out respawn (func_80169EFC, respawnFlag -5) fires on the next frame instead of after about 50. This is a timing quirk only; I found no sequence-break use.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: z_en_wiz_fire.c (917 lines), z_en_wood02.c (513), z_en_yb.c (485), z_en_zl1.c (35), z_en_zl4.c (134), z_en_zo.c (445), z_en_zob.c (794), z_en_zod.c (657), plus the headers for EnWizFire, EnWood02, EnYb, and the relevant fields of EnWiz, EnZob and EnZod. Cross-checked against z_en_wiz.c (projectile spawn, damage/death path, hasActiveProjectile offset; targeted ranges only), z_actor.c (Actor_Delete, Actor_Kill, Actor_SpawnAsChild half-day inheritance, Actor_KillAllOnHalfDayChange, Actor_OfferGetItem, Actor_OfferTalkExchange), z_player.c (Player_Action_77/82, func_8082DE88, invincibility helpers, damage check, tree-bonk code; targeted ranges only), z_en_ani.c (grep plus one range) and z_en_item00.c func_800A8150. Nothing was built or run; both findings are from reading the code.\n\nChecked and found clean, so not reported:\n- EnWood02: the spawner/child `parent->unk_14A[index]` write and the `child->home.rot.x` write are safe because children inherit the parent's room and halfDaysBits and EnAni never kills itself. Drop bookkeeping does not allow re-drops, and the draw tables are indexed in range.\n- EnWizFire: the s8 `invincibilityTimer += 40/+50` cannot overflow, since it starts from 20 and is capped back to 20 on thaw. `sPoolHitByIceArrow` is reset on every kill path and by overlay reload.\n- EnYb (Kamaro): the flow has no exploitable gap. The jointTable `& ~0xF` alignment @bug only overlaps skelAnime.prevTransl/baseTransl and has no gameplay effect.\n- EnZob/EnZod: text-id and cutscene state machines are driven by actor params and week-event flags only.\n- EnZo, EnZl1, EnZl4 are unused actors.\n\nScene and room geometry is not extracted in this checkout, so the flight-distance requirement for finding 1 could not be checked against real Wizrobe rooms. Memory held no notes relevant to this task."
+}

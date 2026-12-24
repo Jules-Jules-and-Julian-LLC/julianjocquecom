@@ -1,0 +1,125 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 12895,
+   "function": "Player_Update",
+   "bug_class": "stale-pointer",
+   "summary": "The only liveness test for `this->heldActor` and `this->interactRangeActor` is `->update == NULL` (lines 12891-12897). `func_800BA798` in z_actor.c (room change) calls `Actor_Delete` directly on actors with `!actor->isDrawn`, never calling `Actor_Kill`, so the freed block still has a non-NULL `update` and the check passes. Devs patched the day-change path (`Actor_KillAllOnHalfDayChange` calls `func_80123590`) but not the room-change path.",
+   "trigger": "Hold (or have a pending pick-up on) an actor whose `room` is still >= 0 and that is not drawn on the frame its room unloads. Most carriables set `room = -1` only in their own update after seeing a parent; `En_Niw` does not appear in the `room = -1` grep at all.",
+   "effect": "Link keeps a dangling `heldActor`. Player code then reads `heldActor->id` (`Player_UpperAction_CarryActor`, line 14004) and carry code writes position/rotation into whatever is reallocated there: heap corruption of a chosen actor slot.",
+   "confidence": 4,
+   "interest": 5,
+   "known_as": "Stale Reference Manipulation (SRM)"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 14957,
+   "function": "Player_Action_18",
+   "bug_class": "state-desync",
+   "summary": "The crouch stab sets `meleeWeaponState` to `PLAYER_MELEE_WEAPON_STATE_1` via `func_8082FA5C` while `skelAnime.curFrame < 2.0f`, and nothing clears it when the stab ends (lines 14913-14920 only reset `av1`/`av2`). It is cleared only by `func_8082DC38` on un-shield (14968) or re-shield (`Player_ActionHandler_11`). On the frame the stab finishes, `func_8083FE38` (line 14963) can switch action via `Player_ActionHandler_13`, `Player_ActionHandler_Talk` or `Player_ActionHandler_2`, none of which call `func_8082DC38`.",
+   "trigger": "Human or Fierce Deity Link: shield, crouch stab, and have a talk / pick-up / chest / item-use handler accept on the frame the stab animation ends (or have any external action change during the stab that skips `func_8082DC38`).",
+   "effect": "Sword hitbox stays active indefinitely in every later action. `func_8083827C` also refuses to walk off ledges while `meleeWeaponState != 0`.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": "Infinite Sword Glitch (ISG)"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 14676,
+   "function": "Player_Action_TurnInPlace",
+   "bug_class": "state-desync",
+   "summary": "The action never touches `speedXZ`: it only steps `actor.shape.rot.y` toward the stick yaw and copies it into `this->yaw`. Whatever speed Link had on entry is kept for as long as the action runs (the in-source `@bug` comment says the same).",
+   "trigger": "Enter turn-in-place (stick held in the narrow range where `speedTarget == 0.0f` but yaw differs by more than 0x320) while carrying large speed, e.g. from an explosion or other knockback.",
+   "effect": "Link slides at the stored speed with free steering, since `yaw` follows the turn each frame.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "ESS position / HESS (Hyper Extended Superslide)"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 13749,
+   "function": "func_80848640",
+   "bug_class": "collision",
+   "summary": "Elegy writes respawn slot `this->transformation + 3`. `PLAYER_FORM_FIERCE_DEITY` is 0, so the slot is 3 = `RESPAWN_MODE_UNK_3`, the grotto-return slot read by `func_808354A4` (line 6375) and `Player_Init`. The shell gets params 0, and `EnTorch2_Destroy` calls `Play_SetRespawnData(play, params + RESPAWN_MODE_GORON - 1, 0xFF, ...)`, storing `Entrance_Create(0, 0, 0xF)` = 0x000F into that same slot with no grotto-scene guard.",
+   "trigger": "Be Fierce Deity where Elegy is accepted (z_message.c scene list: Ikana Canyon, Stone Tower, Ikana Castle, the Twinmold room, etc.) and reach `Player_Action_88` or `Player_CsAction_45`; neither checks form. Needs FD outside a boss room plus a restricted-item bypass for the ocarina. Then drop into a grotto in that scene with the FD shell alive: `DoorAna` writes slot 3 first, the shell's destroy at scene unload overwrites it. I could not confirm a `Door_Ana` exists in an Elegy scene (scene data is not in the repo).",
+   "effect": "Grotto exit sets `nextEntrance = 0x000F`. `Entrance_GetTableEntry` reads `sMayorsResidenceEntrance0[15]`, past a 1-entry array; by my layout count that lands on a pointer word (sceneId byte 0x80, scene 128 > `SCENE_MAX`), so probably a crash or garbage scene load rather than a clean wrong warp. Spawn position and player params also come from the shell.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 13643,
+   "function": "func_808482E0",
+   "bug_class": "oob-index",
+   "summary": "`sGetItemTable[this->getItemId - 1]` is indexed with whatever `getItemId` holds when the get-item animation ends; the range check happened earlier in `Player_ActionHandler_2` (line 9456). `Player_UpdateCommon` never resets `getItemId` per frame (line 12721 only clears `interactRangeActor`). The diving path (lines 9462-9475, reached from `Player_Action_59` at 17149) sets `PLAYER_STATE1_400` with no action change and gives the item later in `Player_Action_60`.",
+   "trigger": "Accept an item while diving (`PLAYER_STATE2_400`, not Zora underwater boots), then get `PLAYER_STATE1_CARRYING_ACTOR` and `PLAYER_STATE1_20000000` cleared before surfacing while `PLAYER_STATE1_400` survives. `func_8082DD2C` drops CARRYING once the giver is dead and does not clear STATE1_400. Then let a chest (negative id), a bottle-catchable (`GI_MAX`) or another item actor overwrite `getItemId` via `Actor_OfferGetItem`. I did not find a concrete way to break the 20000000 guard during the ascent.",
+   "effect": "On surfacing, `Item_Give` and the textbox use an out-of-range or substituted table entry: a different item, or garbage item/text ids read from outside `sGetItemTable`.",
+   "confidence": 3,
+   "interest": 4,
+   "known_as": "Get Item Manipulation (GIM) in OoT; MM status unknown to me"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 12636,
+   "function": "Player_UpdateCommon",
+   "bug_class": "missing-check",
+   "summary": "When a scripted cutscene runs (`play->csCtx.state != CS_STATE_IDLE`) with no mapped player cue, Link is frozen with `PLAYER_CSACTION_20` only if `!(stateFlags2 & (PLAYER_STATE2_400 | PLAYER_STATE2_USING_OCARINA))`. The whole block is also skipped when `PLAYER_STATE1_800000` (riding) or `PLAYER_STATE2_80` (grabbed) is set, even for cutscenes that do have a player cue.",
+   "trigger": "Be diving or swimming submerged (`PLAYER_STATE2_400`), on Epona, or mid-ocarina when a scripted cutscene without a player cue starts, e.g. one triggered remotely or by a timer.",
+   "effect": "Link keeps full control for the whole cutscene. `Player_Update` does not zero input, `Player_HandleExitsAndVoids` still fires because `csAction` is NONE, and the damage/fall block is skipped because `Play_InCsMode` is true, so he is also invulnerable. Could let the player leave or reposition during a cutscene.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": "Same exemption as OoT's cutscene dive; no MM name known to me"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 12721,
+   "function": "Player_UpdateCommon",
+   "bug_class": "state-desync",
+   "summary": "`interactRangeActor` is cleared each frame only when `PLAYER_STATE1_CARRYING_ACTOR` is clear. `Player_ActionHandler_2` sets that flag at line 9551 when A is pressed, before anything is held, then waits in `Player_Action_WaitForPutAway`; `func_808379C0` / `Player_Action_37` later lift whatever `interactRangeActor` is with no distance or type re-check. During the wait `Actor_OfferGetItem` still accepts `GI_MASK_CIRCUS_LEADER`, `GI_PENDANT_OF_MEMORIES` and `GI_DEED_LAND` and overwrites `interactRangeActor`.",
+   "trigger": "Press A on a liftable actor with an item out, and hold R (shield while targeting) to stall the put-away, which the source comment at 15670 says can be delayed indefinitely. Either let the target move away, or be in range of `En_Toto`, `En_Sellnuts` or Kafei while they offer one of the three exempt items. Reachability of the NPC case is unverified.",
+   "effect": "Remote grab: the target snaps into Link's hands from any distance. In the NPC case Link would lift the NPC itself, and the NPC sees `Actor_HasParent` and behaves as if the item was taken though `Item_Give` never ran.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 14537,
+   "function": "Player_Action_6",
+   "bug_class": "other",
+   "summary": "`Math_ScaledStepToS(&this->yaw, yawTarget, sp2A * 0.1f)` passes a signed step (`sp2A = yawTarget - this->yaw`). When `yaw - yawTarget > 0` the helper negates the already negative step, moves away from the target, then its overshoot test `((s16)(*pValue - target) * step) >= 0` is true and it snaps `yaw` to the target in one frame. The other rotation direction turns at 10% per frame. The same action accelerates to `speedTarget * 1.5f`.",
+   "trigger": "Z-target backwalk and rotate the stick in the direction that makes `yawTarget` smaller than the current `yaw`.",
+   "effect": "Instant change of movement direction at full backwalk speed in one rotational sense, slow turn in the other. Minor movement tech.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 13548,
+   "function": "func_80847F1C",
+   "bug_class": "collision",
+   "summary": "While A is held and `interactRangeActor` is `ACTOR_EN_ZOG`, Link's `world.pos` x/z is overwritten each frame with a point 30 units behind Mikau (`D_8085D5D0`) and `shape.rot.y` is set to his. Because `home.pos` is copied from `world.pos` at the end of the update and becomes next frame's `prevPos` (lines 12416, 12835), the jump is never covered by a wall line test.",
+   "trigger": "Swim within Mikau's carry offer (60 xz / 40 y, facing him) from any side and hold A.",
+   "effect": "Link teleports up to roughly 90 units to behind Mikau regardless of geometry in between. Limited use since Mikau floats in open water at Great Bay Coast.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 13463,
+   "function": "func_80847A94",
+   "bug_class": "state-desync",
+   "summary": "On a successful dismount probe, `this->actor.floorBgId = wallBgId;` stores the bgId from the failed wall line tests (always `BGCHECK_SCENE`) instead of `floorBgId` from the floor raycast. `floorPoly` can therefore be a dyna poly paired with the scene bgId (the source has a `@note` on this).",
+   "trigger": "Dismount Epona with the landing spot (30 units to the side) on a DynaPoly actor's surface.",
+   "effect": "Until the next floor update, surface lookups on Link's floor would index the scene's surface-type list with a dyna poly's type. In practice line 12564 overwrites `floorPoly` from the horse every frame while riding, so the window is about a frame and I found no consumer in it.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c lines 12161-15265 (tail of sPlayerCueToCsActionMap, func_80844784, Player_UpdateCommon, Player_Update, Player_Draw, Player_Destroy, first-person/swim/horse-dismount helpers, func_808482E0, func_80848640, Player_UpperAction_0 through _16, Player_Action_OwlSaveArrive through Player_Action_24, and the in-range part of Player_Action_25).\n\nRead in part, only to trace callers and definitions: z_player.c around lines 519-640, 3280-3490, 3990-4480, 4700-4800, 5324-5420, 6026-6075, 6355-6620, 7230-7360, 7485-7530, 8395-8440, 8805-9025, 9425-9560, 10380-10700, 11020-11050, 11250-11350, 15653-15700, 15895-15950, 16785-16830, 17122-17215, 17490-17600, 18735-18765, 19100-19290, 20870-20895; src/code/z_actor.c (Actor_OfferGetItem, func_800B8C20, func_800BA798, Actor_KillAllOnHalfDayChange, Actor_CleanupContext, Actor_Delete); src/code/z_play.c (Play_SetRespawnData, Play_SetupRespawnPoint, entrance use in Play_Init); src/code/z_scene.c and z_scene_table.c (Entrance_Create, Entrance_GetTableEntry, first entrance arrays); src/code/z_room.c respawn room; src/code/z_lib.c Math_ScaledStepToS; src/code/z_message.c Elegy scene list; src/code/z_inventory.c FD restriction row; src/code/z_en_item00.c offer/kill paths; z_en_torch2.c, z_en_boom.c, z_en_bombf.c, z_door_ana.c.\n\nNot verified: nothing was built or run. Scene actor lists are not in the repo, so I could not confirm that a grotto hole exists in an Elegy-enabled scene, nor the exact data layout behind entrance 0x000F (the index-15 result is my count from source order). The GIM-style and NPC-lift leads have unproven reachability, as stated in each entry. Considered and dropped as guarded or not reachable: a NULL `heldActor->id` read in Player_UpperAction_CarryActor (line 14004), `D_8085D5FC[this->unk_B28 - 1]` in Player_UpperAction_7, `this->rideActor->floorPoly` at line 12564, and the conveyor speed table index.\n\nMemory: no notes existed for this session, so nothing in this report comes from memory and there is nothing new to save beyond the findings themselves."
+}

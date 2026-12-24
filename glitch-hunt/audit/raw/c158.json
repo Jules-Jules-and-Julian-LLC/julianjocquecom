@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Obj_Tsubo/z_obj_tsubo.c",
+   "line": 477,
+   "function": "func_809289E4",
+   "bug_class": "missing-check",
+   "summary": "The home-room guard func_8092788C (sets unk_197 when play->roomCtx.curRoom.num != this->homeRoom, suppressing the drop) is only called in the carried/thrown states (func_80928D80, func_80928F18). The hit-break branch of func_809289E4 calls func_80927690 / func_8092762C / func_80927818 with no room check, so a pot broken by a hit while curRoom is already the next room spawns its drop, stray fairy, Boes or Gold Skulltula via Actor_Spawn with room = curRoom (the new room) instead of the pot's room.",
+   "trigger": "Leave a bomb (or other delayed player attack in dmgFlags mask 0x058BFFBC) beside a pot near a door, then walk through the door. Room_RequestNewRoom sets curRoom.num to the new room immediately while the old room's actors live until Room_FinishRoomChange; PROP and EXPLOSIVES categories are not frozen by the door state, so the explosion breaks the pot mid-transition.",
+   "effect": "The pot's contents are created as an actor of the new room and survive the old room unloading, while the pot itself respawns (collectible/chest flag still unset) when the old room is re-entered. Gives a second live copy of a flagged drop (EnElforg stray fairy, EnSw token spider, flagged EnItem00) existing outside its room; the designers explicitly block this for carried pots. Practical dupe value unproven: a stray fairy copy would die when its adopted room unloads unless collected first.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Tsubo/z_obj_tsubo.c",
+   "line": 643,
+   "function": "func_8092926C",
+   "bug_class": "state-desync",
+   "summary": "In SCENE_HAKUGIN_BS / SCENE_INISIE_BS a broken pot is not killed but sent to func_809291DC -> func_8092926C (draw NULL, scale 0, teleported to home.pos, 127-frame timer). That state never checks actor.parent. The player locks interactRangeActor on the A press but only sets heldActor / pot->parent at frame 4 of Player_Action_37 (after any item put-away), so a pot broken inside that window is still picked up while 'dead'. Outside these two scenes the pot is Actor_Kill'd and the player's update==NULL checks cover it.",
+   "trigger": "In the Goht or Twinmold arena, drop a bomb next to a pot and press A to lift the pot so the explosion (or any AC hit in mask 0x058BFFBC) lands after the A press but before the lift animation reaches frame 4.",
+   "effect": "Link carries an invisible, scale-0 regenerating pot. If held ~137 frames it reappears in his hands and runs the lift code then (lift-drop / func_80927818, room = -1). If thrown earlier, parent is cleared but func_8092926C ignores it: the pot finishes regenerating in mid-air at the release point, then func_809289E4 runs Actor_MoveWithGravity with the stale throw speed/velocity.y, leaving a live pot relocated away from home. Also colChkInfo.mass stays 180 (never restored to MASS_IMMOVABLE) after any regen. Curiosity-level; no item gain beyond the normal regen drops.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Tokei_Step/z_obj_tokei_step.c",
+   "line": 200,
+   "function": "ObjTokeiStep_Init",
+   "bug_class": "missing-check",
+   "summary": "The rooftop stair panels load their blocking collision gClocktowerPanelCol only if NOT (((CURRENT_DAY == 3) && (CURRENT_TIME < CLOCK_TIME(6, 0))) || (gSaveContext.save.day >= 4)). Any day counter >= 4 opens the stairs with no time-of-day check. ObjTokeidai mirrors this with CURRENT_DAY >= 4 (z_obj_tokeidai.c lines 125, 142, 193, 616) and ObjTokeidai_ExteriorGear_Init also sets WEEKEVENTREG_CLOCK_TOWER_OPENED. Day 4 is meant only for the moon-crash cutscene (Interface_StartMoonCrash sets save.day = 4) and day 9 for the credits. The two files also disagree (raw save.day vs day % 5), so for save.day 5..8 the stairs are open while the tower is drawn closed.",
+   "trigger": "Reach normal gameplay with gSaveContext.save.day == 4, e.g. a DayTelop on Day 3 (Sram_IncrementDay increments while CURRENT_DAY <= 3) instead of the moon crash, then enter South Clock Town at any hour.",
+   "effect": "Clock Tower is permanently in its opened state: stair panels have no collision, so the rooftop entrance is reachable at any time of day with no midnight wait; Tatl/time-tag logic keyed on WEEKEVENTREG_CLOCK_TOWER_OPENED also treats the tower as open. The cause of day 4 is outside this chunk; this is the consuming side.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": "4th Day glitch (Clock Tower stays open)"
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Tsubo/z_obj_tsubo.c",
+   "line": 148,
+   "function": "ObjTsubo_SpawnGoldSkulltula",
+   "bug_class": "stale-pointer",
+   "summary": "On the hit-break path the pot sets child->parent = &this->actor on the freshly spawned EnSw and then Actor_Kill's itself in the same update (line 493). EnSw only consumes the pointer on its first action tick (func_808DB100 in z_en_sw.c line 1066: this->unk_498 = this->actor.parent->id). Normally that tick runs next frame before the pot is freed, but killed actors are deleted even while their category is frozen, and EnSw (ACTORCAT_NPC) freezes on PLAYER_STATE1_2 / PLAYER_STATE1_DEAD / PLAYER_STATE1_200.",
+   "trigger": "Break a Gold Skulltula pot (home.rot.z == 2, chest flag unset) with a hit on the frame before Link enters a freeze state, e.g. the same bomb blast kills Link and a fairy revives him, or the break lands on the frame EnTest4 sets PLAYER_STATE1_200 for a day/night change.",
+   "effect": "When EnSw resumes it reads the id field of a freed (possibly reallocated) actor block. If it is no longer 0x82, func_808D9C18 takes the wall-jump branch (velocity.y = 14, velocity from unk_350/unk_368) instead of the pot-pop branch, so the token spider launches on a different trajectory. Read-only dangling access; no known useful outcome.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Tsubo/z_obj_tsubo.c",
+   "line": 475,
+   "function": "func_809289E4",
+   "bug_class": "other",
+   "summary": "Player_PlaySfx((Player*)&this->actor, NA_SE_PL_PULL_UP_POT) passes the pot as a Player. Player_PlaySfx reads player->currentMask at offset 0x153, which in ObjTsubo is the low byte of cylinderCollider.base.ac (collider at 0x148, ac at +0x8). Already marked @bug in the decomp.",
+   "trigger": "Lift a pot on the frame after something hit its AC collider with a non-breaking attack, where the attacking actor's address has low byte 0x14 (PLAYER_MASK_GIANT). Otherwise ac is NULL and the byte is 0.",
+   "effect": "The pot pull-up sound plays through the Giant's Mask low-frequency/high-reverb path instead of the normal one. Audio only, no gameplay effect; listed for completeness.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": "decomp @bug: Player_PlaySfx called with a non-Player actor"
+  }
+ ],
+ "coverage": "Read in full, line by line: z_obj_toge.c (312), z_obj_tokei_step.c (293), z_obj_tokei_tobira.c (179), z_obj_tokei_turret.c (84), z_obj_tokeidai.c (898), z_obj_toudai.c (127), z_obj_tree.c (195), z_obj_tsubo.c (704), plus the headers for Tsubo, Toge, Tokei_Tobira, Tokeidai, Tree and Tokei_Step. Read in part to trace callers and consumers: z_en_item00.c (Item_DropCollectible, func_800A8150, func_800A817C, Item_CanDropBigFairy), z_actor.c (Actor_OfferGetItem, Actor_UpdateActor, sCategoryFreezeMasks, func_800BA798, Flags_GetTreasure, Player_PlaySfx), z_player.c (carry/lift/throw paths, interactRangeActor and heldActor resets), z_en_sw.c (init, parent use), z_boss_07.c (unk_19B writer), z_en_test4.c (midnight handling), z_en_test6.c, z_en_time_tag.c, z_en_hanabi.c, z_en_elforg.c, z_room.c, z_play.c, z_sram_NES.c, z_daytelop.c, z_parameter.c (day counter writers). Nothing was built or run, so all findings are from reading only. No exploitable flaw found in ObjToge, ObjTokeiTobira, ObjTokeiTurret, ObjToudai or ObjTree; ObjTokeidai itself only yielded the day >= 4 handling reported with ObjTokeiStep. Not verified: whether pots with stray fairies sit within blast range of a door, and that day 4 is reachable in normal play (the listed trigger is inferred from Sram_IncrementDay; the known glitch is recalled from memory, not traced). Nothing relevant was in memory."
+}

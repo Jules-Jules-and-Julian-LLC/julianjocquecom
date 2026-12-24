@@ -1,0 +1,13 @@
+{
+ "forced_layer_rows_not_designed": 1,
+ "swap_not_designed": [],
+ "designed_spawns_x_16_layers": 7264,
+ "not_designed": 6576,
+ "not_designed_outcomes": {
+  "RESOLVES": 6474,
+  "TLB_MISS": 94,
+  "CART_ROM": 5,
+  "OPEN_BUS": 2,
+  "NEEDS_RAM": 1
+ }
+}

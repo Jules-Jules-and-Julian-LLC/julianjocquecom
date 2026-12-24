@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Torch2/z_en_torch2.c",
+   "line": 81,
+   "function": "EnTorch2_Destroy",
+   "bug_class": "entrance-math",
+   "summary": "The Elegy statue's respawn slot is computed as `this->actor.params + RESPAWN_MODE_GORON - 1`, and params is the player's `transformation` (FD=0, Goron=1, Zora=2, Deku=3, Human=4; the header enum is mislabelled). For a Fierce Deity statue this is slot 3 = `RESPAWN_MODE_UNK_3`, the grotto-return slot. Destroy calls `Play_SetRespawnData(play, 3, 0xFF, 0, ...)`, which stores entrance `Entrance_Create(0xFF >> 9, 0, 0xFF & 0xF)` = 0x000F, room 0 and the statue's position. The spawn side in z_player.c:13749 (`Play_SetupRespawnPoint(play, this->transformation + 3, ...)`) has the same aliasing.",
+   "trigger": "Be Fierce Deity in a scene where Elegy works and that has a grotto hole; only Ikana Canyon should qualify, which needs the FD-outside-boss-room glitch (the Elegy scene list is in z_message.c:4696). I could not confirm from the repo that Ikana Canyon has a `DoorAna` grotto, since scene data is not extracted; I believe it does, near the Secret Shrine. Play Elegy as FD, then drop into the grotto while the statue is still loaded. `DoorAna_WaitOpen` writes valid return data first, then scene unload runs `EnTorch2_Destroy` and overwrites it. Then leave the grotto through its exit.",
+   "effect": "On leaving, `func_808354A4` sets `play->nextEntrance = gSaveContext.respawn[RESPAWN_MODE_UNK_3].entrance` = 0x000F with respawnFlag 4. `Entrance_GetTableEntry(0x000F)` reads `sMayorsResidenceEntrance0[15]`, which by my layout calculation is a pointer in the entrance table (first byte 0x80), giving scene id 128, past `gSceneTable[SCENE_MAX]`. `Play_SpawnScene` then requests a file at a bogus vrom and `DmaMgr_ProcessRequest` hits `Fault_AddHungupAndCrash`. Expected result is a deterministic crash on grotto exit, not a usable warp; not tested on console. Elegy is refused inside grottos, so the 'spawn at statue coordinates' variant is not reachable.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Toto/z_en_toto.c",
+   "line": 538,
+   "function": "EnToto_HandleTalk_SoundCheck_WaitAdvanceText",
+   "bug_class": "oob-index",
+   "summary": "`sSpotlightList[gSaveContext.save.playerForm - 1]` has four entries for Goron/Zora/Deku/Human (forms 1-4) and no check for `PLAYER_FORM_FIERCE_DEITY` (0), so FD indexes element -1. The same unchecked index is at line 624 (`targetSpotlight`) and line 641 (`sSpotlightList[GET_PLAYER_FORM - 1].wrongLightTextId`). Element -1 is the last 12 bytes of `sSoundCheckSpeakData`: promptTextId 0x0E14, wrongLightTextId 0x2B22, rightLightTextId 0x0100, pos (0, 4352, 0).",
+   "trigger": "Be Fierce Deity inside the Milk Bar at night (needs the FD-outside-boss-room glitch plus a way past the Romani's Mask door check), talk to Toto and accept the sound check before it has been completed that cycle.",
+   "effect": "After the auto-walk to the stage, Toto opens text id 0x0E14 instead of a spotlight prompt, and standing in any real spotlight shows 0x2B22. The 'correct' spotlight is at XZ (0,0), which is beyond the z > -270 cancel line, so the sound check cannot be completed as FD and can only be cancelled by walking off stage. Read-only out-of-bounds with no memory write; a curiosity rather than a skip.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/overlays/actors/ovl_En_Tite/z_en_tite.c (1235 lines), ovl_En_Tk/z_en_tk.c (1437), ovl_En_Torch/z_en_torch.c (38), ovl_En_Torch2/z_en_torch2.c (173), ovl_En_Toto/z_en_toto.c (862), plus their headers and En_Tk's scheduleScripts.schl.\n\nRead in part to trace callers and consumers: z_player.c (func_80848640 Elegy spawn, func_808354A4 grotto exit, Player_Init respawn handling, Elegy dispatch), z_play.c (Play_SetRespawnData, Play_SetupRespawnPoint, Play_Init entrance handling, Play_SpawnScene, Play_LoadFile), z_scene.c and z_scene_table.c (Entrance_Create, Entrance_GetTableEntry, entrance table layout), z_room.c (first-room selection), z_std_dma.c (DmaMgr_ProcessRequest), z_actor.c (Actor_CleanupContext, room-unload kill loop, talk helpers), z_door_ana.c, z_kaleido_map.c (respawn[3] reader), z_message.c (Elegy scene whitelist, ocarina prompt and ocarinaMode resets), z_player_lib.c (override input), z_sub_s.c helpers, z_en_bigpo.c (sets Dampe's params), z_en_door.c (openTimer), z_bg_ikana_rotaryroom.c (statue state writes).\n\nNot verifiable here: scene actor lists are not extracted, so the presence of a grotto hole in Ikana Canyon is from memory. The entrance-table offset for the crash was computed from source order assuming IDO lays out static data in definition order; nothing was run on console or emulator.\n\nEn_Tite, En_Tk and En_Torch produced no reportable flaw. Checked and found bounded or guarded: En_Tite body-part indices, floor-poly use and the death/drop path; En_Tk animation-table indices, the time-path division (`scheduleResult` is u8, so the \"now\" branch is dead and the divisor is fixed), dig-spot array, cutscene hand-offs and the captain's-hat branches; En_Torch chest index is masked to 0-7. In En_Toto the stale `spotlights` pointer is always re-assigned before use, and the handler table is never called with index 17.\n\nMemory: no notes existed for this repository, so nothing from memory was used."
+}

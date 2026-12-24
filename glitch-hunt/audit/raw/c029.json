@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_map_disp.c",
+   "line": 690,
+   "function": "MapDisp_InitMapData",
+   "bug_class": "state-desync",
+   "summary": "In the four boss scenes, `MapDisp_InitMapData`, `MapDisp_InitChestData` (line 728), `MapDisp_InitTransitionActorData` (line 751) and `MapDisp_Init` (line 511) skip all copying and reuse the file-static `sSceneNumRooms`, `sMapDataRooms`, `sMapDataScene`, `sNumChests`/`sMapDataChests` and `sTransitionActors` left by the last non-boss scene that had map data. Nothing checks that this was the matching temple. `MapDisp_InitBossRoomStorey` then derives `sMapDisp.bossRoomStorey` from the stale list with no clamp, and `Map_Update` (z_map_exp.c:280) writes `R_PLAYER_FLOOR_REVERSE_INDEX = FLOOR_INDEX_MAX - MapDisp_GetBossRoomStorey()` unguarded, although `MapDisp_GetBossIconY` does guard `>= 5`.",
+   "trigger": "Enter SCENE_MITURIN_BS, SCENE_HAKUGIN_BS, SCENE_SEA_BS or SCENE_INISIE_BS from any scene other than its own temple (index warp or any wrong warp into a boss lair), then pause. A mild legitimate case: Twinmold's lair entered from the inverted temple uses SCENE_INISIE_R room data but SCENE_INISIE_N visited/chest flags.",
+   "effect": "The pause dungeon map in the boss room is built from another scene's rooms, chests and doors. `MapDisp_DrawChests` reads `sMapDisp.roomStoreyList[room]` with a room index from the stale chest list, which can run past the `sSceneNumRooms`-sized allocation. If the stale scene has more than 5 storeys and a non-EN_HOLL transition actor whose params bits 7-9 equal 5 (same encoding as `ENDOOR_TYPE_SCHEDULE`) above storey 4, `R_PLAYER_FLOOR_REVERSE_INDEX` goes negative; kaleido then reads `sDungeonMapFloorIconPosY[]` out of bounds and starts `cursorPoint[PAUSE_MAP]`/`cursorMapDungeonItem` below `DUNGEON_FLOOR_INDEX_4`. Everything traced is a read or draw: wrong or garbage map, no memory write found. Scene data was not available to confirm any scene meets the >5-storey condition.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_map_exp.c",
+   "line": 217,
+   "function": "Map_Init",
+   "bug_class": "state-desync",
+   "summary": "`gSaveContext.mapIndex` is only written in dungeon/boss scenes and three overworld scenes, so it is stale everywhere else. In boss scenes it is set to the raw index into the 9-entry `sDungeonAndBossSceneIds` (5..8), not the parent temple's 0..3; only `dungeonSceneSharedIndex` is remapped. `Map_GetMapIndexForOverworld` also sets it to 0/1/2 in SCENE_22DEKUCITY / SCENE_KOEPONARACE / SCENE_F01, aliasing the Woodfall / Snowhead / Great Bay slots.",
+   "trigger": "Any consumer of `gSaveContext.mapIndex` running outside the five temple scenes: `Item_Give` for ITEM_KEY_SMALL / ITEM_KEY_BOSS / ITEM_COMPASS / ITEM_DUNGEON_MAP (z_parameter.c:2606-2614), a small-key-locked `En_Door` (z_en_door.c:472,500) or `Door_Shutter` (z_door_shutter.c:348,378,383). In a boss room these hit slots 5..8; in an overworld scene they hit the last temple or boss lair visited (or slot 0/1/2 after Deku Palace / Gorman Track / Romani Ranch).",
+   "effect": "Keys or dungeon items obtained or spent outside a temple are credited to or taken from a different dungeon's `dungeonKeys[]`/`dungeonItems[]` slot, or the otherwise-unused slots 5..8. I know of no vanilla key, dungeon-item chest or small-key door outside the temples, so this needs another glitch that delivers such an item or door there. Visible vanilla symptom: `MapDisp_DrawRoomExits` (z_map_disp.c:1489) ignores its `dungeonSceneSharedIndex` argument and tests `CHECK_DUNGEON_ITEM(DUNGEON_MAP, gSaveContext.mapIndex)`, so in a boss room (slot 5..8) door dots only show for visited rooms even when the temple's map is owned.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_map_disp.c",
+   "line": 44,
+   "function": "MapDisp_GetMapITexture",
+   "bug_class": "oob-index",
+   "summary": "`MapDisp_AllocDungeonMap` (line 1147) passes every room's `MapData_GetMapCompactId()` to `MapDisp_GetMapITexture`, but compact ids 0x3A..0x9B denote map_grand_static sprites. The function still indexes `sMapIStaticInfo[mapCompactId]` (only MAPDATA_MAP_I_MAX = 0x3A entries) through `MapDisp_GetSizeOfMapITex` and calls `CmpDma_LoadFile` on `map_i_static` with an id past its table. The following pointer is advanced by the correct grand-texture size, so the slot is reserved but never filled.",
+   "trigger": "Pause in a dungeon or boss scene whose room list contains a room with a map_grand-only `mapId` (one where `sMapIForMapGrand[]` is MAPDATA_MAP_I_MAX). This is guaranteed with the stale overworld room data from the boss-scene finding; whether any vanilla temple room qualifies could not be checked without scene data.",
+   "effect": "That room's sprite on the pause dungeon map is drawn from uninitialised pause-heap memory as a CI4 texture. The out-of-range table read yields size 0 for the ids that land inside `sMapIForGameplayDangeonKeep`/`sMapIForMapGrand`, and `CmpDma_GetFileInfo` returns size 0 for ids above 0x3A, so nothing is decompressed and nothing is overwritten. Cosmetic only.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/code/z_map_disp.c (all 1826 lines) and /home/user/zeldaret/mm/src/code/z_map_exp.c (all 283 lines).\n\nRead in part to trace callers and consumers:\n- src/code/z_scene.c lines 300-510 (scene commands that call MapDisp_Init / InitMapData / InitChestData / InitTransitionActorData)\n- src/code/z_play.c (Play_InitScene, Play_GetOriginalSceneId, order of Interface_Init vs Actor_InitContext)\n- src/code/z_parameter.c (Item_Give dungeon items and keys, HUD key counter, Interface_Init/Destroy, Sun's Song update)\n- src/code/z_room.c (Room_FinishRoomChange)\n- src/code/z_map_data.c lines 128-560 (id lookup functions)\n- src/code/sys_cmpdma.c (all)\n- src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_map.c lines 30-475 and z_kaleido_scope_NES.c around lines 560-670 and 2835-2905\n- src/overlays/actors/ovl_En_Elforg/z_en_elforg.c, ovl_En_Door/z_en_door.c, ovl_Door_Shutter/z_door_shutter.c (mapIndex / dungeonSceneSharedIndex users)\n- z_player.c call sites of Map_InitRoomData\n- include/z64map.h, z64save.h, z64scene.h, z64item.h\n\nNot verifiable: no ROM or extracted scene data is present, so per-scene facts (storey counts per dungeon, scene command order, whether any temple room has a map_grand-only mapId, whether any small-key door exists outside temples) are unchecked and flagged as such in the findings.\n\nOverall: this chunk is almost entirely minimap and pause-map display code. I found no memory write or gameplay-state corruption reachable from player input; all three findings are low interest (2, 2, 1).\n\nChecked and rejected:\n- MapDisp_GetPlayerStorey takes the player's Y as s16 (truncation) \u2014 only affects which floor gets marked visited.\n- SET_DUNGEON_FLOOR_VISITED would index gBitFlags negatively only if a dungeon had more than 5 storeys \u2014 the pause UI supports 5.\n- MapDisp_AwaitGameplayDangeonKeep busy-wait \u2014 the keep object is loaded synchronously, so it cannot hang.\n- The sunsSongState reset in Map_InitRoomData \u2014 intentional.\n\nAdjacent bug outside this chunk: z_kaleido_map.c lines 392 and 412 call GET_DUNGEON_FLOOR_VISITED with gSaveContext.dungeonSceneSharedIndex (0..3) as the scene id, while z_map_exp.c:272 sets the flag under the real scene id. The floor-cursor gate therefore reads unrelated scenes' flags; cosmetic.\n\nMemory: no stored notes were available or used."
+}

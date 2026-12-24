@@ -1,0 +1,12 @@
+build/
+__pycache__/
+*.pyc
+audit/verified_keep/
+page/dist/
+*.o
+*.so
+*.z64
+*.n64
+*.v64
+page/leads.json
+page/status.json

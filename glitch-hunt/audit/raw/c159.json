@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Obj_Um/z_obj_um.c",
+   "line": 1004,
+   "function": "ObjUm_RanchWait",
+   "bug_class": "timing",
+   "summary": "The talk handshake is only serviced inside the `(CURRENT_TIME > CLOCK_TIME(18, 0)) && (CURRENT_TIME <= CLOCK_TIME(19, 0))` branch, where `func_80B7984C` calls `Actor_TalkOfferAccepted`. If the player accepts an offer made on the last frame at or before 19:00, the cart's next update sees time > 19:00 with `unk_2B4 == 0`, so it sets `WEEKEVENTREG_34_80` and switches to `ObjUm_RanchWaitPathFinished` without ever consuming `ACTOR_FLAG_TALK` or running `func_80B79734`. The textbox Player opened (0x33B4 / 0x33CF, whose choice is only handled by `func_80B795A0`) is orphaned.",
+   "trigger": "At Romani Ranch after the aliens are repelled, stand by Cremia's cart with the Speak prompt showing as the clock reaches 7:00 PM, and press A on the first frame where time has passed `CLOCK_TIME(19, 0)`. The offer was made the frame before, time advances in `Environment_Update` after actors, and Player updates before the NPC category, so the window is one frame (also one frame under inverted time).",
+   "effect": "Cremia drives off mid-conversation and `func_80B79524` kills the cart at the end of its path while Link stays in `Player_Action_Talk` with `talkActor` pointing at the freed cart. `Message_Update` does nothing for `TEXTBOX_ENDTYPE_TWO_CHOICE` on its own, and time is frozen while `msgMode != MSGMODE_NONE`, so this is a softlock needing a reset. I could not confirm the end type of 0x33B4/0x33CF/0x33B7 because the message data is not extracted; the choice is inferred from `func_80B795A0` reading `choiceIndex` for those ids.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Um/z_obj_um.c",
+   "line": 467,
+   "function": "func_80B78764",
+   "bug_class": "oob-index",
+   "summary": "`potIndex` starts at -1 and is only assigned when some `potsLife[i] != 1`. Once all three pots are broken it stays -1, and the code still runs `if (this->potsLife[potIndex] != 1)` followed by `this->wasPotHit[potIndex] = true`, `Audio_PlaySfx_AtPos(&this->potPos[potIndex], ...)`, `this->potsLife[potIndex]--` and the `< 1` clamp. `potsLife[-1]` aliases `unk_308.z` (0x310, the seat position that `ObjUm_SetPlayerPosition` copies into the player), `wasPotHit[-1]` aliases `potsLife[2]`, and `potPos[-1]` aliases the `wasPotHit` array.",
+   "trigger": "During the milk run, let the bandits break all three pots (9 hits) without wearing the Circus Leader's Mask, then let any bandit complete another attack (`unk_550 == 3`, `unk_55C` expiring) before `OBJ_UM_FLAG_MINIGAME_FINISHED` is set. This happens in every failed run where the last pot breaks before the end of the track.",
+   "effect": "Each extra attack decrements the raw bits of `unk_308.z` by one, or forces them to 0x00000001 (about 0.0) when the cart's world Z is negative, and plays `NA_SE_EV_MILK_POT_DAMAGE` from a garbage position. `ObjUm_PostLimbDraw` rewrites `unk_308` every frame and the action function reads it before the bandit code runs, so I found no path where the corrupted Z reaches the player. The checkable symptom is the pot-hit sound continuing after all pots are gone; the sfx also holds a pointer into actor memory that `ObjUm_Destroy` does not stop.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Wturn/z_obj_wturn.c",
+   "line": 53,
+   "function": "ObjWturn_Idle",
+   "bug_class": "state-desync",
+   "summary": "The tower flip is decided only by `Flags_GetSwitch(play, OBJWTURN_GET_SWITCH_FLAG(&this->actor))` versus `play->sceneId`, with no check of where the player is or how they arrived, and the destination is fixed (`ENTRANCE(STONE_TOWER_INVERTED, 0)` / `ENTRANCE(STONE_TOWER, 1)`). The only cleanup, `Flags_UnsetSwitch` at line 48, runs when this actor's Idle state sees an owl-warp `ocarinaMode` in F40/F41. The flag must live in switches[0..1], which F40 and F41 share through `Play_GetOriginalSceneId`, so it survives any other way of leaving.",
+   "trigger": "Invert the tower, then leave the F41/ISTT area by any route other than Song of Soaring from F41 itself (the Twinmold blue warp is the one I could identify). Re-enter SCENE_F40 by any entrance in the same cycle, including the bottom entrance from Ikana Canyon. Separately, anything that sets this flag in F40 from any position has the same effect.",
+   "effect": "On load the inversion cutscene starts immediately and Link is placed at Inverted Stone Tower entrance 0, by the temple door, skipping the climb and needing no light arrow or magic on that visit. This looks like a deliberate consistency fallback rather than a bug, and I could not check the actor's switch flag number or the F40 room layout because scene assets are not extracted. F40's persistent mask is only `1 << 10`, which I take to be the intro-cutscene flag, so the state should not survive Song of Time.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: z_obj_um.c (all 2022 lines) and z_obj_um.h; z_obj_usiyane.c and .h; z_obj_visiblock.c; z_obj_vspinyroll.c and .h; z_obj_warpstone.c and .h; z_obj_wind.c and .h; z_obj_wturn.c and .h; z_obj_y2lift.c; z_obj_y2shutter.c and .h; z_obj_yado.c; z_obj_yasi.c and .h.\n\nRead in part to trace the findings: z_actor.c (Actor_TalkOfferAccepted, Actor_OfferTalkExchange, Actor_TextboxIsClosing, sCategoryFreezeMasks, Actor_UpdateAll, Flags_GetSwitch); z_kankyo.c (Environment_UpdateTime, Environment_StopTime/StartTime); z_play.c (update ordering, Play_GetOriginalSceneId, cycle scene flag save); z_message.c (Message_GetState, MSGMODE_TEXT_DONE and TEXT_CLOSING handling); z_player.c (Player_ActionHandler_Talk, Player_Action_Talk, Player_StartTalking, ocarina warp handling); z_parameter.c (B-button minigame ammo logic); z_eventmgr.c (func_800F22C4); scene_table.h persistent flag masks; z_sram_NES.c cycle reset masks.\n\nNot verifiable here: scene and message assets are not extracted, so actor params (ObjWturn switch flag number, ObjUm path data, which days the cart spawns) and the end types of text 0x33B4/0x33CF/0x33B7 are inferred from code only.\n\nExamined and found nothing reportable: ObjWarpstone (the US choice handler does not check the text id, but I found no way for `isTalking` to go stale); ObjWind and ObjY2shutter (they share DREG(84)/DREG(85), but ObjWind only ever writes 0 there and nothing else touches DREG 80-87); ObjVspinyroll (array bounds fine, 16 or 24 of 24 entries); ObjUsiyane, ObjVisiblock, ObjY2lift (unused actor), ObjYado, ObjYasi (unlimited 50% Deku Nut drop per bonk is by design). In ObjUm, the unchecked Actor_Spawn results in ObjUm_InitBandits and the exact-frame `csCtx.curFrame == 449` trigger are not player-controllable, so they are omitted.\n\nNo memory notes existed for this session; nothing in the report comes from memory."
+}

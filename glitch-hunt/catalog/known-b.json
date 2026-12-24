@@ -1,0 +1,2259 @@
+[
+ {
+  "name": "Bottle Duplication (catch method)",
+  "aliases": [
+   "bottle dupe",
+   "ESS bottle dupe",
+   "bottle adventure (BA)"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Start catching something with a bottle and, during the swing, make a different C item the 'held' one (ESS/backflip timing).",
+  "effect": "The caught contents are written over the other item's inventory slot, turning it into a (filled) bottle.",
+  "cause": "Inventory_UpdateBottleItem(play, item, btn) writes to items[GET_CUR_FORM_BTN_SLOT(btn)] using player->heldItemButton; if that button changed mid-catch the wrong slot is overwritten. Player_UpdateBottleHeld passes heldItemButton unchecked.",
+  "code_refs": [
+   "src/code/z_parameter.c:Inventory_UpdateBottleItem",
+   "src/code/z_player_lib.c:Player_UpdateBottleHeld"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/bottle-duplication",
+   "https://www.zeldaspeedruns.com/mm3d/tech/bottle-duplication",
+   "https://gamefaqs.gamespot.com/boards/197770-the-legend-of-zelda-majoras-mask/54943608"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Bottle Duplication (Curiosity Shop method)",
+  "aliases": [
+   "shop dupe",
+   "bottle overwrite"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Sell a bottle's contents to the Curiosity Shop man and swap a different item onto that C slot before the bottle is emptied.",
+  "effect": "Any C-equippable item becomes an empty bottle and you are paid; ZSR calls it the general method that works on any C item.",
+  "cause": "The shop empties 'the bottle on the held button' after the sale; the game does not expect a non-bottle there (same heldItemButton -> slot write as the catch method).",
+  "code_refs": [
+   "src/code/z_parameter.c:Inventory_UpdateBottleItem",
+   "src/code/z_player_lib.c:Player_UpdateBottleHeld",
+   "src/overlays/actors/ovl_En_Fsn/z_en_fsn.c:EnFsn_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/bottle-duplication",
+   "https://gamefaqs.gamespot.com/boards/197770-the-legend-of-zelda-majoras-mask/54943608"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Stale Cursor Bottle Duplication",
+  "aliases": [
+   "stale cursor",
+   "workable equip swap (2026)"
+  ],
+  "versions": "N64 (versions not stated in source)",
+  "do": "Move the pause cursor onto the empty Ocarina slot right as a bottle is emptied.",
+  "effect": "The bottle is duplicated into the Ocarina slot; the Clock Tower then treats you as holding the Ocarina. Reported as route-changing for Any% NMG.",
+  "cause": "Not explained in sources reached. Decomp lead: Inventory_UpdateBottleItem also writes play->pauseCtx.cursorItem[PAUSE_ITEM] = item, so the pause cursor state and the bottle write are coupled.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:KaleidoScope_UpdateItemCursor",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:KaleidoScope_UpdateItemEquip",
+   "src/code/z_parameter.c:Inventory_UpdateBottleItem"
+  ],
+  "year": 2026,
+  "sources": [
+   "https://www.zeldadungeon.net/speedrunners-and-glitch-miners-discover-long-sought-trick-in-majoras-mask/"
+  ],
+  "category": "recent",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Equip Swap",
+  "aliases": [
+   "slot swap"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "In the item subscreen, equip while moving the cursor so the C button is linked to a different inventory slot than the item shown.",
+  "effect": "An item can be placed over certain other slots: used to duplicate Zora Eggs and to save items a slot glitch would erase; dumping can delete the item in the slot the bottle lands on.",
+  "cause": "Each C button stores an item id (buttonItems) and separately a slot index (cButtonSlots, C_SLOT_EQUIP); the two can be desynchronised in the equip animation code.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:KaleidoScope_UpdateItemEquip",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:KaleidoScope_UpdateItemCursor",
+   "include/z64save.h:C_SLOT_EQUIP"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/equip-swap"
+  ],
+  "category": "pause-menu",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Zora Egg duplication",
+  "aliases": [
+   "egg dupe"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Use Equip Swap / bottle duplication so several slots hold a Zora Egg bottle, then deposit them all.",
+  "effect": "Fewer trips for the seven eggs.",
+  "cause": "Bottle contents are per-slot item ids; duplicated slots each count as an egg.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Zoraegg/z_en_zoraegg.c:EnZoraegg_Update",
+   "src/code/z_parameter.c:Inventory_UpdateBottleItem"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/equip-swap",
+   "https://tasvideos.org/Forum/Topics/267"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Action Swap",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "ZSR technique page; steps not retrieved this session.",
+  "effect": "Link performs one item's action while another item is the equipped/held one.",
+  "cause": "Likely heldItemAction vs heldItemId desync in the player's item-change state; not confirmed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UseItem",
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ItemToItemAction"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/action-swap"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Ocarina Items",
+  "aliases": [
+   "playing another item as ocarina"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted; also MM3D",
+  "do": "Bottle trick that leaves Link 'playing' a non-ocarina item.",
+  "effect": "Songs can be played with another item, typically after the real Ocarina slot was overwritten by a bottle.",
+  "cause": "Ocarina use is an item action on the held button; the action persists while the slot's item id has changed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UseItem",
+   "src/code/z_message.c:Message_HandleOcarina"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/ocarina-items"
+  ],
+  "category": "ocarina",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Item Crap / Stick Crap",
+  "aliases": [
+   "ammo preservation through Song of Time"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Use bottle duplication on an ammo item slot before playing the Song of Time.",
+  "effect": "Item counts are preserved through the cycle reset.",
+  "cause": "Sram_SaveEndOfCycle clears ammo per item slot by item id; a slot that currently holds a bottle id is skipped while the ammo array entry survives.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_SaveEndOfCycle"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/bottle-duplication",
+   "https://tasvideos.org/Forum/Topics/267"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "45 Bottles",
+  "aliases": [
+   "bottles in every slot"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Repeat bottle duplication over every overwritable slot.",
+  "effect": "Inventory filled with bottles (ZeldaChaos page title).",
+  "cause": "Same slot overwrite as bottle duplication.",
+  "code_refs": [
+   "src/code/z_parameter.c:Inventory_UpdateBottleItem"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Bottle Corruption",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "ZeldaChaos subpage; steps not retrieved.",
+  "effect": "Bottle slots end up holding invalid contents.",
+  "cause": "Unknown here.",
+  "code_refs": [
+   "src/code/z_parameter.c:Inventory_UpdateBottleItem"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Get Item Manipulation (GIM)",
+  "aliases": [
+   "GIM",
+   "item manipulation"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Pick up an item drop while in a state that delays the get-item animation (Get Item Delay, e.g. underwater), walk in front of a chest/catchable object, then surface.",
+  "effect": "You receive the other object's item instead. Great Bay Temple chests give Light Arrows or 'Item 222'; the Giant's Mask chest gives Light Arrows; a catchable bottle object gives the Ocarina of Time.",
+  "cause": "Player's pending getItemId/interactRangeActor is overwritten by any nearby actor calling Actor_OfferGetItem while the first pickup has not been processed.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_OfferGetItem",
+   "src/overlays/actors/ovl_En_Box/z_en_box.c:EnBox_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/get-item-manipulation",
+   "https://tasvideos.org/Forum/Posts/460181",
+   "https://pastebin.com/FqqFQLvA"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Collection Delay / Get Item Delay",
+  "aliases": [
+   "GID"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Enter a state where an item pickup is pending but its cutscene cannot start (water, ledge, etc.).",
+  "effect": "Link moves freely with a pending pickup; prerequisite for GIM and banned in glitchless rules.",
+  "cause": "The pickup cutscene only starts from specific player actions; getItemId stays latched.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_OfferGetItem"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/get-item-manipulation",
+   "https://tasvideos.org/9546S",
+   "https://pastebin.com/QTLsN52h"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Weird B",
+  "aliases": [
+   "blank B"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted (result item differs US vs JP); also MM3D",
+  "do": "Get a transformation with a blank B button, then press B.",
+  "effect": "The game uses an 'item' whose id equals the B-button action value (Punch, March, Dance, Pound, Dive...), including unused item ids; e.g. pulls a bombchu as Zora, bottle on Zora/Goron B.",
+  "cause": "B for non-human forms holds a do-action id rather than an item; with the slot blank the action value is read as an item id by the button-press handler.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessItemButtons",
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart1",
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/weird-b",
+   "https://www.zeldaspeedruns.com/mm3d/tech/weird-b",
+   "https://tasvideos.org/5678S"
+  ],
+  "category": "pause-menu",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Blank B via Epona Storage",
+  "aliases": [
+   "epona storage"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Keep the on-horse button state after leaving Epona (ZSR lists Epona Storage as a blank-B method).",
+  "effect": "B is blank for the current form; enables Weird B.",
+  "cause": "Horse/minigame B state is restored from a saved copy that no longer matches.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update",
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart1"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/b-button-item-glitches",
+   "https://www.zeldaspeedruns.com/mm/misc/weird-b"
+  ],
+  "category": "pause-menu",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Blank B via Cremia's carriage ride",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Use the milk-run cutscene ride to end up with no B item.",
+  "effect": "Blank B.",
+  "cause": "Minigame B item swap not undone.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart1"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/b-button-item-glitches"
+  ],
+  "category": "minigame",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Blank B via Honey & Darling",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Leave/abort the Honey & Darling minigame so the temporary B item is not restored.",
+  "effect": "Blank B (or minigame item kept).",
+  "cause": "Minigame B item swap (bombs/bombchu/bow by day) not undone on abnormal exit.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Fu/z_en_fu.c:EnFu_Update",
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart1"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/b-button-item-glitches"
+  ],
+  "category": "minigame",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Blank B via Epona + Alternate Ranch",
+  "aliases": [
+   "alternate ranch"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Combine Epona with the Alternate Ranch state.",
+  "effect": "Blank B.",
+  "cause": "See Alternate Ranch.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/b-button-item-glitches",
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "pause-menu",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Ocarina on B (Honey & Darling)",
+  "aliases": [],
+  "versions": "N64; equivalent MM3D bug patched in 3DS v1.1",
+  "do": "Exit Honey & Darling with the Ocarina placed on B.",
+  "effect": "Ocarina usable from B, including in forms/places where C items are locked.",
+  "cause": "Minigame B restore writes the wrong saved item.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Fu/z_en_fu.c:EnFu_Update",
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart1"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/b-button-item-glitches",
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences"
+  ],
+  "category": "minigame",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Ocarina on B (Epona wrong warp to Mayor's Residence)",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "ZSR lists an Epona wrong warp to the Mayor's Residence as an Ocarina-on-B method.",
+  "effect": "Ocarina on B.",
+  "cause": "Unknown here.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_Spawn"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/b-button-item-glitches"
+  ],
+  "category": "warp",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Ocarina on B after Koume's archery",
+  "aliases": [],
+  "versions": "JP/US N64; fixed in PAL per TCRF",
+  "do": "Finish Koume's boat archery in a way that leaves the minigame B item wrong.",
+  "effect": "Ocarina on B.",
+  "cause": "Boat archery B-item restore; fixed in PAL revision.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart1"
+  ],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences"
+  ],
+  "category": "minigame",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Deku Sword / sword on Deku B",
+  "aliases": [
+   "Great Fairy Sword on Deku B"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted; MM3D via Mask Storage",
+  "do": "Do Mask Storage with the Deku Mask on Epona, dismount.",
+  "effect": "Deku Link has a sword on B while Human Link has nuts.",
+  "cause": "Per-form B item table (buttonItems[form][B]) written for the wrong form.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_ProcessItemButtons"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm3d/tech/weird-b",
+   "https://tasvideos.org/9546S"
+  ],
+  "category": "transformation",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Mask Storage",
+  "aliases": [],
+  "versions": "MM3D (and listed in N64 TAS glitch definitions)",
+  "do": "Buffer a mask change so the mask is applied in a state that forbids it.",
+  "effect": "Transformation/mask state carried into Epona, minigames etc.; also a Time Stop method in MM3D.",
+  "cause": "Queued mask item action is not cancelled by the state change.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_UseItem"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm3d/tech/time-stop",
+   "https://www.zeldaspeedruns.com/mm3d/tech/weird-b",
+   "https://tasvideos.org/9546S",
+   "https://tasvideos.org/Forum/Topics/267"
+  ],
+  "category": "masks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "False Mask",
+  "aliases": [],
+  "versions": "N64 (named in TASVideos glitchless definitions)",
+  "do": "Not described in sources reached.",
+  "effect": "Mask worn/shown does not match the game's current mask.",
+  "cause": "Unknown here.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S"
+  ],
+  "category": "masks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Restricted Items",
+  "aliases": [
+   "use any item anywhere"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted; MM3D has its own Restricted Items Glitch",
+  "do": "Reach a state where button restrictions are not re-applied (0th Day, B-button glitches, minigame exits).",
+  "effect": "Scene/form-restricted items (Fierce Deity, Giant's Mask, Powder Keg, ocarina...) can be used.",
+  "cause": "Button enable flags (gSaveContext.buttonStatus) are recomputed only by the interface update using scene restriction flags; stale statuses let C presses through.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2",
+   "src/code/z_parameter.c:Interface_SetSceneRestrictions"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.youtube.com/watch?v=PnP3479I1jw",
+   "https://www.zeldaspeedruns.com/mm3d/tech/restricted-items-glitch",
+   "https://tasvideos.org/9546S",
+   "https://www.zeldaspeedruns.com/mm/misc/0th-day"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Fierce Deity outside boss rooms (Epona owl save)",
+  "aliases": [
+   "FD anywhere"
+  ],
+  "versions": "US N64 and VC only (needs owl saves)",
+  "do": "Save at the Milk Road or Southern Swamp owl while riding Epona and reload; about one reload in ten resumes on Epona with C buttons live; press the FD mask.",
+  "effect": "Fierce Deity Link in the overworld. The mask cannot be removed outside a boss room; Moon Children recognise it; reset to recover.",
+  "cause": "Owl-save reload restores the horse state without re-running the scene's mask restriction pass.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2",
+   "src/code/z_horse.c:Horse_Spawn",
+   "src/code/z_sram_JPN.c:Sram_OpenSave"
+  ],
+  "year": null,
+  "sources": [
+   "https://gamefaqs.gamespot.com/n64/197770-the-legend-of-zelda-majoras-mask/cheats",
+   "https://zeldawiki.wiki/wiki/Glitches_in_Majora%27s_Mask",
+   "https://gamefaqs.gamespot.com/boards/197770-the-legend-of-zelda-majoras-mask/50983315"
+  ],
+  "category": "transformation",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Fierce Deity outside boss rooms (leaving Clock Town variant)",
+  "aliases": [],
+  "versions": "original JP and US N64 only per Zelda Archive",
+  "do": "Variant performed while leaving Clock Town.",
+  "effect": "FD anywhere.",
+  "cause": "Not explained.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2"
+  ],
+  "year": null,
+  "sources": [
+   "https://zelda-archive.fandom.com/wiki/The_Legend_of_Zelda:_Majora's_Mask_Glitches"
+  ],
+  "category": "transformation",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Fierce Deity outside boss rooms (C-swap during screen split)",
+  "aliases": [],
+  "versions": "disputed between guides",
+  "do": "Swap the FD mask onto a C button while a normal mask is worn, then pause during the screen transition.",
+  "effect": "FD anywhere.",
+  "cause": "Not explained.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_mask.c:KaleidoScope_UpdateMaskEquip"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaxtreme.com/majoras-mask/glitches/"
+  ],
+  "category": "transformation",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Fierce Deity via horse race / Sakon's Hideout timing",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Forum-reported variants using the horse race or Sakon's Hideout.",
+  "effect": "FD anywhere.",
+  "cause": "Unverified forum reports.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://gamefaqs.gamespot.com/boards/197770-the-legend-of-zelda-majoras-mask/50983315"
+  ],
+  "category": "transformation",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Swordless Fierce Deity",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Per Zelda Dungeon: stand in front of a ChuChu holding up the sword (details partial).",
+  "effect": "Fierce Deity Link without his sword.",
+  "cause": "Not explained.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.zeldadungeon.net/10-fun-majoras-mask-glitches/"
+  ],
+  "category": "transformation",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Invisible Great Fairy Sword",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Listed in Zelda Dungeon's article.",
+  "effect": "Great Fairy's Sword model not drawn while usable.",
+  "cause": "Not explained.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.zeldadungeon.net/10-fun-majoras-mask-glitches/"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Giant's Mask outside Twinmold",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Put on the Giant's Mask through a restricted-items method.",
+  "effect": "The game repeatedly fails to complete the transformation.",
+  "cause": "Giant's Mask transformation is driven by the Twinmold boss actor; without it the player state never completes.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2"
+  ],
+  "year": null,
+  "sources": [
+   "https://gamefaqs.gamespot.com/boards/197770-the-legend-of-zelda-majoras-mask/67212600"
+  ],
+  "category": "masks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Any Item on Epona",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "ZeldaChaos page; method not retrieved.",
+  "effect": "Normally locked items usable while riding.",
+  "cause": "Button restriction bypass on horse.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2"
+  ],
+  "year": null,
+  "sources": [
+   "http://jaytheham.com/zcw/Majora%27s_Mask_Any_Item_Epona",
+   "https://glitches.fandom.com/wiki/The_Legend_of_Zelda:_Majora's_Mask"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Epona in Clock Town",
+  "aliases": [
+   "riding Epona in Clock Town"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Listed on the Glitches wiki.",
+  "effect": "Epona present in a scene that forbids her.",
+  "cause": "Horse spawn data carried across an entrance.",
+  "code_refs": [
+   "src/code/z_horse.c:Horse_Spawn"
+  ],
+  "year": null,
+  "sources": [
+   "https://glitches.fandom.com/wiki/The_Legend_of_Zelda:_Majora's_Mask"
+  ],
+  "category": "warp",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Remote Control Epona",
+  "aliases": [],
+  "versions": "N64 (TASVideos definitions)",
+  "do": "Not described in sources reached.",
+  "effect": "Epona is steered while Link is elsewhere.",
+  "cause": "Unknown here.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "All Item Zora",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "ZeldaChaos entry.",
+  "effect": "Zora Link uses human-only items.",
+  "cause": "Restriction bypass.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "transformation",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Ghost Zora",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "ZeldaChaos entry.",
+  "effect": "Unknown (name only).",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "transformation",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "First-person Deku variants",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "ZeldaChaos lists several.",
+  "effect": "Deku Link stuck in / using first-person view.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "transformation",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Goron Missile",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Have the first-person-shooting flag set while in Goron form.",
+  "effect": "Goron Link launches like a projectile.",
+  "cause": "A player state flag tied to first-person aiming is not cleared before Goron roll code reads it.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/Forum/Topics/267",
+   "https://tasvideos.org/9546S"
+  ],
+  "category": "transformation",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Extended Bow/Hookshot",
+  "aliases": [
+   "weirdshot"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Named in TASVideos definitions; Twin Galaxies rules list Weirdshot.",
+  "effect": "Projectile/hook fired from a displaced origin or with extended reach.",
+  "cause": "Unknown here.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot",
+   "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c:EnArrow_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S",
+   "https://www.twingalaxies.com/archive/index.php/t-142533.html"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Infinite Sword Glitch",
+  "aliases": [
+   "ISG"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted; MM3D",
+  "do": "Interrupt a crouch stab (bomb blast or enemy hit).",
+  "effect": "Sword hitbox stays active permanently.",
+  "cause": "The melee-weapon active state is not cleared when the attack action is interrupted.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.zeldaxtreme.com/majoras-mask/glitches/",
+   "https://gamefaqs.gamespot.com/boards/197770-the-legend-of-zelda-majoras-mask/67212600",
+   "https://pastebin.com/QTLsN52h"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Crouch stab glitch (JP)",
+  "aliases": [
+   "power crouch stab"
+  ],
+  "versions": "JP N64; fixed in US per TCRF",
+  "do": "Crouch stab after another attack.",
+  "effect": "Crouch stab inherits the previous attack's damage.",
+  "cause": "Crouch stab does not set its own damage value.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Powder Keg damage from spin + spring water",
+  "aliases": [
+   "damage value override"
+  ],
+  "versions": "N64 cartridge and NSO; found in OoT first",
+  "do": "Do a magic spin attack, then use bottled spring water as the hitbox disappears.",
+  "effect": "The water deals 'powder keg' damage: destroys the boulders to the Goron Racetrack and Romani Ranch without a keg.",
+  "cause": "Using a bottled item at the moment a collider vanishes lets it reuse the collider's damage info; depends on memory load/unload order (ZFG).",
+  "code_refs": [],
+  "year": 2026,
+  "sources": [
+   "https://www.gamesradar.com/games/the-legend-of-zelda/after-28-years-new-zelda-ocarina-of-time-glitch-completely-changes-2-major-boss-fights-and-speedrunners-are-scrambling-to-figure-out-the-implications/",
+   "https://retrododo.com/new-glitch-found-in-majoras-mask-that-lets-you-blow-up-boulder-with-water/"
+  ],
+  "category": "recent",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Mailbox item disappears",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Go to a Clock Town mailbox while holding an item such as the Hookshot or Bow.",
+  "effect": "The held item disappears.",
+  "cause": "Not explained.",
+  "code_refs": [],
+  "year": 2001,
+  "sources": [
+   "https://gamefaqs.gamespot.com/n64/197770-the-legend-of-zelda-majoras-mask/faqs/10492"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Deku Stick model oddity",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Hold a Deku Stick.",
+  "effect": "Stick looks wrong.",
+  "cause": "Leftover equipment-subscreen data used by the draw (TCRF).",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/Bugs:The_Legend_of_Zelda:_Majora%27s_Mask"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Song of Storms Malfunction",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "ZeldaChaos subpage.",
+  "effect": "Song of Storms effect misbehaves.",
+  "cause": "Unknown.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Okarina_Effect/z_en_okarina_effect.c:EnOkarinaEffect_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "ocarina",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Long Range Game",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "ZeldaChaos subpage.",
+  "effect": "A minigame continues/gets triggered from far away.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "minigame",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Sakon's Hideout at any time",
+  "aliases": [
+   "Sakon's Hideout early"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Glitch FAQ entry 1.",
+  "effect": "Enter the hideout outside its scheduled window.",
+  "cause": "Door open state is time-gated by one actor only.",
+  "code_refs": [],
+  "year": 2001,
+  "sources": [
+   "https://gamefaqs.gamespot.com/n64/197770-the-legend-of-zelda-majoras-mask/faqs/10492",
+   "https://www.zeldaxtreme.com/majoras-mask/glitches/",
+   "https://glitches.fandom.com/wiki/The_Legend_of_Zelda:_Majora's_Mask"
+  ],
+  "category": "trade-shop",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Sun's Mask frozen in place",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Glitch FAQ entry.",
+  "effect": "The Sun's Mask on the conveyor does not move.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "year": 2001,
+  "sources": [
+   "https://gamefaqs.gamespot.com/n64/197770-the-legend-of-zelda-majoras-mask/faqs/10492"
+  ],
+  "category": "masks",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Deku Palace music glitch",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Glitch FAQ entry.",
+  "effect": "Wrong/stuck music in Deku Palace.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "year": 2001,
+  "sources": [
+   "https://gamefaqs.gamespot.com/n64/197770-the-legend-of-zelda-majoras-mask/faqs/10492"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Index Warp",
+  "aliases": [
+   "hidden owl warp"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "With only the Hidden Owl Statue (West Clock Town) activated, put the pause-map cursor over the region matching a target owl, then play the Song of Soaring.",
+  "effect": "Warp to owl statues that were never activated; all 10 owls reachable. Some map regions must be visited first (e.g. Milk Road/Romani Ranch for Snowhead).",
+  "cause": "The world-map cursor point from the normal map is reused as the owl-warp selection; with no selectable owl flag the Soaring map does not correct it.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_map.c:KaleidoScope_UpdateWorldMapCursor",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:KaleidoScope_UpdateOwlWarpNamePanel",
+   "src/code/z_message.c:Message_LoadOwlWarpText"
+  ],
+  "year": 2014,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/warpglitches/index-warp",
+   "https://zeldauniverse.net/2014/01/21/majoras-mask-glitch-uncovered-after-13-years/",
+   "https://www.nintendolife.com/news/2014/01/speedrunner_alert_majoras_mask_glitch_allows_unexpected_warps",
+   "https://www.zeldadungeon.net/zelda-runners-majoras-masks-hidden-architecture/",
+   "https://www.youtube.com/watch?v=fTiBeDuGuns"
+  ],
+  "category": "warp",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Index Warp: Stone Tower cursor = dungeon entrance",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Index Warp with the cursor on the Stone Tower owl value.",
+  "effect": "Warps to the start of the current dungeon instead.",
+  "cause": "Out-of-range owl index reads the 'dungeon entrance' pseudo-warp.",
+  "code_refs": [
+   "src/code/z_message.c:Message_LoadOwlWarpText"
+  ],
+  "year": 2014,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/warpglitches/index-warp",
+   "https://www.zeldadungeon.net/zelda-runners-majoras-masks-hidden-architecture/"
+  ],
+  "category": "warp",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Index Warp out-of-index softlock",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Select the remaining out-of-index warp value.",
+  "effect": "Game softlocks.",
+  "cause": "Invalid owl-warp entrance.",
+  "code_refs": [
+   "src/code/z_message.c:Message_LoadOwlWarpText"
+  ],
+  "year": 2014,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/warpglitches/index-warp",
+   "https://www.zeldadungeon.net/zelda-runners-majoras-masks-hidden-architecture/"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Dungeon Entrance warp softlock",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Warp to 'Dungeon Entrance' through an unusual warp point and answer yes.",
+  "effect": "Softlock in Link's ocarina animation.",
+  "cause": "TCRF bug; the warp is valid only inside dungeons.",
+  "code_refs": [
+   "src/code/z_message.c:Message_LoadOwlWarpText"
+  ],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/Bugs:The_Legend_of_Zelda:_Majora%27s_Mask"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Index Warp Text Overflow (debug menu)",
+  "aliases": [
+   "debug menu glitch",
+   "inventory editor"
+  ],
+  "versions": "opens on N64 (then crashes) and Wii/Wii U VC; usable only where the D-pad is mapped (Wii U VC)",
+  "do": "After a set-up, play the Song of Soaring with Index Warp values whose destination text is garbage thousands of bytes long (early route: 2,618 plays, later 63).",
+  "effect": "Text overruns the ~200-byte text buffer and sets the variable that opens the retail-leftover debug inventory editor; items/remains can be edited.",
+  "cause": "Owl-warp name text is copied into the message decode buffer without a length check; memory after it includes pauseCtx->debugEditor.",
+  "code_refs": [
+   "src/code/z_message.c:Message_LoadOwlWarpText",
+   "src/code/z_message.c:Message_Decode",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_debug.c:KaleidoScope_UpdateInventoryEditor",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_debug.c:KaleidoScope_DrawInventoryEditor"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.resetera.com/threads/new-majoras-mask-glitch-allows-for-debug-menu-access-index-warp-text-overflow.134231/",
+   "https://x.com/exodus_122/status/1124791282684059648",
+   "https://kotaku.com/majoras-mask-speedrunners-get-world-record-under-an-hou-1837521070",
+   "https://www.zeldaspeedruns.com/mm/warpglitches/index-warp",
+   "https://tasvideos.org/Forum/Posts/487119",
+   "https://gonintendo.com/stories/342905-first-sub-50-minute-any-speedrun-in-the-legend-of-zelda-majora",
+   "https://www.youtube.com/watch?v=oQqOHQBL3Ts"
+  ],
+  "category": "debug",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Stick input crash during overflowed Soaring menu",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Press a direction while the Soaring prompt is up after the text overflow.",
+  "effect": "Crash.",
+  "cause": "Corrupted message context.",
+  "code_refs": [
+   "src/code/z_message.c:Message_Decode"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.resetera.com/threads/new-majoras-mask-glitch-allows-for-debug-menu-access-index-warp-text-overflow.134231/"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Owl Save Storage",
+  "aliases": [
+   "owl storage"
+  ],
+  "versions": "US/PAL N64 (versions with owl saves)",
+  "do": "Save at an owl statue, then never spawn at it (e.g. void out right after saving).",
+  "effect": "The 'this is an owl save' flag stays set during play; prerequisite for 0th Day.",
+  "cause": "Verified in decomp: gSaveContext.save.isOwlSave is cleared only in Player_StartMode_Owl, i.e. when Link actually spawns at the owl.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:Player_StartMode_Owl",
+   "src/code/z_sram_JPN.c:Sram_ActivateOwl"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/Forum/Posts/461837",
+   "https://www.zeldaspeedruns.com/mm/srm/owl-statue-srm",
+   "https://www.zeldaspeedruns.com/mm/misc/0th-day"
+  ],
+  "category": "save",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Owl ID overflow gives Owl Save Storage",
+  "aliases": [],
+  "versions": "US N64",
+  "do": "SRM an owl statue's id out of range and save at it.",
+  "effect": "Owl Save Storage without the void.",
+  "cause": "Owl id indexes past the owl tables.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Warpstone/z_obj_warpstone.c:ObjWarpstone_Update",
+   "src/code/z_sram_JPN.c:Sram_ActivateOwl"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/owl-statue-srm"
+  ],
+  "category": "memory-srm",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Song of Time Storage",
+  "aliases": [
+   "Song Storage"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Play the Song of Time and cancel/store its effect.",
+  "effect": "Song of Time cutscene is skipped; used to skip Giants cutscenes after temples. Cancelled by death or pulling out the ocarina.",
+  "cause": "The pending ocarina song result stays latched in the message context.",
+  "code_refs": [
+   "src/code/z_message.c:Message_HandleOcarina",
+   "src/code/z_sram_JPN.c:Sram_SaveEndOfCycle"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/song-storage",
+   "https://www.zeldaspeedruns.com/mm/misc/0th-day"
+  ],
+  "category": "ocarina",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Mayor's Warp",
+  "aliases": [],
+  "versions": "US/PAL N64",
+  "do": "Save at the Hidden Owl Statue to arm it (ZSR 0th Day set-up).",
+  "effect": "Respawn/warp target becomes the Mayor's Residence; used with Song of Time Storage.",
+  "cause": "Hidden owl index maps outside the owl spawn table.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_ActivateOwl"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/0th-day",
+   "https://www.zeldaspeedruns.com/mm/warpglitches/0th-day-warp"
+  ],
+  "category": "warp",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "0th Day",
+  "aliases": [
+   "Day 0"
+  ],
+  "versions": "US/PAL N64 only (needs owl saves)",
+  "do": "With Owl Save Storage and Song of Time Storage active (via Mayor's Warp), trigger the stored song.",
+  "effect": "Time becomes 5:59 AM on Day 0 and stays there; saved state is copied back after 41 frames, so C-button states desync and restricted items become usable. Talking to NPCs with day-specific dialogue can softlock or crash.",
+  "cause": "End-of-cycle save path runs with the owl-save flag set, restoring a save image instead of advancing to Day 1.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_SaveEndOfCycle",
+   "src/code/z_sram_JPN.c:Sram_IncrementDay",
+   "src/code/z_sram_JPN.c:Sram_ClearFlagsAtDawnOfTheFirstDay"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/0th-day",
+   "https://tasvideos.org/5678S",
+   "https://zeldawiki.wiki/wiki/Glitches_in_Majora%27s_Mask",
+   "https://www.youtube.com/watch?v=PnP3479I1jw"
+  ],
+  "category": "day-time",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "0th Day Warp",
+  "aliases": [],
+  "versions": "US/PAL N64",
+  "do": "Activate 0th Day, then die, void or take a loading zone.",
+  "effect": "The previous entrance is reloaded instead of the new area; dying in an area first lets you load its first entrance; a loading zone taken exactly 3 seconds after activation is a frame-perfect variant.",
+  "cause": "State-restoring copy overwrites the pending entrance/respawn data.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_SaveEndOfCycle"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/warpglitches/0th-day-warp"
+  ],
+  "category": "warp",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Cutscene Wrong Warp",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Use 0th Day Warping around a dungeon-exit cutscene.",
+  "effect": "Loads the previous entrance instead of the one outside the dungeon.",
+  "cause": "Next-entrance and cutscene index are set at different times.",
+  "code_refs": [
+   "src/code/z_demo.c:Cutscene_HandleEntranceTriggers"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/warpglitches/cutscene-wrong-warp"
+  ],
+  "category": "warp",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "The 4th Day",
+  "aliases": [
+   "Fourth Day",
+   "New Day"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted; MM3D via Time Stop + Inverted Song of Time",
+  "do": "On the Final Night look through the Astral Observatory (or Pirates' Fortress) telescope until the last seconds, then exit (some guides: dance with the scarecrow to pass time).",
+  "effect": "Play continues into a 4th day with no time limit, blue fog and missing NPCs; pausing can be blocked; talking to Mayor Dotour or other day-scripted NPCs crashes.",
+  "cause": "Moon-crash check is made by the day/time actor (En_Test4), which does not fire while in telescope view; the day counter then simply increments.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:EnTest4_HandleEvents",
+   "src/code/z_parameter.c:Interface_StartMoonCrash",
+   "src/code/z_sram_JPN.c:Sram_IncrementDay"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches",
+   "https://www.zeldadungeon.net/10-fun-majoras-mask-glitches/",
+   "https://www.zeldadungeon.net/wiki/Astral_Observatory",
+   "https://retroachievements.org/game/29800",
+   "https://zeldawiki.wiki/wiki/Glitches_in_Majora%27s_Mask",
+   "https://www.nintendolife.com/news/2015/02/video_more_bizzare_majoras_mask_3d_glitches_surface"
+  ],
+  "category": "day-time",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "4th Day scarecrow variant goes to Day 0",
+  "aliases": [],
+  "versions": "N64 (RetroAchievements comment, unconfirmed)",
+  "do": "Do the telescope trick with the scarecrow dance.",
+  "effect": "Reported to land on Day 0 rather than Day 4.",
+  "cause": "Unconfirmed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Kakasi/z_en_kakasi.c:EnKakasi_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://retroachievements.org/game/29800"
+  ],
+  "category": "day-time",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "12 Hour Time Traveler",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "ZeldaChaos entry.",
+  "effect": "Time jumps 12 hours.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "day-time",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Time passes; nobody moves",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Press Start many times (Glitch FAQ).",
+  "effect": "Clock advances while NPCs stay frozen.",
+  "cause": "Pause open/close frames advance time but not actors.",
+  "code_refs": [],
+  "year": 2001,
+  "sources": [
+   "https://gamefaqs.gamespot.com/n64/197770-the-legend-of-zelda-majoras-mask/faqs/10492"
+  ],
+  "category": "day-time",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Time Stop",
+  "aliases": [],
+  "versions": "MM3D",
+  "do": "Interrupt a bottle use or death (Bottle, Mask Storage or Landing Exploit methods).",
+  "effect": "Camera sticks to Link, time does not advance and cutscene triggers do not fire; cancelled with the Pictobox button.",
+  "cause": "3DS-specific.",
+  "code_refs": [],
+  "year": 2015,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm3d/tech/time-stop"
+  ],
+  "category": "day-time",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Day Reset",
+  "aliases": [],
+  "versions": "N64 (TASVideos definitions)",
+  "do": "Not described in sources reached.",
+  "effect": "The day/cycle is reset without the normal Song of Time path.",
+  "cause": "Unknown here.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_ResetSaveFromMoonCrash"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S"
+  ],
+  "category": "day-time",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Alternate Ranch",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "ZeldaChaos subpage.",
+  "effect": "Romani Ranch loads in the wrong day/state variant.",
+  "cause": "Scene set-up index chosen from stale event flags.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "warp",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Savewarp",
+  "aliases": [
+   "save and reset"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Save (Song of Time on JP, owl statue on US/PAL) and reset to change Link's position.",
+  "effect": "Position reset to the save spawn; banned in some glitchless rules.",
+  "cause": "Intended save behaviour.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_OpenSave"
+  ],
+  "year": null,
+  "sources": [
+   "https://pastebin.com/QTLsN52h"
+  ],
+  "category": "save",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Extra Clock Town owl statue erases the save",
+  "aliases": [],
+  "versions": "N64 (TCRF bug)",
+  "do": "Use the extra owl statue in Clock Town.",
+  "effect": "Save data erased.",
+  "cause": "Owl save written with an invalid owl id.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Warpstone/z_obj_warpstone.c:ObjWarpstone_Update",
+   "src/code/z_sram_JPN.c:Sram_ActivateOwl"
+  ],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/Bugs:The_Legend_of_Zelda:_Majora%27s_Mask"
+  ],
+  "category": "save",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Cutscene skip by pause buffer + Blast Mask death",
+  "aliases": [],
+  "versions": "N64 (TAS)",
+  "do": "Pause-buffer to delay a cutscene and die to a Blast Mask explosion first.",
+  "effect": "Cutscene skipped.",
+  "cause": "Death takes priority over the queued cutscene.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/5678S"
+  ],
+  "category": "warp",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Happy Mask Salesman cutscene stop (Z-slide)",
+  "aliases": [
+   "HMS skip"
+  ],
+  "versions": "N64; 0-frame leniency on BizHawk",
+  "do": "Z-slide through the Salesman's trigger in the Clock Tower.",
+  "effect": "His cutscene does not start.",
+  "cause": "Trigger volume passed between frames.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/5678S",
+   "https://retroachievements.org/game/29800"
+  ],
+  "category": "warp",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Stale Reference Manipulation (SRM)",
+  "aliases": [
+   "SRM"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted (set-ups are version-specific)",
+  "do": "Keep a pointer to an actor (held, hooked, shot) while that actor unloads, then let new data be allocated at the same address.",
+  "effect": "The game keeps writing the stale actor's position and angle to that address, overwriting nearly anything on the actor heap.",
+  "cause": "Use-after-free: holders such as player->heldActor are not cleared when the actor is freed by room unload; the arena reuses the block.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_Delete",
+   "src/code/z_actor.c:Actor_UpdateAll",
+   "src/code/z_malloc.c:ZeldaArena_Malloc",
+   "src/code/z_malloc.c:ZeldaArena_Free"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/srm-primer",
+   "https://kotaku.com/players-find-holy-grail-of-majoras-mask-speedrunning-1839861856"
+  ],
+  "category": "memory-srm",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Carry SRM",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Carry an actor across a loading plane so it unloads in Link's hands.",
+  "effect": "Easiest SRM form; a Carry SRM owl set-up by Tuerkenheimer and fullgrowngaming needs no Hookshot.",
+  "cause": "player->heldActor stays set after the actor is killed.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_OfferCarry",
+   "src/code/z_actor.c:Actor_Delete"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/srm-primer",
+   "https://www.zeldaspeedruns.com/mm/srm/owl-statue-srm"
+  ],
+  "category": "memory-srm",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Zora Fin SRM",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Throw Zora fins and have the fin actor reference go stale.",
+  "effect": "Used first to edit an owl statue's params via Z position; the only SRM form not known before the SRM renaissance.",
+  "cause": "En_Boom keeps writing position through a freed pointer.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Boom/z_en_boom.c:EnBoom_Update",
+   "src/overlays/actors/ovl_En_Boom/z_en_boom.c:func_808A2918"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/srm-primer",
+   "https://www.zeldaspeedruns.com/mm/srm/owl-statue-srm"
+  ],
+  "category": "memory-srm",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Arrow SRM",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "In Boat Archery, shoot Koume's target as she crosses the loading plane so the hit actor unloads.",
+  "effect": "Stale reference from the arrow; only known in Boat Archery. Found by fullgrowngaming.",
+  "cause": "En_Arrow stores the actor it stuck into and updates it after the actor is freed.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c:EnArrow_Update"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/srm-primer"
+  ],
+  "category": "memory-srm",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Hookshot SRM (swamp owl set-up)",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Hook an actor that unloads.",
+  "effect": "Original swamp owl SRM needed the Hookshot.",
+  "cause": "Arms_Hook keeps its grabbed-actor pointer.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c:ArmsHook_Shoot"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/owl-statue-srm"
+  ],
+  "category": "memory-srm",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Owl Statue SRM",
+  "aliases": [
+   "moon warp",
+   "Majora's Lair warp"
+  ],
+  "versions": "US N64 for the moon warp",
+  "do": "Use SRM to overwrite an owl statue's actor params so its owl id becomes 0xE, play six ocarina notes first, then save/warp with it.",
+  "effect": "Direct warp to Majora's Lair (or the Moon); first SRM application in MM. The object bank index (35 slots) must be accounted for.",
+  "cause": "Obj_Warpstone takes its owl id from params; the id indexes spawn tables out of bounds.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Warpstone/z_obj_warpstone.c:ObjWarpstone_Update",
+   "src/overlays/actors/ovl_Obj_Warpstone/z_obj_warpstone.c:ObjWarpstone_OpenedIdle",
+   "src/code/z_sram_JPN.c:Sram_ActivateOwl"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/owl-statue-srm",
+   "https://kotaku.com/players-find-holy-grail-of-majoras-mask-speedrunning-1839861856",
+   "https://nintendosoup.com/videos-majoras-mask-glitch-that-can-warp-players-directly-to-the-final-dungeon-or-developer-test-room/"
+  ],
+  "category": "memory-srm",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Developer test room warp",
+  "aliases": [],
+  "versions": "JP N64 only",
+  "do": "Owl-save variable overwritten with SRM to a test-map value.",
+  "effect": "Warp into a developer test room.",
+  "cause": "Same save-owl variable as the moon warp.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_ActivateOwl"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://kotaku.com/majoras-mask-glitch-warps-players-into-developer-test-r-1840199065",
+   "https://www.zeldadungeon.net/recently-discovered-glitch-allows-players-to-travel-to-majoras-mask-developer-test-room/",
+   "https://nintendosoup.com/videos-majoras-mask-glitch-that-can-warp-players-directly-to-the-final-dungeon-or-developer-test-room/"
+  ],
+  "category": "memory-srm",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Deku Guard SRM",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "In Deku Palace, SRM the guard that sends you out.",
+  "effect": "Wrong warp from Deku Palace to a subset of all entrances. Found by MrCheeze.",
+  "cause": "Verified in decomp: the guard sets play->nextEntrance = Entrance_CreateFromSpawn(this->spawnIndex); spawnIndex is a field of the actor instance on the heap.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Look_Nuts/z_en_look_nuts.c:EnLookNuts_SendPlayerToSpawn"
+  ],
+  "year": 2020,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/deku-guard-srm"
+  ],
+  "category": "memory-srm",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Grotto Overlay SRM",
+  "aliases": [
+   "wrong warp anywhere"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "SRM data used by the grotto hole actor's overlay.",
+  "effect": "Raw entrance indices can be written: first true Wrong Warp Anywhere without ACE. Found by MrCheeze.",
+  "cause": "Verified in decomp: Door_Ana sets play->nextEntrance = sEntrances[destinationIdx], a u16 table in its overlay data, which is loaded on the actor heap.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Door_Ana/z_door_ana.c:DoorAna_WaitOpen",
+   "src/overlays/actors/ovl_Door_Ana/z_door_ana.c:DoorAna_GrabLink"
+  ],
+  "year": 2020,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/grotto-overlay-srm"
+  ],
+  "category": "memory-srm",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Entrance index offset overflow",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Give an entrance index whose low nybble exceeds the scene's entry count.",
+  "effect": "Indexes past the scene's entrance table into other data.",
+  "cause": "Entrance = scene (7 bits) | spawn | offset; no bounds check on the offset.",
+  "code_refs": [
+   "src/code/z_scene_table.c:Entrance_GetTableEntry",
+   "src/code/z_scene_table.c:Entrance_GetSceneId"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/owl-statue-srm",
+   "https://www.zeldaspeedruns.com/mm/srm/deku-guard-srm"
+  ],
+  "category": "warp",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "SRM to ACE credits warp (third controller)",
+  "aliases": [
+   "any% ACE",
+   "game end glitch"
+  ],
+  "versions": "JP 1.0 for the TAS; RTA route differs",
+  "do": "Use SRM to redirect execution and unlock inputs on a third controller, then enter a payload with it.",
+  "effect": "Code jumps straight to the credits; TAS 22:44.10 (BruceShankle, Fox, andzura, Seedborn).",
+  "cause": "A stale write corrupts a function pointer/overlay so controller data is executed.",
+  "code_refs": [
+   "src/code/z_actor.c:Actor_UpdateAll"
+  ],
+  "year": 2022,
+  "sources": [
+   "https://tasvideos.org/7685S",
+   "https://tasvideos.org/4930M"
+  ],
+  "category": "ace",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "First-cycle credits warp (N64)",
+  "aliases": [
+   "Any% Unrestricted route"
+  ],
+  "versions": "N64",
+  "do": "Combine Exodus's first-cycle technique with MrCheeze's new ACE method.",
+  "effect": "Credits reached inside the first cycle; JTown2909 17:21. Earlier JP route could not do it in first cycle because Link could not become human.",
+  "cause": "Not detailed in sources reached.",
+  "code_refs": [],
+  "year": 2024,
+  "sources": [
+   "https://goldsplit.substack.com/p/week-5",
+   "https://www.speedrun.com/mm/forums/30lp3"
+  ],
+  "category": "ace",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Credits Warp (No Fins)",
+  "aliases": [],
+  "versions": "N64",
+  "do": "Tool-assisted demo of a credits warp without Zora fins.",
+  "effect": "Credits warp.",
+  "cause": "Not detailed.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.youtube.com/watch?v=FO7xezyKoS0"
+  ],
+  "category": "ace",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Crash debugger",
+  "aliases": [],
+  "versions": "retail N64",
+  "do": "Crash the game, then enter the button combination (TCRF: D-Pad Left + C-Right + L + R + Start).",
+  "effect": "Developer crash screen with registers/stack.",
+  "cause": "Fault thread waits for a controller combo before drawing.",
+  "code_refs": [
+   "src/boot/fault.c:Fault_WaitForButtonCombo",
+   "src/boot/fault.c:Fault_ThreadEntry"
+  ],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora%27s_Mask/Crash_Debugger"
+  ],
+  "category": "debug",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Map select present in retail",
+  "aliases": [],
+  "versions": "all N64",
+  "do": "Reach it with ACE/codes.",
+  "effect": "Warp to any map.",
+  "cause": "MapSelect gamestate still linked.",
+  "code_refs": [
+   "src/overlays/gamestates/ovl_select/z_select.c:MapSelect_Init",
+   "src/overlays/gamestates/ovl_select/z_select.c:MapSelect_LoadGame"
+  ],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora%27s_Mask"
+  ],
+  "category": "debug",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Pause crash after transformation mask equip (TAS)",
+  "aliases": [],
+  "versions": "N64/BizHawk",
+  "do": "Pause right after equipping a transformation mask in the low% route's glitched state.",
+  "effect": "Crash; the TAS routes around it.",
+  "cause": "Not explained.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:KaleidoScope_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/5678S"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Swallowed by eel glitch",
+  "aliases": [],
+  "versions": "JP N64; fixed in US",
+  "do": "Get swallowed by a Deep Python in Pinnacle Rock.",
+  "effect": "Glitched state.",
+  "cause": "Fixed in US revision.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Zora ledge grab in Stock Pot Inn",
+  "aliases": [],
+  "versions": "JP N64; fixed in US",
+  "do": "Ledge-grab as Zora at a spot in the Inn.",
+  "effect": "Clip/softlock.",
+  "cause": "Fixed in US revision.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "US 1.0 script control-character bug",
+  "aliases": [],
+  "versions": "US 1.0; fixed from PAL 1.0",
+  "do": "Read text using certain control characters.",
+  "effect": "Characters not processed correctly.",
+  "cause": "Message decoder.",
+  "code_refs": [
+   "src/code/z_message.c:Message_Decode"
+  ],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Water dive/jump crash",
+  "aliases": [],
+  "versions": "N64 (Zelda Wiki, needs verification)",
+  "do": "Keep diving and jumping out of the water onto the left side of a platform.",
+  "effect": "Eventual crash.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://zeldawiki.wiki/wiki/Glitches_in_Majora%27s_Mask"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Deku King talk crash",
+  "aliases": [],
+  "versions": "emulator report",
+  "do": "Talk to the Deku King after rescuing the Princess.",
+  "effect": "Crash.",
+  "cause": "Old emulator-specific report.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.emutalk.net/threads/majoras-mask-glitches.41077/"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Goron spikes crash (Wii VC on Dolphin)",
+  "aliases": [],
+  "versions": "emulator",
+  "do": "Roll as Goron until spikes appear.",
+  "effect": "Invalid memory read crash.",
+  "cause": "Emulator bug.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://bugs.dolphin-emu.org/issues/13498"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Muted-song replay softlock (VC on Dolphin)",
+  "aliases": [],
+  "versions": "emulator",
+  "do": "Play a song while audio has gone mute.",
+  "effect": "Softlock in the song replay.",
+  "cause": "Ocarina playback waits on audio state.",
+  "code_refs": [
+   "src/code/z_message.c:Message_HandleOcarina"
+  ],
+  "year": null,
+  "sources": [
+   "https://bugs.dolphin-emu.org/issues/10487"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Metal torch base corrupted texture",
+  "aliases": [],
+  "versions": "N64; fixed in MM3D",
+  "do": "Look at the torch base.",
+  "effect": "Garbage texture.",
+  "cause": "Loads wrong texture data.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://tcrf.net/Bugs:The_Legend_of_Zelda:_Majora%27s_Mask"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Stuck Camera",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "ZeldaChaos entry.",
+  "effect": "Camera stops following Link.",
+  "cause": "Unknown.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.jaytheham.com/zcw/Majora%27s_Mask_Miscellaneous_Glitches"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Fierce Deity Anywhere (MM3D)",
+  "aliases": [],
+  "versions": "MM3D",
+  "do": "Enter Pictobox first person, then swap the FD mask with a usable item in the menu and press both buttons.",
+  "effect": "FD outside boss rooms; opening doors as FD crashes.",
+  "cause": "3DS item-restriction refresh skipped in first person.",
+  "code_refs": [],
+  "year": 2015,
+  "sources": [
+   "https://zeldawiki.wiki/wiki/Glitches_in_Majora%27s_Mask_3D",
+   "https://www.nintendolife.com/news/2015/02/majoras_mask_3d_glitch_unlocks_fierce_deity_link_anywhere",
+   "https://www.zeldaspeedruns.com/mm3d/tech/restricted-items-glitch"
+  ],
+  "category": "transformation",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "ESS bottle dupe patched (MM3D 1.1)",
+  "aliases": [],
+  "versions": "MM3D 1.0 only",
+  "do": "ESS-method bottle dupe over masks.",
+  "effect": "Masks overwritten with bottles; patched in 1.1, Curiosity Shop method remains.",
+  "cause": "3DS.",
+  "code_refs": [],
+  "year": 2015,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm3d/tech/bottle-duplication",
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences"
+  ],
+  "category": "items",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Bank softlock (MM3D)",
+  "aliases": [],
+  "versions": "MM3D 1.0",
+  "do": "Bank interaction.",
+  "effect": "Softlock; fixed in 1.1.",
+  "cause": "3DS.",
+  "code_refs": [],
+  "year": 2015,
+  "sources": [
+   "https://tcrf.net/The_Legend_of_Zelda:_Majora's_Mask/Program_Revision_Differences"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "GOAL: mask in the first cycle without SRM/ACE",
+  "aliases": [
+   "Keaton Mask first cycle"
+  ],
+  "versions": "N64",
+  "do": "Exodus's method: advance to Day 3 as Deku and obtain Keaton's Mask.",
+  "effect": "Solved for Keaton's Mask (video by Exodus); community is looking for uses beyond Defeat Majora.",
+  "cause": "Not detailed in sources reached.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.speedrun.com/mm/forums/30lp3",
+   "https://www.zeldadungeon.net/speedrunners-and-glitch-miners-discover-long-sought-trick-in-majoras-mask/"
+  ],
+  "category": "unsolved-goal",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "GOAL: human in first cycle (fast, US, no ACE)",
+  "aliases": [],
+  "versions": "JP fast; US open",
+  "do": "On JP, turn human in Honey & Darling after getting a mask.",
+  "effect": "Non-ACE human in first cycle is only fast on JP, where the moon warp is slower; a fast US method is open.",
+  "cause": "Honey & Darling minigame swaps form/B items on JP.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Fu/z_en_fu.c:EnFu_Update"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.speedrun.com/mm/forums/30lp3"
+  ],
+  "category": "unsolved-goal",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "GOAL: credits warp not started by the Ocarina",
+  "aliases": [],
+  "versions": "N64",
+  "do": "-",
+  "effect": "The Any% Unrestricted credits warp is initiated with the ocarina, so first-cycle variants needed a new one; later met by the MrCheeze/Exodus route.",
+  "cause": "-",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.speedrun.com/mm/forums/30lp3",
+   "https://goldsplit.substack.com/p/week-5"
+  ],
+  "category": "unsolved-goal",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "GOAL: Stone Tower Temple in first cycle",
+  "aliases": [],
+  "versions": "N64",
+  "do": "Theorised: several very long hovers.",
+  "effect": "Possible in theory, far too slow.",
+  "cause": "-",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.speedrun.com/mm/forums/30lp3"
+  ],
+  "category": "unsolved-goal",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "GOAL: usable debug menu on real N64",
+  "aliases": [],
+  "versions": "N64",
+  "do": "Index Warp Text Overflow opens it but the console crashes; VC lacks D-pad except Wii U.",
+  "effect": "Open problem as of the 2019 reports.",
+  "cause": "-",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_debug.c:KaleidoScope_UpdateInventoryEditor"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://x.com/exodus_122/status/1124791282684059648",
+   "https://tasvideos.org/Forum/Posts/487119"
+  ],
+  "category": "unsolved-goal",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Ocarina from Skull Kid as human",
+  "aliases": [],
+  "versions": "N64",
+  "do": "Reach the Clock Tower top in first cycle as human.",
+  "effect": "Works, but saves only seconds over the normal first cycle.",
+  "cause": "-",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.speedrun.com/mm/forums/30lp3"
+  ],
+  "category": "recent",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Lottery numbers fixed per file",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Note the winning numbers, reset the cycle, bet them.",
+  "effect": "Guaranteed 50 rupees daily.",
+  "cause": "lotteryCodes are generated once when the file is created.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_GenerateRandomSaveFields",
+   "src/overlays/actors/ovl_En_Kujiya/z_en_kujiya.c:EnKujiya_Update",
+   "src/code/z_message.c:Message_ControlLotteryCodeInput"
+  ],
+  "year": null,
+  "sources": [],
+  "category": "minigame",
+  "confidence": "recalled-unverified"
+ },
+ {
+  "name": "Bombers' code fixed per file",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Enter the remembered code at the hideout guard without playing hide-and-seek.",
+  "effect": "Skips the Bombers game on later cycles.",
+  "cause": "bomberCode is generated once per file.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_GenerateRandomSaveFields",
+   "src/code/z_message.c:Message_ControlBomberCodeInput"
+  ],
+  "year": null,
+  "sources": [],
+  "category": "minigame",
+  "confidence": "recalled-unverified"
+ },
+ {
+  "name": "Spider House mask order fixed per file",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Reuse the remembered colour order.",
+  "effect": "Skips talking to the stalchildren.",
+  "cause": "spiderHouseMaskOrder generated once per file.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_GenerateRandomSaveFields"
+  ],
+  "year": null,
+  "sources": [],
+  "category": "minigame",
+  "confidence": "recalled-unverified"
+ },
+ {
+  "name": "Postman's game with Bunny Hood",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Wear the Bunny Hood in the 10-second game.",
+  "effect": "Timer stays visible.",
+  "cause": "En_Mm3 checks PLAYER_MASK_BUNNY.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Mm3/z_en_mm3.c:Player_GetMask==PLAYER_MASK_BUNNY checks"
+  ],
+  "year": null,
+  "sources": [],
+  "category": "minigame",
+  "confidence": "recalled-unverified"
+ },
+ {
+  "name": "Moon crash returns to last save",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Let the moon fall.",
+  "effect": "Progress reverts to the last Song of Time save.",
+  "cause": "Sram_ResetSaveFromMoonCrash reloads the file.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_ResetSaveFromMoonCrash",
+   "src/code/z_parameter.c:Interface_StartMoonCrash"
+  ],
+  "year": null,
+  "sources": [],
+  "category": "save",
+  "confidence": "recalled-unverified"
+ },
+ {
+  "name": "Owl save deleted on load",
+  "aliases": [],
+  "versions": "US/PAL N64",
+  "do": "Load an owl save.",
+  "effect": "The owl save is consumed; resetting afterwards returns to the last Song of Time save.",
+  "cause": "isOwlSave cleared and flash rewritten on load.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_OpenSave",
+   "src/code/z_sram_JPN.c:Sram_StartWriteToFlashOwlSave"
+  ],
+  "year": null,
+  "sources": [],
+  "category": "save",
+  "confidence": "recalled-unverified"
+ },
+ {
+  "name": "JP has no owl saves",
+  "aliases": [],
+  "versions": "JP 1.0/1.1",
+  "do": "-",
+  "effect": "Only Song of Time saves; three files; 0th Day/Owl Save Storage impossible.",
+  "cause": "Separate JPN sram/file-select code.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:(file)"
+  ],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/5678S"
+  ],
+  "category": "save",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Bank balance survives the cycle reset",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Deposit before the Song of Time.",
+  "effect": "Rupees kept across cycles (intended, basis of rupee routing).",
+  "cause": "Bank rupees are outside the fields cleared at end of cycle.",
+  "code_refs": [
+   "src/code/z_sram_JPN.c:Sram_SaveEndOfCycle",
+   "src/code/z_message.c:Message_ControlBankInput",
+   "src/overlays/actors/ovl_En_Ginko_Man/z_en_ginko_man.c:EnGinkoMan_Update"
+  ],
+  "year": null,
+  "sources": [],
+  "category": "trade-shop",
+  "confidence": "recalled-unverified"
+ },
+ {
+  "name": "Doggy race with Mask of Truth",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Read the dogs' thoughts.",
+  "effect": "Pick the likely winner.",
+  "cause": "Intended hint.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Racedog/z_en_racedog.c:EnRacedog_Update"
+  ],
+  "year": null,
+  "sources": [],
+  "category": "minigame",
+  "confidence": "recalled-unverified"
+ },
+ {
+  "name": "Elegy statue holds switches across forms",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Leave statues on switches.",
+  "effect": "Up to four statues (one per form) persist in a room.",
+  "cause": "En_Torch2 actor per form.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Torch2/z_en_torch2.c:EnTorch2_Update"
+  ],
+  "year": null,
+  "sources": [],
+  "category": "ocarina",
+  "confidence": "recalled-unverified"
+ },
+ {
+  "name": "Death warp",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Die deliberately.",
+  "effect": "Respawn at the last set respawn point, saving travel time.",
+  "cause": "Respawn data set on entrance.",
+  "code_refs": [
+   "src/code/z_play.c:Play_SetupRespawnPoint"
+  ],
+  "year": null,
+  "sources": [],
+  "category": "warp",
+  "confidence": "recalled-unverified"
+ },
+ {
+  "name": "Void warp",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Fall into a void.",
+  "effect": "Return to the room entry point, sometimes one that skips an obstacle.",
+  "cause": "Void respawn data is set by entrances and some doors.",
+  "code_refs": [
+   "src/code/z_play.c:func_80169EFC"
+  ],
+  "year": null,
+  "sources": [],
+  "category": "warp",
+  "confidence": "recalled-unverified"
+ },
+ {
+  "name": "Actor heap manipulation",
+  "aliases": [
+   "heap manip"
+  ],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Load/unload rooms, drop items and spawn actors in a planned order.",
+  "effect": "Controls which actor or overlay is allocated at a stale pointer's address; the basis of every SRM set-up.",
+  "cause": "First-fit arena allocator with predictable node headers.",
+  "code_refs": [
+   "src/code/z_malloc.c:ZeldaArena_Malloc",
+   "src/code/z_malloc.c:ZeldaArena_Free"
+  ],
+  "year": 2019,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/srm-primer"
+  ],
+  "category": "memory-srm",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Object bank index dependence",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "-",
+  "effect": "Owl SRM set-ups depend on which of the 35 object slots the owl's object occupies.",
+  "cause": "Object slot indices are stored in actors and shift with room load order.",
+  "code_refs": [],
+  "year": 2019,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/srm/owl-statue-srm"
+  ],
+  "category": "memory-srm",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "GameCube Collector's Edition instability",
+  "aliases": [],
+  "versions": "GC",
+  "do": "Normal play.",
+  "effect": "More frequent freezes than N64.",
+  "cause": "Emulation issues.",
+  "code_refs": [],
+  "year": null,
+  "sources": [],
+  "category": "crash-softlock",
+  "confidence": "recalled-unverified"
+ },
+ {
+  "name": "0th Day day-specific NPC crash",
+  "aliases": [],
+  "versions": "US/PAL N64",
+  "do": "Talk to townspeople with day-indexed dialogue on Day 0.",
+  "effect": "Softlock or crash.",
+  "cause": "Day index 0 underflows per-day tables (day-1 used as index).",
+  "code_refs": [
+   "src/code/z_schedule.c:Schedule_RunScript"
+  ],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/misc/0th-day",
+   "https://zeldawiki.wiki/wiki/Glitches_in_Majora%27s_Mask"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "4th Day Mayor Dotour crash",
+  "aliases": [],
+  "versions": "N64",
+  "do": "Talk to the Mayor on the 4th Day.",
+  "effect": "Crash/softlock.",
+  "cause": "Day index 4 exceeds per-day tables.",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://zeldawiki.wiki/wiki/Glitches_in_Majora%27s_Mask"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Fierce Deity cannot be removed outside boss rooms",
+  "aliases": [],
+  "versions": "US N64/VC",
+  "do": "Become FD in the overworld.",
+  "effect": "Mask button is disabled again, so the form is stuck until reset.",
+  "cause": "Restriction pass re-disables the FD button once it runs.",
+  "code_refs": [
+   "src/code/z_parameter.c:Interface_UpdateButtonsPart2"
+  ],
+  "year": null,
+  "sources": [
+   "https://zeldawiki.wiki/wiki/Glitches_in_Majora%27s_Mask"
+  ],
+  "category": "crash-softlock",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Seamwalking",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Walk along collision seams.",
+  "effect": "Listed in TAS definitions (movement; see half A).",
+  "cause": "-",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://tasvideos.org/9546S"
+  ],
+  "category": "other-half",
+  "confidence": "search-confirmed"
+ },
+ {
+  "name": "Superswim",
+  "aliases": [],
+  "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
+  "do": "Zora speed storage in water.",
+  "effect": "Listed as glitchless-allowed (movement; see half A).",
+  "cause": "-",
+  "code_refs": [],
+  "year": null,
+  "sources": [
+   "https://www.zeldaspeedruns.com/mm/knowledge/movement-mechanics"
+  ],
+  "category": "other-half",
+  "confidence": "search-confirmed"
+ }
+]

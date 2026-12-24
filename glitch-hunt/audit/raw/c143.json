@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Trt/z_en_trt.c",
+   "line": 383,
+   "function": "EnTrt_PayForMushroom",
+   "bug_class": "item-logic",
+   "summary": "On the repeat mushroom sale (text 0x888 -> 0x889) the mushroom is not removed when it is shown. EnTrt_GetMushroom closes the textbox, EnTrt_PayForMushroom offers GI_RUPEE_RED, and only after Actor_HasParent does it call Player_UpdateBottleHeld(play, GET_PLAYER(play), ITEM_BOTTLE, PLAYER_IA_BOTTLE_EMPTY). That writes ITEM_BOTTLE to inventory.items[GET_CUR_FORM_BTN_SLOT(player->heldItemButton)] (Inventory_UpdateBottleItem, z_parameter.c:3222) with no check that the button still holds the mushroom. The first-time path (case 0x883) empties the bottle immediately and has no gap.",
+   "trigger": "Give Kotake a second Magic Mushroom (WEEKEVENTREG_GAVE_KOTAKE_MUSHROOM already set). After 0x889 closes, Link returns to Player_Action_Idle before the rupee get-item is accepted. From my read of z_player.c there is one free input frame: Player_UpdateUpperBody -> Player_ProcessItemButtons runs before Player_ActionHandler_2, and textboxBtnCooldownTimer masks only A/B/C-up. Pressing a different C button on that frame sets heldItemButton (z_player.c:3886); alternatively pause on that frame and put another item on the mushroom's C button. Untested lenient variant: hold R with a shield so Player_ActionHandler_11 pre-empts handler 2 (Player_Action_18 still processes C buttons but never accepts get-items), press the other C button, then release R.",
+   "effect": "The inventory slot of whatever item is on the chosen C button becomes an empty bottle (a mask slot too, if a mask is on that button). The mushroom stays in its bottle and Kotake still pays 20 rupees, so it is repeatable: bottle-over-item duplication plus unlimited mushroom sales.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": "Bottle Duplication (bottle over C-button item) \u2014 possibly the Kotake mushroom variant; not certain it is documented"
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Trt2/z_en_trt2.c",
+   "line": 674,
+   "function": "func_80AD4B4C",
+   "bug_class": "state-desync",
+   "summary": "When Actor_TalkOfferAccepted is true while Kotake is airborne and Link is human or Fierce Deity, the code only sets unk_3B2 = 16 and velocity.y = 1.5f and never opens a textbox. Her actor.textId is 0, so Player_SetupTalk starts no message and Player_Action_Talk waits for TEXT_STATE_CLOSING indefinitely. Once she lands (state 15) her new offer is refused because Link still has ACTOR_FLAG_TALK (Actor_OfferTalkExchange).",
+   "trigger": "func_80AD4CCC diverts human lock-ons to the descend path only in states 4 and 5. In other airborne states the talk offer still goes out to a human. State 17: land her as human, put on a Deku/Goron/Zora mask so func_80AD4550 sends her to state 17, take the mask off while she is still rising, then Z-target at 50-200 units and press A. State 3: the Southern Swamp Kotake before her cutscene trigger. Whether the state-17 rise lasts long enough depends on her spawn height, which I could not check (scene data is not extracted).",
+   "effect": "Link is frozen in the talk action with no textbox (PLAYER_STATE1_TALKING | PLAYER_STATE1_20000000) while Kotake descends and then idles. This is a softlock until some other textbox closes or the day changes.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Trt2/z_en_trt2.c",
+   "line": 236,
+   "function": "func_80AD381C",
+   "bug_class": "state-desync",
+   "summary": "The Day-2 swamp Kotake waits in state 3 for Link's floor poly to have exit index 0x15, but she keeps ACTOR_FLAG_ATTENTION_ENABLED until that trigger and EnTrt2_Update runs func_80AD4B4C/func_80AD4CCC in state 3. A talk accepted there overwrites unk_3B2, so the fly-into-the-woods cutscene state is lost. WEEKEVENTREG_15_80 was already set in func_80AD4DB4 on her first update, before any cutscene. In SCENE_20SICHITAI, func_80AD4FE4 never calls Actor_UpdateBgCheckInfo, so she can never get BGCHECKFLAG_GROUND.",
+   "trigger": "Day 2 in Southern Swamp with Koume not saved and no red potion received: Z-target the hovering Kotake from 50-200 units without standing on the 0x15 trigger floor, and talk. As Deku/Goron/Zora she shows text 0x84F and goes to state 7, then state 4. As human the result is the no-textbox softlock in the previous finding. Whether she can be targeted from off the trigger floor depends on scene geometry I could not check.",
+   "effect": "The cutscene never plays and Kotake patrols the swamp path in state 4. A later human lock-on makes her descend: in the poisoned swamp she sinks through the floor for good (state 9 never ends); in SCENE_20SICHITAI2 she lands and runs the full Woods dialogue, handing over the red potion (and bottle) in the swamp. Curiosity-level sequence oddity.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Trt/z_en_trt.c",
+   "line": 1084,
+   "function": "EnTrt_ShopkeeperGone",
+   "bug_class": "missing-check",
+   "summary": "While Kotake is absent (day >= 2, neither WEEKEVENTREG_SAVED_KOUME nor WEEKEVENTREG_RECEIVED_RED_POTION_FOR_KOUME), this action tests (talkState == TEXT_STATE_DONE) && Message_ShouldAdvance(play) every frame without checking that the open textbox is her own 0x84A. Any DONE-type textbox advanced in the Potion Shop sets play->nextEntrance to ENTRANCE(SOUTHERN_SWAMP_*, 5) and starts a transition.",
+   "trigger": "Be in the Potion Shop on Day 2 or 3 with Kotake away and close any other DONE-type textbox, for example a bottle-catch or get-item message.",
+   "effect": "Unintended forced exit to Southern Swamp spawn 5 at the moment an unrelated textbox closes. I found no wrong-warp or item consequence; the entrance is fixed.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Trt/z_en_trt.c",
+   "line": 479,
+   "function": "EnTrt_GivenRedPotionForKoume",
+   "bug_class": "missing-check",
+   "summary": "player is initialised to NULL instead of GET_PLAYER(play), and player->stateFlags2 |= PLAYER_STATE2_20000000 is executed if CutsceneManager_IsNext(this->csId) is true on the frame the get-item textbox is advanced. That is a store through a null pointer and would crash on console. The source already marks this with a @bug comment.",
+   "trigger": "Needs this->csId (the already-stopped lookForwardCutscene) to be in the next-cutscene list on the single frame the red-potion textbox is dismissed. Nothing queues that csId at that point; the function itself queues lookToShopkeeperCsId and hands over to EnTrt_ItemGiven. I found no player-reachable way to make the branch run.",
+   "effect": "Would crash if reached; it looks dormant in practice.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/overlays/actors/ovl_En_Trt/z_en_trt.c (1835 lines) and src/overlays/actors/ovl_En_Trt2/z_en_trt2.c (952 lines). Read in part to trace the findings: z_player.c (Player_ProcessItemButtons, Player_UpdateItems, Player_UseItem, Player_SetAction, Player_TryActionHandlerList, handlers 0/2/11/13, Player_StartCsAction, Player_CsAction_End, Player_Action_18, Player_Action_Talk, Player_Action_ExchangeItem, Player_SetupTalk, Player_StartTalking, func_8085B854, Player_HandleExitsAndVoids), z_player_lib.c (func_80123810, Player_UpdateBottleHeld, func_80123C58), z_actor.c (Actor_OfferGetItem, Actor_OfferTalkExchange, Player_SetCsAction*), z_eventmgr.c (CutsceneManager_IsNext/Stop/Update/End), z_parameter.c (Inventory_UpdateBottleItem), z_kaleido_setup.c (pause conditions), z_message.c (Message_GetState), z_bgcheck.c (SurfaceType_GetSceneExitIndex). Nothing was run or tested: the frame-by-frame window in the first finding is from reading the code only. Scene and actor placement data is not extracted in this checkout, so Kotake's spawn positions, the 0x15 trigger floor and the Woods spawn height could not be checked; the two EnTrt2 findings carry lower confidence for that reason. No memory notes were used."
+}

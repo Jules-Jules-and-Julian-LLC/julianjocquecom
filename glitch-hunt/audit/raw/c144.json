@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Vm/z_en_vm.c",
+   "line": 371,
+   "function": "func_808CCBE4",
+   "bug_class": "state-desync",
+   "summary": "When a Beamos is killed by an explosion, func_808CCBE4 teleports actor.world.pos.y up to actor.focus.pos.y (head height) and then func_808CCCF0 launches the actor with velocity.y = 8.0f, without clearing ACTOR_FLAG_HOOKSHOT_ATTACHED or otherwise detaching a hookshot. ArmsHook_Shoot re-derives the hook position every frame as attachedActor->world.pos - attachPointOffset and only detaches if (curActorOffsetXYZ - attachPointOffsetXYZ) > 50.0f, which is not exceeded by this jump, so the hook point rides the flying head for up to 33 frames.",
+   "trigger": "Leave a bomb next to a Beamos (FLAGS include ACTOR_FLAG_HOOKSHOT_PULLS_PLAYER, both JntSph elements are ACELEM_HOOKABLE), then hookshot the Beamos so the explosion (damageEffect 0 in sDamageTable) lands while the hook is attached and Link is being pulled.",
+   "effect": "The pull target jumps up by the head height and then follows the head's arc (peak about +64 units more), so Link should be dragged to a mid-air point well above where the hookshot would normally drop him, possibly enough to reach a ledge beside the Beamos. Not tested in game; the size of the gain depends on pull distance and timing.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Vm/z_en_vm.c",
+   "line": 244,
+   "function": "func_808CC610",
+   "bug_class": "int-overflow",
+   "summary": "sp3A = BINANG_ADD((s32)((this->unk_21C - this->actor.xzDistToPlayer) * 60.0f), 0xFA0) truncates to s16. When unk_21C - xzDistToPlayer is above about 479.5 the sum exceeds 0x7FFF and wraps negative, so the following (sp3A <= 0) test sends the Beamos back to idle via func_808CC420 instead of locking on.",
+   "trigger": "Only affects a Beamos whose params high byte (ENVM_GET_FF00, range = value * 40) is 12 or more; the default is 5 (200 units), which cannot overflow. Stand closer than (range - 480) units. I could not check scene data (not extracted in this repo), so I don't know whether any such Beamos exists in the US ROM.",
+   "effect": "A long-range Beamos would keep cycling idle -> charge -> idle and never fire while Link stands inside the dead zone near it.",
+   "confidence": 2,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Tubo_Trap/z_en_tubo_trap.c",
+   "line": 316,
+   "function": "EnTuboTrap_Update",
+   "bug_class": "missing-check",
+   "summary": "EnTuboTrap_Update calls CollisionCheck_SetAT (AT_TYPE_ENEMY, damage 0x04) every frame regardless of state, but EnTuboTrap_HandleImpact, which breaks the pot on AT_HIT/AC_HIT, only runs from EnTuboTrap_FlyAtPlayer. In EnTuboTrap_Idle and EnTuboTrap_Levitate the pot is a live hitbox that cannot be broken.",
+   "trigger": "Touch a flying pot that has not triggered. EnTuboTrap_Idle only triggers when actor.world.pos.y <= player->actor.world.pos.y (and inside the home.rot.z height window), so approach from slightly below it (pot on a step, or jump up into it), or touch it while it is rising.",
+   "effect": "Link takes damage and knockback from a stationary pot, repeatably, and the pot does not break or drop its collectible. A reusable damage/knockback source at best.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/overlays/actors/ovl_En_Tru/z_en_tru.c (1-1344), ovl_En_Tru_Mt/z_en_tru_mt.c (1-590), ovl_En_Tsn/z_en_tsn.c (1-651), ovl_En_Tubo_Trap/z_en_tubo_trap.c (1-321), ovl_En_Twig/z_en_twig.c (1-249), ovl_En_Viewer/z_en_viewer.c (1-167), ovl_En_Vm/z_en_vm.c (1-553).\n\nCross-referenced in part only: z_player_lib.c (func_80123810, Player_UpdateBottleHeld), z_parameter.c (Inventory_UpdateBottleItem), z_player.c (exchange-item paths, func_8085B854, Player_Action_Talk, Player_ActionHandler_2, Player_Action_HookshotFly), z_actor.c (Actor_OfferTalkExchange, Actor_OfferGetItem, Actor_UpdateAll, Actor_ChangeCategory, Actor_Delete), z_sub_s.c (SubS_Offer), z_arms_hook.c (ArmsHook_Shoot), z_en_jc_mato.c (full), z_en_item00.c (func_800A8150), and the params macros in each actor header. Scene actor params are not extracted in this repo, so nothing that depends on spawn params could be confirmed. Nothing was run in game.\n\nThree findings, all low value; the chunk has no strong lead. Checked and judged not exploitable:\n- EnTru potion hand-over: heldItemButton is freshly set by func_80123810 in the same conversation before Player_UpdateBottleHeld runs, so no wrong-slot bottle write. The exchangeItemAction red/blue branch in func_80A872AC is dead code because unk_388 is always PLAYER_IA_NONE (line 1241).\n- EnTsn seahorse: WEEKEVENTREG_RECEIVED_SEAHORSE is set and QUEST_PICTOGRAPH removed before the item is given, but Player_Action_Talk goes straight into Player_ActionHandler_2 when talkActor == interactRangeActor, so I found no window to interrupt it.\n- EnTruMt: func_80B761FC dereferences actor.child with no NULL check and the pointer is only refreshed in PostLimbDraw; it only goes stale if Actor_SpawnAsChild fails, which I could not make reachable.\n- EnTwig: sColHeaders[params & 0xF] and sRingNotCollected[(params >> 9) & 0x7F] are unchecked, but the indices come from scene data only.\n- EnViewer: lighting only.\n\nNo memory notes were available or used."
+}

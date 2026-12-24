@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Obj_Takaraya_Wall/z_obj_takaraya_wall.c",
+   "line": 391,
+   "function": "ObjTakarayaWall_Manage",
+   "bug_class": "missing-check",
+   "summary": "Treasure Chest Shop maze walls have no BG collision; a closed cell only blocks via two OC cylinders that are activated solely for the four orthogonal neighbours of the player's cell (`(j == playerColumn) && (i == playerRowInFront || i == playerRowBehind)` or `(i == playerRow) && (j == playerColumnRight || j == playerColumnLeft)`). The diagonal neighbour is never tested, and the cell the player is standing in is explicitly exempt (`else if ((i != playerRow) || (j != playerColumn))`), so a closed cell entered through its corner never rises or collides.",
+   "trigger": "Stand in an open cell at the inside of an L-turn (both orthogonal neighbours toward the corner are open, so no cylinder is active) and walk/roll exactly through the shared corner so that X and Z cross the 120-unit cell boundary on the same frame (window is about one frame of travel per axis: ~4 units walking, ~12 as rolling Goron). Missing just bumps the normal wall, so it is retryable. Also works from the lobby strip in front of row 10 (row 11 has no cells, so the flank is always 'open').",
+   "effect": "Link ends up inside a 'wall' cell with nothing raised; from there he can step into any open orthogonal neighbour, including a corridor belonging to a different branch of the DFS maze, i.e. cut through single-cell walls at inner corners and shorten the route to the chest within the 45 s timer (Goron Heart Piece run). Related weakness in the same function (lines 411-437): the cylinders are placed from the previous frame's player position and only push via OC displacement one frame later, so sustained speed of roughly 32+ units/frame (superslide-class) goes straight through any wall.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Syokudai/z_obj_syokudai.c",
+   "line": 247,
+   "function": "ObjSyokudai_Update",
+   "bug_class": "state-desync",
+   "summary": "`sNumLitTorchesInGroup` (line 86) is one file-static counter shared by every torch actor, not per switch flag/group. Lighting any grouped torch does `sNumLitTorchesInGroup++` and compares against that torch's own `groupSize` (line 248); `ObjSyokudai_Init` overwrites it with `groupSize` for any already-lit grouped torch or with 0 for any unlit torch (lines 105-116), whichever torch initialises last. Water handling also miscounts: a submerged FLAME_CAUSES_SWITCH group torch is set to `OBJ_SYOKUDAI_SNUFF_GROUP_BY_WATER` every frame and decrements the counter every frame (lines 162-167, 266-270), while a submerged NO_SWITCH group torch goes straight to SNUFF_OUT with no decrement.",
+   "trigger": "Have two torch groups (different switch flags) loaded at once: light torches of group B to raise the counter, then light a single torch of group A whose groupSize is <= the counter. Or load a neighbouring room whose already-solved lit group torches initialise after the current room's unlit ones (counter becomes that groupSize) without the current room re-initialising, then light one torch. Conversely, loading any unlit torch while timed torches burn resets the count to 0.",
+   "effect": "A 'light all N torches' puzzle fires its cutscene/switch flag with fewer than N of its own torches lit (remaining torches then auto-light because the flag is set), or the count goes negative and the puzzle cannot be completed until the room is re-initialised. Needs a scene with two groups or a lit group reachable through a room-load plane; scene actor lists were not available to confirm which rooms qualify.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Switch/z_obj_switch.c",
+   "line": 601,
+   "function": "ObjSwitch_FloorSwitchDown",
+   "bug_class": "state-desync",
+   "summary": "A hold-down floor switch (OBJSWITCH_SUBTYPE_RESET / RESET_INVERTED / TOGGLE) only releases when `!DynaPolyActor_IsSwitchPressed(&this->dyna) && (!Player_InCsMode(play) || sceneId == SCENE_SECOM)`; otherwise `floorSwitchReleaseTimer` is reloaded to 6. `Player_InCsMode` is true for far more than cutscenes: `PLAYER_STATE3_FLYING_WITH_HOOKSHOT`, `PLAYER_STATE1_20000000` (ocarina, item get, mask transformation, talking), death, transitions. The same test is in `ObjSwitch_LargeFloorSwitchDown` (line 897).",
+   "trigger": "Stand on a hold switch and hookshot to a target: Link is still on the switch while the chain extends, and for the entire pull the switch refuses to release, plus 6 frames after landing. Alternatively step off and within 6 frames enter any STATE1_20000000 action (ocarina, mask change).",
+   "effect": "The switch flag of a 'must stay standing here' switch remains set while Link is nowhere near it, so whatever it holds open (gate, flame, platform) stays active for the whole hookshot flight plus 6 frames, letting him get past it solo without a block or Elegy statue wherever a hookshot target is visible from the switch.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Switch/z_obj_switch.c",
+   "line": 298,
+   "function": "ObjSwitch_FloorSwitchSnapPlayerToSwitchEdge",
+   "bug_class": "state-desync",
+   "summary": "In Sakon's Hideout (ACTORCTX_FLAG_7 set by ObjNozoki) a pressed floor switch arms `floorSwitchPlayerSnapState` when `DynaPolyActor_IsPlayerOnTop` is true, which is set by any actor running Player code (Link or Kafei/EnTest3), but the snap then writes `GET_PLAYER(play)->actor.world.pos.x/z` and `speedXZ = 0` every frame while state is 1 (until the switch's cutscene becomes next in `ObjSwitch_TryPlayCutscene`). The actor that pressed the switch and the actor that gets moved are not checked to be the same.",
+   "trigger": "Unverified: needs the non-controlled character to (re)press a risen switch, or control to swap between Link and Kafei while a pressed switch is still queued for its cutscene (snap state 1). Normal flow sets state 2 and clears it on the same frame the cutscene starts, so the window only exists if the cutscene queue is delayed.",
+   "effect": "The currently controlled character would be teleported in XZ (no collision check, Y unchanged) to the edge of a switch in the other character's area and held there with zero speed until the cutscene starts. Low confidence that the timing is reachable.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: z_obj_spidertent.c (820), z_obj_spinyroll.c (697), z_obj_switch.c (1065), z_obj_swprize.c (146), z_obj_syokudai.c (325), z_obj_takaraya_wall.c (502), z_obj_taru.c (345), plus all seven headers. Cross-read (partial, for tracing only): z_en_takaraya.c (spawn params, timer, game flow), z_obj_nozoki.c and z_en_test3.c (ACTORCTX_FLAG_7 and Link/Kafei category swap), z_obj_ice_poly.c (parent freezeTimer), z_bg_item.c / z_bg_collect.c (switch press flags), z_actor.c (category freeze masks, Actor_UpdateActor, Actor_UpdatePos), z_eventmgr.c (CutsceneManager_IsNext, func_800F22C4), z_player_lib.c (Player_InCsMode), z_player.c (OC registration conditions, Player_SetCylinderForAttack, Goron roll/pound, unk_B28 resets, bonk setting home.rot.z). Scene actor lists are not extracted in this checkout, so layout-dependent claims (which rooms have two torch groups, hookshot targets near hold switches, whether the chest shop has floor outside the grid) are unverified. Checked and rejected: Goron pound disables Player OC (radius 60) but has no horizontal movement so it does not pass chest-shop walls; unk_B28 reuse by Goron roll is reset on transformation/item init so no free lit stick; frozen-switch auto-activation after ice melts appears intended; ObjTaru panel adds a never-initialised collider to the AC list but it is inert (acFlags 0); out-of-range type/subtype table indexing in ObjSwitch and ObjSpinyroll depends only on scene params. Nothing reportable found in Obj_Spidertent, Obj_Spinyroll, Obj_Swprize or Obj_Taru. No memory notes were used."
+}

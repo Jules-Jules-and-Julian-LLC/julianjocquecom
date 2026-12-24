@@ -1,0 +1,20 @@
+[
+ {
+  "chunk": "c010",
+  "idx": 0,
+  "file": "src/code/sys_matrix.c",
+  "line": 1213,
+  "function": "Matrix_MtxFToMtx",
+  "bug_class": "int-overflow",
+  "summary": "Matrix_MtxFToMtx (sys_matrix.c:1159-1227) converts each MtxF element to s15.16 with `temp = src->xx * 0x10000;` (s32 temp) and has no range check; the retail build does not call Matrix_CheckFloats first (note at sys_matrix.c:1238-1245). Any element with magnitude >= 32768.0, or NaN/Inf, makes the float-to-s32 conversion fail on the console CPU, which traps into the Fault handler. In practice the exposed elements are the translation column: Actor_Draw builds the model matrix straight from actor->world.pos (z_actor.c:2814-2821) and every limb/model draw then goes through Matrix_Finalize/Matrix_ToMtx. The same unchecked conversion exists for the camera in libultra guLookAt -> guMtxF2L (z_view.c:359, lookat.c:64), so this is a game-wide console property (the same mechanism as the well-known far-out-of-bounds console crashes in other N64 games), not a defect specific to this function. Correction to the original: the reporter ties the trap to FPCSR_EV (initialize.c:42, createthread.c:19); to my knowledge the VR4300 reports an out-of-range float-to-int conversion as an unimplemented-operation exception, which cannot be masked, so the crash does not depend on that enable bit. Also, BGCHECK_XYZ_ABSMAX is defined (z64bgcheck.h:29) but never used anywhere in src, so bgcheck does not guard the coordinate range as the reporter implied; the real limit on floors is that collision vertices are s16.",
+  "trigger": "Get a drawn actor to |x|, |y| or |z| >= 32768, or get NaN/Inf into a drawn matrix. Player qualifies as a drawn actor at any distance because its profile sets ACTOR_FLAG_DRAW_CULLING_DISABLED (z_player_call.c:4-7), and Actor_DrawAll draws on that flag regardless of the culling test (z_actor.c:3174-3210). No route was found by the reporter or by me. Downward: Player_HandleExitsAndVoids voids out at world.pos.y < -4000 (z_player.c:6492-6493); the bypasses are PLAYER_STATE1_DEAD, an active csAction, PLAYER_STATE1_1, a transition in progress (z_player.c:6410) and PLAYER_STATE1_80000000 (set only at z_player.c:5918 and z_door_ana.c:162), and none of them gives an open-ended fall: the dead flag is only set on ground or in water (z_player.c:12604-12606) and the others are short scripted states. Sideways: about 32768 units of travel are needed before falling 4000+ units, i.e. sustained speed well above anything in normal movement, or a long hover chain. Other actors: of the cull-disabled actors that move without any floor check, the player-fired ones are timer-limited (En_Arrow kills itself when unk_260 runs out, z_en_arrow.c:379-408, 567-578).",
+  "effect": "Hard crash on console (floating-point exception into the Fault handler) on the frame the far-away matrix is converted. Emulators or re-releases that do not trap would show a garbage transform instead. No item, warp or memory benefit; at most it explains a console-only crash during extreme out-of-bounds travel.",
+  "confidence": 4,
+  "interest": 1,
+  "known_as": "",
+  "real": true,
+  "reachable": 1,
+  "score": 2,
+  "why": "Code flaw confirmed: src/code/sys_matrix.c:1159-1227 multiplies every element by 0x10000 into an s32 with no clamp, and nothing upstream clamps actor positions (BGCHECK_XYZ_ABSMAX at include/z64bgcheck.h:29 has zero uses in src). Player is always drawn (src/code/z_player_call.c:4-7 sets ACTOR_FLAG_DRAW_CULLING_DISABLED; src/code/z_actor.c:3174-3210). Not refuted, but no reachable route: the y < -4000 void at src/overlays/actors/ovl_player_actor/z_player.c:6492-6493 stops falls long before -32768 and its bypass flags (z_player.c:6410, 5918, 12604-12606) do not allow an unbounded fall; horizontal 32768 needs an extreme-speed or long-hover technique. Crash-only outcome, and the mechanism is a generic N64 console property, so low value."
+ }
+]

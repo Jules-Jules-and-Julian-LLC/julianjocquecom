@@ -1,0 +1,33 @@
+ok    14 buttons x 4 ports reach the game 
+ok    stick values reach the game 
+ok    N64-side bit positions (A|Z|L = 0xA020) 0xa0200000
+ok    float read (stick integration) 240.0
+ok    read u8/u16/u32 big-endian 
+ok    write u8/u16/u32/f32 
+ok    KSEG1 alias and physical offset 
+ok    out-of-range read is refused 
+ok    a poked byte persists through emulation [291]
+ok    graphics task: SP done and DP done arrive every frame display lists seen by the video plugin: 256
+ok    audio tasks complete every frame (high-level RSP, MM command set) 
+ok    savestate carries the RSP plugin's audio state 
+ok    ... and a stock savestate (core only) would NOT (so the check above means something) 
+ok    state file round trip 117330 bytes on disk
+ok    stock mupen64plus .st export/import restores the core part exactly (the stock format has no room for RSP-plugin audio state or save media)
+ok    state with other controller setup is refused 
+ok    .m64 round trip 400 samples, header rom name 'GLITCHHUNT PLUMBING'
+ok    .m64 single controller layout (0x400 header + 4 bytes per sample) 
+ok    .bk2 round trip 400 frames
+ok    BizHawk-style log line parses 7FDB12B0
+ok    replay of .bk2 (per frame) reproduces the direct run 
+ok    replay of .m64 (per poll) reproduces the direct run consumed 400 samples
+ok    null-pointer read is detected as a crash pc=80000C50 bad=00000010
+ok    load_state clears the crash 
+ok    spin without reading the pad is detected as a hang frames since poll 90
+ok    healthy run is reported healthy 
+ok    fleet job equals the direct run 
+ok    fleet reports the crashed job 
+ok    fleet checkpoints 
+ok    fleet bad job fails cleanly 
+ok    fleet chained job from a saved end state 
+ok    fleet still healthy after crash and bad jobs 
+PLUMBING TESTS: ALL PASS

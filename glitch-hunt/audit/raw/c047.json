@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/gamestates/ovl_file_choose/z_file_choose_NES.c",
+   "line": 2161,
+   "function": "FileSelect_LoadGame",
+   "bug_class": "state-desync",
+   "summary": "FileSelect_InitContext (line 2415) calls func_801457CC, which Lib_MemCpy's each owl-save slot into gSaveContext for offsetof(SaveContext, fileNum) = 0x3CA0 bytes; the last slot processed is File 2's owl save, and it is left there. FileSelect_LoadGame -> Sram_OpenSave then loads a normal (non-owl) save by copying only sizeof(Save) = 0x100C bytes, and neither function clears the 0x100C-0x3CA0 block except eventInf. So File 2's owl-save values of unk_1014, bButtonStatus, jinxTimer, rupeeAccumulator, bottleTimer* and pictoPhotoI5 stay live in the session of File 1 (or of a file newly created in the same visit).",
+   "trigger": "Give File 2 an owl save made while gSaveContext.rupeeAccumulator is non-zero (e.g. withdraw from the bank or collect a large rupee, then confirm the owl save while the counter is still ticking; func_8014546C does not flush it). Reset the console and open File 1 from its ordinary Song of Time save (File 1 must have no owl save of its own). Repeatable on every boot, because File 2's owl save is only invalidated when File 2 itself is opened.",
+   "effect": "File 1 starts with File 2's pending rupee count being paid into its wallet by Interface_Update: free rupees every boot, kept by banking them before Song of Time. A leaked jinxTimer makes File 1 start jinxed. If an owl save can be made with unk_1014 == 1 (I found no way to talk to the statue while that flag is set), Player_Init would spawn a Rock Sirloin in Link's hands in the other file.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/gamestates/ovl_file_choose/z_file_copy_erase.c",
+   "line": 431,
+   "function": "FileSelect_CopyConfirm",
+   "bug_class": "missing-check",
+   "summary": "Owl saves are meant to be single-use: Sram_OpenSave calls func_80147314 to invalidate the owl slot as soon as it is loaded. FileSelect_CopyConfirm -> Sram_CopySave -> func_80147414 nevertheless clones the source file's owl save into the destination's owl slot and sets isOwlSave[copyDestFileIndex + 2], with no restriction. The clone can be made again from whichever file still holds the owl save.",
+   "trigger": "Make an owl save, then at file select copy that file into the empty slot. Load one copy; the other keeps its owl save. To retry, erase the played copy and copy again.",
+   "effect": "Unlimited restorable mid-cycle save states: retry minigames, chest or RNG outcomes, or risky tricks without losing the 3-day-cycle state, defeating the delete-on-load rule.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": "Owl save copying (file-copy save scumming)"
+  },
+  {
+   "file": "src/overlays/gamestates/ovl_file_choose/z_file_choose_NES.c",
+   "line": 2163,
+   "function": "FileSelect_LoadGame",
+   "bug_class": "state-desync",
+   "summary": "gSaveContext.masksGivenOnMoon[27] sits at 0x48CA, outside both Save and the 0x3CA0 owl block. It is cleared only in Sram_SaveEndOfCycle and at boot in SaveContext_Init; FileSelect_LoadGame, Sram_OpenSave and TitleSetup_Init never reset it. En_Js decides trial access (func_809692A8) and the Fierce Deity's Mask award (func_80968E38(0) >= 20) purely from these bits, not from inventory.",
+   "trigger": "Give masks to the moon children, then reach an owl-statue 'save and quit' without playing Song of Time, and open any file from file select in the same power-on. The owl save is the only route from gameplay back to file select without a reboot (z_play.c:710), and the moon has no owl statue and uses RESTRICTIONS_MOON, so this needs a glitch that leaves the moon; I did not find one.",
+   "effect": "The file opened next inherits the 'given' bits: the moon children treat the masks as already handed over (trials open, Fierce Deity's Mask offered with 20 bits set) even if that file owns none. The pause menu hides the flagged masks until the next Song of Time.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/overlays/gamestates/ovl_file_choose/z_file_choose_NES.c (1-2536) and /home/user/zeldaret/mm/src/overlays/gamestates/ovl_file_choose/z_file_copy_erase.c (1-1252), plus z_file_select.h. Nothing was built or run on console; all three findings come from reading the code.\n\nRead to trace callers and effects: /home/user/zeldaret/mm/src/code/z_sram_NES.c (260-400, 425-700, 1160-2044: flash page tables, Sram_SaveEndOfCycle, Sram_OpenSave, func_8014546C, func_801457CC, Sram_EraseSave, Sram_CopySave, Sram_InitSave, flash write helpers, func_80147314, func_80147414), the SaveContext/Save layout in include/z64save.h, z_opening.c (TitleSetup_Init), title_setup.c and z_common_data.c (SaveContext_Init is boot-only), z_game_over.c, and the owl-save message modes in z_message.c.\n\nSkimmed or grepped only: z_parameter.c (rupee accumulator, bottle timers, magic init, Interface_Init minigame reset), z_player.c (Player_Init held-item respawn, Player_StartMode_Owl), En_Js (moon mask counting), En_Mm, En_Bom and En_Go (powder keg timer), the kaleido game-over states, and z_file_nameset_NES.c (buttonIndex uses only).\n\nChecked and rejected:\n- No divide-by-zero on actionTimer or highlightTimer in any mode transition.\n- buttonIndex table indexing (D_8081424C, D_80814264, D_8081426C, D_80814638/44/4C) stays in range.\n- A stale warningLabel in the copy menus never reaches the main-menu gate.\n- The pause-menu \"Continue? No\" route to the title is unreachable: nothing sets PAUSE_STATE_GAMEOVER_0.\n- Elegy statue respawn slots are reset in TitleSetup_Init; minigameStatus is reset in Interface_Init.\n- Out-of-bounds reads in the file-info drawing (sFileSelDayENGTextures[day] for an owl save with day >= 4, sWalletFirstDigit[walletUpgrades], isOwlSave[j+2] at j == 2) are rendering-only or need values not reachable from a normal save, so not reported.\n\nNo memory notes were available for this session."
+}

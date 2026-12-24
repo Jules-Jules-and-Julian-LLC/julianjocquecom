@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Obj_Kibako/z_obj_kibako.c",
+   "line": 271,
+   "function": "ObjKibako_Idle",
+   "bug_class": "state-desync",
+   "summary": "ObjKibako_Idle tests Actor_HasParent before `this->collider.base.acFlags & AC_HIT` (line 288), and only clears AC_HIT in the final else branch (line 308). ObjKibako_Held never calls CollisionCheck_SetAC, which is the only thing that resets the flag, so a hit registered in the collision pass just before the pickup frame stays latched for as long as the crate is carried.",
+   "trigger": "Frame-perfect: an AT the crate accepts (explosion, Zora fins, hookshot, sword; AC mask 0x058BC79C) must land in the collision pass of frame F, and the A-press grab must be processed in Player's update on frame F+1 (Player sets interactRangeActor->parent at z_player.c:15917/15941 before the PROP category runs). The player must not be knocked out of the lift by the same hit, e.g. during i-frames or with a bomb on the far side of the crate.",
+   "effect": "The crate survives a hit that should have broken it and can be carried around. The first Idle frame after it is set down (not thrown) takes the stale AC_HIT branch and it shatters, dropping its collectible there, or nothing if it changed rooms because func_80926394 sets isDropCollected. Cosmetic/curiosity only; no sequence-break value found.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Kibako2/z_obj_kibako2.c",
+   "line": 128,
+   "function": "ObjKibako2_SpawnSkulltula",
+   "bug_class": "stale-pointer",
+   "summary": "The spawned En_Sw gets `skulltula->parent = &this->dyna.actor`, and ObjKibako2_Kill then calls Actor_Kill on the crate in the same call (line 223). En_Sw only dereferences it later, in func_808DB100 (`this->unk_498 = this->actor.parent->id`, z_en_sw.c:1067), and nothing clears the pointer when the crate is deleted (Actor_Delete does not touch children).",
+   "trigger": "Normally En_Sw (ACTORCAT_NPC) updates later in the same frame while the killed crate is still allocated. To make it stale, Player's update on the exact frame ObjKibako2_Kill runs must set a stateFlags1 bit in the NPC freeze mask (PLAYER_STATE1_2, PLAYER_STATE1_DEAD or PLAYER_STATE1_200), since canFreezeCategory is evaluated per category after Player has updated. The crate is then freed on the next BG pass (deletion ignores freezing) and En_Sw reads parent->id from freed heap once unfrozen, e.g. after a fairy revive.",
+   "effect": "If the freed block was reused and the id no longer reads ACTOR_OBJ_KIBAKO2 (0xE5), func_808D9C18 takes its else branch: the gold skulltula launches with velocity.y = 14 along its wall-normal vectors instead of the crate hop. Read-only use-after-free of one s16; no write, no useful corruption.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Lupygamelift/z_obj_lupygamelift.c",
+   "line": 155,
+   "function": "ObjLupygamelift_Move",
+   "bug_class": "missing-check",
+   "summary": "`if (this->dyna.actor.child->update == NULL) { this->dyna.actor.child = NULL; }` nulls the child and then dereferences `child->update` again on the very next frame with no NULL check. The same unguarded dereference happens from the first Move frame if the Actor_SpawnAsChild(ACTOR_OBJ_ETCETERA) in Init returned NULL.",
+   "trigger": "No practical player trigger found. The Deku flower child (ObjEtcetera) never calls Actor_Kill on itself, and the Deku Scrub Playground is a single room, so it is not unloaded. It would need a failed spawn at scene load (actor heap or the 255-actor cap exhausted) or the flower being killed externally.",
+   "effect": "NULL pointer read on the lift's next update, which on console is a hard crash in the Deku Scrub Playground. Latent only.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line, all 13 assigned files plus their headers: z_obj_kendo_kanban.c, z_obj_kepn_koya.c, z_obj_kibako.c, z_obj_kibako2.c, z_obj_kinoko.c, z_obj_kzsaku.c, z_obj_lift.c, z_obj_lightblock.c, z_obj_lightswitch.c, z_obj_lupygamelift.c, z_obj_makekinsuta.c, z_obj_makeoshihiki.c, z_obj_milk_bin.c (all under /home/user/zeldaret/mm/src/overlays/actors/).\n\nCross-referenced by targeted reads only (not full files): z_en_sw.c (parent use, Init, Update, launch function), z_actor.c (Actor_UpdateActor, sCategoryFreezeMasks, Actor_AddToCategory, Actor_Delete, spawn room assignment, Player_PlaySfx, Flags_GetTreasure), z_eventmgr.c (CutsceneManager_IsNext/Start/Stop), z_en_item00.c (func_800A8150, func_800A817C, mushroom spawn), z_player.c (bonk function that sets home.rot.z, unk_AC0 uses, pickup parent assignment).\n\nThis chunk is mostly benign set-dressing; the three findings are all low-interest and none is a sequence-break lead. Nothing was tested on console or emulator; all conclusions are from reading the code.\n\nChecked and dismissed:\n- ObjKendoKanban_Settled writes player->unk_AC0 = 700 with no height check: it only feeds the player's shape.yOffset and focus position, so visual only.\n- ObjKendoKanban physics reading cornerPos that is computed in Draw: a freshly spawned half has FLAGS 0, so it cannot update before its first draw pass.\n- ObjKibako's documented @bug (Player_PlaySfx on a non-Player): the byte read is the low byte of collider.base.ac, which is NULL or a 16-byte-aligned pointer, so it can never equal PLAYER_MASK_GIANT (0x14); audio only anyway.\n- ObjLift D_8093DD50[OBJLIFT_GET_7] is indexed 0..7 on a 7-entry table: index 7 reads padding (0) and comes from scene params, not the player.\n- ObjKibako2 / ObjMakekinsuta chest flag 0xC0|n: relies on the MIPS shift masking to 5 bits, consistently with En_Sw.\n- Contents spawned by ObjKibako2 / ObjMakekinsuta get room = curRoom (Actor_Spawn with no parent), so a crate broken mid-door-transition puts its skulltula in the new room's list; I found no way to turn this into a token dupe, because it dies when that room unloads.\n- ObjLightswitch, ObjLightblock, ObjKzsaku cutscene and flag ordering: flags are set only once the cutscene starts; csId -1 is handled.\n\nCould not verify: ObjMakeoshihiki_Init indexes pathPoints[0..3] from two switch flags without checking path->count. Scene assets are not extracted in this checkout, so I could not check placements or path lengths.\n\nMemory: no notes existed for this session; nothing from memory was used."
+}

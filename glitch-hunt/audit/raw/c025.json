@@ -1,0 +1,89 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_en_item00.c",
+   "line": 970,
+   "function": "Item_DropCollectible",
+   "bug_class": "missing-check",
+   "summary": "Dropped collectibles other than small key / heart piece / heart container get `spawnedActor->room = -1` (also line 1438), so they survive room unloads. Their collectible flag is only tested once in `EnItem00_Init` (line 88) and only set on pickup (`Flags_SetCollectible` at line 689, with no re-check in `EnItem00_Update`). Spawners such as `ObjTsubo` func_80927690 pass `(flag << 8) | itemDrop` without testing the flag themselves, so a second copy with the same flag can be spawned while the first is still alive.",
+   "trigger": "Break a pot/crate/grass whose fixed drop carries a collectible flag (e.g. a red, purple or huge rupee) and do not pick it up. Leave the room through a door and come straight back: the item persists (room -1, 220-frame `unk152` timer), the container respawns with the flag still clear. Break it again and collect both copies; repeat while the timers last.",
+   "effect": "One-time flagged drops can be collected two or more times per visit, mainly multiplying flagged rupee drops. Not verified on console; depends on scenes having flagged non-key drops next to a loading door.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_eventmgr.c",
+   "line": 388,
+   "function": "CutsceneManager_Start",
+   "bug_class": "state-desync",
+   "summary": "When another cutscene is already running (`sCutsceneMgr.csId != CS_ID_NONE`) the function returns the requested `csId` unchanged, which is indistinguishable from success. `CutsceneManager_StartWithPlayerCs` / `CutsceneManager_StartWithPlayerCsAndSetFlag` (lines 348-380) then still set player csAction WAIT, overwrite `sCutsceneMgr.startMethod`, and set `ACTOR_FLAG_FREEZE_EXCEPTION` on the caller, while `targetActor`, `subCamId` and `csId` belong to the first cutscene. `CutsceneManager_MarkNextCutscenes` (lines 191-192) marks every priority -1 entry plus one positive-priority entry as next in the same frame, so two starters can both pass `CutsceneManager_IsNext`.",
+   "trigger": "Have two cutscene requests become 'next' on the same frame: a priority -1 scene cutscene together with any other queued one, or two actors sharing one id (e.g. `CS_ID_GLOBAL_TALK`, used by Player talk and `EnElforg` stray-fairy pickup). The second starter loses the race but believes it won.",
+   "effect": "The losing actor keeps `ACTOR_FLAG_FREEZE_EXCEPTION` permanently, drives the winner's sub-camera via `CutsceneManager_GetCurrentSubCamId`, and Link is frozen or released on the wrong cutscene's schedule. If the winner was a csType-0 cutscene (TALK/DOOR, `targetActor` left NULL) and the loser used the SetFlag variant, `CutsceneManager_End` line 218 writes through NULL and crashes. With a shared id, the first actor to call Stop ends the other's cutscene early.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_eventmgr.c",
+   "line": 254,
+   "function": "CutsceneManager_End",
+   "bug_class": "state-desync",
+   "summary": "`sCutsceneMgr.retCamId` is only written in `CutsceneManager_Start` when `csType != 0` (line 408) or by `CutsceneManager_SetReturnCamera`; `CutsceneManager_Init` (lines 127-145) never resets it. `CS_ID_GLOBAL_TALK` / `CS_ID_GLOBAL_DOOR` are csType 0, so their End runs `Play_CopyCamera(play, retCamId, subCamId)` and `RET_CAM->stateFlags = ...` with whatever `retCamId` the last real cutscene (or a previous scene) left, and `subCamId == SUB_CAM_ID_DONE` (main camera). `Camera_Copy` has no NULL check.",
+   "trigger": "Get `retCamId` pointing at a sub-camera slot, then have that slot cleared: start an actor cutscene while a manually created sub-camera is active, or change scene while `EnTest3` (Kafei) has called `CutsceneManager_SetReturnCamera(this->subCamId)` without the matching reset. Then open a door or finish a conversation before any other camera cutscene runs.",
+   "effect": "Main camera view is copied into an unrelated live sub-camera, or `cameraPtrs[retCamId]` is NULL and the game crashes on the next door/talk end. The idle-frame `CutsceneManager_StoreCamera` snapshot is also taken from the wrong camera. I did not find a confirmed player route that leaves Kafei's return camera set across a scene change.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_eventmgr.c",
+   "line": 218,
+   "function": "CutsceneManager_End",
+   "bug_class": "stale-pointer",
+   "summary": "For `CS_START_2` cutscenes End does `sCutsceneMgr.targetActor->flags &= ~ACTOR_FLAG_FREEZE_EXCEPTION` with no check that the actor still exists; the same raw pointer is stored in `subCam->target` (line 430). `CutsceneManager_Stop` refuses with -2 while `length > 0` on a non-scripted cutscene (line 459) and callers ignore the return, so an actor that calls Stop then `Actor_Kill` (e.g. `EnIk` lines 706-707) can be freed while its timed cutscene keeps running until `CutsceneManager_Update` ends it.",
+   "trigger": "Kill or unload an actor that started its cutscene with `CutsceneManager_StartWithPlayerCsAndSetFlag` (EnIk, EnWiz, shopkeepers, EnGeg, EnGk, EnGb2) while that cutscene still has frames left on its `length` timer. Whether any of those scene cutscene entries has a positive length was not checked (scene data is not extracted here).",
+   "effect": "Use-after-free: bit 20 of the word at offset 4 of the freed block is cleared (another actor's flags, or part of a reallocated buffer), and the cutscene sub-camera keeps reading a freed target actor. Most likely outcome is a camera glitch or nothing visible.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_eventmgr.c",
+   "line": 409,
+   "function": "CutsceneManager_Start",
+   "bug_class": "missing-check",
+   "summary": "The result of `Play_CreateSubCamera` is not checked for `CAM_ID_NONE` (-1). With -1, `Play_GetCamera` returns the active camera, so the code sets that camera's `camId = -1`, overwrites its target and setting, and at End reads `play->cameraPtrs[-1]` (CUR_CAM) and calls `Play_ClearCamera(play, -1)`, which NULLs the active camera pointer. Separately, `CutsceneManager_StoreCamera` (line 152) memcpy's into `play->subCameras[2]`, the backing store of camera id 3, every idle frame without reserving that slot.",
+   "trigger": "Have all three sub-camera slots in use when an actor cutscene starts, or have camera id 3 allocated while no manager cutscene is running. Needs stacked or leaked sub-cameras; no concrete setup was found.",
+   "effect": "The active gameplay camera is hijacked and then its pointer is cleared when the cutscene ends, giving a NULL dereference crash. A live third sub-camera is overwritten each frame with a copy of the return camera and forced inactive.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_en_item00.c",
+   "line": 1444,
+   "function": "Item_DropCollectibleRandom",
+   "bug_class": "item-logic",
+   "summary": "In the `param8000` (give directly) branch the code calls `Item_DropCollectible(play, spawnPos, params | 0x8000)`, passing `params` (the drop-table offset 0x00-0x100, or 0x10/0xA0/0xB0/0xD0 after the flexible/dropFlag rewrites) instead of the rolled `dropId`. Table 0 therefore always yields `ITEM00_RUPEE_GREEN`; every other table yields an unhandled item id that `EnItem00_Init` gives nothing for.",
+   "trigger": "Walk or ride through an `EnWood02` bush that has a random drop table (`func_808C4458` with `arg3 & 1` passes `| 0x8000`, z_en_wood02.c line 344).",
+   "effect": "Bushes that should hand Link the rolled drop directly give a green rupee (table 0) or nothing at all (other tables), regardless of what was rolled. No useful exploit.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_fcurve_data_skelanime.c",
+   "line": 61,
+   "function": "SkelCurve_Init",
+   "bug_class": "missing-check",
+   "summary": "`skelCurve->jointTable = ZeldaArena_Malloc(...)` is not checked and the function always returns true. `SkelCurve_Update` (line 115) does `jointData = *skelCurve->jointTable` and writes 9 s16 per limb through it; only `SkelCurve_Draw` checks for NULL.",
+   "trigger": "Spawn a `DemoTreLgt` (chest-opening light) or `DemoEffect` while the actor heap is so full that the actor allocation succeeds but the small joint-table allocation fails.",
+   "effect": "Writes to address 0 on the first update and crashes. Narrow heap-exhaustion window, crash only.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/code/z_en_item00.c (1-1483), z_eventmgr.c (1-570), z_en_a_keep.c, z_en_hy_code.c, z_env_flags.c, z_face_reaction.c, z_fbdemo.c, z_fbdemo_circle.c, z_fbdemo_dlftbls.c, z_fbdemo_fade.c, z_fcurve_data.c, z_fcurve_data_skelanime.c, z_fireobj.c, z_game_dlftbls.c.\n\nRead in part to trace callers and helpers (not audited in full): z_play.c (sub-camera helpers, Play_SetupTransition, transition init), z_scene.c (Scene_CommandCutsceneList, Object_GetSlot/IsLoaded), z_actor.c (collectible flags, Actor_HasParent, Actor_OfferGetItem, Player_SetCsAction, arrow damage flags, room-unload rule), z_demo.c (script stop/setup, entrance triggers), z_sub_s.c (SubS_StartCutscene, SubS_FindActor), z_camera.c (Camera_Copy), z_player.c (cutscene helpers, door handler, death setup), and En_Wood02, En_Boom, En_Thiefbird, En_Ik, En_Test3, En_Arrow, Obj_Tsubo, En_Kusa, Obj_Wturn, En_Bigokuta, En_Ossan snippets.\n\nLimits: scene assets are not extracted in this checkout, so I could not confirm which scenes have priority -1 cutscene entries, positive cutscene lengths, flagged rupee pots, or whether every scene issues the 0x1B cutscene-list command (CutsceneManager_Init is only called from that command). Nothing was run or tested on console; all findings are from code reading.\n\nChecked and found nothing reportable: z_fireobj.c (the `collision.base.ac` use is guarded by AC_HIT and an update/id check), z_face_reaction.c (mask index is range-checked), z_env_flags.c and z_en_a_keep.c (unchecked indices come only from scene data), the transition files (rendering only), and z_en_hy_code.c (`EnHy_FindNearestDoor` can dereference NULL, but its only users are En_Cne_01 / En_Bba_01, which the file header describes as an unused NPC system).\n\nNo memory notes existed for this session, so nothing in this report comes from memory."
+}

@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/gamestates/ovl_file_choose/z_file_choose_JPN.c",
+   "line": 2161,
+   "function": "FileSelect_LoadGame",
+   "bug_class": "state-desync",
+   "summary": "FileSelect_LoadGame resets only a hand-picked list of gSaveContext fields and never clears the owl-save region between sizeof(Save) (0x100C) and offsetof(SaveContext, fileNum) (0x3CA0): rupeeAccumulator, jinxTimer, unk_1014, bButtonStatus, bottleTimer*, pictoPhotoI5. FileSelect_InitContext (line 2415) calls func_801457CC, which uses gSaveContext as scratch and Lib_MemCpy's 0x3CA0 bytes of each owl slot into it; the last slot scanned is File 2's owl save. Sram_OpenSave for a normal save then copies only sizeof(Save), so File 2's owl-save extras stay live in the file that is started.",
+   "trigger": "Have a live owl save in File 2 made while state was pending, e.g. owl-save right after a large rupee gain so rupeeAccumulator is still > 0 (it drains only 1 per frame), or while jinxed. Then at file select open File 1 when File 1 has no owl save of its own (a Song of Time save or a newly created file). File 2 is never loaded, so its owl save is not consumed and this repeats on every boot.",
+   "effect": "File 1 starts with File 2's rupeeAccumulator, so Interface_Update counts those rupees into File 1's wallet (up to wallet capacity) on every load: repeatable free rupees that can be banked, including on a new file's first cycle. File 1 also inherits jinxTimer (sword disabled), bottle timer states, bButtonStatus and unk_1014 (the carried Rock Sirloin flag, which Player_Init uses to spawn EnMm in Link's hands). I found no way to owl-save while carrying, so the unk_1014 case looks unreachable. Traced from source only, not run.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/gamestates/ovl_file_choose/z_file_choose_JPN.c",
+   "line": 1575,
+   "function": "FileSelect_DrawFileInfo",
+   "bug_class": "oob-index",
+   "summary": "sFileSelDayENGTextures has 4 entries (days 0-3) but is indexed with this->day[sp20C], copied unclamped from gSaveContext.save.day of the owl save. Sram_IncrementDay lets save.day reach 4, so index 4 reads the adjacent sFileSelHeartPieceTextures[0] pointer and loads it as a 48x24 I4 texture.",
+   "trigger": "Reach day 4 (fourth-day glitch, where save.day is incremented from 3 to 4) and make an owl save, then view that file on the file select screen. I did not confirm that owl statues are usable on day 4.",
+   "effect": "Visual only: the day label on the owl-save info panel is drawn from the 0/4 heart-piece texture and the bytes after it (garbled text). No crash, since the pointer read is still a valid texture, and no gameplay effect.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/gamestates/ovl_file_choose/z_file_choose_JPN.c",
+   "line": 856,
+   "function": "FileSelect_SetWindowContentVtx",
+   "bug_class": "oob-index",
+   "summary": "The per-file loop still runs j = 0..2 for the removed third file and tests this->isOwlSave[j + 2]; isOwlSave is u8[4], so j == 2 reads isOwlSave[4], the high byte of rupees[0]. When that is non-zero, spAC = 4 and line 922 computes sWalletFirstDigit[this->walletUpgrades[4]], which is really sWalletFirstDigit[maskCount[0]] on a 3-entry table; the garbage s16 then becomes ptr = &spA4[index] (line 924), a wild stack pointer dereferenced as D_80814280[*ptr] at line 932.",
+   "trigger": "File 1 holds 256 or more rupees (Giant's Wallet), making the high byte of rupees[0] non-zero; File 1 having 3 or more masks pushes the sWalletFirstDigit index out of bounds. Happens every frame the file select draws.",
+   "effect": "Out-of-bounds reads only (data section, far beyond the graph stack, overlay data). The results feed vertex X positions of the hidden File 3 panel, which is never drawn, and all addresses stay inside RDRAM, so there is no crash and no visible or gameplay effect on console. Latent memory-safety bug only.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read src/overlays/gamestates/ovl_file_choose/z_file_choose_JPN.c in full, lines 1-2536. It is byte-identical to z_file_choose_NES.c (diff is empty); per spec/spec the JPN object is only linked for non-US builds, so every finding applies at the same line numbers to z_file_choose_NES.c, which is what the US ROM uses. Nothing was built or run; all findings are from source tracing.\n\nAlso read to trace callers and data, outside the chunk: z_file_select.h (full), z_file_copy_erase.c (full), z_file_nameset_data.c, the D_80814280 table in z_file_nameset_JPN.c, z_sram_NES.c lines 630-705, 918-950, 1160-1880 and 1985-2045 (Sram_OpenSave, func_801457CC, Sram_EraseSave, Sram_CopySave, Sram_InitSave, func_80147314, func_80147414), the SaveContext layout in z64save.h, z_common_data.c, title_setup.c, z_opening.c, and parts of z_play.c, z_demo.c, z_parameter.c, z_game_over.c, En_Mag, En_Bom, En_Mm, Obj_Warpstone and Player_ActionHandler_Talk.\n\nChecked and rejected:\n- nextCutsceneIndex carry-over from the title screen into an owl-save load. FileSelect_LoadGame does not reset it (OoT's does), but En_Mag's transitionTrigger guard and its save.cutsceneIndex = 0 write block both frame orderings, so it is always 0xFFEF at file select.\n- powderKegTimer carry-over across files. It is non-zero only while the keg is held, and Player_ActionHandler_Talk refuses the owl statue while carrying.\n- Stale warningLabel on returning to the main menu. Every return path leaves the cursor and warning consistent.\n- Division by actionTimer / highlightTimer. Always 1 or more.\n- heartPieceCount, walletUpgrades, healthCapacity and file-name table indices. Cannot leave range through normal play.\n\nMinor logic flaw not listed as a finding: the main-menu copy checks at lines 357 and 361 still test SLOT_OCCUPIED(this, 2), which now reads newf[2], File 1's owl-save marker. The \"no empty file\" warning therefore only appears when File 1 also has an owl save; otherwise the copy menu opens with both files full, but no destination can be chosen, so there is no effect.\n\nMemory: no notes existed, and nothing from memory was used."
+}

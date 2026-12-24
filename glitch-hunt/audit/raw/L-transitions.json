@@ -1,0 +1,101 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 8642,
+   "function": "func_8083A98C",
+   "bug_class": "missing-check",
+   "summary": "The telescope update's B-button exit writes respawn[RESPAWN_MODE_DOWN].entrance (ASTRAL_OBSERVATORY,2 / CURIOSITY_SHOP,3 / PIRATES_FORTRESS_INTERIOR,8), calls func_80169EFC (nextEntrance = respawn[DOWN].entrance, trigger START), sets respawnFlag = -2. Its only guard is csCtx.state != CS_STATE_IDLE; it never checks transitionTrigger/transitionMode. Interface_StartMoonCrash (z_parameter.c:5611) has already set save.day = 4, eventDayCount = 4, nextEntrance = TERMINA_FIELD,12, FADE_WHITE (60 frames). Play only copies nextEntrance into save.entrance when the fade ends (z_play.c:716), so the later write wins. En_Test4 (z_en_test4.c:475) skips the PLAYER_STATE1_200 freeze when ACTORCTX_FLAG_TELESCOPE_ON, so the player keeps input.",
+   "trigger": "Final night: look through the Astral Observatory telescope and stay in it until 6:00 AM. En_Test4 (z_en_test4.c:441) calls Interface_StartMoonCrash. Press B during the 60-frame white fade (or on the same frame; Player updates after En_Test4, which is ACTORCAT_SWITCH).",
+   "effect": "The moon-crash destination is replaced by the telescope exit. Link loads into the Astral Observatory with save.day = 4, so the moon never falls and day-indexed logic runs with CURRENT_DAY == 4 (e.g. sNightOfTextIds[CURRENT_DAY - 1] in z_en_test4.c reads past a 3-entry array). nextCutsceneIndex = 0 from the moon crash is also carried into the new load.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": "4th Day glitch"
+  },
+  {
+   "file": "src/code/z_kaleido_setup.c",
+   "line": 56,
+   "function": "func_800F4A10",
+   "bug_class": "oob-index",
+   "summary": "When the Song of Soaring map opens, pauseCtx->cursorPoint[PAUSE_WORLD_MAP] is only assigned inside a loop over owl bits 9..0 (and the Clock Town special case). The song is allowed whenever owlActivationFlags != 0 (z_message.c:5778), and Obj_Warpstone sets bit (params & 0xF), so a statue with id 10..15 enables soaring while leaving the cursor at whatever REGION_* index (0..10) the normal world map last used. On confirm, KaleidoScope_Update (z_kaleido_scope_NES.c:3520) does ocarinaMode = sCursorPointsToOcarinaModes[cursorPoint] with no activation check, and EnTest7_WarpCsWarp (z_en_test7.c:668) uses sOwlWarpEntrances[mode - OCARINA_MODE_WARP_TO_GREAT_BAY_COAST].",
+   "trigger": "Have only an owl statue with warp id outside 0..9 activated (the community's 'hidden owl'; scene data is not in src, so its id was not checked here). Open the pause map, leave the cursor on a region, unpause, play Song of Soaring and confirm without moving the cursor.",
+   "effect": "Warp to the owl entrance whose index equals the region index, although that statue was never activated: Great Bay(0)->Great Bay Coast, Zora Hall(1)->Zora Cape, Romani Ranch(2)->Snowhead, Deku Palace(3)->Mountain Village, Woodfall(4)->Clock Town, Clock Town(5)->Milk Road, Snowhead(6)->Woodfall, Ikana Graveyard(7)->Southern Swamp, Ikana Canyon(8)->Ikana Canyon, Goron Village(9)->Stone Tower. Region 10 (Stone Tower) indexes one past the 10-entry sCursorPointsToOcarinaModes and yields a non-warp ocarinaMode taken from adjacent data.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": "Index Warp"
+  },
+  {
+   "file": "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_map.c",
+   "line": 965,
+   "function": "KaleidoScope_UpdateWorldMapCursor",
+   "bug_class": "missing-check",
+   "summary": "In PAUSE_STATE_OWL_WARP_SELECT, stick left/right runs do { cursorPoint++ (wrapping over 0..OWL_WARP_STONE_TOWER) } while (!pauseCtx->worldMapPoints[cursorPoint]). worldMapPoints[0..9] were filled from owl bits 0..9 only, so if none of those bits is set the loop has no exit. Same for the decrementing loop at line 975.",
+   "trigger": "Same precondition as Index Warp (soaring enabled only by an owl bit outside 0..9). On the Song of Soaring map, push the stick left or right past the +/-30 threshold.",
+   "effect": "Hard freeze: the game thread spins forever in the cursor loop with the pause map on screen.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": "Index Warp (cursor-move freeze)"
+  },
+  {
+   "file": "src/code/z_sram_NES.c",
+   "line": 1298,
+   "function": "Sram_OpenSave",
+   "bug_class": "oob-index",
+   "summary": "Loading an owl save sets save.entrance = sOwlWarpEntrances[save.owlWarpId] with no bound check. The table has OWL_WARP_MAX - 1 = 10 entries, but Obj_Warpstone (z_obj_warpstone.c:147) stores owlWarpId = params & 0xF when the player chooses to save, so ids 10..15 are written to the file unchecked.",
+   "trigger": "Save at an owl statue whose id is 10..15 (the 'hidden owl', if that statue offers the save prompt; not verified from scene data), then load that owl save.",
+   "effect": "The spawn entrance is a u16 read up to 5 slots past the 20-byte table. The file then loads at an unrelated scene/spawn, or feeds an invalid entrance into the unchecked Entrance_GetTableEntry (z_scene_table.c:2686), which can crash on load.",
+   "confidence": 3,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Holl/z_en_holl.c",
+   "line": 189,
+   "function": "EnHoll_VisibleIdle",
+   "bug_class": "state-desync",
+   "summary": "play->nextEntrance is not latched when a transition starts; Play copies it to save.entrance only when the fade finishes (z_play.c:716/770/812/854), while transitionType is fixed at setup. EN_HOLL_TYPE_SCENE_CHANGER writes nextEntrance = setupExitList[...] and trigger START with no check of an existing transition, and ACTORCAT_DOOR is never frozen. Other writers with the same gap: Deku sinking (z_player.c:8982-8995), GameOver_Update (z_game_over.c:78), EnMttag_RaceFinish (z_en_mt_tag.c:392, re-asserts every frame once its timer is 0), and most NPC/minigame exits. Neither func_80169EFC nor func_80169F78 clears gSaveContext.nextCutsceneIndex, and no later writer clears respawnFlag, so the second writer inherits the first one's values.",
+   "trigger": "Start a transition that leaves Link mobile, then reach a second writer before the fade ends. Example: a void-out (Player_Action_77 -> func_80169EFC, respawnFlag 1 or -5, 20-frame fade) while momentum carries Link through a scene-changer En_Holl plane. Or the 6 AM day-3 moon crash in a scene whose En_Test4 has no day-transition cutscene (no STATE1_200 freeze, z_en_test4.c:475), then walk through such a plane during the 60-frame white fade.",
+   "effect": "The destination becomes the En_Holl exit but respawnFlag stays set, so Room_SetupFirstRoom (z_room.c:536-547) loads respawn[DOWN].roomIndex and Player_Init (z_player.c:11283) places Link at the old scene's coordinates inside the new scene; the room index is not checked against the new scene. With the moon crash as first writer, the result is day 4 at that exit. A stale nextCutsceneIndex >= 0xFFF0 adds a layer to save.entrance (z_play.c:2225), which can index past that spawn's entrance entries. I did not find a specific map location where the void + En_Holl geometry lines up.",
+   "confidence": 3,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_play.c",
+   "line": 1889,
+   "function": "Play_SetRespawnData",
+   "bug_class": "state-desync",
+   "summary": "Respawn entrances are stored as Entrance_Create(entrance >> 9, 0, entrance & 0xF), which drops the spawn index, and the 6 AM day change uses Entrance_CreateFromSpawn(0) (z_en_test4.c:454). After any void-out, dawn reload or Song of Double Time, save.entrance names spawn 0 of the scene. Minigame logic keys on the exact entrance: EnMttag_Init (z_en_mt_tag.c:478) kills the Goron race manager unless save.entrance == ENTRANCE(GORON_RACETRACK, 1); En_Rg (z_en_rg.c:728), En_Gk (z_en_gk.c:692, 1082), the HUD button lock (z_parameter.c:2411, 2418) and the Beaver race in En_Az (z_en_az.c:210-239, 419) use the same kind of test.",
+   "trigger": "Be in the Goron Race (entered via GORON_RACETRACK spawn 1) or the Beaver race (WATERFALL_RAPIDS spawn 1) when the clock passes 6:00 AM on day 1 or 2, or void out during the race. This assumes En_Test4 is present with a day-transition cutscene in those scenes, which I could not confirm from src.",
+   "effect": "The scene reloads as spawn 0 with Link placed at his previous position. The race manager deletes itself, racers load in their non-race state, the C-button lock at z_parameter.c:2418 no longer applies and the Elder's son becomes talkable; EVENTINF_10..13 keep their mid-race values because only the spawn-1 init clears them.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 11301,
+   "function": "Player_Init",
+   "bug_class": "state-desync",
+   "summary": "respawn[RESPAWN_MODE_DOWN] is refreshed by func_801226E0(play, 0), which is skipped (arg 1) when respawnFlag == 4 (grotto exit) or -4 (dawn reload), and Play_SetupRespawnPoint ignores SCENE_KAKUSIANA. En_Test4's 6 AM handler (z_en_test4.c:454) calls Play_SetRespawnData directly, with no grotto exclusion, storing the grotto scene (spawn 0), grotto room and grotto position in respawn[DOWN]. Nothing rewrites that slot on the dawn reload or on the grotto exit.",
+   "trigger": "Be inside a grotto when a day-1 or day-2 night ends at 6:00 AM (needs the grotto's En_Test4 to take the DayTelop path, i.e. to have a cutscene id; not confirmed). After 'Dawn of...', climb out and, before leaving that overworld scene, void out (pit, or Deku sinking in Great Bay Coast / Zora Cape / Pirates' Fortress).",
+   "effect": "func_80169EFC sends Link to respawn[DOWN].entrance = ENTRANCE(GROTTOS, 0) with respawnFlag 1, so the overworld void-out drops him back inside the grotto at the stored room and position instead of at the scene entrance.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Torch2/z_en_torch2.c",
+   "line": 81,
+   "function": "EnTorch2_Destroy",
+   "bug_class": "entrance-math",
+   "summary": "Elegy statues map form to respawn slot arithmetically: func_80848640 (z_player.c:13749) uses Play_SetupRespawnPoint(play, this->transformation + 3, ...) and EnTorch2_Destroy uses params + RESPAWN_MODE_GORON - 1. For PLAYER_FORM_FIERCE_DEITY (0) both give slot 3, RESPAWN_MODE_UNK_3, the grotto-return slot read by func_808354A4 (z_player.c:6375) and En_Torch. Destroy writes entrance Entrance_Create(0xFF >> 9, 0, 0xFF & 0xF) = 0x000F plus the statue's position, and has no grotto exclusion.",
+   "trigger": "Play Elegy of Emptiness as Fierce Deity (gPlayerFormItemRestrictions blocks the ocarina for that form, so this needs another glitch to use it), then unload the scene, or leave a grotto with the statue inside it.",
+   "effect": "The grotto-return data is replaced. Leaving any grotto afterwards targets entrance 0x000F, which Entrance_GetTableEntry (z_scene_table.c:2686) resolves with no bounds check to index 15 of Mayor's Residence spawn 0, far past that spawn's entries; Link is positioned at the statue's coordinates.",
+   "confidence": 2,
+   "interest": 3,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Enumerated with ripgrep over src and include: 707 matching lines in 100 files for nextEntrance, transitionTrigger, transitionType, save.entrance, respawn[], respawnFlag and nextCutsceneIndex. About 435 are assignment sites (142 nextEntrance, 119 transitionTrigger, 85 nextCutsceneIndex, 22 save.entrance, 33 respawn[], 34 respawnFlag), plus trigger/void call sites in 69 actor files.\n\nRead: roughly 300 of the ~435 assignment sites.\n- Every actor-side trigger and void site in those 69 files was read with about 10 lines of context each.\n- Read as whole functions: Play_UpdateTransition, the respawn helpers and Play_Init in z_play.c; Entrance_GetTableEntry and the table layout; z_scene.c spawn and alt-header commands; Room_SetupFirstRoom; the destination commands and Cutscene_HandleEntranceTriggers in z_demo.c; Interface_StartMoonCrash and the timer code; GameOver_Update; the Song of Soaring, Double Time and owl-save paths in z_message.c; Environment_UpdateTime; the actor freeze masks; and in z_player.c the exit, void, telescope, Deku-water, death, elegy and Player_Init respawn code.\n- Also read in full or near-full: En_Test4, Door_Warp1 (func_808BA10C), En_Holl, Door_Ana, En_Mt_tag, En_Time_Tag, En_Torch2, the owl-warp parts of z_kaleido_setup.c, z_kaleido_map.c and z_kaleido_scope_NES.c, Sram_OpenSave's owl branch, and DayTelop_Update.\n\nNot read beyond grep context: the JPN variants, the z_select, z_opening and file_choose init writes, Dm_Stk, En_Fall, Boss_07, Door_Shutter, and most NPC or minigame writers past their immediate guard.\n\nChecks that came back clean:\n- Every nextCutsceneIndex writer is paired with a transition, so stale values arise only from two writers in one fade.\n- Door_Ana, Player_HandleExitsAndVoids, Player_Action_77, the timer code and KaleidoSetup all check for a transition in progress.\n- En_Test4 cannot be the second writer, because Play_InCsMode includes transitionTrigger == START.\n- Environment_WarpSongLeave has no callers.\n\nLimits: scene and actor-placement data are not in src, so the hidden owl's id, En_Test4's presence and cutscene id in individual scenes, and En_Holl placement could not be checked; the findings that depend on them say so. Nothing was built or run, and the repo was not modified."
+}

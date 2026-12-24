@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Thiefbird/z_en_thiefbird.c",
+   "line": 894,
+   "function": "func_80C127F4",
+   "bug_class": "item-logic",
+   "summary": "The Takkuri \"eats\" a dropped EnItem00 by setting `this->unk_3EC->unk152 = 0` and incrementing `this->unk_196[i]`, and re-drops everything in `unk_196` when it dies (func_80C11DF0, line 661). Nothing checks whether the player has already collected that item: the only guard is `Actor_WorldDistXZToActor(&player->actor, &this->unk_3EC->actor) <= 10.0f` (line 865), but a collected item keeps `unk152 = 15`, `speed = 0` and its old position until its own update runs after the bird's (ENEMY updates before MISC). In the same-frame case EnItem00_Update also still runs `Item_Give` after func_800A640C has called `Actor_Kill` for `unk152 == 0`.",
+   "trigger": "After the Takkuri knocks rupees/arrows/bombs out of Link and is in its item-hunting state, collect an eligible drop (green/blue/red/purple rupee, ITEM00_ARROWS_10, ITEM00_BOMBS_B with a despawn timer) from the edge of the 30-unit pickup radius on the frame before, or the frame that, the bird's beak comes within 40 units of it, staying more than 10 XZ units from where the item lay. A looser variant: move faster than 10 units/frame (e.g. Goron roll, which also uses the 60-unit pickup branch) so the item floating over Link during its 15-frame collect animation is always more than 10 units behind him, and pass under the bird. Then kill the bird.",
+   "effect": "Link receives the item immediately and the bird also counts it, so killing the Takkuri drops a second copy (on top of its ITEM00_RUPEE_HUGE). Repeatable rupee / arrow / bomb duplication, up to 50 rupees per purple rupee.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Thiefbird/z_en_thiefbird.c",
+   "line": 864,
+   "function": "func_80C127F4",
+   "bug_class": "stale-pointer",
+   "summary": "`this->unk_3EC` (EnItem00*) is only validated inside func_80C127F4. If the bird is hit non-lethally while hunting, func_80C12B1C -> func_80C11F6C puts it in func_80C1215C for 40 frames without clearing or checking `unk_3EC`; line 747 then resumes func_80C12744 just because the pointer is non-NULL. The first thing func_80C127F4 does is read `this->unk_3EC->actor.update` / `->unk152` from an actor that may have been freed and its heap block reused.",
+   "trigger": "Let the Takkuri steal rupees so it targets a drop, hit it once (it has 24 HP), then collect its targeted drop during the 2-second stun so the item is killed and freed about 16 frames later. Before the stun ends, spawn another actor that lands in the freed 0x1A8 block (another collectible from grass or an enemy, an arrow, a bomb).",
+   "effect": "The bird treats whatever now occupies the block as its target, with no item-type filter. It flies to the `world.pos` read from that actor and, once `speed <= 0` and within 40 units, writes a 16-bit zero at offset 0x152 of it. For a reused EnItem00 this deletes an arbitrary collectible (recovery heart, magic jar) or counts it if it is a listed type; for another actor type it is a small fixed-offset memory corruption. If the block is not reused, the stale `update == NULL` makes it harmless.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Test7/z_en_test7.c",
+   "line": 666,
+   "function": "EnTest7_WarpCsWarp",
+   "bug_class": "missing-check",
+   "summary": "The soaring warp takes its destination straight from `OWL_WARP_CS_GET_OCARINA_MODE(&this->actor)` (the `play->msgCtx.ocarinaMode` passed as params by z_player.c:17493) and indexes `sOwlWarpEntrances[params - OCARINA_MODE_WARP_TO_GREAT_BAY_COAST]`. It never checks `gSaveContext.save.saveInfo.playerData.owlActivationFlags`. The only owl-activated check is the map cursor logic in kaleido, so any way of getting an ocarinaMode in 0x1C..0x25 warps to that statue's entrance whether or not it was hit.",
+   "trigger": "Confirm the owl-warp map with `pauseCtx->cursorPoint[PAUSE_WORLD_MAP]` holding a stale or unintended index (z_kaleido_scope_NES.c:3520 reads `sCursorPointsToOcarinaModes[cursorPoint]` with no validation; that root cause is outside this chunk). Any resulting value in 0x1C..0x25 is accepted by the player's range check and by EnTest7.",
+   "effect": "Warp to owl statue entrances that have not been activated (e.g. Ikana Canyon, Stone Tower, Snowhead) early in a run. Values outside the range never reach EnTest7, so the table itself is not read out of bounds here.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": "Index Warp (consumer side; the unchecked cursor index is in kaleido_scope)"
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Test7/z_en_test7.c",
+   "line": 944,
+   "function": "EnTest7_Update",
+   "bug_class": "state-desync",
+   "summary": "The departure sequence is driven by `this->timer`, which increments from spawn, and `playerCamFunc` (EnTest7_PlayerAndSubCamAction) runs every frame from spawn, even while EnTest7_StartWarpCs is still waiting on `CutsceneManager_IsNext`. `CutsceneManager_Start`'s result is never checked (it silently does nothing if another cutscene is active), and every camera access uses `Play_GetCamera(play, CutsceneManager_GetCurrentSubCamId(...))`, which returns the global current sub-camera, or camera 0 (main) when none is active. So if the song-warp cutscene is not the running one, EnTest7 edits another cutscene's camera or the main camera (`subCam->focalActor = NULL`, eye/at/fov) and spins and squishes the player to scale 0 at timer 42-68.",
+   "trigger": "Confirm a Song of Soaring warp while another actor cutscene is active or queued with higher priority than `playerCsIds[PLAYER_CS_ID_SONG_WARP]` (for example a long camera-only cutscene that leaves Link free to play the ocarina), so the song-warp cutscene starts more than about 12 frames after EnTest7 spawns. I could not confirm a concrete in-game setup; cutscene priorities live in scene data that is not extracted here.",
+   "effect": "The foreign cutscene's camera, or the main camera after `Play_CopyCamera` on cutscene end, is left with `focalActor == NULL` and a displaced eye, and Link is squished/invisible outside the intended cutscene. Likely a camera glitch or crash, and the warp still fires at timer 130. If the interleaved cutscene was started with `CutsceneManager_StartWithPlayerCs`, its end issues PLAYER_CSACTION_END, which could free Link while EnTest7_WarpCsWarp keeps overwriting `play->nextEntrance` every frame.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Time_Tag/z_en_time_tag.c",
+   "line": 333,
+   "function": "EnTimeTag_KickOut_WaitForTime",
+   "bug_class": "timing",
+   "summary": "Closing-time kick-outs fire only when `hour == TIMETAG_KICKOUT_HOUR` and `minute == TIMETAG_KICKOUT_MINUTE` exactly, checked by an actor instance created at scene load. There is no \"time is already past closing\" test in Init or Update, so any time change that crosses that minute while the tag is not alive and updating (scene reload after a time jump, or simply being loaded after the minute) permanently skips the kick-out for that visit.",
+   "trigger": "Be inside a timed interior and make the clock cross the closing minute across a reload. Anju's grandmother's story reloads ENTRANCE(STOCK_POT_INN, 2) after `Environment_SetTimeJump(120.0f)` (z_en_nb.c:471-475); Song of Double Time reloads the current scene at 6:00 (z_en_test6.c:1082-1092). The actual closing hours are in scene actor rotations (not extracted), so I could not confirm which interiors a 2-hour or to-6:00 jump actually straddles.",
+   "effect": "Link stays inside a shop, minigame or the Stock Pot Inn (without the Room Key) after it should have thrown him out, giving access to night-time or after-hours NPC states from inside.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/overlays/actors/ovl_En_Test7/z_en_test7.c (1-1000), src/overlays/actors/ovl_En_Tg/z_en_tg.c (1-286), src/overlays/actors/ovl_En_Thiefbird/z_en_thiefbird.c (1-1184), src/overlays/actors/ovl_En_Time_Tag/z_en_time_tag.c (1-345), plus the three headers z_en_test7.h, z_en_thiefbird.h, z_en_time_tag.h.\n\nRead in part to trace callers and consequences (not audited in full): z_player.c (soaring spawn ~17440-17520, start modes ~10960-11000, Player_Init respawn handling ~11255-11330, exit/void code ~6360-6510), z_play.c (respawn helpers 1880-1960, transition update, update order), z_eventmgr.c (cutscene manager queue/start/stop/end/update), z_en_item00.c (init, action funcs, Update, Item_DropCollectible), z_actor.c (Actor_UpdateActor / Actor_UpdateAll freeze masks), z_kankyo.c (Environment_UpdateTime), z_parameter.c (Inventory_DeleteItem, Rupees_ChangeBy, rupee accumulator, timers, Interface_StartMoonCrash), z_message.c (soaring prompt paths), z_sram_NES.c (stolen-item handling at cycle reset), z_en_fsn.c, z_en_takaraya.c, z_en_nb.c, z_room.c, z_lights.c, z_kaleido_scope_NES.c (owl-warp confirm only).\n\nChecked and found clean: z_en_tg.c (credits-only actor); EnTest7's sOwlWarpEntrances index (bounded to 0..9 by the player's range check on ocarinaMode); a moon-crash-timer vs soaring-transition race (both the timer and game time are paused while Play_InCsMode); Takkuri rupee/ammo theft arithmetic and func_80C10DE8 indexing (bounded to 8 slots); the stolen sword/bottle bookkeeping against Sram_SaveEndOfCycle and the Curiosity Shop.\n\nLimits: scene and cutscene data (actor params, kick-out hours, cutscene priorities, message text) are not extracted in this checkout, so the EnTest7 cutscene-interleave finding and the EnTimeTag kick-out finding have real code flaws but unverified in-game setups. Nothing was built or run.\n\nMemory: no notes existed for this session and none were used."
+}

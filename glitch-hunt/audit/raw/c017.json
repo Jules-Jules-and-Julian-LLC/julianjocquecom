@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_camera.c",
+   "line": 5443,
+   "function": "Camera_Unique0",
+   "bug_class": "state-desync",
+   "summary": "The 'finish now' request for the entrance camera is dead code. func_800E0348 sets camera->animState to 999 (or 666 if not yet initialised), but the test `if ((camera->animState == 999) || (camera->animState == 666)) rwData->unk_3E = 2;` sits inside `case 1:` of `switch (camera->animState)`, so those values fall to `default: break;` and the restore of camera->prevSetting at line 5520-5528 never fires. With 666, case 0 never ran either, so rwData->unk_3E and rwData->timer are read uninitialised from the paramData union. Other functions (lines 6249, 6355, 6863) have a real `case 999:`.",
+   "trigger": "Spawn into a scene whose spawn uses a START0/START2 entrance camera (Play_Init: Camera_ChangeActorCsCamIndex(&mainCamera, PLAYER_GET_BG_CAM_INDEX); enum comments name grottos, Deku Palace, Stock Pot Inn, fixed-camera doors). While it is still active (rwData->timer, default 60 frames, during which button presses are ignored), start any CutsceneManager cutscene that makes a subcamera and is not the entrance cutscene: ocarina, bottle, mask transformation, chest, or a Tatl ElfMsg / ObjDemo trigger zone. CutsceneManager_Start (z_eventmgr.c:414-417) then calls func_800E0348(retCam). Not tested on console.",
+   "effect": "When the cutscene hands back to the main camera, Camera_Unique0 is a no-op every frame: eye/at stay where the cutscene camera left them and the camera stops following Link. The setting stays START (validModes = NORMAL only), so Camera_CheckValidMode fails: C-up first person is refused, bow/hookshot aiming stays third-person (func_80831010), and Z-target/talk camera modes never engage. Stick directions stay relative to the frozen view. It lasts until something else changes the setting (a floor poly with a non-NONE bgCam, water, a door camera, mounting Epona).",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_camera.c",
+   "line": 4720,
+   "function": "Camera_Fixed1",
+   "bug_class": "missing-check",
+   "summary": "Camera_Fixed1 (4720-4724, 4769), Camera_Unique0 (5380-5399) and Camera_Parallel1 (2799-2808) dereference `Camera_GetBgCamOrActorCsCamFuncData(camera, camera->bgCamIndex)` with no NULL or range check; Camera_Fixed2 (4835) does check NULL. camera->bgCamIndex is -1 after any Camera_ChangeSettingFlags call without CAM_CHANGE_SETTING_2/3, including the two `Camera_ChangeSettingFlags(camera, camera->prevSetting, CAM_CHANGE_SETTING_1)` restores (lines 2345 and 5528). -1 has CAM_DATA_IS_BG set, so BgCheck_GetBgCamFuncDataImpl reads `bgCamList[-4097].bgCamFuncData` and passes that garbage to Lib_SegmentedToVirtual; it returns NULL if the scene has no bgCamList.",
+   "trigger": "Unverified, needs scene data: have camera->prevSetting be a bgCam-driven setting (FIXED0/FIXED1/FIXED2/FIXED3/RFIXED1, PARALLEL0/PARALLEL1) when a START entrance camera ends or when Link dismounts Epona, and be airborne or on a floor poly whose bgCam setting is CAM_SET_NONE so the floor check in Camera_Update does not replace the setting first. Candidates are FIXED0/FIXED3 rooms (Sakon's Hideout, milk bar stage, Stock Pot Inn toilet) left through a door with a START door camera.",
+   "effect": "Camera eye position, rotation, FOV and step rate are loaded from arbitrary memory: the camera jumps to a garbage position/FOV until the setting changes, or the game crashes on a NULL read if the scene has no bgCamList.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_camera.c",
+   "line": 2720,
+   "function": "Camera_Parallel1",
+   "bug_class": "uninitialized",
+   "summary": "Every camera function in this range initialises only when RELOAD_PARAMS is true (animState 0, 10 or 20). func_800E0348 (line 8085) overwrites a camera still in that state with animState = 666, which no function here handles: Camera_Parallel1 (2720, 2746), Camera_Jump3 (3272, 3307), Camera_KeepOn1 (3901), Camera_Fixed1/Fixed2 and Camera_Subject1 treat it as already initialised and run on roData/rwData left in the paramData union by the previous camera function. In Parallel1 that includes rwData->timer2, which feeds `tangle = ((rwData->timer2 + 1) * rwData->timer2) >> 1` and the integer divisions by tangle at 2958/2962.",
+   "trigger": "Cause a camera mode change (press or release Z, grab a ledge, land from a jump) on the exact frame an ObjDemo or ElfMsg trigger starts its cutscene. Player (ACTORCAT_PLAYER) updates first and Camera_ChangeMode sets animState to 0/10/20; the trigger actor (ACTORCAT_PROP / ITEMACTION) then calls CutsceneManager_Start and func_800E0348(play->cameraPtrs[CAM_ID_MAIN]). The same camera mode must still be requested when the cutscene ends, since any mode or setting change resets animState. Frame-perfect; not tested on console.",
+   "effect": "After the cutscene the main camera runs with another function's parameters (wrong distance, height, FOV, timers) until the next mode change. Mostly cosmetic. If the leftover bytes make timer2 == -1 the divide by tangle == 0 would crash, and garbage floats could become NaN; both depend on what the previous function left behind.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/code/z_camera.c lines 2699-5456 (tail of Camera_Parallel1, Camera_Jump2, Camera_Jump3, Camera_Battle1, Camera_KeepOn1, Camera_KeepOn3, Camera_KeepOn4, Camera_Fixed1, Camera_Fixed2, Camera_Subject1, Camera_Unique2, Camera_Unique3/4/5, and Camera_Unique0 up to 5456, plus all the Noop stubs). Also read for context, outside the assignment: z_camera.c 270-470 (focal-actor helpers), 640-840 (func_800CC260, floor helpers, Camera_GetBgCamOrActorCsCamFuncData), 5456-5585 (rest of Camera_Unique0), 6940-7090 (camera init), 7280-8092 (Camera_Update, Camera_ChangeModeFlags, Camera_ChangeSettingFlags, Camera_ChangeActorCsCamIndex, Camera_SetViewParam, Camera_ChangeDoorCam, func_800E0348). Skimmed or grepped only: z_camera_data.inc.c (mode tables, validModes, START and Parallel1 data), z_play.c (camera update loop, the view.unk164 re-update in Play_DrawMain, sub-camera helpers, Play_Init spawn camera), z_eventmgr.c (CutsceneManager_Start/End/Stop), z_bgcheck.c 4040-4180, z_actor.c (Actor_Delete, Player_GetHeight), z_player.c (Player_UpdateCamAndSeqModes, first-person helpers, quicksand sink depth), z_elf_msg.c, z_obj_demo.c, z_en_boom.c. Scene assets are not extracted in this checkout, so which scenes and polys use START/FIXED cameras could not be verified. Nothing was built or run. Checked and found sound: the table indexing in Camera_Jump3 (cameraModes[rwData->unk_0A]) and Camera_KeepOn4 (cameraModes[camMode]) matches the data tables; D_801B9E18/D_801B9E34 (14 entries) and D_801EDC30[4] are in bounds; the divisions in this range have no player-reachable zero divisor. The camera->target pointer is validated only by `update == NULL` in Battle1/KeepOn1/KeepOn3 and not at all in Fixed2/KeepOn4, but it is read-only so a stale pointer only moves the camera; not reported. No memory notes were available or used."
+}

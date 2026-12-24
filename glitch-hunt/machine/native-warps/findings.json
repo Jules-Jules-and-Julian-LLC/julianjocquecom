@@ -1,0 +1,94 @@
+{
+ "source_commit": "zeldaret/mm c632c7a (read-only at /home/user/zeldaret/mm), version define MM_VERSION=N64_US",
+ "verified_on_console": false,
+ "note": "No ROM and no emulator were used. 'native' = the real C file compiled for x86 -m32 with ASan+UBSan. 'model' = big-endian console memory layout rebuilt from source and the n64-us address tables.",
+ "findings": [
+  {
+   "id": "B-1",
+   "title": "Pending state in File 2's owl save is applied to File 1 when File 1 is loaded from an ordinary save",
+   "status": "reproduced natively through the real functions (20000-case fuzz did not find it; a targeted run did, see results/b_sram_run.txt lines 'B2'); not tried on console",
+   "player_actions": ["File 2: get rupees (or get jinxed by a Blue Bubble, or carry a timed bottle item) and confirm 'save' at an owl statue while the rupee counter is still counting / the jinx is still active", "back at the file select screen (the game returns there after an owl save, or after any reset), open File 1, which must have an ordinary (song of time) save and no owl save of its own", "File 1 starts with File 2's leftover: the rest of the rupee count is paid out into File 1, the jinx timer runs in File 1, etc.", "repeats on every reset until File 2 itself is loaded (loading is what erases an owl save)"],
+   "leaked_fields": ["rupeeAccumulator (0x1018)", "jinxTimer (0x1016)", "unk_1014 'stone_set_flag' (0x1014)", "bButtonStatus (0x1015)", "bottleTimerStates/StartOsTimes/TimeLimits/CurTimes/PausedOsTimes (0x101A-0x10DF)", "pictoPhotoI5 (0x10E0-0x3C9F)"],
+   "not_leaked": "eventInf (cleared at z_sram_NES.c:1266) and everything inside Save",
+   "direction": "only from the file in slot 2 to the file in slot 1 (the slot-2 owl copy is the last one func_801457CC reads); File 1's owl save does not leak into File 2 (run 'B2 reverse')",
+   "code": ["src/code/z_sram_NES.c:1544-1546,1571,1634,1643 (func_801457CC copies 0x3CA0 bytes of each owl slot into gSaveContext while building the file select screen)", "src/code/z_sram_NES.c:1256 (Sram_OpenSave copies only sizeof(Save)=0x100C for an ordinary save)", "src/code/z_sram_NES.c:1264-1284 (what it resets afterwards: eventInf, cycle flags, timers; not the fields above)", "src/overlays/gamestates/ovl_file_choose/z_file_choose_NES.c:2156-2198 (FileSelect_LoadGame resets other fields, not these)", "src/code/z_parameter.c:6953-6981 (the leftover count is paid into the loaded file's rupees)"],
+   "start_state_reachable_in_normal_play": "yes: two files, an owl statue, nothing else. Open question for console testing: how much of a rupee count is still pending by the time the owl-save prompt is confirmed (the count runs at 1 rupee per frame).",
+   "byte_order_dependent": false,
+   "known_glitch": "not checked against the catalogue; not named"
+  },
+  {
+   "id": "A-1",
+   "title": "Entrance values are never bounds-checked: full table of what all 65536 values read on console",
+   "status": "model (exhaustive) + native cross-check of the 790 designed values (identical results from the real accessors)",
+   "counts": {"designed": 790, "layer_past_end_resolves_to_an_entry": 6474, "spawn_past_end_resolves": 16368, "spawn_past_end_crash_tlb": 27008, "spawn_past_end_reads_cartridge_rom": 1104, "spawn_past_end_open_bus": 288, "spawn_past_end_needs_ram_dump": 192, "scene_without_table_null_pointer_crash": 4096, "scene_index_past_table": 9216},
+   "code": ["src/code/z_scene_table.c:2686-2692 (Entrance_GetTableEntry: three unchecked indexes)", "src/code/z_scene_table.c:2688 UBSan index-out-of-bounds for scene index >= 110", "src/code/z_scene_table.c:2689 NULL load for the 8 scene indexes with no table (0x08 0x09 0x0B 0x0C 0x0D 0x0F 0x2E 0x37)", "src/code/z_scene_table.c:2727 ASan global-buffer-overflow for a layer past the end"],
+   "files": ["results/entrances_by_spawn.csv", "results/undesigned_layer_oob.csv", "results/undesigned_spawn_oob.csv", "results/layout.csv"],
+   "byte_order_dependent": "the model is big-endian like the console; the native harness is only used for in-bounds values and for sanitizer line numbers"
+  },
+  {
+   "id": "A-2",
+   "title": "The game itself adds a scene layer to the entrance (cutscene index 0xFFF0-0xFFFF -> +1..+16); only 688 of 7264 designed-spawn x layer combinations are designed",
+   "status": "model, exhaustive over 454 designed spawns x 16 layers",
+   "detail": "6474 combinations land on a different table entry (3483 on a real scene/spawn, 2991 on scene id 128, which is past gSceneTable's 113 rows), 94 crash on a TLB miss, 5 read the cartridge, 2 open bus, 1 needs a RAM dump. Layer 16 (cutscene index 0xFFFF) always carries into the spawn field.",
+   "code": ["src/code/z_play.c:2214 (sceneLayer = (cutsceneIndex & 0xF) + 1)", "src/code/z_play.c:2225-2226 (scene and spawn looked up with entrance + sceneLayer)", "src/code/z_play.c:580-605 (same sum for the transition flags)"],
+   "player_actions": "not minimised: needs a way to leave a scene through an ordinary exit while gSaveContext.nextCutsceneIndex still holds 0xFFF0 or more. Every place that writes nextCutsceneIndex was not audited in this pass.",
+   "start_state_reachable_in_normal_play": "unknown",
+   "files": ["results/designed_plus_layer.csv", "results/layer_summary.json"],
+   "byte_order_dependent": false
+  },
+  {
+   "id": "A-3",
+   "title": "Termina Field spawn 14 has one layer, but Play_Init forces layer 5 on every Termina Field spawn except 10 while the ocarina slot is empty",
+   "status": "model; the only miss among the 10 layer rules Play_Init applies by itself (results/forced_layers.csv, 74 rows checked)",
+   "detail": "entrance 0x54E0 + 5 = 0x54E5 reads sTerminaFieldEntranceTable[0] as an entry: scene id -128, spawn 28, flags 0x49C4. Play_SpawnScene would then index gSceneTable[128] (past its end, inside the entrance arrays).",
+   "code": ["src/code/z_play.c:2139-2145", "src/code/z_scene_table.c:919-921 (sTerminaFieldEntrance14)"],
+   "start_state_reachable_in_normal_play": "unknown: nothing in the C source uses ENTRANCE(TERMINA_FIELD, 14); the user is in scene/cutscene data that needs the ROM. Needs: arrive there with no Ocarina of Time in the inventory.",
+   "byte_order_dependent": "the value read (0x80 = first byte of a pointer) is the big-endian console value"
+  },
+  {
+   "id": "A-4",
+   "title": "Nine actors build 'spawn N of the scene I came in through' from save.entrance >> 9",
+   "status": "source reading only",
+   "detail": "Entrance_CreateFromSpawn keeps the entrance-table scene of the way the current scene was ENTERED. After any entrance that resolved to another table's entry (A-2), these send the player, or set the void-out respawn point, to the other scene.",
+   "code": ["src/code/z_scene.c:610-611", "ovl_En_Test4/z_en_test4.c:454 (day change sets the void-out respawn)", "ovl_En_Kakasi/z_en_kakasi.c:956", "ovl_En_Az/z_en_az.c:150,1577,1657", "ovl_En_Look_Nuts/z_en_look_nuts.c:306", "ovl_En_Bom_Bowl_Man/z_en_bom_bowl_man.c:395", "ovl_En_Bsb/z_en_bsb.c:1139", "ovl_En_Bomjima/z_en_bomjima.c:830", "ovl_En_Bomjimb/z_en_bomjimb.c:866 (only with a debug register set)", "src/code/z_play.c:1889 (respawn entrance keeps scene and layer bits, forces spawn 0)"],
+   "start_state_reachable_in_normal_play": "depends on A-2"
+  },
+  {
+   "id": "B-2",
+   "title": "Loading an owl save erases it with two flash writes; power lost during the first one brings the owl save back",
+   "status": "reproduced natively: 129 of 257 cut points",
+   "detail": "No gain found: the restored owl save is the same one that was being loaded. Recorded as a robustness result.",
+   "code": ["src/code/z_sram_NES.c:2006-2008", "src/code/z_sram_NES.c:1322-1323"],
+   "byte_order_dependent": false
+  },
+  {
+   "id": "B-3",
+   "title": "Save checksum is a 16-bit sum of bytes; damage that keeps the sum is accepted",
+   "status": "reproduced natively: 223 of 237 two-byte +1/-1 damages (same in main and backup) accepted; 1000 of 1000 single-copy damages repaired from the other copy",
+   "code": ["src/code/z_sram_NES.c:672-681", "src/code/z_sram_NES.c:1434-1441"],
+   "start_state_reachable_in_normal_play": "no (needs a damaged cartridge save or an edited save file)",
+   "byte_order_dependent": false
+  },
+  {
+   "id": "B-4",
+   "title": "Leftover pause-menu save prompts index the flash page table with fileNum instead of fileNum*2",
+   "status": "source reading only; File 2 would be written over File 1's backup copy",
+   "code": ["src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:3077", "z_kaleido_scope_NES.c:3344"],
+   "start_state_reachable_in_normal_play": "no: nothing in the source ever sets PAUSE_STATE_SAVEPROMPT or PAUSE_STATE_GAMEOVER_0 (dead code)"
+  },
+  {
+   "id": "B-5",
+   "title": "Owl-save entrance comes from an unchecked 10-entry table indexed by the statue's low 4 parameter bits",
+   "status": "source reading only",
+   "code": ["src/code/z_sram_NES.c:1298", "ovl_Obj_Warpstone/z_obj_warpstone.c:147", "z_obj_warpstone.h:29"],
+   "start_state_reachable_in_normal_play": "only if a placed owl statue has parameter 10-15; needs scene data from the ROM to rule out"
+  }
+ ],
+ "clean_results": [
+  "B fuzz: 20000 random legal play histories (new file, first-cycle save, then 1-6 of: song of time + reset + reload, owl save + reset + reload, moon crash) through the real functions: 0 ASan reports, 0 UBSan reports, 0 oracle failures",
+  "song of time: rupees, ammo, bottle contents, dungeon keys / stray fairies / boss keys, rupee counter and jinx always cleared; reset counter stops at 999; main copy == backup copy; reload gives back exactly what was written",
+  "owl save + reset + reload: all 0x3CA0 saved bytes identical to the moment of saving, apart from entrance, owl flag, checksum, magic level and the cycle/permanent scene-flag copy",
+  "power lost after k flash pages (k = 0..128 song of time, 0..256 owl save): the file is never lost and never mixed; 33 cut points keep the old state, the rest keep the new one",
+  "Play_Init's winter->spring and poisoned->cleared scene swaps (z_play.c:2108-2146): every designed entrance of the 4 swapped scenes is also designed in its replacement"
+ ]
+}

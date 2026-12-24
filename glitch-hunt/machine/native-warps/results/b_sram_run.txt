@@ -1,0 +1,28 @@
+layout ok: sizeof(Save)=0x100C offsetof(fileNum)=0x3CA0 sizeof(SaveContext)=0x48E8
+B1 fuzz: cases=20000 songOfTime changed 895 of 4108 Save bytes at least once; owl reload: Save diffs=0, tail(0x100C..0x3CA0) diffs=0
+B2 round 0: file 2 owl-saved with rupeeAccumulator=150 jinxTimer=1000; after reset + load FILE 1 (non-owl): rupeeAccumulator=150 jinxTimer=1000 unk_1014=1 bottleTimerStates[2]=1 pictoPhotoI5[5]=AB eventInf0=00 (at file select: 150)
+B2 round 0: second reset + load FILE 1: rupeeAccumulator=150 (file 2 owl save still offered: 1)
+B2 round 1: file 2 owl-saved with rupeeAccumulator=151 jinxTimer=1001; after reset + load FILE 1 (non-owl): rupeeAccumulator=151 jinxTimer=1001 unk_1014=1 bottleTimerStates[2]=1 pictoPhotoI5[5]=AB eventInf0=00 (at file select: 151)
+B2 round 1: second reset + load FILE 1: rupeeAccumulator=151 (file 2 owl save still offered: 1)
+B2 round 2: file 2 owl-saved with rupeeAccumulator=152 jinxTimer=1002; after reset + load FILE 1 (non-owl): rupeeAccumulator=152 jinxTimer=1002 unk_1014=1 bottleTimerStates[2]=1 pictoPhotoI5[5]=AB eventInf0=00 (at file select: 152)
+B2 round 2: second reset + load FILE 1: rupeeAccumulator=152 (file 2 owl save still offered: 1)
+B2 control (file 2 owl save consumed): load FILE 1: rupeeAccumulator=0 jinxTimer=0
+B2 reverse (file 1 owl-saved with 77 pending, load FILE 2 non-owl): rupeeAccumulator=0
+B3 power cut during song-of-time save, cut after k pages for k=0..128: new state kept=96 old state kept=33 owl save comes back=0 file lost=0
+B3 power cut during owl save, cut after k pages for k=0..256: new state kept=224 old state kept=33 owl save comes back=0 file lost=0
+B3 power cut during LOADING an owl save (erase), cut after k pages for k=0..256: new state kept=128 old state kept=0 owl save comes back=129 file lost=0
+B4 checksum: 237 sum-preserving two-byte damages tried (same in main+backup), 223 accepted as a valid file
+B4 checksum: 1000 single-bit damages to the main copy only, 1000 repaired from the backup at file select
+B5 Sram_IncrementDay: day -2 -> -1 (CURRENT_DAY -1)
+B5 Sram_IncrementDay: day -1 -> 0 (CURRENT_DAY 0)
+B5 Sram_IncrementDay: day 0 -> 1 (CURRENT_DAY 1)
+B5 Sram_IncrementDay: day 1 -> 2 (CURRENT_DAY 2)
+B5 Sram_IncrementDay: day 2 -> 3 (CURRENT_DAY 3)
+B5 Sram_IncrementDay: day 3 -> 4 (CURRENT_DAY 4)
+B5 Sram_IncrementDay: day 4 -> 4 (CURRENT_DAY 4)
+B5 Sram_IncrementDay: day 5 -> 6 (CURRENT_DAY 1)
+B5 Sram_IncrementDay: day 6 -> 7 (CURRENT_DAY 2)
+B5 Sram_IncrementDay: day 7 -> 8 (CURRENT_DAY 3)
+B5 Sram_IncrementDay: day 8 -> 9 (CURRENT_DAY 4)
+B5 Sram_IncrementDay: day 9 -> 9 (CURRENT_DAY 4)
+SUMMARY cases=20000 oracle_failures=0 flash_writes=473239 flash_reads=1133143 out_of_range_pages=0 stub_calls=153869

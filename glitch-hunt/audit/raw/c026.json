@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_kaleido_setup.c",
+   "line": 56,
+   "function": "func_800F4A10",
+   "bug_class": "state-desync",
+   "summary": "When the Song of Soaring map opens, the loop over `OWL_WARP_STONE_TOWER`..`OWL_WARP_GREAT_BAY_COAST` only assigns `pauseCtx->cursorPoint[PAUSE_WORLD_MAP]` if one of owl bits 0-9 is set. The caller (z_message.c:5778) only requires `owlActivationFlags != 0`, so with only a high bit set (an `Obj_Warpstone` with `params & 0xF` >= 10 via `Sram_ActivateOwl`) the cursor keeps the pause-map region index (0..10, or 11 / -1 after scrolling off the edge) and every `worldMapPoints[]` entry stays false. The kaleido code then uses it unchecked: `sCursorPointsToOcarinaModes[pauseCtx->cursorPoint[PAUSE_WORLD_MAP]]` (z_kaleido_scope_NES.c:3520, 10 entries), feeding `sOwlWarpEntrances[]` in En_Test7.",
+   "trigger": "Have only a non-standard owl bit (the hidden owl statue) set and none of the ten normal owls. Optionally open the pause World Map first and leave the cursor on region N, then play Song of Soaring in the same scene; without that the cursor is 0 because `KaleidoSetup_Init` zeroes it on every scene load. Press A, then Yes, without moving the stick.",
+   "effect": "Warps to owl destination N even though that statue was never activated: region index 0-9 maps directly to Great Bay Coast, Zora Cape, Snowhead, Mountain Village, Clock Town, Milk Road, Woodfall, Southern Swamp, Ikana Canyon, Stone Tower. Index 10, 11 or -1 reads outside the 10-entry u16 table (10 and 11 land on the function statics `sUnpausedHudVisibility` / `sNextMainState`), so `ocarinaMode` becomes an arbitrary value. Moving the stick on that map hangs the game: the `do { ... } while (!worldMapPoints[cursor])` loops at z_kaleido_map.c:966-980 never terminate when no point is set.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": "Index Warp"
+  },
+  {
+   "file": "src/code/z_horse.c",
+   "line": 124,
+   "function": "Horse_SpawnOverworld",
+   "bug_class": "state-desync",
+   "summary": "The mounted branch spawns Epona under the player and calls `Player_MountHorse` whenever the code-segment global `gHorseIsMounted` is true and `CHECK_QUEST_ITEM(QUEST_SONG_EPONA)`, with no `Horse_IsValidSpawn(play->sceneId)` check (the other branches have one) and no player-form check. `Horse_IsValidSceneLayer` returns true for every scene when `gSaveContext.sceneLayer == 0`. The flag is set at z_player.c:6457 when riding through a floor exit and is only cleared on the dismount action, Gorman race start, alien-defence success and the moon-crash save reset; owl-statue save-and-quit, file select and file load never clear it.",
+   "trigger": "With Epona's Song, ride Epona through any scene exit (flag becomes true) and stay mounted. Stop next to an activated owl statue: the riding action calls `Player_ActionHandler_Talk` when the horse's speed is 0, and that handler explicitly allows `PLAYER_STATE1_800000`. Check the statue, save and quit. Then load a file that has Epona's Song: a normal save starting in South Clock Town, or an owl save at any statue. Separately, any way of getting a mounted Epona across a barrier to an exit into a non-horse scene hits the same branch.",
+   "effect": "The player should start already mounted on Epona in whatever scene the file loads into (South Clock Town, or the Stone Tower, Snowhead, Woodfall, Ikana Canyon owl locations), since Epona's type loads its own object with `Object_SpawnPersistent`. Because the flag stays true, every further floor exit taken while mounted carries her into the next scene too. If the loaded file is in Goron, Zora or Deku form, that form is mounted with no check. I traced each step in code but did not run it; I do not recognise this as a documented glitch.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_inventory.c",
+   "line": 493,
+   "function": "Inventory_GetBtnBItem",
+   "bug_class": "item-logic",
+   "summary": "When `CUR_FORM_EQUIP(EQUIP_SLOT_B) == ITEM_NONE` and `bButtonPlayerDoActionActive` is set, the function returns `play->interfaceCtx.bButtonPlayerDoAction` (a `DoAction` enum value) as if it were an `ItemId`. `Player_GetItemOnButton` only remaps it to `ITEM_F0`/`ITEM_F1`/`ITEM_F2` while `player->currentMask` still matches Blast/Bremen/Kamaro; otherwise the raw number goes to `Player_UseItem` with `heldItemButton = EQUIP_SLOT_B`. The decomp marks this with an `@bug` comment.",
+   "trigger": "Human Link with an empty B button (sword stolen by Takkuri, En_Thiefbird:271, or left at the smithy, En_Kgy:757) while a B do-action label is latched but the owning mask check fails. `Player_UpdateInterface` is skipped on frames that start in cutscene mode (z_player.c:12696), so a label can outlive the mask that set it; press B on the first free frame.",
+   "effect": "B uses the item whose id equals the label: `DO_ACTION_EXPLODE` 0x18 = `ITEM_MILK_BOTTLE`, `DO_ACTION_DANCE` 0x19 = `ITEM_MILK_HALF`, `DO_ACTION_MARCH` 0x1A = `ITEM_FISH`, `DO_ACTION_PUNCH` 0x26 = `ITEM_HYLIAN_LOACH`, `DO_ACTION_POUND` 0x27 = `ITEM_OBABA_DRINK`, `DO_ACTION_SHOOT` 0x29 = `ITEM_DEED_LAND`, `DO_ACTION_DIVE` 0x07 = `ITEM_BOMBCHU`. So bottle contents the player does not own can be used from B. Likely follow-on, not traced through the bottle actions: `Inventory_UpdateBottleItem(play, item, EQUIP_SLOT_B)` writes `inventory.items[C_SLOT_EQUIP(0, EQUIP_SLOT_B)]`, which is `SLOT_OCARINA` in `sSaveDefaultItemEquips`, so finishing a bottle action could overwrite the Ocarina slot and put a bottle on B.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "Weird B"
+  }
+ ],
+ "coverage": "Read in full, line by line: src/code/z_game_over.c (130), z_horse.c (233), z_inventory.c (1325, including all data tables), z_jpeg.c (308), z_kaleido_manager.c (106), z_kaleido_scope_call.c (90), z_kaleido_setup.c (189), z_kanfont.c (52).\n\nRead in part, only to trace callers: z_message.c (Song of Soaring and owl-save handling), z_kaleido_scope_NES.c and z_kaleido_map.c (owl-warp states and cursor), z_en_test7.c, z_player.c (item buttons, exits, riding and dismount, talk handler, init), z_player_lib.c, z_parameter.c (B-button status logic, timers), z_play.c (update order, scene layer, respawn), z_actor.c, z_sram_NES.c, En_Test4, Obj_Um, Obj_Warpstone, En_Lift_Nuts, En_Fsn, En_Rr, En_Thiefbird, En_Horse init. Nothing was built or run; all three findings are from reading code.\n\nChecked and rejected:\n- z_jpeg.c: `Jpeg_Decode` has no callers in MM.\n- z_game_over.c: the B-button restore trusts `buttonStatus[EQUIP_SLOT_B]` as a saved item, but I found no reachable bad value.\n- `gItemPrices`: the En_Fsn caller guards the index with `< ITEM_MOONS_TEAR`.\n- `Inventory_SaveDekuPlaygroundHighScore` indexes `[CURRENT_DAY - 1]` with no range check, but En_Lift_Nuts only starts the game on days 1-3.\n- `Inventory_IsMapVisible` is unused.\n- `gPlayerFormItemRestrictions[form][0xFF]` out-of-bounds read is already documented in z_parameter.c:2047 and only affects the enabled state of empty C buttons.\n- Kaleido manager: the player and pause overlays share one RAM block, so player-overlay pointers (`play->damagePlayer` etc.) are invalid while paused; every call site I found is gated by `IS_PAUSED` or runs only in actor updates.\n\nLeads outside this chunk, not fully traced:\n1. z_parameter.c `Interface_UpdateButtonsPart1` (about lines 2222-2325): riding Epona without owning the bow sets B to `ITEM_NONE` and stores the sword in `buttonStatus[EQUIP_SLOT_B]`. After dismount, Part2 (lines 1998-2008) only restores when B is bow, bomb or bombchu, and otherwise overwrites the status with `BTN_DISABLED`. This looks like it permanently empties B, which is the setup the Weird B finding needs.\n2. En_Test4:457-461 casts `player->rideActor` to `EnHorse` and reads `->type` without checking the actor id.\n3. z_actor.c:2063 `Actor_OfferTalkExchange` skips all range checks when `actor->isLockedOn`.\n\nMemory: no notes existed for this repository; nothing from memory was used."
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "chunk": "c033",
+  "idx": 0,
+  "file": "src/code/z_overlay.c",
+  "line": 41,
+  "function": "TransitionOverlay_Load (result ignored by Transition_Init, src/code/z_fbdemo_dlftbls.c:44)",
+  "bug_class": "missing-check",
+  "summary": "When `ZeldaArena_Malloc` fails, `TransitionOverlay_Load` returns `TRANSITION_OVERLAY_STATUS_FAILED` (z_overlay.c:41-43) with `loadInfo.addr` still 0. Its only caller, `Transition_Init` (z_fbdemo_dlftbls.c:44), discards the return value and computes `relocOffset = Lib_PhysicalToVirtual(0) - vramStart = -vramStart` (line 46; Lib_PhysicalToVirtual(0) is NULL, z_lib.c:739), so `profile[0]` becomes the raw offset of the `_Profile` struct inside the overlay, a small kuseg address. Lines 51-59 then read nine function pointers through it. On N64 nothing is mapped there, so the first read faults and the game crashes at the start of the wipe. Only the five overlay transitions are affected (FBDEMO_TRIFORCE, WIPE1, WIPE3, WIPE4, WIPE5); FADE and CIRCLE are internal (vromStart 0, vramStart NULL) and take the early return at z_overlay.c:34.",
+  "trigger": "The actor heap (ZeldaArena, shared by actor instances, actor overlays, skeleton tables, colliders, cameras) must be unable to supply the overlay's size (vramEnd - vramStart, a few KB) on the frame Play_UpdateTransition runs TRANS_MODE_SETUP and calls Play_SetupTransition -> Transition_Init (z_play.c:611, 353) with a wipe-type transition. No route to exhaust the heap was found in this chunk or during verification.",
+  "effect": "Crash on N64 (TLB miss on a near-NULL read in Transition_Init) instead of loading the next scene. No controlled outcome on console. The original's remark about platforms where low addresses alias RAM is unverified speculation and not counted.",
+  "confidence": 4,
+  "interest": 2,
+  "known_as": "",
+  "real": true,
+  "reachable": 1,
+  "score": 2,
+  "why": "Could not refute. src/code/z_overlay.c:41-43 returns FAILED leaving loadInfo.addr 0; src/code/z_fbdemo_dlftbls.c:44 ignores the status and lines 46-51 dereference (profile - vramStart). The only caller chain is Play_SetupTransition (src/code/z_play.c:352-353), which guards only fbdemoType != -1; no upstream check of heap space or of the load result exists. ZeldaArena_Malloc (src/code/z_malloc.c:7-11) is a plain __osMalloc wrapper that returns NULL on failure rather than hanging. Reachability is the weak point: it needs the actor heap exhausted or fragmented to under a few KB at exit time, which needs a separate out-of-memory setup not shown here, and the result is only a crash."
+ }
+]

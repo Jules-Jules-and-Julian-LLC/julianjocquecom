@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Sc_Ruppe/z_en_sc_ruppe.c",
+   "line": 118,
+   "function": "func_80BD6A8C / func_80BD6B18",
+   "bug_class": "state-desync",
+   "summary": "The telescope-Guay rupee pays out immediately on touch (`Rupees_ChangeBy(sRupeeInfo[this->ruppeIndex].amount)` at line 118), but the weekEventReg that makes it respawn (`WEEKEVENTREG_53_04`/`53_80`/`54_01`/`54_02`/`54_04`) is only cleared by `func_80BD697C` once `ruppeDisplayTime > 30`, about 32 actor updates later (lines 128-131). `EnScopecrow_Init` (z_en_scopecrow.c lines 279-303) re-spawns the rupee on every scene load while that flag is set. The actor has neither `ACTOR_FLAG_UPDATE_DURING_OCARINA` nor `ACTOR_FLAG_UPDATE_DURING_SOARING_AND_SOT_CS`, so `Actor_UpdateAll` stops its countdown while the ocarina is out and during the soaring cutscene.",
+   "trigger": "Watch the Guay through the Astral Observatory telescope until it drops its rupee (sets the flag). Go to Termina Field, touch the rupee, then within about 1.5 s pull out the ocarina (`PLAYER_STATE2_USING_OCARINA` is set as soon as the ocarina action starts, freezing the rupee's timer) and Song of Soaring away. Any other scene unload inside the 32-update window works too. Re-enter Termina Field and the rupee is back; no need to use the telescope again.",
+   "effect": "Repeatable rupee duplication: each loop gives the rupee's value again (table is 1/5/20/200/50 by type). The flags are not in the persistent weekEventReg table, so it lasts until the cycle is reset. I could not check which rupee type Termina Field's scene data uses (no extracted scene assets in the repo), so the per-loop amount is unknown.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Sc_Ruppe/z_en_sc_ruppe.c",
+   "line": 154,
+   "function": "EnScRuppe_Init / func_80BD697C",
+   "bug_class": "flag-range",
+   "summary": "`EnScopecrow_Init` accepts type `unk_260` 0..5 and uses `WEEKEVENTREG_54_08` for type 5, then spawns `ACTOR_EN_SC_RUPPE` with the same params. `EnScRuppe_Init` clamps `ruppeIndex >= RUPEE_UNUSED` (5) down to `RUPEE_GREEN`, so on collection `func_80BD697C(0)` tests and clears `WEEKEVENTREG_53_04` instead of `54_08`. If `53_04` is not set the function returns false: the rupee is never killed and `54_08` is never cleared.",
+   "trigger": "Only reachable if a scene places an En_Scopecrow with `params & 0x1F == 5`; I could not verify that from the repo (no scene actor lists). The player would just watch that Guay in the telescope and then collect its rupee normally.",
+   "effect": "That Guay's rupee would respawn on every Termina Field load for the rest of the cycle with no timing trick (1 rupee each, since it becomes green), and collecting it would instead cancel the type-0 Guay's pending rupee if that one was set.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Sb/z_en_sb.c",
+   "line": 395,
+   "function": "EnSb_Update / EnSb_UpdateDamage",
+   "bug_class": "state-desync",
+   "summary": "MM added `if (player->stateFlags1 & PLAYER_STATE1_8000000)` around the Shellblade's `Collider_UpdateCylinder`/`CollisionCheck_SetAT`/`CollisionCheck_SetAC` (OoT registers them unconditionally). `AT_HIT` is only reset inside `CollisionCheck_SetAT`, and `EnSb_UpdateDamage` (line 369) never clears it itself, so if the player leaves the in-water state on the update after a bite lands, `AT_HIT` stays set and `EnSb_SetupIdle(this, 1)` runs every frame. Each call sets `speed = -5.0f` (or -6), bumps `velocity.y` to 2.1/1.4 whenever it goes negative, and resets `attackTimer = 60`, so `EnSb_ReturnToIdle` never finishes.",
+   "trigger": "Get bitten by a Shellblade right at the swim/wade depth threshold so the knockback (or a ledge climb / Zora leap) clears `PLAYER_STATE1_8000000` on the next player update, then stay out of deep water. The exact-frame requirement is inferred from the code, not tested. Separately, any time Link is not in the water state (land, shallows, Deku hopping) the Shellblade has no AT, AC or OC at all.",
+   "effect": "The Shellblade slides backwards and drifts upward indefinitely (until a wall or until Link re-enters deep water), leaving its post; while Link is out of the water state it can neither hurt him nor be hurt or pushed. Mostly cosmetic enemy displacement.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: z_en_s_goro.c (1467 lines), z_en_sb.c (441), z_en_sc_ruppe.c (189), z_en_scopecoin.c (102), z_en_scopecrow.c (361), z_en_scopenuts.c (886), z_en_sda.c (355), z_en_sekihi.c (192), plus all eight headers.\n\nCross-checked in targeted ranges only (not read in full): z_actor.c (Actor_UpdateActor/Actor_UpdateAll freeze logic, Actor_OfferGetItem), z_collision_check.c (CollisionCheck_SetAT reset), z_parameter.c (rupee accumulator drain), z_player.c (in-water flag handling, ocarina flag, telescope start mode), z_sram_NES.c (persistent weekEventReg table), z_en_sth.c, z_en_jg.c, z_en_gk.c, z_en_wood02.c.\n\nNot verifiable: the repo has no extracted scene assets or ROM, so actor params placed in Termina Field (rupee type per Guay, whether type 5 is used) are unknown. Nothing was run on console or emulator; all triggers are derived from the code.\n\nLooked at and deliberately not reported:\n- EnSda: never spawned from code; its up-to-63-byte write past the 64x64 shadow texture is rendering-only.\n- EnSGoro: the spring Gorons cache `otherGoron` (EnJg) with no liveness check, and `objectSlot` is overwritten with -1 if OBJECT_TAISOU is missing. EnJg never kills itself and both depend on scene data, so neither is player-reachable.\n- EnSGoro bomb shop dialogue has no Fierce Deity case and falls through to `case 0x664`; harmless text only.\n- EnScopenuts takes the rupees before `Actor_OfferGetItem` succeeds; the player can only lose money. The Heart Piece flag is in the persistent table, so no re-buy.\n- EnSGoro and EnScopenuts check `rupees` without the pending `rupeeAccumulator`; this is generic to shops and the drain window is too short to use here.\n- EnScopecoin allows `rupeeIndex` 7 against a 7-entry texture table (draw-only, scene data).\n- EnSekihi: Mikau's grave Init sets `WEEKEVENTREG_OCEANSIDE_SPIDER_HOUSE_BUYER_MOVED_IN` on any Great Bay Coast load with 30 or more ocean tokens; I found no beneficial misuse.\n\nMemory: no notes existed for this session and nothing from memory was used."
+}

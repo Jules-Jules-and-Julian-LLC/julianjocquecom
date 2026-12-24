@@ -1,0 +1,101 @@
+{
+ "findings": [
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 18356,
+   "function": "Player_Action_84",
+   "bug_class": "state-desync",
+   "summary": "The forward lunge is armed by setting `PLAYER_STATE2_40000000` when the attack is chosen (line 5597 in `func_808335F4`, line 10784 in `func_80840CD4`) and is only consumed here, when `PlayerAnimation_OnFrame(&this->skelAnime, 0.0f)` is true inside `Player_Action_84`. Nothing clears the flag if this block never runs (the early `if (func_808401F4(play, this)) { return; }` at 18339, or the action being replaced before its first update), so `this->speedXZ = 15.0f` is applied to whatever melee attack next passes frame 0. The decomp marks it `//! @bug Lunge Storage`.",
+   "trigger": "Start a lunging attack (stick-forward stab) and have the action replaced before `Player_Action_84` reaches the frame-0 check, e.g. take damage, get grabbed, or have a textbox/cutscene start on the frame the stab is set up. The flag stays set through other actions; only the transformation path in `Player_Init` (line 11157) clears it. The next sword swing, punch or stick swing then gets the stored lunge.",
+   "effect": "A stored 15.0 forward speed burst released on an arbitrary later attack, including attacks that normally have no lunge and ones started facing a different direction or at a ledge. Useful as a movement/positioning tool (ledge and gap crossing, pushing into collision).",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "Lunge Storage"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 18657,
+   "function": "Player_Action_86",
+   "bug_class": "oob-index",
+   "summary": "`SET_WEEKEVENTREG(gPlayerTransformMaskFlags[GET_PLAYER_FORM]);` indexes a 4-entry u16 table (FD, Goron, Zora, Deku; lines 18613-18624) with the save's player form, but `func_808388B8` (line 7652) already wrote `gSaveContext.save.playerForm = PLAYER_FORM_HUMAN` (4) when a transformation mask is being removed. Index 4 reads the following data `D_8085D910[0] = {0x10, 0x0A, ...}` as 0x100A, so `weekEventReg[16] |= 0x0A` (`WEEKEVENTREG_16_02 | WEEKEVENTREG_16_08`). The same OOB value is read by the `CHECK_WEEKEVENTREG` at 18662.",
+   "trigger": "Take off any transformation mask (Deku/Goron/Zora/Fierce Deity back to human). Happens every time, no setup needed.",
+   "effect": "Sets two unrelated week-event bits in the save. `WEEKEVENTREG_16_02` is read only by En_In (Gorman brothers, z_en_in.c:534) where it swaps text 0x348E for 0x3493; `WEEKEVENTREG_16_08` has no reader. Because the bit is then set, the de-transformation is also treated as 'seen before' and becomes skippable. Dialogue-level effect only.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 18649,
+   "function": "Player_Action_86",
+   "bug_class": "state-desync",
+   "summary": "The mask transformation uses the global debug registers `R_PLAY_FILL_SCREEN_ON` / `R_PLAY_FILL_SCREEN_ALPHA` (MREG 64/68, never reset on scene init) as its own state machine: `if (R_PLAY_FILL_SCREEN_ON != 0) { R_PLAY_FILL_SCREEN_ALPHA += R_PLAY_FILL_SCREEN_ON; if (R_PLAY_FILL_SCREEN_ALPHA > 255) { ... this->actor.update = func_8012301C; ...` and `Player_Action_87` (18717) only finishes when it has counted the same register back down. The registers are also written by Boss_02, En_Test7, En_Tru, `Play_FillScreen` and `Player_CsAction_5/6/42/43`, with no ownership check.",
+   "trigger": "Enter `Player_Action_86` while another writer has left `R_PLAY_FILL_SCREEN_ON` non-zero (a white-flash sequence still fading, or one cut short by a scene change). I did not find a concrete player route that leaves it set, so this is a structural lead, not a demonstrated setup.",
+   "effect": "If the register is positive on entry, the object swap fires as soon as alpha passes 255, skipping the first-time unskippable mask animation; if negative, alpha never exceeds 255 and the player is stuck in the transformation with `PLAYER_STATE1_2 | PLAYER_STATE1_20000000 | PLAYER_STATE1_10000000` set (softlock). A stale value carried over a scene change leaves a persistent white fill.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 18770,
+   "function": "Player_Action_89",
+   "bug_class": "missing-check",
+   "summary": "Putting on the Giant's Mask sets `PLAYER_STATE1_100 | PLAYER_STATE1_20000000` in `func_808389BC` (line 7664) and `Player_Action_89` then waits on `if (!(this->stateFlags1 & PLAYER_STATE1_100))` with no timeout. That flag is only cleared by Boss_02's `Boss02_HandleGiantsMaskCutscene` (z_boss_02.c:1819). Player code has no scene check; the only protection is the C-button being disabled outside `SCENE_INISIE_BS` (z_parameter.c 2074-2080).",
+   "trigger": "Use the Giant's Mask in any scene other than the Twinmold arena by getting past the HUD button restriction (any restricted-item bypass). The same wait applies to taking it off in `Player_Action_90` via `func_80838A20`.",
+   "effect": "Player is frozen in the mask-on animation indefinitely with cutscene-mode flags set (softlock); no size change or item effect is obtained.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 18847,
+   "function": "Player_Action_HookshotFly",
+   "bug_class": "missing-check",
+   "summary": "Hookshot travel integrates position by hand, `Math_Vec3f_Sum(&this->actor.world.pos, &this->actor.velocity, &this->actor.world.pos);`, with scene collision off (setup at 4680-4690 uses `ANIM_FLAG_80`, and `actor.parent != NULL` skips normal movement). It ends only when `func_80831124` sees `this->actor.child != NULL`, which ArmsHook sets on arrival; there is no timeout and no check that the hook in `actor.parent` is still alive.",
+   "trigger": "The hook actor would have to be killed or lose its target while Link is already being pulled (ArmsHook_Shoot kills itself when `!Player_IsHoldingHookshot(player)`, z_arms_hook.c:135). I found no confirmed player method to cause that mid-flight, so treat as an unconfirmed lead.",
+   "effect": "If achieved, Link keeps moving along the stored velocity vector through walls and floors with no collision until something else changes his action: an unbounded straight-line clip.",
+   "confidence": 2,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 21056,
+   "function": "func_8085B170",
+   "bug_class": "missing-check",
+   "summary": "`func_8085B170` forces `Player_SetAction(play, this, Player_Action_72, 0)` and sets `PLAYER_STATE2_80` with none of the guards in `Player_GrabPlayer` (blocking cutscene mode, `invincibilityTimer`, `PLAYER_STATE1_DEAD`, hookshot flight, already grabbed). It is exported as `play->unk_18770` and called unguarded by En_Dragon (z_en_dragon.c:550), which then also writes `player->actor.parent = &this->actor; player->av2.actionVar2 = 50;`.",
+   "trigger": "Be caught by a Deep Python in Pinnacle Rock while Link is in a state `Player_GrabPlayer` would have rejected: e.g. on the frame health reaches 0, during a transformation, or while another action owns `av2.actionVar2`. Depends on En_Dragon's own conditions for reaching the call, which are outside this chunk.",
+   "effect": "Player's current action is overwritten mid-state without its normal exit handling, and `av2.actionVar2` plus `actor.parent` are stomped. Could cancel a death or cutscene state; not demonstrated.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 19108,
+   "function": "Player_Action_94",
+   "bug_class": "stale-pointer",
+   "summary": "Deku flight tests `if ((this->zoraBoomerangActor != NULL) && (this->zoraBoomerangActor->update == NULL))` to track its dropped nut. The flower launch in `Player_Action_93` nulls `zoraBoomerangActor`, but the wind-updraft entry at lines 12311-12321 (`Player_SetAction(play, this, Player_Action_94, 1)`) does not, so the field can still point at an actor from an earlier use that has since been freed.",
+   "trigger": "As Deku, leave a previous flight (or Zora boomerang use) with `zoraBoomerangActor` still set, let that actor die, then get carried into `Player_Action_94` by an updraft instead of a flower.",
+   "effect": "Read-only use of freed actor memory: the B-button nut drop is blocked or allowed depending on what now occupies that allocation. No write goes through the pointer.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 18773,
+   "function": "Player_Action_89",
+   "bug_class": "missing-check",
+   "summary": "`Magic_Consume(play, 0, MAGIC_CONSUME_GIANTS_MASK);` discards its return value, yet the lines around it unconditionally set `this->currentMask = PLAYER_MASK_GIANT` and `this->currentBoots = PLAYER_BOOTS_GIANT`. `Magic_Consume` fails without starting `MAGIC_STATE_CONSUME_GIANTS_MASK` when `gSaveContext.magicState` is not idle or magic is 0. The only guard is at button-press time (lines 4539-4543), which runs earlier than this call, after the Boss_02 cutscene delay.",
+   "trigger": "Have `gSaveContext.magicState` leave `MAGIC_STATE_IDLE` (or magic hit 0) in the window between the accepted button press and `PLAYER_STATE1_100` being cleared by the Boss_02 cutscene. I did not find a way to change magic state inside that window; the press-time check covers the ordinary cases such as an active Lens of Truth.",
+   "effect": "Giant form with no magic drain running, for as long as the magic state stays out of the giant-mask consume state.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: /home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c lines 18130-21277 (assigned chunk c006 is 18241-21277): tail of Player_Action_80, Player_Action_81..91, Player_Action_HookshotFly, Player_Action_93/94/95, func_80857640..func_80857AEC, Player_Action_96, all Player_CsAnim_*, Player_CsAction_0..48, Player_CsAction_End, Player_Action_CsAction, Player_StartFishing, func_8085B170, Player_GrabPlayer, Player_TryCsAction, func_8085B384, Player_InflictDamage, Player_StartTalking, func_8085B74C, func_8085B820, func_8085B854, func_8085B930.\n\nPartial reads for context only (same file, other agents' chunks): 2940-2962, 3815-3840, 4262-4460, 4525-4560, 5570-6230, 6314-6336, 6440-6480, 6930-6995, 7590-7975, 8440-8500, 9450-9560, 10440-10600, 10700-10935, 11120-11305, 12136-12160, 12215-12835, 13030-13130, 13250-13400, 17470-17600, 18042-18057. Excerpts of: src/code/z_player_lib.c, src/code/z_actor.c, src/code/z_parameter.c (Magic_Consume, Magic_Reset, Magic_Update, Giant's Mask button gating), src/code/z_kankyo.c, ovl_Arms_Hook/z_arms_hook.c, ovl_Boss_02/z_boss_02.c, ovl_En_In/z_en_in.c, ovl_En_Dragon/z_en_dragon.c, ovl_En_Holl/z_en_holl.c, include/z64save.h, include/z64player.h, include/regs.h.\n\nConfidence notes: findings 1 and 2 are documented in the decomp's own comments and verified by reading. Findings 3 and 4 are real code structure but depend on a precondition I did not show a player can reach. Findings 5, 6 and 8 are unconfirmed leads with no trigger found; finding 8 in particular is largely covered by the press-time guard at line 4539. Nothing was built or run.\n\nChecked and rejected (not reported): floor damage interrupting Player_Action_86 to desync save form from player form (blocked by PLAYER_STATE1_20000000 set at line 7969); D_8085D958[-1] in Player_Action_94 (av1 == -1 exits through func_80833AA0 first); csActions 25/32/36/137/138/139 including the Item_Give(ITEM_SWORD_RAZOR) one and the sSwordItemIds[this->transformation] OOB (not in sPlayerCueToCsActionMap and set by no actor); Actor_GetSlopeDirection NULL floorPoly in the Goron roll (only runs with BGCHECKFLAG_GROUND); Player_CsAction_41 setting WEEKEVENTREG_RECEIVED_PENDANT_OF_MEMORIES before the item is offered (no interruption path found); func_8085B854 setting actionFunc = NULL to bypass Player_SetAction cleanup (no trigger found); func_8085B930 NULL talkAnim (documented, cosmetic).\n\nMemory: no notes were found and nothing from memory was used. No files were created or modified."
+}

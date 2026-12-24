@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_camera.c",
+   "line": 537,
+   "function": "func_800CBC84",
+   "bug_class": "missing-check",
+   "summary": "When the at->eye line test misses and `(arg3 != 0) && func_800CB7CC(camera)` (Player `PLAYER_STATE3_10`, set every frame the player runs a floor check), the code does `to->poly = camera->focalActor->floorPoly;` and immediately reads `to->poly->normal.x` / `to->poly->dist` with no NULL check. `BgCheck_RaycastFloorImpl` writes `*outPoly = NULL` when nothing is below, so the player's `floorPoly` is NULL over a floorless void. `Camera_Update` (line 7337-7338) guards the same pointer with `floorPoly != NULL`; this path does not.",
+   "trigger": "Be in a scene with `envCtx.skyboxDisabled != 0` (set by the Skybox Disables scene command, presumably interiors/dungeons; scene data is not extracted in this repo so I could not confirm which) with no entity floor beneath Link, e.g. clipped out of bounds. Then get the camera into a func using arg3=3: `Camera_Parallel1` without `PARALLEL1_FLAG_4` (hold Z with no target = `CAM_MODE_TARGET`, or `CAM_MODE_FREEFALL` / `CAM_MODE_HANG` / `CAM_MODE_HANGZ` / `CAM_MODE_PUSHPULL` / `CAM_MODE_DEKUFLYZ`), `Camera_Normal0`, `Camera_Subject1`, or `Camera_Battle1`/`Camera_KeepOn1` with their FLAG_1. `Camera_KeepOn3`/`Camera_KeepOn4` call it with 3 regardless of skybox. With arg3=3 the line test only checks floors, so in a void it always misses.",
+   "effect": "NULL pointer read at address 0x8, which on N64 hardware should be a TLB-miss crash. Outdoor scenes take the arg3=0 path and fall back to `BgCheck_CameraRaycastFloor2`, so the same void fall is safe there. No memory write, so it is a crash/softlock lead rather than a skip.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_camera.c",
+   "line": 2570,
+   "function": "Camera_Normal0",
+   "bug_class": "oob-index",
+   "summary": "`Camera_Normal0` (line 2570) and `Camera_Normal4` (line 2514) call `Camera_GetBgCamOrActorCsCamFuncData(camera, camera->bgCamIndex)` and dereference the result with no check for the -1 sentinel or NULL. With `bgCamIndex == -1` the `CAM_DATA_IS_BG` bit tests true, so `BgCheck_GetBgCamFuncDataImpl` indexes `bgCamList[-4097]` and passes whatever it finds through `Lib_SegmentedToVirtual`. `Camera_Normal3` line 2345 restores `camera->prevSetting` with only `CAM_CHANGE_SETTING_1`, which makes `Camera_ChangeSettingFlags` set `camera->bgCamIndex = -1` instead of restoring `prevBgCamDataId` (that needs `CAM_CHANGE_SETTING_3`).",
+   "trigger": "Unconfirmed end to end. Needs the main camera in a bgCam-data-driven setting (`CAM_SET_TOWERCLIMB` -> Normal0, `CAM_SET_NANAME` -> Normal4) when `CAM_SET_HORSE` is applied, then an abnormal un-mount so `player->rideActor` is NULL while the setting is still HORSE (normal dismount in `Player_Action_53` forces `CAM_SET_NORMAL0` instead). The restored setting then runs with index -1 until `Camera_Update` re-reads the floor's bgCam, which requires Link within 11 units of a scene floor that has a bgCam. I could not check whether any Epona scene has such bgCam polys.",
+   "effect": "Camera position, rotation and fov loaded from out-of-table scene/heap bytes for one or more frames. Since `camera->inputDir` follows the camera, stick directions would be skewed too. Read-only, so no direct memory corruption.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_camera.c",
+   "line": 2275,
+   "function": "Camera_Normal1",
+   "bug_class": "other",
+   "summary": "Intentional code, but gameplay-relevant: when `gSaveContext.save.saveInfo.playerData.health <= 0x10`, `camera->inputDir.y` gets `((s32)(camera->play->state.frames << 0x18) >> 0x15) & 0xFD68` added every frame. That is 0..+0x168 for half of each 256-frame cycle and -0x400..-0x298 for the other half. `inputDir` is what `Camera_GetInputDirYaw` returns to the player's stick-to-world conversion (z_player.c:2034), while the rendered view is unchanged.",
+   "trigger": "Be at one heart or less with the free-follow camera (`Camera_Normal1`, camera active, no `NORMAL1_FLAG_4`, and the at-offset ratio `spC4 <= 0.9f`). Z-target and other camera funcs are unaffected.",
+   "effect": "Link's camera-relative movement direction is rotated by up to about -5.6 or +2 degrees depending on the low byte of the frame counter. This shifts angle-sensitive setups at critical health and is deterministic from `state.frames`.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": "crit wiggle"
+  }
+ ],
+ "coverage": "Read src/code/z_camera.c lines 1-2758 in full, line by line (helpers, collision helpers, CalcAt* functions, ClampDist, default pitch/yaw/swing, Camera_Normal1, Normal3, Normal4, Normal0, and the start of Camera_Parallel1). To trace findings I read targeted parts outside the chunk: z_camera.c 2990-3030, 3200-3232, 3725-3806, 4085-4156, 4385-4398, 4670-4682, 5152-5164, 7095-7120, 7325-7462, 7462-7545, 7555-7835, 8000-8075; z_camera_data.inc.c selected tables (horse, Zora diving, Naname, TowerClimb, global cam data, Parallel1 flags); z_actor.c (attention search, Actor_UpdateAll tail, floor check func_800B7678, ride-actor setters); z_bgcheck.c (BgCheck_RaycastFloorImpl, bgCam getters, CameraLineTest1); z_player.c (Player_ProcessSceneCollision, Player_UpdateCamAndSeqModes, void handling, dismount); z_eventmgr.c CutsceneManager_Start; z_play.c actor cs cam getters; z_scene.c skybox disables; z_en_fr.c. Scene assets are not extracted, so which scenes set skyboxDisabled or use TOWERCLIMB/NANAME bgCams was not verified. Checked and rejected: gCameraDriftActor stale pointer (only En_Fr sets the drift flag and it is unused in the game); CAM_STATE_DISABLE_MODE_CHANGE left set by Normal3 (Camera_Update clears it every frame); stale poly pointers in D_801EDC30 swing state (read-only, visual only); unchecked (Player*) casts of focalActor in Normal0/Normal3/CalcAtForHorse (only reachable through designer-chosen camera data). Memory had no notes relevant to this task."
+}

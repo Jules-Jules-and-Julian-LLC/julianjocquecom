@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_camera.c",
+   "line": 5443,
+   "function": "Camera_Unique0",
+   "bug_class": "state-desync",
+   "summary": "The only handler for the interrupt states written by func_800E0348 (`if ((camera->animState == 999) || (camera->animState == 666)) rwData->unk_3E = 2;`) sits inside `case 1:` of `switch (camera->animState)`, so it is unreachable: with animState 999/666 the switch takes `default`, unk_3E stays 0 and the START0/START1/START2 camera never runs its exit block (Camera_ChangeSettingFlags(camera, camera->prevSetting, ...)). CutsceneManager_Start (z_eventmgr.c:414-417) calls func_800E0348(retCam) precisely when retCam->setting is CAM_SET_START0/START2/START1 and a non-entrance cutscene starts, so the main camera is left in Camera_Unique0 doing nothing; its normal exits (move 10 units, A/B/C/Z/L/R) are also inside case 1 and no longer evaluated.",
+   "trigger": "Enter a scene whose spawn uses a START0/START2 camera (Play_Init applies PLAYER_GET_BG_CAM_INDEX via Camera_ChangeActorCsCamIndex). While it is still active (button presses are ignored while rwData->timer > 0, default 60 frames, and while PLAYER_STATE1_20000000 is set), start any cutscene that creates a sub-camera: ocarina, mask transformation, bottle/show item, item get, or an auto-triggered actor cutscene. If it starts before the camera's first update, animState becomes 666 instead and Unique0 never initialises at all.",
+   "effect": "After the cutscene the main camera stays frozen (Camera_Copy leaves it at the cutscene's last at/eye) and stops following Link. The only rescue is another setting change: a floor poly with a non-NONE bgCam (CAM_STATE_2 is re-set by func_800E0348), a door, etc. I could not check scene data, so whether it frees itself immediately is scene dependent. While stuck, Camera_UpdateWater is skipped (START settings carry flag 0x40000000), mode changes are rejected (validModes == 1), and Link can walk away from the view, so actors near him fall outside the camera's cull volume.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_camera.c",
+   "line": 7753,
+   "function": "Camera_ChangeSettingFlags",
+   "bug_class": "oob-index",
+   "summary": "`setting` (s16) indexes `sCameraSettings[setting].flags` at line 7739 before any validation, and the only range check is `setting >= CAM_SET_MAX`; negative values are accepted (CAM_SET_NONE is 0, not -1), so `camera->setting = setting` stores them. Camera_UpdateWater line 7119 passes `*waterPrevCamSetting`, which Camera_InitFocalActorSettings initialises to -1 and which is only written when `!(fabsf(pos.y - floorHeight) < 11.0f) || (Camera_IsSwimming && !Camera_IsUnderwaterAsZora)`. With setting == -1, Camera_ChangeModeFlags and Camera_Update line 7462 read `sCameraSettings[-1]` (the tail of sCamSetDungeon4Modes) and dispatch `sCameraUpdateHandlers[garbage funcId]`.",
+   "trigger": "Latent: I found no complete route. It needs CAM_STATE_15 cleared while waterPrevCamSetting is still -1. CAM_STATE_9 must first be set only while Zora Link is on the sea floor (currentBoots == PLAYER_BOOTS_ZORA_UNDERWATER, within 11 units of the floor), which normally requires the swim that precedes sinking to happen while Camera_UpdateWater is skipped (main camera in a 0x40000000 setting such as a stuck START0, or CAM_STATE_CHECK_WATER cleared by Special8/Special9). Then a non-Zora A-dive (PLAYER_STATE2_800) must be seen by the top block before the lower block writes the field, e.g. after a CS_END_CAM_1 cutscene memcpy-restores the stored main camera (z_eventmgr.c:264).",
+   "effect": "If reached, on surfacing the main camera's setting becomes -1 and the next Camera_Update calls a function pointer chosen by out-of-bounds table data: most likely a crash, possibly a wrong camera handler running on stale paramData.",
+   "confidence": 2,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_camera.c",
+   "line": 7142,
+   "function": "Camera_UpdateWater",
+   "bug_class": "collision",
+   "summary": "When Link swims in a water box with no bgCam setting, the main camera is forced to CAM_SET_NORMAL3 and `camera->bgCamIndex = -2` is written as an OoT-era sentinel. In MM negative cam ids index sGlobalCamDataSettings, and -2 is CS_CAM_ID_GLOBAL_ITEM_GET (CAM_SET_ITEM0). CutsceneManager_Start memcpy's the main camera into the sub-camera (bgCamIndex included) and then calls Camera_ChangeActorCsCamIndex(subCam, csEntry->csCamId), which returns early at line 7809 on `bgCamIndex == camera->bgCamIndex`. The bgCamIndex = -2 and `*waterPrevCamSetting = camera->setting` writes also happen when the NORMAL3 request was rejected by priority.",
+   "trigger": "Receive an item (PLAYER_CS_ID_ITEM_GET cutscene) while swimming, off the floor or not in Zora sea-floor mode, in a water box that has no camera data, so the main camera's bgCamIndex is -2 when the cutscene starts.",
+   "effect": "The item-get sub-camera never switches to CAM_SET_ITEM0; the cutscene plays on a copy of the swimming NORMAL3 camera. Camera-only, no gameplay effect found; cutscene length and item logic are unaffected.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_camera.c",
+   "line": 8090,
+   "function": "func_800E0348",
+   "bug_class": "uninitialized",
+   "summary": "func_800E0348 overwrites `camera->animState` with 666 when the camera is still in a RELOAD_PARAMS state (0/10/20), else 999 plus CAM_STATE_10|4|2|CHECK_WATER, without checking which camera function is running. Only Demo4, Demo5 and Special9 handle 999 and nothing handles 666 (the Unique0 check is dead code). ElfMsg, ElfMsg3, ElfMsg4 and ObjDemo call it on play->cameraPtrs[CAM_ID_MAIN] whatever its setting. With 666 a function such as Camera_Normal1 skips both `if (RELOAD_PARAMS(camera))` and its `case 0` init, then sets animState = 1 and runs on roData/rwData left in the paramData union by the previous function, including `sCameraInterfaceFlags = roData->interfaceFlags`.",
+   "trigger": "Have a Tatl message trigger (ElfMsg family, ACTORCAT_ITEMACTION, updates after Player) or ObjDemo start its cutscene on the same frame that Player changed the main camera's mode or setting (Camera_ChangeModeFlags resets animState to 0 during Player's update, before Camera_Update runs): e.g. cross the trigger volume on the frame you jump, land, Z-target or change floor camera region.",
+   "effect": "Until the next mode or setting change the main camera uses stale parameters from a different camera function (wrong distance, pitch, FOV) and stale interface flags, so letterbox size and HUD visibility can be set to unintended values. Cosmetic as far as I could trace.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/code/z_camera.c lines 5397-8092 (tail of Camera_Unique0, Unique6-9, Demo0-Demo9, Special0-9, Camera_Create/Init, func_800DDFE0, Camera_InitFocalActorSettings, Camera_UpdateWater, Camera_EarthquakeDay3, Camera_Update, Camera_ChangeModeFlags, Camera_ChangeSettingFlags, Camera_ChangeActorCsCamIndex, Camera_ChangeDoorCam, Camera_Copy, the setters, func_800E0348).\n\nAlso read for context: z_camera.c 270-540, 613-670, 730-850, 1101-1145, 1925-2010, 5318-5397; z_camera_data.inc.c 3515-3680 plus the static data for the START/DOORC/DEMO0/chest settings; include/z64camera.h struct and union layouts; z_eventmgr.c 150-480; z_play.c 965-1050, 1614-1633, 1816-1826, 2005-2060, 2150-2330. Skimmed only: z_player.c around 6740-6800, 8340-8370, 8785-8950, 11949-12035, 12488-12515, 12690-12730, 15740-15850, 16786-16800, 18655-18680; z_bgcheck.c 4051-4180; the ElfMsg, ObjDemo, EnAni, EnPamera and EnBal call sites.\n\nNo scene assets are extracted in this checkout, so scene-dependent claims (which spawns use START0, which floors carry bgCam data, which cutscenes use CS_END_CAM_1) are unverified. Nothing was built or run; all findings are from reading the source.\n\nChecked and not reported, because I found no gameplay effect or no trigger:\n- Camera_Special5 line 6572 dereferences camera->target before the NULL / update==NULL check at 6584. Player re-sets the target every frame in hookshot mode, so it stays a stale-pointer read.\n- Camera_Demo1 never NULL-checks or liveness-checks camera->target (ATTENTION cutscenes); read-only.\n- Camera_Update line 7331 dereferences player->rideActor with no NULL check when PLAYER_STATE1_800000 is set. Player clears rideActor whenever actor.parent == NULL (z_player.c:12725), and grab enemies write player->actor.parent = NULL; not traced to a reachable case.\n- Camera_Demo0 line 6404 hard-codes play->subCameras[2] as the stored return camera, but Play_CreateSubCamera can hand out that same struct as CAM_ID 3 when three sub-cameras are alive; no concrete scenario found.\n- camera->behaviorFlags is not cleared while the main camera is CAM_STATUS_WAIT (line 7456 comes after the WAIT return), so the priority and BGCAM flags stay set for a whole sub-camera cutscene; camera-only.\n- Camera_ChangeDoorCam returns early when the setting is already CAM_SET_DOORC, so a second door opened without moving or pressing a button gets no door camera; camera-only.\n\nMemory: the session memory index was empty and nothing from memory was used. Nothing new worth saving beyond the findings."
+}

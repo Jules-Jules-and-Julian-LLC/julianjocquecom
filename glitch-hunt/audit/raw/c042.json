@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_skelanime.c",
+   "line": 1222,
+   "function": "AnimTask_ActorMovement",
+   "bug_class": "collision",
+   "summary": "Root-motion displacement is added straight to `actor->world.pos` inside `AnimTaskQueue_Update`, which `Play_Update` runs after `Actor_UpdateAll` (z_play.c:1027), so after the actor's own bg check for that frame. On the next frame `Actor_UpdateActor` copies `prevPos = world.pos` (z_actor.c:2626) before the update, so the animation-driven move is never covered by the prevPos-to-pos line test in `BgCheck_CheckWallImpl`; only the sphere push-out and floor raycast from the already-moved position can catch it.",
+   "trigger": "Be in any Player action that sets `skelAnime.movementFlags & ANIM_FLAG_ENABLE_MOVEMENT` (queued at z_player.c:12703: ledge climbs, door opens, mounting, grabs, cutscene anims) next to a thin or one-sided wall. It needs a single frame whose root delta times `actor->scale` times `diffScale` carries the centre past the wall plane, e.g. the one-frame jump on an animation swap where `Player_AnimReplace_Setup` leaves `prevTransl` at the old animation's root. I did not find a specific setup.",
+   "effect": "Link (or an NPC using `AnimTaskQueue_AddActorMovement`: EnHy door walkers, EnGm, EnTru) is moved through wall collision by animation root motion with no continuous collision test, which would be a clip. This looks like the engine-level reason animation-driven clips are possible at all.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_skelanime.c",
+   "line": 1038,
+   "function": "AnimTaskQueue_AddLoadPlayerFrame",
+   "bug_class": "oob-index",
+   "summary": "The ROM offset for a Player animation frame is `linkAnimSegment + (sizeof(Vec3s)*limbCount+2)*frame` with no check of `frame` against the animation's `frameCount`. Callers pass `(s32)skelAnime->curFrame` or `(s32)startFrame` unchecked; `PlayerAnimation_Loop`/`PlayerAnimation_Once` wrap `curFrame` by `animLength` only once, and `PlayerAnimation_Change` accepts any `startFrame`. The DMA then loads another animation's data (or crashes via `Fault_AddHungupAndCrash` in `DmaMgr_ProcessRequest` if the read leaves link_animetion) into `jointTable`/`morphTable`, including the root translation used by `AnimTask_ActorMovement`.",
+   "trigger": "Get a Player skelAnime (`skelAnime` or `skelAnimeUpper`) to hold a `curFrame`/`startFrame` outside its current animation. Candidate sources in z_player.c: `Player_Action_52` assigns `skelAnime.animation` directly and copies `curFrame = rideActor->curFrame` every frame while riding (line 16675); any state with `|playSpeed*updateRate| > animLength`; any `PlayerAnimation_Change` given a start frame from a longer animation. I did not confirm that any of these goes out of range in practice.",
+   "effect": "Garbage pose for Link: limb rotations taken from unrelated animations, which would move the hookshot/arrow origin and hand positions, and with movement flags on would feed a garbage root translation into world position. This may be the mechanism behind the Weirdshot family, but I could not confirm that from this chunk. Far out-of-range frames crash the game.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_snap.c",
+   "line": 197,
+   "function": "Snap_ValidatePictograph",
+   "bug_class": "state-desync",
+   "summary": "The 'obscured by actor collision' test calls `CollisionCheck_LineOCCheck` on `play->colChkCtx`, but `Snap_RecordPictographedActors` only runs from `Interface_Update` when the player confirms 'keep this picture' (z_parameter.c:2403). `play->haltAllActors` has been true since the shutter, so `Actor_UpdateAll` is skipped while `CollisionCheck_ClearContext` still runs every frame (z_play.c:1001-1003). The OC list is therefore always empty and `PICTO_VALID_BEHIND_COLLISION` can never be set.",
+   "trigger": "Take any quest pictograph (pirate, monkey, Tingle, Deku King, Lulu, big octo, scarecrow) with another actor's collider between the camera and the target, then answer Yes to keep it.",
+   "effect": "The photo is accepted as valid even though the subject is hidden behind other actors (guards, crates, NPCs). Only scene geometry (`BgCheck_ProjectileLineTest`) can block a pictograph. Minor, but it loosens photo requirements.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_snap.c",
+   "line": 178,
+   "function": "Snap_ValidatePictograph",
+   "bug_class": "missing-check",
+   "summary": "The in-view test uses `Actor_GetProjectedPos`, which clamps `invW` to 1.0 whenever clip w < 1 (z_actor.c:428), i.e. for every point behind the camera, and never rejects negative w. A subject behind the camera whose clip x/y lie within about \u00b10.47/\u00b10.43 (a fraction of a unit off the backward optical axis) passes the 150x105 capture-region test. `TRUNCF_BINANG` also wraps screen coordinates mod 65536, so far off-screen points can alias into the region.",
+   "trigger": "Enter pictobox view, face exactly away from the subject so it sits on the backward extension of the view axis within its distance range (pirates/Tingle/Lulu head from 10 units, monkey 50-500, and most validators pass `angleRange` -1 so facing is not checked), with no scene geometry between, then shoot and keep the picture. Alignment tolerance is roughly 1-2 degrees at 10-20 units and tighter further away.",
+   "effect": "The matching `PICTO_VALID_*` flag is set for a photo that does not show the subject at all (camera pointed 180 degrees away). NPCs that check `Snap_CheckFlag` (fisherman, swamp guide, Zora) would accept it.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_skelanime.c",
+   "line": 1217,
+   "function": "AnimTask_ActorMovement",
+   "bug_class": "stale-pointer",
+   "summary": "`AnimTaskQueue_AddActorMovement` stores raw `Actor*` and `SkelAnime*` pointers that are dereferenced and written at the end of the frame. If the actor is freed between queueing and `AnimTaskQueue_Update`, the task reads `skelAnime->jointTable` from freed memory and writes `world.pos`, `prevTransl` and `jointTable[0]` through it. `func_800BA798` (z_actor.c:3277) calls `Actor_Delete` immediately on non-drawn actors of an unloaded room, and it is reached from `Room_FinishRoomChange` in EnHoll/DoorShutter updates (ACTORCAT_DOOR, which runs after NPCs).",
+   "trigger": "An NPC that queues movement tasks (EnTru/Koume during takeoff, EnGm anim 9, EnHy door-walk helper) is mid-animation and off-screen (`isDrawn` false) in the room the player has just left, on the exact frame a loading plane or shutter door finalises the room change.",
+   "effect": "Use-after-free read and write on the actor heap for one frame. The freed block is normally still intact, so it is usually invisible; it only corrupts something if another allocation reuses the block later in the same frame. Very hard to arrange, and I found no useful outcome.",
+   "confidence": 2,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/code/z_skelanime.c (1-2040), z_skin.c (1-277), z_skin_awb.c (1-205), z_skin_matrix.c (1-803), z_snap.c (1-208), z_sound_source.c (1-76). Nothing was written to memory and no memory notes existed for this session.\n\nTraced outside the chunk (partial reads only): z_play.c 930-1049 (ordering of AnimTaskQueue_Reset/Update, collision clear, haltAllActors); z_parameter.c 2350-2442 (pictograph state machine and the Snap_RecordPictographedActors call site); z_actor.c (Actor_GetProjectedPos, the Actor_UpdateActor prevPos copy, Actor_UpdateBgCheckInfo, func_800BA798); z_bgcheck.c BgCheck_CheckWallImpl; z_collision_check.c CollisionCheck_LineOC; boot/z_std_dma.c DmaMgr_ProcessRequest; z_player.c call sites only (AnimReplace_Setup, 12685-12835, Player_Action_52 at 16605-16739, func_8085B930); en_horse PostDraw/Draw; all *_ValidatePictograph callers; include/z64animation.h and z64snap.h.\n\nChecked and found clean or not player-reachable:\n- z_skin.c / z_skin_awb.c / z_skin_matrix.c: draw-time math only. gSkinLimbMatrices[60] and the Vec3s nextjointTable[100] stack buffer in SkelAnime_AnimateFrame are bounded only by asset limb counts. Skin_GetVertexPos indexes buf with vtxTable[0].index instead of the limb's own index (z_skin.c:271), which looks like at most a one-frame-stale rider vertex for HORSE_TYPE_2: cosmetic.\n- z_sound_source.c: no player-influenced index.\n- ANIM_TASK_QUEUE_MAX (50) silently drops tasks, but I could not find a way to queue that many per frame.\n- Animation_GetLastFrame(NULL) reading 0x80000000 is already documented at z_player.c:21271, and the only NULL caller uses ANIMMODE_LOOP, so no effect.\n- The @bug fallthrough at z_snap.c:54 has no behavioural effect.\n- Morph weight divisions in SkelAnime_Morph / MorphTaper / PlayerAnimation_Morph cannot see a zero previous weight through the normal entry paths.\n\nSeen in z_parameter.c while tracing, outside this chunk and not verified: sPictoPhotoBeingTaken is not cleared when the player answers No, so a later Yes on a re-shown old photo may re-run Snap_RecordPictographedActors against the current view. Worth a look by whoever has that file."
+}

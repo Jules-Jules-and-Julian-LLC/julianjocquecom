@@ -1,0 +1,89 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Obj_Hugebombiwa/z_obj_hugebombiwa.c",
+   "line": 312,
+   "function": "func_80A54A0C",
+   "bug_class": "stale-pointer",
+   "summary": "The boulder decides it was hit by a Powder Keg only from `this->collider.elem.acHitElem->atDmgInfo.dmgFlags & 0x80000000` plus `Math3D_Vec3fDistSq(&sp20, &ac->world.pos) < D_80A55D74[params]` (250 / 330 units). It never checks the attacker's id or that `acHitElem` / `collider.base.ac` still point at a live actor. The boulder is ACTORCAT_PROP, and the frozen branch of `Actor_UpdateActor` (z_actor.c:2618-2624, mask `sCategoryFreezeMasks`) skips its update while the player has PLAYER_STATE1_10000000, so AC_HIT, `ac` and `acHitElem` stay latched while ACTORCAT_ITEMACTION actors keep dying and their memory is reallocated.",
+   "trigger": "Land any hit the boulder registers (AC mask 0x81C37BB6, e.g. the magic spin's EnMThunder cylinder, DMG_SPIN_ATTACK) on the frame before starting an item use that sets PLAYER_STATE1_10000000 (`Player_ActionHandler_13` -> `Player_Action_70`, z_player.c:7970). EnMThunder (size 0x1C4, collider at 0x144) is freed during the animation; `ObjAqua` (size 0x19C, collider also at 0x144, AT dmgFlags 0xF7CFFFFF, which includes bit 31) spawns on animation frame 76 and can take the same heap slot. When the action ends the boulder reads ObjAqua's dmgFlags at instance+0x15C and its position. Link must be within 250 units of the boulder (330 for the snowball).",
+   "effect": "Milk Road and Goron Racetrack boulders (and the snowball variant) break with no Powder Keg: switch flag set, WEEKEVENTREG_19_02 set in Twin Islands. Early Romani Ranch and racetrack access. Any actor reallocated into the slot with bit 31 set at +0x15C (a pointer, for instance) should work, not only water; that part is untested.",
+   "confidence": 4,
+   "interest": 5,
+   "known_as": "Powder Keg damage from spin + spring water (damage value override)"
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Ice_Poly/z_obj_ice_poly.c",
+   "line": 238,
+   "function": "func_80931A38",
+   "bug_class": "collision",
+   "summary": "ObjIcePoly is a plain Actor with no DynaPoly mesh: the only thing that blocks Link is two MASS_IMMOVABLE OC cylinders registered with `CollisionCheck_SetOC` (radius `scale.x * 48` and `scale.x * 23`). OC push is applied one frame late, along the collider-to-collider axis, and `CollisionCheck_SetOCvsOC` returns with no push when both actors are immovable. Its AT cylinders (`AT_ON | AT_TYPE_ENEMY`, dmgFlags 0xF7CFFFFF) are what hit a raised shield and give `speedXZ = -18.0f` (z_player.c:6102). The same OC-only design applies to the ObjHugebombiwa boulder (z_obj_hugebombiwa.c:398).",
+   "trigger": "Known route: recoil flip against the ice so its AT cylinder hits the shield. Untested lead: Player mass becomes MASS_IMMOVABLE whenever stateFlags1 has PLAYER_STATE1_DEAD, PLAYER_STATE1_10000000 or PLAYER_STATE1_20000000 (z_player.c:12837), so any movement Link keeps during item use or a cutscene action gets no push-out from the ice or the boulder at all. If his origin crosses the cylinder axis, the next normal-mass frame expels him out the far side.",
+   "effect": "Link passes through meltable ice blocks (Termina Field, Twin Islands, Snowhead Temple) without Fire Arrows or hot spring water. The same reasoning may apply to the keg boulders. I did not verify the player-side pass-through itself.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": "Recoil flip through ice / doors"
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Hunsui/z_obj_hunsui.c",
+   "line": 626,
+   "function": "func_80B9D714",
+   "bug_class": "collision",
+   "summary": "The type-0 geyser pushes Link out of its 45-unit column by writing `player->actor.world.pos.x/z += sp28 * sin/cos(yawTowardsPlayer)` with `sp28 = (45.0f - xzDistToPlayer) * 0.5f` (up to 22.5 units per frame) and no collision test. ObjHunsui is ACTORCAT_BG, which updates before the player, and `Actor_UpdateActor` copies `world.pos` into `prevPos` just before the player's update, so the displacement is never covered by the player's prevPos-to-pos wall line test.",
+   "trigger": "Stand between the geyser's centre and a nearby wall while `playerHeightRel < -velocity.y` and `>= -800` and not standing on its top. This holds even when dormant, because velocity.y rests at -10. A push of 18 units or more needs Link within about 9 units of the centre, so the wall must be within roughly 27-40 units of the geyser. I could not check where type 0 is placed (no scene data without a ROM).",
+   "effect": "Link's origin is moved past the wall plane in one frame, giving a wall clip next to a type-0 geyser, if one sits that close to a wall.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Hunsui/z_obj_hunsui.c",
+   "line": 123,
+   "function": "func_80B9C5E8",
+   "bug_class": "missing-check",
+   "summary": "The lift column only tests `xzDistToPlayer < 45.0f * scale.x * 10.0f` and `playerHeightRel < -21.0f`. There is no lower bound and no check of player state, yet it sets `player->actor.gravity = 0`, `velocity.y = 0`, steps `player->actor.world.pos.y` towards the geyser top by up to 4 per frame, and scales `player->speedXZ`. Separately, bit 8 of `unk_172` and `unk_19C` are left set if the geyser is switched off while Link is in the column, because `func_80B9D120` never calls this function; the next call does `player->speedXZ += unk_19C; player->yaw = unk_1A4` wherever Link is.",
+   "trigger": "Be anywhere under an active geyser's top within the radius, including below the floor (out of bounds) or mid-action such as hanging, climbing or during a cutscene. For the second part: switch a type 3-6 geyser off while inside its column, then turn it back on from elsewhere.",
+   "effect": "Link is caught and carried up to the geyser top from any depth, which could recover from under the map in Great Bay Temple. The stale-flag case gives a one-frame yaw snap plus up to 4.5 extra speed.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Hunsui/z_obj_hunsui.c",
+   "line": 266,
+   "function": "ObjHunsui_Init",
+   "bug_class": "state-desync",
+   "summary": "The type-0 geyser guards against duplicates with the overlay static `D_80B9DED8.unk_00`, set to 1 in Init. When `func_80B9D714` kills the actor for leaving its two rooms (line 579) the flag is not cleared, unlike types 5 and 6, which reset `unk_01` / `unk_02` in `func_80B9D120` and `func_80B9D508`. The flag only returns to 0 when the whole overlay is unloaded, i.e. when no ObjHunsui instance exists.",
+   "trigger": "Leave the type-0 geyser's room pair into a room where another ObjHunsui is alive (the type 5/6 jets persist across two rooms with room = -1), then return. The new instance sees `unk_00 != 0` and calls `Actor_Kill`. Whether the retail room layout allows this needs the scene actor lists, which I could not read.",
+   "effect": "The switch-activated 800-unit geyser is missing until every geyser unloads (leaving the area or dungeon). This could block progress rather than skip anything.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Hunsui/z_obj_hunsui.c",
+   "line": 494,
+   "function": "func_80B9D334",
+   "bug_class": "stale-pointer",
+   "summary": "Type 5/6 jets cache `this->unk_1B4` (a `BgDblueMovebg*`) from `SubS_FindActorCustom` with verifier `func_80B9D288`, which checks only the params nibble and not `update != NULL`, and never revalidate it. Each frame in room 8 they read `unk_1B4->unk_300[phi_s2][i]` and `unk_238[phi_s2][i]` and set `unk_174 = sp74.y - home.pos.y`, clamped only from above (240). Both actors use room = -1 and kill themselves on their own room-pair tests, so the pointer survives if the waterwheel dies first, or if a self-killed duplicate is found first.",
+   "trigger": "Needs the jets and the waterwheel (BgDblueMovebg type 8) to have different persistent room pairs (their spawn `rot.z`), or a killed duplicate waterwheel earlier in the BG list at lookup time. With equal pairs and MM's tail insertion I could not construct it; check the Great Bay Temple room 0 and 8 actor lists.",
+   "effect": "Jet target height is read from freed or reused heap. The jet (no collision mesh, only the push column) could drop away or go NaN and stop pushing Link.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Iceblock/z_obj_iceblock.c",
+   "line": 1449,
+   "function": "ObjIceblock_Update",
+   "bug_class": "stale-pointer",
+   "summary": "Same latched-hit pattern as the boulder: melting is triggered by `(this->collider.base.acFlags & AC_HIT) && (this->collider.elem.acHitElem->atDmgInfo.dmgFlags & 0x800)` with no check that the AT element still exists. ObjIceblock is ACTORCAT_BG, which is also frozen by PLAYER_STATE1_10000000 and PLAYER_STATE1_TALKING. The iceberg variant (Octorok, params 3) widens its AC mask at line 1489 to accept sword, arrows, hookshot and more, so ordinary hits can be latched.",
+   "trigger": "Hit an Octorok ice platform with a normal arrow or similar on the frame before starting an item use or talk. The projectile is freed during the freeze, and an actor with bit 0x800 set at the old element address (ObjAqua's 0xF7CFFFFF, for example) lands in its slot.",
+   "effect": "The ice platform starts melting without a fire hit. No real use beyond confirming the primitive on a second actor.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/overlays/actors/ovl_Obj_Hugebombiwa/z_obj_hugebombiwa.c (722), ovl_Obj_Hunsui/z_obj_hunsui.c (682), ovl_Obj_Ice_Poly/z_obj_ice_poly.c (359), ovl_Obj_Iceblock/z_obj_iceblock.c (1563), ovl_Obj_Jg_Gakki/z_obj_jg_gakki.c (63), ovl_Obj_Jgame_Light/z_obj_jgame_light.c (208), plus their headers. Nothing reportable in Obj_Jg_Gakki or Obj_Jgame_Light.\n\nRead in part to trace the findings: src/code/z_actor.c (Actor_UpdateActor, sCategoryFreezeMasks, Actor_UpdateAll, Player_SetCsAction*, Actor_AddToCategory, Actor_SpawnEntry, Flags_*Switch), src/code/z_collision_check.c (CollisionCheck_SetAC, SetATvsAC, SetOCvsOC), src/code/z_eventmgr.c (CutsceneManager_IsNext / StartWithPlayerCs / Stop), src/code/z_sub_s.c (SubS_FindActor*), ovl_Bg_Dblue_Movebg (Init and type 8/9 actions), ovl_Obj_Aqua and ovl_En_M_Thunder (collider init and struct sizes), z_player.c (Player_ActionHandler_13, Player_Action_70, func_80834600 recoil, mass assignment at 12837, gravity reset func_8083BF54), and the spawn sites in En_Okuta, En_Slime, En_Wallmas, En_Rd, En_Wf, Obj_Switch, Obj_Hsblock.\n\nNot verified: nothing was run or built; all findings are from reading code. No ROM or scene data is available, so actor placement, params and room pairs (which the three lower-confidence Obj_Hunsui findings depend on) are unchecked. The player-side pass-through for the ice recoil clip was not traced. Finding 1's mechanism matches the catalogued description of the spring-water keg glitch (glitch-hunt/catalog/known-b.md line 130) but was not reproduced.\n\nChecked and dropped as not exploitable: ObjIcePoly's `ac == NULL` melt branch (no collider in src is registered with a NULL actor); ObjIcePoly parent `freezeTimer` write (parent and child unload together); ObjIceblock stacking flag set from Draw (culling margin makes it unreachable); ObjIceblock FLOOR_TYPE_5 slide cutscene lock (no evident ice-floor placement of Chuchus or Octoroks); boulder and ice having no collision while their cutscene is queued (they are already being destroyed).\n\nMemory: no stored notes existed for this session; nothing in this report came from memory."
+}

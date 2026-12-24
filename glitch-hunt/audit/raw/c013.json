@@ -1,0 +1,77 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Obj_Etcetera/z_obj_etcetera.c",
+   "line": 102,
+   "function": "ObjEtcetera_Destroy",
+   "bug_class": "uninitialized",
+   "summary": "The Deku Flower only calls `DynaPolyActor_Init` (which sets `dyna.bgId = -1`, z_bg_item.c:8) inside `ObjEtcetera_Setup` once `Object_IsLoaded` passes (lines 258-267). Until then `dyna.bgId` is 0 from the `bzero` in Actor_SpawnAsChildAndCutscene (z_actor.c:3537). `ObjEtcetera_Destroy` unconditionally calls `DynaPoly_DeleteBgActor(play, &play->colCtx.dyna, this->dyna.bgId)`, so a flower destroyed before Setup deletes whatever dynapoly actor owns bg slot 0.",
+   "trigger": "Get a Deku Flower destroyed after its Init but before its first successful `ObjEtcetera_Setup`. Candidate windows: (a) its object is still async-loading after a room load (func_8012F73C marks room objects for async load); (b) ACTORCAT_BG is frozen (sCategoryFreezeMasks: PLAYER_STATE1_2/TALKING/DEAD/200/10000000, or ocarina) from spawn to unload; (c) flowers spawned by a later-category parent (ObjRaillift/ObjRotlift/ObjLupygamelift Init, En_Dekunuts line 544) do not update until the next frame. Destruction must come from room unload (func_800BA798) or Actor_KillAllOnHalfDayChange in that window. I did not find an easy, reliable setup; the windows are a few frames wide.",
+   "effect": "The first dynapoly actor loaded in the scene (slot 0) gets `bgId = -1`, `bgActors[0].actor = NULL` and BGACTOR_1, and permanently loses its collision until the scene reloads. Depending on what holds slot 0, the player could walk through a door, gate, block or platform.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 12555,
+   "function": "Player_UpdateCommon",
+   "bug_class": "state-desync",
+   "summary": "Outside the chunk, traced from `DynaPolyActor_TransformCarriedActor`: carrying happens only at the top of `Actor_UpdateBgCheckInfo` (z_actor.c:1695). `Player_ProcessSceneCollision` is skipped while `skelAnime.movementFlags & ANIM_FLAG_80` is set (item hold-up in Player_Action_65 line 17632, chest opening line 9525, door knob, horse mount). In that state stateFlags1 is 0x400|0x20000000, which does not freeze ACTORCAT_SWITCH/BG/PROP, so platforms keep moving while Link is neither carried nor floor-checked and keeps BGCHECKFLAG_GROUND.",
+   "trigger": "Stand on a moving dynapoly platform (lift, elevator, rotating platform) and start a get-item hold-up or open a chest on it. Keep the item textbox open as long as wanted.",
+   "effect": "Link stays fixed in world space while the platform moves away, so he ends up standing in mid-air. On a rising elevator the floor passes through him; if it rises more than 50 units above his feet, the next floor raycast (started at pos.y+50, z_actor.c:1642) misses it and he ends up underneath the platform. Possible clip through elevator floors or onto geometry beside the platform path.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 12571,
+   "function": "Player_UpdateCommon",
+   "bug_class": "stale-pointer",
+   "summary": "Outside the chunk, speculative. In the same ANIM_FLAG_80 skip branch, `Player_HandleExitsAndVoids(play, this, this->actor.floorPoly, this->actor.floorBgId)` still runs every frame with the last `floorPoly`/`floorBgId`. For a dyna floor, `floorPoly` points into `dyna->polyList`, which is rewritten with shifted start indices whenever a bg actor is added, deleted or has collision toggled (DYNAPOLY_INVALIDATE_LOOKUP). `SurfaceType_GetData` then reads `bgActors[floorBgId].colHeader->surfaceTypeList[poly->type]` with no bounds check, and a non-zero exit index goes to `play->setupExitList[exitIndex]` (func_808354A4, line 6371), also unchecked.",
+   "trigger": "Stand on a dynapoly floor, start an item hold-up or chest opening, and during it have a dynapoly actor in a lower bg slot appear or disappear (for example an ice-arrow floe melting, or a breakable dyna object destroyed by something not frozen) so the poly list shifts. The stale pointer must then land on a poly whose `type` exceeds the floor actor's surface-type count. Not confirmed to be arrangeable.",
+   "effect": "If the out-of-range surface-type read yields non-zero exit bits, the game starts a scene transition using an exit-list entry up to index 30, possibly past the scene's list: a wrong warp or a crash.",
+   "confidence": 2,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Sekihi/z_en_sekihi.c",
+   "line": 85,
+   "function": "EnSekihi_Destroy",
+   "bug_class": "uninitialized",
+   "summary": "Same pattern as the Deku Flower. `EnSekihi_Init` never calls `DynaPolyActor_Init`; it is deferred to `func_80A44DE8` behind `Object_IsLoaded` (lines 97-107), so `dyna.bgId` is 0 until the object finishes loading. `EnSekihi_Destroy` unconditionally calls `DynaPoly_DeleteBgActor(..., this->dyna.bgId)`.",
+   "trigger": "A Sun's Song grave, Song of Soaring pedestal or Mikau's grave actor is destroyed (room unload or half-day actor refresh) while its object is still async-loading. The actor is ACTORCAT_PROP with ACTOR_FLAG_UPDATE_CULLING_DISABLED, so the window is only the object-load frames. Probably very hard to hit.",
+   "effect": "Deletes the collision of the dynapoly actor in bg slot 0 for the rest of the scene load.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_bg_item.c",
+   "line": 125,
+   "function": "DynaPolyActor_ValidateMove",
+   "bug_class": "missing-check",
+   "summary": "The push-block move check is two `BgCheck_EntityLineTest3` rays per call, at lateral offsets of \u00b1(startRadius-0.1) from the block centre, testing wall polys only (checkWalls=true, floors=false, ceilings=false, one-face). Callers `func_809A33E0` (Obj_Pzlblock) and `func_809A4E00` (Obj_Armos) use heights 1 and 28 only. Rays run along raw `dynaActor->yRotation` (the player's `world.rot.y` written by `func_800B72F8`), while the block actually moves along the axis quantised from `yRotation + 0x2000`. Nothing tests the 60-unit span between the rays, floor-class polys (normal.y > 0.5), geometry outside heights 1 and 28, or non-bg actors.",
+   "trigger": "Push or pull an Obj_Pzlblock or pushable Armos statue toward an obstacle that is narrower than about 59 units and centred on the block, made only of slope/floor-class or ceiling polys, back-facing, or located away from heights 1 and 28 (for example an overhang).",
+   "effect": "The block slides 60 units into or through geometry it should be stopped by. Obj_Pzlblock also pins world.pos.y to home.pos.y, so it will float over drops and embed in slopes. Could place a block where the puzzle did not intend.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_bg_item.c",
+   "line": 19,
+   "function": "DynaPolyActor_LoadMesh",
+   "bug_class": "missing-check",
+   "summary": "`DynaPoly_SetBgActor` returns BG_ACTOR_MAX (50) when all 50 slots are in use, and `DynaPolyActor_LoadMesh` stores it in `dynaActor->bgId` with no failure handling. Every later use fails `DynaPoly_IsBgIdBgActor`, so the actor has no collision. `BgSpdweb_Init` (z_bg_spdweb.c:157) then indexes `play->colCtx.dyna.bgActors[this->dyna.bgId].colHeader->vtxList` directly, reading one element past the array (into `bgActorFlags`) and dereferencing it.",
+   "trigger": "Have 50 dynapoly actors registered at once (two rooms loaded during a transition plus player-made ones such as up to three ice floes and Mad Scrub flowers) and then load another. I did not find a scene where the player can reach 50.",
+   "effect": "The 51st and later dynapoly actors (blocks, gates, platforms, chests) are intangible. A spider web spawned in that state dereferences a garbage collision-header pointer, a likely crash.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/code/z_actor_dlftbls.c (103 lines; only the fault-screen overlay table, nothing gameplay-reachable), src/code/z_bg_collect.c (117 lines), src/code/z_bg_item.c (141 lines).\n\nRead in part to trace callers and contracts:\n- src/code/z_bgcheck.c: 1650-1661, 2560-2820, 2850-2970, 3060-3170, 3240-3345, 4026-4046, 4183-4185.\n- src/code/z_actor.c: 1155-1205, 1505-1525, 1560-1710, 2525-2577, 2579-2792, 3225-3330, 3650-3700.\n- src/code/z_scene.c: Object_UpdateEntries, Object_GetSlot, Object_IsLoaded, Scene_CommandObjectList.\n- z_player.c: 6255-6295, 6370-6382, 6404-6449, 9760-9960, 11165-11185, 11630-11740, 11860-11895, 12478-12580, 13395-13425, 16150-16275, 17595-17634, 18835-18858.\n- Whole file: z_obj_pzlblock.c.\n- Most of: z_obj_etcetera.c, z_en_sekihi.c, z_obj_raillift.c, z_bg_breakwall.c (lines 1-300), z_bg_umajump.c (84-212), z_obj_hakaisi.c (1-150, 362-407), z_dm_char08.c (150-180, 240-310), z_bg_icefloe.c (30-110).\n- Skimmed only: En_Bom_Chu, En_Rat, En_Mushi2, En_Arrow, Obj_Armos, En_Warp_tag, Bg_Iknv_Obj, Bg_Ctower_Gear, Bg_Hakugin_Post, Obj_Switch, En_Hata and Bg_Spdweb call sites.\n\nScripted scan over all src/overlays/actors for files that call DynaPoly_DeleteBgActor with DynaPolyActor_Init deferred, conditional, or preceded by an early kill/return. Only Obj_Etcetera and En_Sekihi are unguarded. Bg_Breakwall, En_Warp_tag, Obj_Hakaisi and the type-switched actors are guarded correctly.\n\nThree of the six findings are outside the assigned files: the two z_player.c items and the Bg_Spdweb read. They were reached by tracing the chunk's carry and LoadMesh contracts and may duplicate other chunks. None of the findings was tested in an emulator; all are from reading the code.\n\nChecked and judged not exploitable:\n- ObjRaillift teleport handling: collision is disabled and the lift waits one frame.\n- bg slot reuse with a stale floorBgId/wallBgId: at most a one-frame, near-identity transform.\n- Scale-to-zero transforms: SkinMatrix_Invert == 2 bails out.\n- DYNA_INTERACT_* flag lifetime: at most a one-frame lag.\n- Double DynaPolyActor_LoadMesh leaks: none found.\n\nNo memory notes existed for this session, so nothing in this report comes from memory."
+}

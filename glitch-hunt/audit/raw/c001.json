@@ -1,0 +1,113 @@
+{
+ "findings": [
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 3887,
+   "function": "Player_ProcessItemButtons",
+   "bug_class": "item-logic",
+   "summary": "`item = Player_GetItemOnButton(play, this, i)` is passed straight to `Player_UseItem(play, this, item)` with no ownership or sanity check. For B, `Inventory_GetBtnBItem` (src/code/z_inventory.c:490-496) returns `play->interfaceCtx.bButtonPlayerDoAction` as an ItemId whenever `CUR_FORM_EQUIP(EQUIP_SLOT_B) == ITEM_NONE` and a B do-action label is active, so a DO_ACTION_* number is used as an item (0x07 DIVE = ITEM_BOMBCHU, 0x18 EXPLODE = ITEM_MILK_BOTTLE, 0x19 DANCE = ITEM_MILK_HALF, 0x1A MARCH = ITEM_FISH, 0x26 PUNCH = ITEM_HYLIAN_LOACH, 0x27 POUND = ITEM_OBABA_DRINK, 0x29 SHOOT = ITEM_DEED_LAND, 0x0A NONE = ITEM_MAGIC_BEANS).",
+   "trigger": "Get the current form's B slot to ITEM_NONE (human: sword stolen by Takkuri / left at the smithy; any form: minigame B-item swap in z_parameter.c ~2265/2322 writes ITEM_NONE when there is no bow), then have a B do-action showing (e.g. wear Blast/Kamaro/Bremen mask and then lose the `currentMask` match, or be Goron/Zora/Deku with PUNCH/POUND/DIVE/SHOOT displayed) and press B. I confirmed the sink and the human cases; I did not fully confirm a route to an empty B for transformed forms.",
+   "effect": "Uses an item the player does not own from B: bottle-content item actions (`itemAction > PLAYER_IA_BOTTLE_MIN && < PLAYER_IA_MASK_MIN`) set `unk_AA5 = PLAYER_UNKAA5_5` and run the drink/show/exchange path with `heldItemButton = EQUIP_SLOT_B`, after which `Player_UpdateBottleHeld` -> `Inventory_UpdateBottleItem(play, item, EQUIP_SLOT_B)` writes an empty bottle / bottle contents into `inventory.items[GET_CUR_FORM_BTN_SLOT(EQUIP_SLOT_B)]` and the B button. Also lets unowned trade items (Land Title Deed, Magic Beans) be presented to NPCs.",
+   "confidence": 4,
+   "interest": 5,
+   "known_as": "Weird B"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 4091,
+   "function": "func_808309CC",
+   "bug_class": "timing",
+   "summary": "Ammo is only charged in `func_80831194` (line 4291-4302), but a nocked arrow can also leave the bow through `Player_DetachHeldActor` (called from `func_808309CC` on any `Player_SetAction(..., 0)`), which just sets `heldActor->parent = NULL`. En_Arrow `func_8088A594` (z_en_arrow.c:212-218) only kills a parentless arrow when `player->unk_D57 == 0`; `unk_D57` is set to 4 (20 for Deku) by the previous shot and counts down one per frame (z_player.c:12422), so a re-nocked arrow detached inside that window is treated as fired without `Inventory_ChangeAmmo` / `minigameAmmo--` / `bButtonAmmoPlusOne--`.",
+   "trigger": "Fire an arrow, press the bow button again on the very next frame (`Player_UpperAction_8` re-nocks immediately for non-Deku when `sPlayerUseHeldItem`), then within the next 2 frames cause an action change that does not preserve the upper action (Z-target roll with A, getting hit, etc.). Frame-tight: a B press then an A press on consecutive frames. Not tested on console; derived from code only.",
+   "effect": "The second arrow launches for free: one unpaid arrow per paid arrow, including in arrow-limited minigames (`play->interfaceCtx.minigameAmmo`, `bButtonAmmoPlusOne`). Magic arrows still pay magic at nock time.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 5656,
+   "function": "func_8083375C",
+   "bug_class": "item-logic",
+   "summary": "Damage selection uses `(this->transformation == PLAYER_FORM_HUMAN) ? dmgInfo->dmgHuman* : dmgInfo->dmgTransformed*`, so every non-human form gets the Fierce Deity column of `D_8085D09C` for whatever melee weapon is held. Documented in source as `@bug Great Deku Sword`.",
+   "trigger": "Have a non-human, non-Fierce-Deity form hold a sword (source cites Deku with a sword via the \"0th day\" glitch) and slash.",
+   "effect": "Sword hits deal the doubled `dmgTransformedNormal`/`dmgTransformedStrong` values (Kokiri sword 2/4 instead of 1/2, up to Great Fairy's Sword tier).",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": "Great Deku Sword"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 4557,
+   "function": "Player_UseItem",
+   "bug_class": "missing-check",
+   "summary": "When `play->unk_1887D != 0 || play->unk_1887E != 0` (Honey & Darling free bomb/bombchu counters) the explosive branch only tests `actorLists[ACTORCAT_EXPLOSIVES].length >= 5`; the `AMMO(sPlayerExplosiveInfo[explosiveType].itemId) == 0` test sits inside the `unk_1887D == 0 && unk_1887E == 0` arm and is skipped for every explosive type, not just the one the minigame supplies. `Player_InitExplosiveIA` (3409-3448) then uses the free counter only for the matching type and falls back to `Inventory_ChangeAmmo(itemId, -1)`, which clamps at 0.",
+   "trigger": "During a Honey & Darling round that sets one of the two counters, use a different explosive type (bombs in the bombchu game, bombchus in the bomb game, Powder Keg as Goron) while holding 0 of it. I did not check whether the minigame's button restrictions leave those items usable.",
+   "effect": "Explosives with zero ammo can be pulled repeatedly, and the active-explosive cap rises from 3 to 5.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 6107,
+   "function": "func_80834600",
+   "bug_class": "missing-check",
+   "summary": "Before `this->cylinder.base.acFlags & AC_HIT` is examined, the function returns false if `meleeWeaponQuads[0/1].base.atFlags & AT_HIT`, `cylinder.base.atFlags & AT_HIT` or `shieldCylinder.base.atFlags & AT_HIT` is set, alongside `unk_D6B != 0`, `invincibilityTimer > 0`, `PLAYER_STATE1_4000000` and `csAction != PLAYER_CSACTION_NONE`. Any of the player's own attack colliders connecting on a frame discards an incoming body hit on that same frame; the whole function is also skipped while `actor.parent != NULL` (line 12614-12615).",
+   "trigger": "Land a sword/punch/stick hit, Goron roll hit or shield hit on anything (including a non-enemy AC collider) on the same frame an enemy attack overlaps Link's body cylinder.",
+   "effect": "The enemy hit is ignored for that frame with no damage, knockback or invincibility frames, allowing damage-free trades against contact damage.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 3108,
+   "function": "Player_ItemToItemAction",
+   "bug_class": "oob-index",
+   "summary": "`return sItemItemActions[item];` is reached for any `item` below `ITEM_FC` other than `ITEM_FISHING_ROD`, but `sItemItemActions` (line 3014) only has 0x51 entries (up to `ITEM_SWORD_DEITY` 0x50). Ids 0x51-0xFB read past the s8 table into padding and then the bytes of the following `sItemActionUpdateFuncs` pointer table (0x80.. bytes, i.e. negative item actions), which then index `sItemActionInitFuncs[itemAction]` (line 3484) and `sItemActionUpdateFuncs[this->heldItemAction]` (lines 4088, 13782, 13833).",
+   "trigger": "Get an item id in 0x51-0xFB onto a B/C button and press it. I found no legitimate way to do this in the code I read; the \"Weird B\" do-action ids I checked are all below 0x51. Latent unless another glitch writes such an id to a button slot.",
+   "effect": "Garbage item action; with a negative value the game would call a function pointer read from before the init/update tables, so likely a crash or arbitrary call rather than something controllable.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 5650,
+   "function": "func_8083375C",
+   "bug_class": "item-logic",
+   "summary": "`dmgInfo = &D_8085D09C[(this->transformation == PLAYER_FORM_GORON) ? PLAYER_MELEEWEAPON_NONE : Player_GetMeleeWeaponHeld(this)]` uses index 0 both for \"Goron punch\" and for \"no weapon held\". A weapon quad produced with no melee weapon in hand gets `{ DMG_GORON_PUNCH, 2, 2, 0, 0 }`. Documented in source as `@bug Quick Put Away Damage`.",
+   "trigger": "Produce a sword hitbox while `Player_GetMeleeWeaponHeld` returns `PLAYER_MELEEWEAPON_NONE` (the source cites Quick Put Away).",
+   "effect": "The slash carries `DMG_GORON_PUNCH` damage flags with 0 damage as human (2 as a transformed form), so it triggers Goron-punch-only interactions instead of sword ones.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": "Quick Put Away Damage"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 3886,
+   "function": "Player_ProcessItemButtons",
+   "bug_class": "state-desync",
+   "summary": "`this->heldItemButton = i;` is written before `Player_UseItem(play, this, item)`, which can reject the item (out of ammo, swimming, shielding with `itemAction == PLAYER_IA_MINUS1`, etc.). `heldItemButton` can therefore point at a button whose item is not the one in hand, and `Player_UpdateBottleHeld` (z_player_lib.c:1505) uses it unchecked as the slot to rewrite.",
+   "trigger": "Hold a bottle or other item from one C button, then press a different C button whose item `Player_UseItem` refuses (e.g. while crouch-shielding in `Player_Action_18`, or an empty-ammo item).",
+   "effect": "Later consumers act on the wrong button: shop price lookup `gItemPrices[GET_CUR_FORM_BTN_ITEM(player->heldItemButton)]` and En_Fsn read the other slot. The bottle-catch path is guarded at z_player.c:17854 (`Player_GetItemOnButton(...) == ITEM_BOTTLE`), so I could not turn it into a bottle overwrite.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 5580,
+   "function": "func_808335F4",
+   "bug_class": "oob-index",
+   "summary": "`meleeWeaponAnim = meleeWeaponAnims[unk_ADD];` indexes a 3-entry row of `D_8085D094[2][3]` with `this->unk_ADD`, but `Player_Action_29` (line 15417-15418) sets `this->unk_ADD = 3` after every jump-attack landing. For Zora, index 3 runs into the Goron row (`PLAYER_MWA_GORON_PUNCH_LEFT`); for Goron it reads one byte past the array.",
+   "trigger": "As Zora, land a jump kick and get a B attack accepted before `unk_ADC` expires and before `unk_ADD` is reset. `Player_Action_84` sets `unk_ADC = 0` for Zora on normal completion (line 18390), so the finish must be interrupted (wall recoil, ledge). I did not confirm a working interrupt.",
+   "effect": "Zora would play the Goron left-punch attack entry (wrong animation and hit window) for one swing; visual and minor hitbox change only.",
+   "confidence": 2,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c lines 3041-6140 (the whole c001 assignment). Read partially for definitions and call paths (not exhaustively audited): z_player.c 545-620, 2780-3041, 6140-6230, 6933-6948, 7640-7680, 7745-7930, 8085-8232, 8360-8545, 10396-10425, 10517-10570, 10760-10785, 11255-11275, 11395-11460, 12404-12435, 12515-12700, 12725-12740, 13690-13975, 14020-14110, 14870-15030, 15405-15450, 15895-16010, 17535-17550, 18332-18420, 18764-18796, 21065-21135, 21236-21262; /home/user/zeldaret/mm/src/code/z_player_lib.c 700-840 and 1380-1760; /home/user/zeldaret/mm/src/code/z_inventory.c 485-500; /home/user/zeldaret/mm/src/code/z_parameter.c 2225-2330, 3222-3234, 3336-3362, 3435-3560, 3718-3887; /home/user/zeldaret/mm/src/code/z_actor.c 2353-2378; z_en_arrow.c 170-262, 350-365, 596-612; z_arms_hook.c 78-240; z_en_m_thunder.c 95-200; z_boss_02.c 1660-1700 and 1800-1825; z_en_thiefbird.c 196-285; z_en_kgy.c 390 and 745-760; z_game_over.c 35-55; headers z64player.h, z64save.h, z64item.h, z64interface.h (enum/macro lookups only). Nothing was built or run on console; all findings are from reading code, and the trigger caveats in each finding say what was not confirmed. Hypotheses checked and rejected: free Deku bubbles via the ignored Magic_Consume return, hookshot-fly via enemy grabs setting actor.parent (all gated by Player_GrabPlayer), sp6C[unk_B75 - 1] out of bounds (only 1-3 passed), a bottle overwrite through a stale heldItemButton (catch is guarded at 17854). Dropped as too speculative: third-identical-attack `meleeWeaponAnim += 2` turning quick spins into the great-spin animation, and the En_M_Thunder type computed from `heldItemAction - PLAYER_IA_SWORD_KOKIRI`. No files were created or modified. The memory folder held no notes, so nothing here comes from memory."
+}

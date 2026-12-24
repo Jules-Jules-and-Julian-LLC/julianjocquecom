@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Tanron5/z_en_tanron5.c",
+   "line": 331,
+   "function": "EnTanron5_Update",
+   "bug_class": "state-desync",
+   "summary": "The overlay-static `sGiantModeScaleFactor` is only refreshed inside the ruin update, and only after the `hitCount >= 3` early return at line 308. Once all 20 ruins have been hit three times nothing updates it again, yet `EnTanron5_RuinFragmentItemDrop_Update` (lines 521, 569) and both draw functions keep reading it. The source already carries a `//! @bug` comment for this.",
+   "trigger": "In the Twinmold arena, get every ruin (12 pillars, 8 pyramids) to 3 hits via Twinmold or giant Link, then put on or take off the Giant's Mask while fragments or item drops from the last ruin are still alive (150 / 250 frames).",
+   "effect": "If the factor sticks at 0.1, normal-size Link cannot collect the remaining arrow/magic drops and large fragments cannot hurt him. If it sticks at 1.0, giant Link can be hit by fragments and can collect drops, and fragment draw culling uses the wrong scale. Self-limiting: no new fragments can spawn, and the static resets to 1.0 when the overlay unloads.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Tanron5/z_en_tanron5.c",
+   "line": 489,
+   "function": "EnTanron5_Update",
+   "bug_class": "collision",
+   "summary": "For pyramid ruins at normal size, the actor writes `player->actor.world.pos` and `player->actor.prevPos` directly to `this->actor.world.pos.x/z +/- 120.0f` whenever `fabsf(xDiff) < 120.0f && fabsf(zDiff) < 120.0f`. There is no Y check, no player-state check and no dependence on `hitCount` (1 or 2 = ruin already sunk); the box only disappears at `hitCount >= 3` via the early return.",
+   "trigger": "As normal-size Link, be inside the 240x240 XZ square of a pyramid ruin at any height. The easiest way in is to stand over a pyramid as giant Link (its OC cylinder is only 8.5-9.5 units there) and remove the Giant's Mask, so the x10 position rescale in `Boss02_HandleGiantsMaskCutscene` lands Link inside the box.",
+   "effect": "Link is snapped up to 120 units to the nearest box face in one frame, with `prevPos` overwritten so no wall or line collision is tested for the move. Sunken ruins leave an invisible, infinitely tall wall. Pyramids sit at radius 1000 and 2000 from the arena centre and I found no geometry within reach of the snap, so this looks like a harmless short teleport.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Tanron5/z_en_tanron5.c",
+   "line": 593,
+   "function": "EnTanron5_RuinFragmentItemDrop_Update",
+   "bug_class": "missing-check",
+   "summary": "Fragment damage is a bare distance test (`SQXYZ(pos) < SQ(35.0f)`) followed by `func_800B8D50(play, NULL, 5.0f, this->actor.world.rot.y, 0.0f, 8)`, which sets `player->unk_B75 = 3`. The player check at z_player.c:6065 (`(this->unk_B75 >= 3) || (this->invincibilityTimer == 0)`) lets type 3 through during i-frames. Separately, lines 544 and 570 use `<= TWINMOLD_PROP_TYPE_FRAGMENT_SMALL_1`, so small fragment 107 damages and sinks like a large one, while Init scales only up to `FRAGMENT_LARGE_7`.",
+   "trigger": "As normal-size Link, stand within 35 units of flying or landing fragments when Twinmold breaks a ruin; each fragment has its own 20-frame `hitTimer`, so several can hit in succession.",
+   "effect": "Link is knocked back (`Player_Action_21`, speed 5 along the fragment's random spawn yaw) even while invincible. `func_808339D4` blocks the health loss during i-frames but the knockback and an i-frame refresh still happen, so fragments can juggle him. One visually tiny fragment per hit deals the full 8 damage.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "All eight assigned files read in full, line by line: z_en_tanron1.c (417), z_en_tanron2.c (679), z_en_tanron3.c (472), z_en_tanron4.c (284), z_en_tanron5.c (651), z_en_tanron6.c (98), z_en_test.c (272), z_en_test2.c (155), plus their headers.\n\nCross-referenced by grep and partial reads only (not audited in full): z_boss_04.c/.h (bubble spawn, `unk_2E4`, `unk_1F6`, kill timing), z_boss_02.c (battle handler, arena switch), z_boss_03.c (fish spawn count), z_en_famos.c, z_en_fall.c, z_en_zog.c, z_en_water_effect.c/.h, z_player.c (`func_80834600`, `func_80833B18`, `func_808339D4`, EnTest spawns), z_actor.c (`Actor_Delete`, `func_800B8D10/50`), z_collision_check.c, padmgr.c, z_parameter.c. Scene/room actor lists are not extracted in this checkout, so room placements could not be checked.\n\nThis chunk is thin: the three findings are real code flaws but all rate interest 1.\n\nLeads checked and rejected, to save re-checking:\n- **EnTanron2_Update lines 567-574 (L/R on `CONTROLLER3` detaches or recalls all Wart bubbles):** not reachable on console. `PadMgr_HandleRetrace` (src/code/padmgr.c:648) zeroes `pads[1..3]` every retrace (\"Clear all but controller 1\"). The same applies to the `CONTROLLER4` read in z_en_knight.c:3769.\n- **`D_80BB8450->unk_2E4[this->actor.params]` with params up to 81:** the header types it as `[16]`, but the consecutive Vec3f arrays from 0x2E4 to 0x6BC total exactly 82 entries, so no out-of-bounds.\n- **`EnTanron2_Draw` filling `D_80BB8458[82]` from every ACTORCAT_BOSS actor with `params < 100` and no id check:** Boss04 sets its own params to 100, the #100 bubble moves to ACTORCAT_ENEMY, and the ceiling-drip En_Water_Effect uses params 0xFF, so the count stays at 82 or below as far as the code shows.\n- **Uninitialised `sp32` in `func_80BB6BD8` (marked `@bug`):** `unk_158` is always 0, 1 or 2 when that function runs.\n- **Stale static/parent pointers:** `D_80BB8450` (Wart), `sGyorg`, the EnTanron5 parent (Boss02 battle handler, never killed) and the EnTanron4 parent (En_Zog, never killed after spawning gulls) all outlive or die together with their users.\n- **`ac->id` at z_en_tanron5.c:372:** no collider in the codebase is initialised with a NULL actor, so `ac` is not NULL when `AC_HIT` is set.\n- **EnTest / EnTest2 / EnTanron1 / EnTanron6:** nothing player-reachable.\n\nMinor behaviours seen but not reported as findings:\n- z_en_tanron5.c:361 \u2014 while `Play_InCsMode` (including the player-triggered Giant's Mask cutscene) the ruin hit cooldown is 1 frame and the fragment count is fixed at 10, so Twinmold can destroy a ruin in 3 frames with zero item drops.\n- z_boss_03.c:1720 (other chunk) \u2014 `numSpawnedSmallFish++` runs even if `Actor_SpawnAsChild` fails, while `EnTanron3_Destroy` decrements only for real fish.\n- z_en_famos.c:753 (other chunk) \u2014 `this->actor.child->parent = NULL` has no NULL check.\n\nMemory: no notes existed and nothing from memory was used. Worth saving, learned from src/code/padmgr.c:648: MM retail discards input from controller ports 2-4, so debug inputs read from `CONTROLLER2/3/4` in actor code are dead on console."
+}

@@ -1,0 +1,101 @@
+{
+ "findings": [
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 9535,
+   "function": "Player_ActionHandler_2",
+   "bug_class": "missing-check",
+   "summary": "The carry branch accepts ANY `interactRangeActor` that offered `GI_NONE`; the only guards are `!(stateFlags1 & PLAYER_STATE1_8000000)`, not Deku, and a non-Goron blacklist (powder keg, big `ACTOR_EN_ISHI`, `ACTOR_EN_MM`). En_Zog (Mikau) calls `Actor_OfferGetItem(&this->actor, play, GI_NONE, 60.0f, 40.0f)` (z_en_zog.c:915, `func_80B94E34`) for its swim-push mechanic with no check that the player is swimming and never checks `Actor_HasParent`, so `func_808379C0` -> `Player_Action_37` sets `heldActor = Mikau; Mikau->parent = player`.",
+   "trigger": "Great Bay Coast, Mikau floating in the shallows. Stand (not swim) behind him: human stops swimming below depth 22 (`ageProperties->unk_24`) while Mikau only beaches when he touches ground (floats at `depthInWater - 10`), or stand on an ice-arrow platform. Face him within 60 xz / 40 y with `ABS_ALT(yawTowardsPlayer - world.rot.y) > 0x5000`; A shows Grab (`PLAYER_STATE2_10000`), press A.",
+   "effect": "Mikau becomes a normal carried actor: he can be carried, thrown or set down, so the push-to-shore sequence can be shortcut (his shore action starts on `BGCHECKFLAG_GROUND` wherever he lands) and his float/talk state machine keeps running while parented to Link, with likely odd positioning.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 9385,
+   "function": "Player_HandleSlopes",
+   "bug_class": "collision",
+   "summary": "The whole steep-slope handler is gated on `!(this->cylinder.base.ocFlags1 & OC1_HIT)`. While Link's body cylinder overlapped any OC collider on the previous frame, neither the uphill push-back (`pushedSpeed`/`pushedYaw`, lines 9400-9409) nor the transition to `Player_Action_SlideOnSlope` (9410-9426) runs on `FLOOR_EFFECT_1` floors, and any existing `pushedSpeed` just decays 2.0/frame (line 12589).",
+   "trigger": "Stay in contact with any actor that registers an OC collider (dropped bomb once its `unk_1F8` bump is armed, powder keg, NPC, enemy, dog, cucco, pot) while walking onto or up a slippery/steep `FLOOR_EFFECT_1` slope; keep pushing against or re-touching it each frame.",
+   "effect": "Link walks or stands on slopes that should slide him back down, letting him climb slide-gated slopes and reach ledges out of sequence.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 9549,
+   "function": "Player_ActionHandler_2",
+   "bug_class": "state-desync",
+   "summary": "On A-press the grab commits immediately: `Player_SetupWaitForPutAway(play, this, func_808379C0)` then `stateFlags1 |= PLAYER_STATE1_CARRYING_ACTOR`. With that flag set the per-frame reset of `interactRangeActor` (line 12721) is skipped, so the pointer is latched, and neither `func_808379C0` (7278) nor `Player_Action_37` (15912, attaches on anim frame 4) re-checks distance, facing or the target's state. `Player_Action_WaitForPutAway` (15653) can be stalled, as the decomp's own comment notes, by holding shield during the put-away.",
+   "trigger": "With a sword or other item in hand, press A on a liftable actor that moves by itself (cucco, dog, rolling or thrown bomb, Bombchu-pushed object) and hold shield/Z so the put-away upper action keeps returning busy; release later. Even without stalling there is a put-away plus 4-frame window.",
+   "effect": "The actor snaps into Link's hands from wherever it has got to (remote grab), ignoring walls and distance; the same early-commit pattern sets `PLAYER_STATE1_800000` and the horse parent at 9337-9367 and `PLAYER_STATE1_200000` plus a position snap at 9676-9715 before their put-away finishes.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 11664,
+   "function": "Player_ProcessSceneCollision",
+   "bug_class": "collision",
+   "summary": "If `PLAYER_STATE1_80000000` is set (and not `PLAYER_STATE1_DEAD` / `PLAYER_STATE2_4000`), `updBgCheckInfoFlags` becomes `UPDBGCHECKINFO_FLAG_8 | FLAG_10 | FLAG_20` and `BGCHECKFLAG_GROUND` is cleared, whatever action Link is in. That flag is written externally every frame by `DoorAna_WaitOpen` (z_door_ana.c:162) when Link is within 20 units and -50..15 in height, and the grotto fall (`func_80835428` -> `Player_Action_77`) only starts if `func_8083827C` runs (line 12616), which is skipped when `actor.parent != NULL`, when `func_80834600` handles damage that frame, during `Player_Action_80`, or while hookshot-flying. DoorAna's trigger tests only the flag and `player->av1.actionVar1 == 0`, a union reused by every action.",
+   "trigger": "Be inside an open grotto hole's 20-unit radius on a frame where the airborne check is skipped: take a hit, be grabbed by an enemy that sets `actor.parent`, or be mid-hookshot across the hole.",
+   "effect": "Link has no floor, wall or ceiling collision for those frames and the void-out test at line 6492 is also bypassed; DoorAna can set `play->nextEntrance` and enter `DoorAna_GrabLink` while Link is in an unrelated action, so he sinks through the ground and the grotto load fires late or from a different action. No proven warp to a wrong entrance.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 11794,
+   "function": "Player_ProcessSceneCollision",
+   "bug_class": "state-desync",
+   "summary": "`yDistToLedge` and `distToInteractWall` are only recomputed inside `if (ABS_ALT(wallPoly->normal.y) < 600)` and only zeroed when `BGCHECKFLAG_WALL` is clear (11852-11855). `Player_ActionHandler_5` (9795) and `func_8083D860` (9609, 9673) consume them under just `BGCHECKFLAG_PLAYER_WALL_INTERACT && sShapeYawToTouchedWall < 0x3000`, so the previous wall's ledge height survives when Link slides directly onto a slightly slanted wall.",
+   "trigger": "Touch a vertical wall with a ledge above it, then keep wall contact while sliding onto an adjoining wall polygon whose normal.y magnitude is 600 or more (slightly tilted) and press toward it.",
+   "effect": "Ledge grab / climb-up / ladder-mount decisions use a stale ledge height, so Link can start a climb or vault sized for the neighbouring wall, ending inside or on top of geometry he should not reach.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 11340,
+   "function": "Player_Init",
+   "bug_class": "missing-check",
+   "summary": "When `gSaveContext.unk_1014 != 0` the result of `Actor_SpawnAsChild(... ACTOR_EN_MM ...)` is passed straight to `func_8082F5FC`, which dereferences `actor->shape.rot.y` (line 3295) with no NULL check. The keg branch just above re-arms `PLAYER_IA_POWDER_KEG` from `gSaveContext.powderKegTimer` in the same way, and neither branch checks the current form.",
+   "trigger": "Load a scene while still flagged as carrying the Rock Sirloin (`unk_1014` set while held) into a room where the actor spawn fails because the actor heap or object slots are exhausted.",
+   "effect": "NULL dereference crash on scene load; otherwise the sirloin or keg is silently recreated in Link's hands in the new scene.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 15939,
+   "function": "Player_Action_38",
+   "bug_class": "stale-pointer",
+   "summary": "Outside my chunk but reached from the `Player_ActionHandler_2` grab at 9549 via `func_808379C0`: on anim frame 27 it does `this->heldActor = interactRangeActor; interactRangeActor->parent = &this->actor;` with no NULL test, unlike `Player_Action_37` which goes through `func_808313A8`. `interactRangeActor` is nulled at line 12891 if the target's `update` becomes NULL during the 27-frame silver-boulder lift; `Player_Action_39` (15955) also dereferences `heldActor` unchecked.",
+   "trigger": "As Goron, start lifting a big `ACTOR_EN_ISHI` boulder and have it killed or unloaded before frame 27 of `gPlayerAnim_link_silver_carry`. I did not find a way to destroy the boulder in its idle state (explosions do not break it there), so the trigger is unproven.",
+   "effect": "Write through a NULL actor pointer (`parent` field at a small offset from address 0), i.e. a crash or low-memory corruption on console.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 10907,
+   "function": "Player_PutSwordInHand",
+   "bug_class": "oob-index",
+   "summary": "`sSwordItemIds` has two entries (`ITEM_SWORD_RAZOR`, `ITEM_SWORD_KOKIRI`) but is indexed with `this->transformation` (0-4), so Zora, Deku and human read past the table and feed the byte into `sItemItemActions[swordItemId]`. The decomp marks it `//! @bug OoB read`. Callers are the Fierce-Deity-gated `Player_StartMode_TimeTravel` and `Player_CsAction_17/20/21`, and I found no cue or actor that issues those cs actions in another form.",
+   "trigger": "A cutscene would have to drive `PLAYER_CSACTION_25/137/138/139` while Link is Zora, Deku or human; none found, so probably unreachable in normal play.",
+   "effect": "If reached, Link would be handed whatever item id the adjacent rodata byte encodes, with a mismatched item action and model group.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read /home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c lines 9121-12228 in full, line by line (the whole assigned chunk c003, 9121-12220). Within that range I only skimmed the animation/blend helper math (func_8083EA44 through func_8083F57C), dust/effect spawners, and the start of sPlayerCueToCsActionMap. To trace findings I also read out-of-chunk parts of the same file (roughly 570-640, 3295-3312, 3405-3486, 4320-4425, 4612-4680, 4760-4800, 5212-5354, 5916-5930, 6018-6040, 6333-6342, 6486-6494, 7265-7365, 7484-7500, 8340-8365, 8784-8960, 8930-9060, 12474-12645, 12700-12730, 12880-12896, 13340-13355, 13530-13560, 13615-13710, 14050-14100, 15170-15195, 15640-15700, 15895-15985, 16143-16193, 16812-16880, 17125-17215, 18059-18086, 18177-18212, 20072-20082, 20498-20506, 20590-20672, 20860-20870), plus pieces of src/code/z_actor.c (Actor_OfferGetItem, sCategoryFreezeMasks, mount helpers, water depth), z_collision_check.c (OC1_HIT set/clear), z_player_lib.c, z_play.c (respawn setup), and the En_Zog, En_Box, En_Bom, En_Mm, En_Ishi, En_Boom and Door_Ana overlays. Nothing was built or run, and the repo was not modified. All findings are from static reading only; none was tested on console or emulator, and I left known_as empty everywhere because I could not match any of them to a documented glitch with confidence. Findings 7 and 8 are low value (unproven trigger / probably unreachable) and finding 7 sits outside my chunk. Checked and rejected: D_8085D254/D_8085D25C and D_8085D34C indexing, getItemId/interactRangeActor desync, negative chest getItemId, stale melee AT_HIT, rightHandActor, func_808409A8, powder keg as non-Goron, Zora boomerang pointer lifetime, PLAYER_STATE2_400 dive flag handling. Memory held no relevant notes."
+}

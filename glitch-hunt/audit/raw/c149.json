@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Zot/z_en_zot.c",
+   "line": 296,
+   "function": "func_80B96D4C",
+   "bug_class": "stale-pointer",
+   "summary": "The pot-game Zora (ENZOT_GET_1F == 1) keeps five raw ObjTsubo pointers in `unk_2D8[5]` and only clears a slot when it sees `this->unk_2D8[i]->update == NULL`. That poll runs only inside EnZot's own action functions, but Actor_UpdateActor (src/code/z_actor.c:2608) deletes killed actors even while the NPC category is frozen. If EnZot is frozen on the one frame between the pot's Actor_Kill and its Actor_Delete, the slot is left pointing at freed actor-heap memory and is re-read every frame once EnZot resumes.",
+   "trigger": "At Zora Cape, make a pot break on the same frame the ocarina state begins: `PLAYER_STATE2_USING_OCARINA` is set in the Player update, the pot (ACTORCAT_PROP) still runs and kills itself that frame, and from the next frame `freezeExceptionFlag = ACTOR_FLAG_UPDATE_DURING_OCARINA` freezes EnZot (type 1 lacks that flag) while the dead pot is freed. A thrown pot (breaks on ground contact or after the 80-frame `unk_194` timer) gives a controllable break frame. The stateFlags1 route also works: pot breaks on frame N, player enters PLAYER_STATE1_200 / PLAYER_STATE1_2 / PLAYER_STATE1_DEAD on frame N+1. Then allocate something into the freed block before the freeze ends (for example a song-effect actor).",
+   "effect": "If the freed block is not reused, `update` still reads NULL and nothing unusual happens. If another actor now occupies it, the Zora treats that pot as intact: no charge, no respawn of that pot. The slot is only counted as 'broken' when the aliasing actor later dies, which fires the forced auto-accept conversation and cutscene (10-rupee charge, or the 90-rupee payout if all five slots go NULL together) at a moment tied to an unrelated actor's death. Read-only use-after-free, so no memory corruption. Traced by reading only; not run on console or emulator.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Zot/z_en_zot.c",
+   "line": 543,
+   "function": "func_80B975F8",
+   "bug_class": "state-desync",
+   "summary": "Once func_80B97708 sees any NULL pot slot it sets `ACTOR_FLAG_TALK_OFFER_AUTO_ACCEPTED`, fixes `actor.textId`, sets `unk_2F2 |= 1` and then calls `Actor_OfferTalkExchange(&this->actor, play, 10000.0f, 1000.0f, PLAYER_IA_NONE)` every frame until accepted. There is no distance, line-of-sight or player-state check, and the count is only suppressed while `PLAYER_STATE1_ZORA_BOOMERANG_THROWN` is set. This is as written by the designers, so it is a lead rather than a memory bug.",
+   "trigger": "Pick up one of the five pots (it stays alive while held), carry it anywhere within 10000 xz / 1000 y units of the Zora, and throw it; it breaks on landing or after at most 80 frames, and the Zora flags it on the next frame. Any other break works too (arrow, explosion, a pot breaking during another conversation, since PROP is not frozen by PLAYER_STATE1_TALKING).",
+   "effect": "A player-timed forced conversation from almost anywhere in the scene. The player's talk handler (z_player.c:8018-8048) accepts an auto-accepted offer without an A press as soon as the player is grounded, swimming or riding, and explicitly allows it while PLAYER_STATE1_CARRYING_ACTOR with a held actor. func_80B973BC then stops CS_ID_GLOBAL_TALK and runs `CutsceneManager_StartWithPlayerCs(this->actor.csId, ...)`, cutting the camera to the Zora. Possible use is as a delayed talk/cutscene trigger while carrying something or standing at a remote spot; I did not find a concrete skip that uses it.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Zot/z_en_zot.c",
+   "line": 101,
+   "function": "func_80B965D0",
+   "bug_class": "missing-check",
+   "summary": "Pots are (re)spawned with `this->unk_2D8[i] = Actor_Spawn(..., ACTOR_OBJ_TSUBO, ..., 0x13F)` and the result is never checked. A NULL return is indistinguishable from 'pot broken' in func_80B96CE4, and a pot whose ObjTsubo_Init calls Actor_Kill (OBJECT_TSUBO slot missing) is nulled on the next frame by func_80B96D4C. func_80B97708 then immediately starts the reward/charge dialogue again.",
+   "trigger": "Have Actor_Spawn fail when the Zora respawns pots at dialogue end (line 511) or in EnZot_Init: actor heap exhausted or `totalLoadedActors >= 255`. I found no practical way for a player to cause this at Zora Cape, so reachability is unproven.",
+   "effect": "If all five spawns fail, func_80B96CE4 returns 5 on the next frame and the 0x126E/0x1272 -> 0x126F branch runs `Rupees_ChangeBy(90)`; the dialogue then calls func_80B965D0 again, so it repeats for as long as spawning fails (90 rupees per loop, unskippable auto-talk). If only some fail, it loops the 10-rupee charge dialogue instead, until rupees drop below 10.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/overlays/actors/ovl_En_Zot/z_en_zot.c (1-1438), ovl_En_Zov/z_en_zov.c (1-659), ovl_En_Zow/z_en_zow.c (1-661), ovl_Item_B_Heart/z_item_b_heart.c (1-118), ovl_Item_Etcetera/z_item_etcetera.c (1-142), ovl_Item_Inbox/z_item_inbox.c (1-59), ovl_Mir_Ray/z_mir_ray.c (1-715), ovl_Mir_Ray2/z_mir_ray2.c (1-126), plus the four headers z_en_zot.h, z_item_b_heart.h, z_mir_ray2.h, z_item_etcetera.h.\n\nSupporting code read in part to trace the findings: src/code/z_actor.c (Actor_UpdateActor, sCategoryFreezeMasks, Actor_UpdateAll at 2580-2792; Actor_OfferTalkExchange; ocarina-interaction helpers; Flags_SetCollectible), src/code/z_snap.c (all), ovl_Obj_Tsubo/z_obj_tsubo.c (init, break and throw paths, type table), z_player.c (talk handler around 8010-8060, Player_ActionHandler_2 around 9450-9520), z_message.c around 4365-4400, Boss_02 heart-container scaling around 2005-2075 and 2285-2306, and the scene_table.h persistence flags for the boss scenes. Other mentions of those files were grep-only.\n\nNothing reportable in the other files:\n- En_Zov (Lulu) and En_Zow: ordinary talk/cutscene state machines; table indices are bounded and the effect-slot helpers cannot run past the 15-entry array.\n- Item_B_Heart: collectible flag 0x1F is set when the player becomes parent, before Item_Give, but I found no verified way to interrupt the get-item in between. The flag is persistent across cycles (bit 31 in all boss scenes), so no re-collection.\n- Mir_Ray2: one-way switch-flag latch, no player-skewable indexing.\n- Mir_Ray and Item_Inbox are unused in MM. Item_Etcetera's only code spawner is the OoT-leftover Shot_Sun path with a fixed type; I did not check scene actor lists (not extracted in this checkout). Their unchecked table indices come from params only, so not reportable.\n\nNo memory notes were used; the memory index for this session was empty."
+}

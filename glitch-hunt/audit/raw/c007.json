@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/code/cutscene_camera.c",
+   "line": 51,
+   "function": "CutsceneCamera_Init / CutsceneCamera_SetState / CutsceneCamera_Reset",
+   "bug_class": "stale-pointer",
+   "summary": "`CutsceneCamera_Init` stores its argument in the file-global `sCurCsCamera` (line 51), and `CutsceneCamera_SetState` (354-356) and `CutsceneCamera_Reset` (360) write `sCurCsCamera->state` with no ownership or liveness check. There are two owners: the static `sCutsceneCameraInfo` in z_demo.c and the heap actor field `EnTest6.csCamInfo` (offset 0x18C, z_en_test6.c:841). After Song of Double Time reaches `timer == 115` the global points into the EnTest6 instance and stays there after the actor is freed, until the next `Cutscene_SetupScripted`.",
+   "trigger": "Get the Song of Double Time effect actor (EnTest6) to hit `timer == 115` while a scripted cutscene is already past `Cutscene_SetupScripted` (z_demo.c:1525), then let that script reach a CS_CMD_TEXT hold or end (z_demo.c:1130/1132). Normal flow re-inits the global at every scripted-cutscene start, so this needs ocarina access during a scripted cutscene, or a script running without setup (`Cutscene_StartManual` sets CS_STATE_START without init, z_demo.c:57). I found no vanilla route; this is a latent lead.",
+   "effect": "While the textbox is held, each frame writes s16 1 at (EnTest6 address + 0x192) if that word is 0; when the textbox closes it unconditionally writes s16 0 there. If EnTest6 is already freed, that is a 16-bit write into whatever now occupies the block. If still alive, it only freezes or unfreezes the Double SoT camera spline.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/TwoHeadArena.c",
+   "line": 70,
+   "function": "THA_AllocTail / THA_AllocHead (also THA_AllocTailAlign16, THA_AllocTailAlign)",
+   "bug_class": "missing-check",
+   "summary": "No allocator compares head against tail: `THA_AllocHead` does `tha->head += size` and the tail variants do `tha->tail = ((tail & mask) - size) & mask` unconditionally. The `GRAPH_ALLOC` macro (include/gfx.h:131) moves `polyOpa.d` the same way. Overflow is only detected after the whole frame is built, by `THGA_IsCrash` in graph.c:310-328.",
+   "trigger": "Put enough drawn actors or effects on screen in one frame that a display buffer's head and tail cross. POLY_XLU is the smallest gameplay buffer (0x800 Gfx); POLY_OPA (0x3380 Gfx) also holds every matrix and vertex allocation at its tail.",
+   "effect": "If head and tail cross inside one buffer, `problem = true` and the frame is neither submitted nor swapped (graph.c:331-335): the picture freezes on the previous frame while game logic keeps running. If the tail underflows past the buffer start it overwrites the neighbouring GfxPool buffers, and POLY_XLU underflow reaches the master list and `headMagic`; POLY_OPA head overrun reaches `tailMagic`. Either magic mismatch calls `Fault_AddHungupAndCrash` (graph.c:302-307).",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/audio_thread_manager.c",
+   "line": 56,
+   "function": "AudioMgr_HandleRetrace",
+   "bug_class": "state-desync",
+   "summary": "`static s32 sRetryCount = 10;` is decremented on every 32 ms audio RSP timeout and never reset after a successful task. It is a lifetime budget for the whole power-on session: the 12th timeout takes the else branch and calls `osDestroyThread(NULL)`, killing the audio manager thread permanently. This path is compiled only for US and later (`#if MM_VERSION >= N64_US`).",
+   "trigger": "Accumulate 12 audio RSP timeouts in one session, i.e. 12 occasions where the audio task does not finish within 32 ms of being queued. I did not establish a reliable player method to force a timeout, so reachability on console is unverified.",
+   "effect": "The audio thread never runs again until power-cycle: no music or sound effects, and `AudioThread_Update` stops, so anything driven from the audio thread update stalls. I did not trace which game-thread waits would then hang.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/cutscene_camera.c",
+   "line": 360,
+   "function": "CutsceneCamera_Reset / CutsceneCamera_UpdateSplines",
+   "bug_class": "state-desync",
+   "summary": "`CutsceneCamera_Reset` forces `state = CS_CAM_STATE_UPDATE_ALL` even when the camera is in CS_CAM_STATE_DONE (999). DONE is entered with `splineNeedsInit == true` and `cmdIndex` on the 4-byte `CS_CAM_END()` terminator, so the next update (lines 292-318) parses it as an 8-byte spline header: `numEntries = -1`, `duration` read from the following command, and `cmdIndex` stepped by `(s16)(-1 * sizeof(...))` so `atCmd`/`eyeCmd`/`miscCmd` point at misaligned earlier data. `CutsceneCamera_ProcessSpline` then runs one frame of interpolation on that garbage.",
+   "trigger": "A scripted cutscene in which a CS_CMD_TEXT reaches its `endFrame` (z_demo.c:1126-1130) after the camera spline list has hit `CS_CAM_END`. This depends on the cutscene data, which is not extracted in this checkout, so I could not confirm any vanilla script does it. The timing looks deterministic rather than player-controlled, because text holds freeze both clocks.",
+   "effect": "One frame of camera at/eye/fov/roll taken from misparsed data, then the camera sticks in DONE_SPLINE. Depending on the garbage `interpType`/`relativeTo` bytes it can crash: `CutsceneCamera_Interp_Geo` dereferences `*camFov`, which is NULL for one of the two tracks (line 501), and REL_4/REL_5 dereference `camera->target`. Divide-by-zero durations give a NaN camera.",
+   "confidence": 2,
+   "interest": 1,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/cutscene_camera.c",
+   "line": 105,
+   "function": "CutsceneCamera_ProcessSpline",
+   "bug_class": "stale-pointer",
+   "summary": "`target = csCamera->camera->target;` is used unchecked for CS_CAM_REL_4 and CS_CAM_REL_5 (`&target->world` at lines 143, 147, 172, 176, 213, 217, 242, 246). For cutscene-manager cutscenes that pointer is whatever actor was passed to `CutsceneManager_Start` (z_eventmgr.c:430), which can be NULL or be killed mid-cutscene. When no manager cutscene is active the spline runs on the main camera, whose `target` is routinely NULL.",
+   "trigger": "A scripted cutscene whose camera points use `relativeTo` 4 or 5, started with a NULL actor or with an actor that is killed or unloaded while the script runs. Whether any vanilla script uses REL_4/REL_5 is unverified; the only camera data in source (`sDoubleSoTCsCamData`) uses CS_CAM_REL_0.",
+   "effect": "With a NULL target, a null-pointer read on the first such frame (crash). With a freed target, camera at/eye are computed from freed actor memory; the result is written only to the camera, so there is no gameplay state change.",
+   "confidence": 2,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/code/PreRender.c (863), src/code/TwoHeadArena.c (135), src/code/TwoHeadGfxArena.c (104), src/code/audio_stop_all_sfx.c (21), src/code/audio_thread_manager.c (169), src/code/c_keyframe.c (1330), src/code/code_800E8EA0.c (147), src/code/cutscene_camera.c (939).\n\nRead in part, to trace callers only: src/code/z_demo.c (28-210, 915-1140, 1380-1560), src/code/z_play.c (60-110, 225-262, 380-404, 920-940, 1040-1140, 1235-1300, 1370-1500, 1545-1565, 2236-2312), src/code/z_actor.c (2925-2965), src/code/graph.c (285-400), src/code/sys_cfb.c, src/code/sys_slowly.c, src/code/z_kaleido_scope_call.c (25-100), src/code/z_scene.c (340-372), src/code/z_map_disp.c (500-535), src/code/sched.c (27-117, 560-571), src/code/z_eventmgr.c (415-436, 512-514), src/overlays/actors/ovl_En_Test6/z_en_test6.c (69-109, 780-872), include/z64cutscene.h, include/buffers.h, include/gfx.h. Grepped all callers of the keyframe, THA/THGA, PreRender and cutscene-camera functions.\n\nOverall: this chunk is mostly infrastructure and I found nothing that is a confirmed, player-reachable exploit. All five findings are real code flaws, but none has a verified trigger on console. Scene cutscene data is not extracted in this checkout (no baserom), so the two data-dependent camera findings could not be checked against real scripts.\n\nFiles with nothing reportable:\n- c_keyframe.c: every user (EnTest, EnTest7, EffChange, DemoSyoten, DemoMoonend, EnFall2) feeds it constant ROM data and speeds. `Keyframe_KeyCalc` would loop forever on a NaN time, but nothing the player controls reaches it.\n- PreRender.c: the \"slowly\" filter thread is destroyed before any path that changes `fbufSave`/`cvgSave`. The 3200-byte `alloca` in `PreRender_DivotFilter` fits the 0x1000 stack at width 320, and the 576-wide notebook mode never reaches `Play_DrawMain`. The remaining buffer aliasing (pause coverage buffer shares `gHiBuffer.D_80784600` with the lens-of-truth z-copy and is overlapped by the hi-res framebuffer) is visual only.\n- code_800E8EA0.c, audio_stop_all_sfx.c, TwoHeadGfxArena.c: nothing.\n- THA allocations on the game-state arena all happen during Play_Init or scene-header commands; none at runtime.\n\nLeads outside this chunk, noticed while tracing (not verified):\n- z_eventmgr.c:512 `CutsceneManager_GetCurrentSubCamId(csId)` ignores `csId` and returns `sCutsceneMgr.subCamId`. EnTest6 and `Cutscene_SetupScripted` therefore drive whichever sub-camera is current, or the main camera (id 0) when no manager cutscene is active.\n- z_demo.c:57-60 and 96-109: `Cutscene_StartManual` sets CS_STATE_START without initialising script or camera state. If `gSaveContext.save.cutsceneIndex` becomes >= 0xFFF0 while a manual (boss or fishing) cutscene is active, the scripted handlers would run `Cutscene_ProcessScript` on a stale `csCtx.script`, `curFrame` and `sCurCsCamera`, because `Cutscene_SetupScripted` only initialises from CS_STATE_IDLE.\n- z_play.c:1383-1401: if `R_PAUSE_BG_PRERENDER_STATE` and `R_PICTO_PHOTO_STATE` are both SETUP on the same frame, pause wins and the photo request stays pending until unpause.\n\nNothing from user memory was used; the memory index was empty."
+}

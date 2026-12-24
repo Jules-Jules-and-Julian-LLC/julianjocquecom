@@ -1,0 +1,89 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_demo.c",
+   "line": 601,
+   "function": "CutsceneCmd_DestinationDefault",
+   "bug_class": "entrance-math",
+   "summary": "Scripted-cutscene destination commands (`CutsceneCmd_DestinationDefault`, `CutsceneCmd_Destination` BOSS_WARP at 632-676, `CutsceneCmd_ChooseCreditsScenes`, `CS_MISC_DEST_MOON_CRASH_FIRE_WALL` at 332) write `play->nextEntrance` and `gSaveContext.nextCutsceneIndex` and set `TRANS_TRIGGER_START` without checking whether a transition is already running and without clearing `gSaveContext.respawnFlag`. `Cutscene_ProcessScript` keeps running during another system's fade (its stop check at line 1200 is disabled while `transitionTrigger == TRANS_TRIGGER_START`), and `Play_UpdateTransition` only reads `nextEntrance` when the fade completes.",
+   "trigger": "Have a scripted cutscene with a destination command running while Link is not locked in a csAction (z_player.c:12629 skips the lock when riding Epona `PLAYER_STATE1_800000` or grabbed `PLAYER_STATE2_80`), or let another actor/timer start a transition. Trigger a void-out, death reload or other respawn (`func_80169EFC` sets `respawnFlag = 1`, `func_80169F78` sets -1) within the roughly 20-frame fade before the cutscene's destination `startFrame`. The reverse order also mismatches: after the destination frame the state is `CS_STATE_RUN_UNSTOPPABLE` (Player_CsAction_48 then ends the csAction), and a respawn that is not transition-guarded (crush path in `func_80834600`) replaces `nextEntrance` but leaves the cutscene's `nextCutsceneIndex`. I did not confirm a concrete in-game setup.",
+   "effect": "The next scene loads with the cutscene's entrance and cutscene layer but a stale `respawnFlag`: Link is placed from `gSaveContext.respawn[]` position/room data in the destination scene, and `Cutscene_HandleEntranceTriggers` skips the scripted entrance cutscene because `respawnFlag != 0`, leaving free roam in a cutscene layer. In the reverse order, the respawn entrance is combined with a foreign `sceneLayer`, and `Entrance_GetTableEntry` indexes `tableEntry[entrance & 0xF]` with no layer-count check, which is an OoT-style wrong warp.",
+   "confidence": 3,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_demo.c",
+   "line": 1221,
+   "function": "Cutscene_ProcessScript",
+   "bug_class": "state-desync",
+   "summary": "`sCueTypeList[10]` is filled with each new actor-cue command type and cleared only in `Cutscene_InitContext` (once per scene load), not when a cutscene ends. When an 11th distinct cue type appears, the loop finds no match and no free slot, so `cmdType` falls into `default:` (line 1454), which advances `sizeof(CsCmdUnimplemented)` (8 bytes) per entry instead of `sizeof(CsCmdActorCue)` (0x30). The script pointer then lands inside cue data and every following command list of that script is mis-parsed each frame.",
+   "trigger": "In one scene load (no reload in between), watch several scripted cutscenes that together use more than 10 different actor-cue command types (ranges 100-149, 201, 450-599), then play a cutscene that contains a not-yet-registered cue type. Whether any retail scene allows this needs the scene cutscene data, which is not in this checkout.",
+   "effect": "From the unregistered cue list onward, cue rotation/position words are read as command types and entry counts. Real lists after it (text, camera, `CS_CMD_DESTINATION`) are skipped or replaced by garbage, so the cutscene can run to `csFrameCount` and stop with no warp (player released in place, sequence break or softlock). The parser can also walk past the script into other scene data; a crash is possible.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_demo.c",
+   "line": 632,
+   "function": "CutsceneCmd_Destination",
+   "bug_class": "state-desync",
+   "summary": "`CS_DESTINATION_BOSS_WARP` chooses the exit from the BSS global `gDungeonBossWarpSceneId`, which is written only by `DoorWarp1` (`func_808BA10C`, z_door_warp1.c:659) and never reset by Song of Time, file load or `SaveContext_Init`. For `SCENE_SEA_BS` and `SCENE_INISIE_BS` the command itself does `SET_WEEKEVENTREG(WEEKEVENTREG_CLEARED_GREAT_BAY_TEMPLE)` / `..._STONE_TOWER_TEMPLE` (lines 660, 668). If the value is 0 or any non-boss scene, `default:` does nothing.",
+   "trigger": "Use a boss blue warp once in a power-on session (for example Gyorg), then in a later cycle or another file reach the Giants' Chamber cutscene (`ENTRANCE(GIANTS_CHAMBER, 0)` with its cutscene layer) by any route other than that boss's warp, such as a wrong warp or index warp. The only legitimate entry is `DoorWarp1`, which always sets the global first, so this needs a separate warp glitch.",
+   "effect": "The Oath to Order cutscene ends by sending Link to the post-boss destination of the stale boss. For Great Bay or Stone Tower it also sets the temple-cleared weekEventReg without fighting the boss this cycle. With an unset value, no transition happens and the cutscene ends with Link free in the Giants' Chamber.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_demo.c",
+   "line": 283,
+   "function": "CutsceneCmd_Misc",
+   "bug_class": "timing",
+   "summary": "`CS_MISC_FREEZE_TIME` subtracts `R_TIME_SPEED` (or `2 * R_TIME_SPEED` when `isNight`) from `gSaveContext.save.time` on every frame the command is active, an OoT-style cancel of the normal tick. In MM, `Environment_UpdateTime` (z_kankyo.c:1211) already adds nothing while `CutsceneManager_GetCurrentCsId() != CS_ID_NONE` or `Play_InCsMode(play)`, so the net result is the clock running backwards; it also ignores `timeSpeedOffset`. There is no first-frame gating, and `CutsceneCmd_Text` holds `csCtx->curFrame` (line 1070) for as long as the player leaves a textbox open, so the rewind is unbounded if a hold falls inside the command's range.",
+   "trigger": "Watch a scripted cutscene whose script contains misc type 0x12 (`CS_MISC_FREEZE_TIME`) in a scene with non-zero `R_TIME_SPEED`; for a large rewind, leave a cutscene textbox open at a held frame inside its range. Whether any retail MM cutscene still uses this OoT-era command needs the scene data, which is not in this checkout.",
+   "effect": "In-game time moves backwards by 3 units per frame by day and 6 by night (about 1.3 to 2.6 game minutes per real second), with no day change. This could regain time in a cycle, re-cross scheduled NPC times, or push the clock back below 6:00 or 18:00 so `En_Test4`'s boundary logic sees it again.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_demo.c",
+   "line": 346,
+   "function": "CutsceneCmd_Misc",
+   "bug_class": "uninitialized",
+   "summary": "`CS_MISC_PLAYER_FORM_RESTORED` writes `gSaveContext.save.playerForm = sCutsceneStoredPlayerForm` unconditionally. That static starts at 0 (`PLAYER_FORM_FIERCE_DEITY`) and is written only by `CS_MISC_PLAYER_FORM_HUMAN` (line 315), which has no `isFirstFrame` gating, so it stores `PLAYER_FORM_HUMAN` over the real form if it is active for a second frame or re-run during a textbox hold. The static is never reset on scene load, file load or `SaveContext_Init`; `PLAYER_FORM_HUMAN` also zeroes `save.equippedMask`, which RESTORED does not put back.",
+   "trigger": "Reach a cutscene containing misc 0x1D (`CS_MISC_PLAYER_FORM_RESTORED`) without the matching misc 0x19 having run earlier in the same power-on session, for example by entering a flashback's return cutscene through a warp glitch, or after the HUMAN command executed on two frames. Which scripts contain these commands needs the scene data, which is not in this checkout.",
+   "effect": "On the next scene load `Player_Init` takes `this->transformation = GET_PLAYER_FORM`. A never-written static gives Fierce Deity Link in an arbitrary scene; a stale value gives the form from an earlier flashback or file; a double-executed HUMAN leaves Link human with the mask unequipped.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_demo.c",
+   "line": 602,
+   "function": "CutsceneCmd_DestinationDefault",
+   "bug_class": "missing-check",
+   "summary": "For a destination whose entrance has layer nibble 0, the command sets `gSaveContext.nextCutsceneIndex = 0` rather than leaving 0xFFEF. `Play_Init` (z_play.c:2105) applies its temple-cleared remaps only when `nextCutsceneIndex` is 0xFFEF or 0xFFF0: winter to spring Mountain Village / Goron Village, poisoned to cleared Southern Swamp, the forced layers for Snowhead-area scenes, Woodfall, Ikana Canyon, Great Bay Coast / Zora Cape, and first-cycle Termina Field. A cutscene exit with value 0 therefore bypasses all of them and loads layer 0 of the literal entrance.",
+   "trigger": "After clearing a temple, watch a scripted cutscene whose `CutsceneScriptEntry.nextEntrance` points to one of the remapped scenes with layer nibble 0. Which scripts do this needs the scene data, which is not in this checkout.",
+   "effect": "The pre-clear version of the area (poisoned swamp, winter village, cursed-layer canyon and so on) loads even though the temple-cleared flag is set, giving access to pre-clear actors and events in a cleared cycle.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_draw.c",
+   "line": 381,
+   "function": "GetItem_Draw",
+   "bug_class": "oob-index",
+   "summary": "`sDrawItemTable[drawId].drawFunc(play, drawId)` is called with no range check; the table has `GID_MAX` (0x76) entries. `Player_DrawGetItemImpl` passes `ABS_ALT(getItemDrawIdPlusOne) - 1`, which can be 0 to 127 from an s8 `gid`, and `ItemInbox_Draw` passes `params & 0xFF`. The same file's `GetItem_DrawRemains` (line 830) also indexes `play->objectCtx.slots[objectSlot]` without checking that `Object_GetSlot` did not return -1.",
+   "trigger": "Get a draw id of 0x76 or more into `Player.getItemDrawIdPlusOne`. That would need `func_8082ECE0` (z_player.c:2566, `sGetItemTable[this->getItemId - 1]`, no bounds check) to run with a negative or too-large `getItemId` so `gid` is read outside `sGetItemTable`. I found no confirmed way for the player to do that; this is the sink only.",
+   "effect": "A function pointer is read from the data after `sDrawItemTable` and called during Link's draw: a crash, or a jump to a data-dependent address.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/code/z_common_data.c (1-34), src/code/z_construct.c (1-5), src/code/z_debug.c (1-21), src/code/z_debug_display.c (1-210), src/code/z_debug_mode.c (1-169), src/code/z_demo.c (1-1743), src/code/z_draw.c (1-843).\n\nRead in part, only to trace callers and consumers: z_play.c (Play_UpdateTransition, Play_Update cutscene call site, Play_Init, respawn helpers), z_eventmgr.c (CutsceneManager_Start/Stop/Update/End/FindEntranceCsId), z_kankyo.c (Environment_UpdateTime, Environment_LerpWeight), z_scene_table.c (Entrance_GetTableEntry), z_player.c and z_player_lib.c (get-item draw path, cutscene-mode entry, exit/void handling, Player_Init form setup), z_door_warp1.c (boss warp), z_en_test4.c (skimmed), z_sram_NES.c (Sram_ResetSaveFromMoonCrash), include/z64cutscene.h.\n\nLimits: the checkout has no baserom or extracted scene cutscene scripts, so I could not confirm which retail cutscenes contain CS_MISC_FREEZE_TIME, CS_MISC_PLAYER_FORM_HUMAN/RESTORED, or more than 10 actor-cue types per scene, nor which CutsceneScriptEntry.nextEntrance values exist. Those findings are code-level flaws whose reachability depends on that data, and each says so in its trigger. None of the findings was matched to a documented glitch name.\n\nz_debug_display.c and z_debug_mode.c contain unchecked indexing and unbounded string copies, but I found no retail caller a player could reach, so they are not reported. The user memory snapshot held no notes; nothing from memory was used."
+}

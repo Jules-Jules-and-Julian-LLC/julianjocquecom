@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_actor.c",
+   "line": 3318,
+   "function": "Actor_KillAllOnHalfDayChange",
+   "bug_class": "stale-pointer",
+   "summary": "At the 6pm actor swap, the only player reference cleared is via `func_80123590`, which needs `PLAYER_STATE1_CARRYING_ACTOR` and `player->heldActor == actor`. Undrawn actors (`!actor->isDrawn`) are then freed straight through `Actor_Delete` with no `Actor_Kill`, so `update` stays non-NULL in the freed block. During the pick-up window (A pressed, flag set, `interactRangeActor` set, `heldActor` still NULL until frame 4 of `Player_Action_37`) nothing is cleared, and the player's `interactRangeActor->update == NULL` guard (z_player.c:12891) does not catch it. `Actor_Delete` (line 3656) itself only clears `focusActor`, `tatlHoverActor`, `forcedLockOnActor` and `bgmEnemy`.",
+   "trigger": "In a scene with a day-to-night cutscene, press A to lift a carryable actor that has day-only half-day bits 1-3 frames before 18:00. `En_Test4` sets `PLAYER_STATE1_200` and freezes Link mid pick-up for 60 frames. The actor must be culled by the cutscene camera on the last cutscene frame so `isDrawn` is false. Next frame `Actor_SpawnSetupActors` frees it and spawns night actors into the heap before Link's update runs. I could not check which carryables are day-only (no scene data in the repo), nor where the cutscene camera sits.",
+   "effect": "`Player_Action_37` then does `heldActor = interactRangeActor`, writes `->parent = &player->actor`, clears `bgCheckFlags` bits, and every frame writes hand position and rotation into the freed or reallocated block (speed and velocity on throw). If a night actor landed at the same address, Link carries and throws an arbitrary actor; otherwise this is controlled heap corruption of a new actor instance or overlay code.",
+   "confidence": 4,
+   "interest": 5,
+   "known_as": "Stale Reference Manipulation (SRM) - probable match, not confirmed"
+  },
+  {
+   "file": "src/code/z_actor.c",
+   "line": 3403,
+   "function": "Actor_RemoveFromCategory",
+   "bug_class": "state-desync",
+   "summary": "`Actor_ChangeCategory` writes `actor->category` immediately but the actor stays in its old list until the move loop at the end of `Actor_UpdateAll`. `Actor_RemoveFromCategory` unlinks using `actorToRemove->category` (lines 3403-3409). `func_800BA798` runs mid-update (from En_Holl, Door_Shutter or Player via `Room_FinishRoomChange`) and calls `Actor_Delete` on undrawn old-room actors (line 3288), so an actor that changed category earlier that frame is removed from the wrong list.",
+   "trigger": "Have an old-room actor call `Actor_ChangeCategory` on the exact frame the room change is finalised (passing an En_Holl's loading distance, or a shutter door closing) while that actor is off-camera. Candidates: En_Fz, En_Rd, En_Dinofos, En_Poh, En_Bigpo dying (to PROP/MISC), En_Karebaba regrowing on its timer (MISC to ENEMY), En_Raf 5 frames after eating a bomb, En_Tubo_Trap activating, Bg_Hakugin_Switch. A timed bomb kill or the regrow timer gives a one-frame window; ENEMY and MISC lists may be frozen during door walk-throughs, so En_Holl is the cleaner route.",
+   "effect": "If the actor is not the list head, the old list's `length` stays one too high and the new one drops by one; an ENEMY count that is one too low makes a later room set its temp-clear flag with one enemy still alive. If it is the head (`prev == NULL`), the new category's `first` is overwritten with the freed actor's `next`, orphaning that whole list (all props or enemies stop updating and drawing), while the old list's `first` still points at the freed actor. That freed actor still has a live `update` pointer, and its overlay may also have been freed, so it executes from freed memory. A second pass in the same loop can free the same actor twice and decrement the overlay's `numLoaded` again.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_actor.c",
+   "line": 3265,
+   "function": "Actor_KillAllWithMissingObject",
+   "bug_class": "missing-check",
+   "summary": "When a neighbouring room's object list loads (`Scene_CommandObjectList`), every actor in every category whose `objectSlot` was invalidated is `Actor_Kill`ed, with no check of which room it belongs to. A default-type En_Holl then lets the player step back: `EnHoll_ChangeRooms` only swaps `curRoom`/`prevRoom` and calls `Room_FinishRoomChange`, without re-running the original room's commands. The original room keeps the neighbour's objects and its killed actors never return.",
+   "trigger": "Walk into the inner band of a default En_Holl loading plane until the next room loads, then walk back out on the original side. Any actor in the original room whose object sits at or after the first mismatch between the two rooms' object lists is gone until the room is reloaded.",
+   "effect": "Enemies, obstacles, switches or NPCs of the room you are standing in are unloaded without being defeated or triggered. Unloaded enemies are removed while `curRoom` is the neighbour, so no clear flag is set then; killing any surviving ENEMY-list actor afterwards empties the list and sets the temp-clear flag (see the line 3420 finding), potentially opening clear-gated chests or doors with the main enemy never fought. `Actor_SpawnTransitionActors` also cannot respawn a door whose object is no longer in the list, which may leave an open doorway. Which rooms qualify needs scene data I could not check.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_actor.c",
+   "line": 3420,
+   "function": "Actor_RemoveFromCategory",
+   "bug_class": "missing-check",
+   "summary": "Room temp-clear is set whenever any actor with `room == curRoom.num` leaves the ENEMY list and that list's `length` hits 0. It does not check that the room's intended enemies are in the ENEMY list or were defeated. The category move loop (line 2763) restores the old category before calling this, so merely changing category away from ENEMY counts as a removal.",
+   "trigger": "In a room whose required enemies are not ENEMY-category at that moment, make any ENEMY-list actor in the current room leave the list. Gekko rooms qualify on category: En_Pametfrog, En_Bigpamet, En_Bigslime and En_Minislime are all ACTORCAT_BOSS. Ways to leave the list: feed a bomb to a Carnivorous Lily Pad (En_Raf goes PROP to ENEMY to PROP 5 frames later), let a flying pot (En_Tubo_Trap, PROP to ENEMY) shatter, or kill a mini Deku Baba or Poe (they change to MISC). Whether such an actor exists in a useful room needs scene data. Wart's room is protected by a dummy En_Tanron2 that sits in the ENEMY list; bottled Poes cannot be released (not in the player's release table).",
+   "effect": "`Flags_SetClearTemp(curRoom)` fires early. `DoorShutter` (z_door_shutter.c:311), `En_Box` room-clear chests (z_en_box.c:392), `Obj_Roomtimer` and `Bg_Ikana_Shutter` then open or appear and promote it to the permanent clear flag. After that, line 3518 refuses to spawn any ENEMY-profile actor in that room for the rest of the cycle, and En_Pametfrog, En_Bigslime and Boss_04 kill themselves on init, so the fight is skipped with the reward available.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_actor.c",
+   "line": 3288,
+   "function": "func_800BA798",
+   "bug_class": "stale-pointer",
+   "summary": "The room-unload sweep has no player detach at all (unlike the half-day sweep) and frees undrawn actors through `Actor_Delete` without `Actor_Kill`, leaving `update` non-NULL. The player's only guards are `heldActor->update == NULL` and `interactRangeActor->update == NULL`, which a freed-but-not-killed actor passes. En_Niw and En_Dg never set `room = -1` when lifted, so a carried Cucco or dog still belongs to its spawn room.",
+   "trigger": "Carry a Cucco or dog (or be inside the pick-up window on any carryable) when its room is finalised by `Room_FinishRoomChange`, with the actor not drawn on the previous frame. I found no practical way to make a held actor fail the culling test, since its position is at Link's hands and the culling volume is generous; when it is drawn the code takes the safe `Actor_Kill` path and Link just drops it.",
+   "effect": "If the undrawn condition can be met, `player->heldActor` dangles and the per-frame hand position and rotation writes, plus throw velocity writes, land in freed or reallocated heap. Same primitive as the half-day finding, via a different route.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": "Stale Reference Manipulation (SRM) - room-unload variant, not confirmed"
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/code/z_actor.c lines 2681-5359 (the whole assigned range), plus lines 2490-2680 for context (Actor_InitHalfDaysBit, Actor_SpawnSetupActors, Actor_UpdateActor) and Actor_Kill / Actor_Destroy / Actor_Init / Attention_Update / Flags_*Clear* earlier in the same file.\n\nRead in part to trace callers and guards (not line by line): src/code/z_player_lib.c (func_80123590), src/overlays/actors/ovl_player_actor/z_player.c (held/interact-range actor handling, pick-up actions, Z-target selection, magic arrow nocking, bottle release table), src/overlays/actors/ovl_En_Test4/z_en_test4.c (day/night swap), src/overlays/actors/ovl_En_Holl/z_en_holl.c, src/code/z_room.c (Room_RequestNewRoom, Room_FinishRoomChange), src/code/z_scene.c (object slots, Scene_CommandObjectList), src/code/z_parameter.c (magic state machine), src/code/z_kankyo.c (time advance conditions), En_Arrow, Arrow_Fire, Oceff_Storm, Boss_04, En_Tanron2, and every Actor_ChangeCategory call site (grep plus local context).\n\nNot verifiable here: no extracted scene data in the repo, so which rooms hold day-only carryables, clear-gated chests or doors next to En_Holl planes, or stray ENEMY-category actors in BOSS-category miniboss rooms is unchecked. The day-to-night cutscene camera position is also unchecked.\n\nExamined and dismissed: (1) Actor_LoadOverlay loads any ALLOCTYPE_ABSOLUTE overlay into the shared `absoluteSpace` without checking for live instances of another one (magic arrows vs Oceff song effects). The flaw is real, but I found no reachable break of the guards: `func_808306F8` blocks nocking while `magicState != IDLE`, arrow effects are killed on MSGMODE_E/SONG_PLAYED, and the message system waits on `ocarinaSongEffectActive`. (2) func_800BE504/568/5CC dereference `acHitElem` and `base.ac` without NULL checks; the fixed-index callers I checked (En_Bbfall) only have AC enabled on element 0. (3) The 255 `totalLoadedActors` cap, Actor_GetClosestPosOnPath uninitialised locals (only read on guarded paths), the Npc_* tracking helpers, and the lens actor list showed nothing player-reachable.\n\nMemory: no notes were present and nothing from memory was used."
+}

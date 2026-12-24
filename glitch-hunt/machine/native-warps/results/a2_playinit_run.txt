@@ -1,0 +1,3 @@
+SUMMARY play_init_runs=75497472 early_return=0 effective_over_16bit=7904 designed_layer0_base_runs=523008 not_designed_with_no_pending_cutscene=16 not_designed_with_pending_or_nonnormal_mode=424736
+N 54E0 fl0 oc0 -> 54E5
+N 54E0 fl1 oc0 -> 54E5

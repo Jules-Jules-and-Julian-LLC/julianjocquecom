@@ -1,0 +1,27 @@
+{
+ "layout_ok": true,
+ "data_start": "801C3CA0",
+ "data_end_model": "801C5C48",
+ "data_end_expected": "801C5C50",
+ "pad": 8,
+ "rodata_ok": true,
+ "rodata_end_model": "801DE5B4",
+ "sSceneEntranceTable": "801C5720",
+ "entrance_scenes": 110,
+ "scene_max": 113,
+ "objects": 558,
+ "designed_entrances": 790,
+ "stats": {
+  "DESIGNED/RESOLVES": 790,
+  "LAYER_OOB/RESOLVES": 6474,
+  "NULL_TABLE/TLB_MISS": 4096,
+  "SCENE_OOB/ADDR_ERR": 512,
+  "SCENE_OOB/NEEDS_RAM": 5632,
+  "SCENE_OOB/TLB_MISS": 3072,
+  "SPAWN_OOB/CART_ROM": 1104,
+  "SPAWN_OOB/NEEDS_RAM": 192,
+  "SPAWN_OOB/OPEN_BUS": 288,
+  "SPAWN_OOB/RESOLVES": 16368,
+  "SPAWN_OOB/TLB_MISS": 27008
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/code/graph.c",
+   "line": 331,
+   "function": "Graph_ExecuteAndDraw",
+   "bug_class": "timing",
+   "summary": "If any display-list arena overflowed this frame (THGA_IsCrash on polyOpa/polyXlu/overlay/work/debug, lines 310-329), the frame's graphics task is silently not submitted (`if (!problem) { Graph_TaskSet00(...) }`). The only frame pacing in the graph thread is the blocking `osRecvMesg(&gfxCtx->queue, ...)` at the top of Graph_TaskSet00 (line 156), so a dropped frame also skips the wait: Graph_Update returns immediately and the next game update runs with no vsync throttle. Nothing bounds the writes either: GRAPH_ALLOC (include/gfx.h:131) and the POLY_*_DISP++ macros are unchecked, and GfxPool (include/gfx.h:33-42) is laid out polyXlu[0x800], overlay[0x400], work[0x40], debug[0x40], polyOpa[0x3380], so an XLU overflow just spills into overlayBuffer and is only noticed at end of frame.",
+   "trigger": "Get more than 0x800 Gfx commands into POLY_XLU_DISP or more than 0x400 into OVERLAY_DISP in one frame (or have polyOpa head meet its GRAPH_ALLOC tail). Untested candidates: a full 100-entry EffectSs table (z_play.c:2183) plus several translucent actors on screen, or stacked HUD/textbox/overlay elements. I did not verify from the draw code that a specific in-game setup reaches the limit.",
+   "effect": "The picture freezes on the last good frame while game logic, in-game clock, timers, cutscenes and actor updates keep running, and they run as fast as the CPU can loop instead of at 20 fps, for as long as the overflow persists. If it can be sustained this is a logic fast-forward (waits, cutscenes and the 3-day clock pass faster in real time). Only if polyOpa's head runs past the absolute end of the pool does tailMagic get clobbered and the game crash at graph.c:305-306.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/padmgr.c",
+   "line": 519,
+   "function": "PadMgr_UpdateInputs",
+   "bug_class": "timing",
+   "summary": "Button edges are latched at VI rate (60 Hz) with `input->press.button |= diff & cur` / `input->rel.button |= diff & prev` and are only cleared when the game thread fetches them (PadMgr_GetInputNoLock lines 730-733, which copies the whole Input including `cur` from the most recent VI only). The game therefore receives press/rel edges that are inconsistent with the `cur` it sees; nothing in game code reads `prev`.",
+   "trigger": "At 20 fps there are 3 controller polls per game frame. (a) Tap a button for one or two VIs between game updates. (b) Release and re-press a held button between game updates. (c) Press two buttons on different VIs of the same game frame.",
+   "effect": "(a) The game sees press and rel set for the button while cur shows it not held, so a press-triggered action fires on a frame where every hold check on the same button is false. (b) A fresh press edge arrives while cur never dropped, re-triggering press actions without the hold state ever being seen as released. (c) Both presses land on the same game frame, widening frame-perfect simultaneous-input windows to about 50 ms. This is a general lever for any routine that mixes press.button and cur.button checks.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/padmgr.c",
+   "line": 388,
+   "function": "PadMgr_AdjustInput",
+   "bug_class": "state-desync",
+   "summary": "The fields `press.stick_x`, `press.errno`, `press.stick_y` and `rel.errno` of the PadMgr-side Input are reused as persistent per-direction stick range maxima (defaults 61/-61/63/-63, set at line 377 on a BTN_RESET press edge). While BTN_RESET (0x0080, the bit a controller reports while L+R+Start are held) is in `cur.button`, any raw stick value beyond the stored max raises it to raw-10 (lines 388-418), up to 117. It is never lowered again except by another BTN_RESET press edge, and it survives controller disconnect (the CHNL_ERR_NORESP path at lines 483-495 only zeroes `cur`).",
+   "trigger": "Hold L+R+Start and push the stick while they are held; the maxima grow to whatever raw value is reached. To exceed the stick's normal range of about 80, press L+R+Start with the stick held at one extreme (the controller re-zeroes its origin there) and then sweep to the opposite extreme so raw values reach about 127. Then unplug and replug the controller with the stick neutral, which restores the hardware origin without producing a BTN_RESET edge. The hardware side of this recipe is from my understanding of N64 controller behaviour, not from this code.",
+   "effect": "A normal full tilt in the inflated direction(s) now yields (80-7)/117, about 0.62, so rel.stick is about 37 instead of 60. Lib_GetControlStickData (src/code/z_lib.c:251) takes magnitude from rel.stick but angle from raw cur.stick, so Link gets a hard cap on movement magnitude in chosen directions with full angular control until the next L+R+Start. This gives a repeatable sub-maximal walk speed at full tilt; it cannot raise speed above normal because magnitude is clamped to 1.0 at line 446.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/game.c",
+   "line": 301,
+   "function": "func_80173B48",
+   "bug_class": "timing",
+   "summary": "Returns (framerateDivisor * gIrqMgrRetraceTime) minus gRDPTimeTotal in nanoseconds, i.e. real measured RDP render time of the previous frame, and gameplay-side code uses it to decide how many particles to spawn or draw. Each of those consumes the global RNG: Environment rain draw (src/code/z_kankyo.c:2080, `precip * precipScale` drops with 3 Rand_ZeroOne each plus splashes), Object_Kankyo snow (z_object_kankyo.c:521) and Player dust/grass in func_8083F8A8 (z_player.c:10322/10338/10348, Rand_CenteredFloat per particle). The number of RNG calls per frame therefore depends on hardware render timing.",
+   "trigger": "Be in rain or snow, or kick up dust (Goron roll, landing, walking on grass or sand) while the previous frame's RDP time is above about 20 ms (rain scales by remaining/30 ms; dust count is remaining/12 ms or /20 ms). The player changes RDP time simply by pointing the camera at more or less geometry, or with first-person view.",
+   "effect": "RNG advancement per frame varies with what is on screen and with analog console timing. A player can deliberately shift the RNG stream by changing camera load in rain or while rolling, and identical inputs are not RNG-deterministic across consoles or emulators in those conditions. No direct item or sequence-break effect.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/padmgr.c",
+   "line": 286,
+   "function": "PadMgr_UpdateRumble",
+   "bug_class": "missing-check",
+   "summary": "Any osMotorInit return code other than 0, PFS_ERR_DEVICE, PFS_ERR_CONTRFAIL or PFS_ERR_NOPACK calls Fault_AddHungupAndCrash. osMotorInit (src/libultra/io/motor.c:85-91) returns PFS_ERR_NEW_PACK (2) unmodified when both the `__osPfsSelectBank(pfs, 0xFE)` call and its retry with MOTOR_ID report a pak change (data CRC mismatch plus CONT_CARD_ON|CONT_CARD_PULL in __osPfsGetStatus). Likewise PadMgr_UpdateInputs line 499 crashes on any pad errno other than 0, 4 or 8 (both error bits set).",
+   "trigger": "Hot-swap or wiggle a Rumble/Controller Pak in controller 1-4 during play so the contacts bounce across the two consecutive bank-select writes. The init probe runs every 4th VI for each port whose status has CONT_CARD_ON and no rumble pak registered. The timing window is on the order of milliseconds, so this is a low-probability event.",
+   "effect": "Hard crash to the fault handler (\"../padmgr.c\" hungup). No useful gameplay effect.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/code/flg_set.c, game.c, gamealloc.c, gfxalloc.c, graph.c, jpegdecoder.c, jpegutils.c, listalloc.c, main.c, object_table.c, osFlash.c, padmgr.c, sched.c, speed_meter.c, gDPLoadTextureBlock_Runtime.inc.c (all of chunk c008). Nothing was built or run; all findings are from reading code, and none of the triggers were tested in game.\n\nSupporting code read outside the chunk, partially (only the relevant functions or line ranges): include/gfx.h (GfxPool, GRAPH_ALLOC), include/padmgr.h, include/libu64/pad.h, src/boot/libu64/pad.c, src/code/z_lib.c (Lib_GetControlStickData), src/libultra/io/motor.c, contramwrite.c, pfsgetstatus.c, src/boot/libc64/__osMalloc.c, src/code/TwoHeadArena.c, the func_80173B48 callers in z_player.c / z_kankyo.c / z_object_kankyo.c, the reset handling in z_play.c / z_std_dma.c / z_nmi_buff.c, and src/audio/code_8019AF00.c (Audio_Update only).\n\nChunk files with no player-reachable finding:\n- flg_set.c: FlagSet_Update/FlagSet_Draw have no callers anywhere in src, and pauseCtx.debugEditor is never set non-zero by retail code. Dead code.\n- jpegdecoder.c / jpegutils.c: Jpeg_Decode has no callers. Dead code.\n- speed_meter.c and the FB-filter path in game.c: gated by R_ENABLE_ARENA_DBG / R_FB_FILTER_TYPE, which retail code never sets non-zero.\n- sched.c, osFlash.c, gamealloc.c, listalloc.c, gfxalloc.c, main.c, object_table.c: infrastructure with no player-influenced index or pointer.\n\nObservations outside this chunk, noticed in passing and not fully audited, for whoever owns those files:\n- z_kaleido_scope_NES.c:2739 and :3745: the debug inventory editor is still compiled in and gated only by the byte pauseCtx.debugEditor.\n- z_eff_dust.c:100: calls system-heap free(this) on an actor for unknown params, then keeps writing to it.\n- sys_cmpdma.c:93: malloc(0x1000) is used unchecked. GameState_Realloc(\u2026, 0) in game.c:196-219 makes Play take exactly the largest free system-heap block, so system-heap mallocs during Play can only succeed from leftover holes.\n- main.c / padmgr.c:651: MM has no PreNMI game state. After the Reset button is pressed, gameplay keeps running with zeroed inputs until NMI, when main.c:128 destroys the graph thread.\n\nNo memory notes were used."
+}

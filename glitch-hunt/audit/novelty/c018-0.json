@@ -1,0 +1,32 @@
+{
+  "c018-0": {
+    "novelty": "variant",
+    "known_as": "Stuck Camera (ZeldaChaos miscellaneous glitches; listed as 'camera refuses to move', method not retrieved)",
+    "title": "Using the ocarina or an item right after entering an area can leave the camera frozen in place.",
+    "note": "The symptom matches the old ZeldaChaos 'Stuck Camera' entry, but the catalogue has only its name and no setup or cause, so I cannot confirm it is the same glitch; the lead's general recipe (any sub-camera cutscene during the scene-entry camera) is not documented anywhere I know. Test first: enter an area that opens with the special entry camera, pull out the ocarina within the first two seconds, and see whether the camera stays fixed while Link walks away."
+  },
+  "c022-3": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "A bomb removed when the Honey and Darling basket game ends still counts as touching a basket.",
+    "note": "No catalogue entry or lore I know covers a killed actor still pushing and being adopted through body collision for one frame; it is a different route to a stale reference than the carry, hookshot, arrow and fin forms of SRM. Test first: end the bomb-basket game on the frame a bomb overlaps a basket and watch the basket's held-bomb pointer for a write after the bomb is freed; expected payoff is small unless something is allocated in between."
+  },
+  "c002-2": {
+    "novelty": "known",
+    "known_as": "Bomb hover (ISG hover) and Recoil flip",
+    "title": "Shielding an explosion in mid-air gives full knockback speed, and with the stuck sword a fresh backflip.",
+    "note": "This is the code-level cause of bomb hovering and recoil flips; the catalogue's Bomb hover and Recoil flip entries cite the same shield-hit branch with the same missing ground check. Nothing new to test."
+  },
+  "c148-1": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "Carrying Mikau while facing away from shore, then dropping him, can teleport him to the beach.",
+    "note": "The documented Mikau tricks (timestop plus superslide cutscene skip, Song of Double Time walk skip) use other mechanisms; I know of no record of Mikau's path progress being advanced by Link's facing while he is carried, though it would be a new way to skip his walk up the beach. Test first: lift Mikau in the shallows, face more than 90 degrees away from the shore for a second or two, drop him in water and see whether he snaps to the beach and the cutscene starts, or vanishes."
+  },
+  "c002-3": {
+    "novelty": "known",
+    "known_as": "Alternate exit (grotto / fairy fountain exit) and Mayor's warps; out-of-range case is the documented scene exit list index behaviour",
+    "title": "Leaving a grotto you did not enter through a hole uses the last hole's stored return point.",
+    "note": "This is the code-level cause of the documented alternate grotto exit, and the never-written case (entrance 0) is the catalogued Mayor's warp from a global grotto never entered; the unchecked exit-list index is also catalogued. Nothing new to test."
+  }
+}

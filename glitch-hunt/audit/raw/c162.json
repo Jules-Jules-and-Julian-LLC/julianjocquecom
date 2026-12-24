@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "src/boot/libc64/__osMalloc.c",
+   "line": 443,
+   "function": "__osFree",
+   "bug_class": "missing-check",
+   "summary": "The retail allocator keeps `ArenaNode` headers (magic/isFree/size/next/prev) in-band and never validates neighbours. `__osFree` only checks the freed node's own `magic == 0x7373` and `isFree == 0`, then does `newNext->prev = node`, `next->prev = prev`, `prev->next = next`, `prev->size += ...` using `node->next`/`node->prev` straight from the header (lines 443-473). `__osMalloc`/`__osMallocR` walk `iter->next` with no `NODE_IS_VALID` check and trust `iter->size`, writing a fresh 0x10-byte header at `iter + blockSize` (lines 290-313). `CHECK_CORRECT_ARENA` is compiled to `true`, and freed memory is neither scrubbed nor cleared on reuse.",
+   "trigger": "Needs a separate use-after-free write that lands on a node header in the actor heap (`sZeldaArena`): a stale actor pointer (held, parent/child or lock-on actor that was unloaded) whose old block was re-split so a new header sits inside its range. Writing header+4 (`size`) of a free node makes first-fit hand out an oversized block overlapping live actors. Writing `next`/`prev` gives the unlink writes on the next free of that block, or makes `__osMalloc` return an allocation at a chosen address. A second free of a stale pointer also succeeds whenever a new allocation starts at the same address (magic valid, isFree 0), freeing the new owner's memory.",
+   "effect": "Overlapping actor instances, an allocation returned at a chosen address, or a 4-byte pointer write at `prev+8` / `next+0xC`. This is the allocator-side primitive for turning a stale reference into memory corruption or code execution. Uninitialised reuse of freed blocks also leaks old contents into buffers the caller does not clear.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": "Allocator behaviour underlying Stale Reference Manipulation (SRM) style heap corruption"
+  },
+  {
+   "file": "src/boot/z_std_dma.c",
+   "line": 86,
+   "function": "DmaMgr_DmaRomToRam",
+   "bug_class": "int-overflow",
+   "summary": "There is no `size == 0` guard on the uncompressed DMA path. `DmaMgr_ProcessRequest` (lines 175-186) accepts vrom 0 / size 0 because vrom 0 lies in the uncompressed `makerom` entry and `vromEnd < vrom + size` is false. `DmaMgr_DmaRomToRam` then sets `ioMsg.size = 0`, and libultra's `__osEPiRawStartDma` writes `PI_WR_LEN_REG = size - 1` = 0xFFFFFFFF (src/libultra/io/epirawdma.c line 60). On hardware that is a 24-bit length, i.e. a 16 MiB cart-to-RAM transfer starting at `ram`.",
+   "trigger": "Any caller that builds a request from an empty `RomFile` (vromStart = vromEnd = 0). `Object_UpdateEntries` (src/code/z_scene.c line 87) has an explicit `size == 0` guard, but `func_80838830` (z_player.c line 7638, get-item object, only rejects id 0), `func_801229FC` (z_player_lib.c line 203, mask object) and `Room_RequestNewRoom` (z_room.c line 590) do not. The player needs a bad object id or room index reaching those callers, e.g. a get-item entry read out of bounds such as `sGetItemTable[D_8085D1A4[itemAction] - 1]` with a `GI_NONE` mapping, or one of the many `DEFINE_OBJECT_UNSET` ids. I did not confirm such a path is reachable.",
+   "effect": "The ROM image from offset 0 is copied over all RAM from the destination segment upward (actor heap, object space, framebuffers). Expect a hard crash or freeze a moment after the bad load, possibly with no crash screen. A nonzero garbage vrom instead hits `Fault_AddHungupAndCrash` (lines 499/518/525/558), unless it falls inside an uncompressed file, where arbitrary ROM bytes are loaded silently.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/boot/z_std_dma.c",
+   "line": 241,
+   "function": "DmaMgr_ThreadEntry",
+   "bug_class": "stale-pointer",
+   "summary": "Async DMA requests are queued as raw `DmaRequest*` pointers with no cancel or drain. `DmaMgr_ProcessRequest` reads `req->vromAddr/dramAddr/size` only when the request is dequeued, and `req->notifyQueue` is read again after the transfer (lines 246-247). The request structs and destinations live in `PlayState` (`objectCtx.slots[i].dmaReq`, `roomCtx.dmaRequest`, `envCtx.dmaRequest`) or the Player actor. `Play_Destroy`/`GameState_Destroy` never wait for pending requests, and `Graph_ThreadEntry` then does `malloc(size); bzero(gameState, size)` for the next state, normally at the same address.",
+   "trigger": "Have a Play-to-Play state change (exit, void-out respawn, warp) finish within the few frames after a room change queued several object loads (`Object_UpdateEntries` sends one request per new object in a single frame; the DMA thread serves them one at a time), or while a large room file is still decompressing. For example, cross a room boundary during the last frames of a fade-out. The window is narrow because both waits on the graphics queue give the DMA thread time to catch up; I have not shown it can be hit in practice.",
+   "effect": "Requests still queued when the new `PlayState` is zeroed are processed as vrom 0 / ram NULL / size 0, which is the zero-length DMA above (16 MiB PI transfer, crash or freeze during the transition). A request already in flight keeps decompressing the old room or object into the freed arena the new scene is about to use, then sends its completion message into the old queue's memory. Most likely a rare transition crash; stray writes into the new scene's memory are possible.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/boot/libc64/__osMalloc.c",
+   "line": 614,
+   "function": "__osRealloc",
+   "bug_class": "other",
+   "summary": "`__osRealloc` takes the arena lock (line 568, a 1-slot message queue filled with a blocking `osSendMesg`) and then calls `__osMalloc` (lines 575, 612) or `__osFree` (lines 578, 615), which take the same lock again and block forever. In the move path the copy is reversed: `bcopy(newPtr, ptr, node->size)` copies the uninitialised new block over the old data before freeing it. Only the same-size and grow-in-place paths work.",
+   "trigger": "None found in retail. `ZeldaArena_Realloc` has no callers, and `realloc` is used only by `Fragment_AllocateAndLoad` in loadfragment.c, which is itself unused. `GameState_Realloc` does not go through it. Listed so nobody builds a theory on realloc behaviour.",
+   "effect": "If it were ever reached, the calling thread would hang holding the arena lock (soft-lock with audio still running), or the moved block would contain garbage.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line, all 29 files of chunk c162 under /home/user/zeldaret/mm/src/boot: fault_drawer.c, idle.c, irqmgr.c, libc/{memmove,memset,strcmp,strcpy}.c, libc64/{__osMalloc,aprintf,malloc,math64,qrand,sleep,sprintf}.c, libm/fmodf.c, libu64/{debug,gfxprint,loadfragment,loadfragment2,mtxuty-cvt,pad,padsetup,rcp_utils,stackcheck,system_heap}.c, syncprintf.c, viconfig.c, yaz0.c, z_std_dma.c.\n\nRead in part outside the chunk, only to trace callers: src/code/game.c (GameState_Realloc/Init/Destroy), z_play.c (Play_Destroy, Play_Update), graph.c (Graph_ThreadEntry), main.c (NMI loop), sched.c, padmgr.c, z_prenmi.c, z_malloc.c, z_scene.c (Object_UpdateEntries), z_room.c (Room_RequestNewRoom), z_player_lib.c (mask and get-item object loads), z_parameter.c (action-label loads), z_player.c (func_80838830 and its callers), the five Math_FAcosF callers, include/libc64/os_malloc.h, include/z64thread.h, include/tables/object_table.h, and libultra epidma.c / devmgr.c / epirawdma.c / virtualtophysical.c / initialize.c.\n\nChecked and rejected:\n- Math_FAcosF/Math_FAsinF take sqrtf of a negative for |x|>1, which traps because FPCSR_EV is enabled, but every caller (En_Bom_Chu, En_Rat, En_Sw, Boss_Hakugin, En_Pametfrog) clamps first.\n- fmodf, MtxConv_F2L and calloc have no callers outside boot.\n- Math_FAtanTaylorQF's coefficient-table loop cannot receive NaN or inf from its only caller.\n- Yaz0_DecompressImpl has no destination bound, but only decompresses whole ROM files after exact start and size checks.\n- DmaMgr_RequestSync treats the -2 reset return as success and would block forever, but the main thread destroys the graph thread at the same NMI message, so nothing observes it.\n- The mask-object and get-item async loads re-using one DmaRequest were traced and are benign.\n- irqmgr, pad, padsetup, stackcheck, fault_drawer and gfxprint have nothing player-reachable.\n\nThe chunk is boot and runtime infrastructure, so the findings are allocator and DMA primitives that need a bug elsewhere to reach; none is a standalone glitch. Nothing was built or run. The memory store was empty and nothing from it was used."
+}

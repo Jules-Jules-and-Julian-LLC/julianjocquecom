@@ -1,0 +1,50 @@
+{
+  "c026-0": {
+    "novelty": "known",
+    "known_as": "Index Warp (hidden owl warp), incl. the out-of-index softlock",
+    "title": "With only the hidden owl active, Song of Soaring warps to owls you never activated.",
+    "note": "This is the code-level cause of Index Warp (Indextic, 2014), catalogued in both halves with the same functions; the out-of-range read and the freeze when the stick is moved on that map are part of the documented behaviour. Nothing new to test."
+  },
+  "c014-0": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "A fast-rolling Goron landing from a long drop can pass through the wall ahead.",
+    "note": "No catalogue entry or lore I know describes a Goron roll losing wall collision because a floor was hit first; the ramp-launch behaviour is known but not this side effect. The US-only pushed-by-actor guard on the same branch suggests Nintendo patched a sibling case (possibly the old 'Become Them' fence report, unconfirmed). Test first: spiked roll off a drop of 180+ units so the landing point is about 20 units short of a thin wall with floor behind it."
+  },
+  "c026-2": {
+    "novelty": "known",
+    "known_as": "Weird B (blank B)",
+    "title": "Pressing an empty B button uses the item whose number matches the B action label.",
+    "note": "This is Weird B, catalogued and even annotated as such in the decomp; the label-to-item table matches the documented results (bottle and bombchu from B). The suggested follow-on of a bottle used from B overwriting the Ocarina slot is, to my knowledge, also established Weird B / Ocarina Items lore, so I do not count it as a new use."
+  },
+  "c026-1": {
+    "novelty": "known",
+    "known_as": "Any Item Epona (owl save on Epona) / Teleport Epona (two files) / Epona Anywhere",
+    "title": "Owl-saving while riding Epona makes the next file you load start on horseback, anywhere.",
+    "note": "The catalogue's Any Item Epona entry already states the mounted flag is not cleared on file load, Teleport Epona is the two-file version, and Epona Anywhere and Defy Tatl cover the missing scene and form checks. Useful by-product only: the flag is set only after riding through an exit, which would explain the folklore that just one reload in ten resumes mounted."
+  },
+  "c015-1": {
+    "novelty": "known",
+    "known_as": "Unloaded-room water (water boxes tied to the current room; known from OoT and MM out-of-bounds routes)",
+    "title": "A pool has no water while the game thinks you are in a different room.",
+    "note": "Water vanishing when the current room is not the pool's room is a shared-engine fact runners already rely on (OoT wrong-room water, MM out-of-bounds in Great Bay Temple), and the lead names no specific pool or bypass, so it predicts nothing beyond the generic rule."
+  },
+  "c008-0": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "Too many translucent effects on screen freeze the picture while the game runs faster than normal.",
+    "note": "I know of no documented MM or OoT trick that uses a dropped, overdrawn frame to fast-forward game logic; the catalogue has nothing on the graphics thread at all. Reachability is unproven, so test first whether a chained multi-bomb or Powder Keg blast killing a cluster of enemies makes the image stall while the clock visibly jumps."
+  },
+  "c017-0": {
+    "novelty": "variant",
+    "known_as": "Stuck Camera (ZeldaChaos list; name-only in the catalogue)",
+    "title": "Starting a cutscene during an area's opening camera pan can freeze the camera and disable aiming.",
+    "note": "The effect matches the old 'Stuck Camera' report (camera stops following Link), but that entry has no steps, so the match is my inference; what is new is the cause and a general recipe, plus the loss of first-person aiming. Test first: enter an area with an opening pan and pull out the Ocarina within the first two seconds without moving, then try to aim the bow."
+  },
+  "c161-0": {
+    "novelty": "variant",
+    "known_as": "Stale Reference Manipulation (SRM)",
+    "title": "A Deku Palace guard's vision ball can write to memory after the guard has been unloaded.",
+    "note": "Same root cause family as SRM (a pointer to an actor freed by room unload is still written through), but the holder is the guard's search-ball effect, which no documented setup uses; Deku Guard SRM is a different mechanism. The write is a fixed value 1 at a fixed offset within 10 frames, so test first whether any patrol guard walks within about 100 units of a Deku Palace room transition."
+  }
+}

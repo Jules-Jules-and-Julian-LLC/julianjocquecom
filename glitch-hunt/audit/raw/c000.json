@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 587,
+   "function": "Player_DetachHeldActor",
+   "bug_class": "stale-pointer",
+   "summary": "`this->heldActor` / `this->interactRangeActor` are raw Actor pointers whose only liveness test is `->update == NULL` in Player_Update (lines 12891-12897). The room-change killer `func_800BA798` (z_actor.c 3287) calls `Actor_Delete` directly when `!actor->isDrawn`, without `Actor_Kill` (so `update` stays non-NULL in the freed block) and without `func_80123590` (which `Actor_KillAllOnHalfDayChange` does call). Player then keeps writing through the freed pointer: `heldActor->parent = NULL` here (line 587), `interactRangeActor->parent = &this->actor` plus `heldActor = interactRangeActor` in Player_Action_37/38 (15912-15916, 15935-15937), and `heldActor->world.pos` / `world.rot` / `shape.rot` every frame in z_player_lib.c 3732-3751 and 3854-3884.",
+   "trigger": "Not demonstrated end to end. Press A to grab a carryable (line 9549-9551 sets `PLAYER_STATE1_CARRYING_ACTOR` with `heldActor == NULL`), then have its room unload before Player_Action_37 frame 4, while the actor is culled (`isDrawn == false`). The window is `Player_Action_WaitForPutAway`, which the decomp's own comment (15658-15662) says can be held open indefinitely by shielding; the player cannot walk in that state, so the room change needs an external push (conveyor, ice, moving floor). Pots/bushes/rocks only set `room = -1` after `Actor_HasParent`; En_Niw, En_Dg and En_Zog never set it, so a carried cucco or dog stays room-bound. Variant: if the freed block is reallocated to a new actor before the next Player_Update, the `update == NULL` test passes on the new occupant.",
+   "effect": "Writes of player-controlled values (facing angle into `world.rot.y`/`shape.rot.y`, a hand-derived position into `world.pos`, NULL or the Player pointer into `parent`) into freed or reallocated actor-heap memory at fixed Actor offsets. In the reallocation variant Link lifts an unrelated live actor and sets its `parent` to Player, so it sees `Actor_HasParent` as true. `Player_UpperAction_CarryActor` (14004) also reads `heldActor->id == ACTOR_EN_NIW` from the stale block to choose cucco-glide physics.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": "Stale Reference Manipulation (SRM), by analogy with OoT; MM-specific setup not confirmed from code"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 2566,
+   "function": "func_8082ECE0",
+   "bug_class": "oob-index",
+   "summary": "`&sGetItemTable[this->getItemId - 1]` is indexed with no sign or range check here and again in `func_808482E0` (line 13643: `Message_StartTextbox(play, giEntry->textId, ...)`, `Item_Give(play, giEntry->itemId)`). Only `Player_ActionHandler_2` (9455-9456) range-checks. `getItemId` is s16, chests store it negative, and it is not reset per frame (line 12721 clears only `interactRangeActor`); `func_8082DD2C` (598-607) can drop `PLAYER_STATE1_CARRYING_ACTOR` while leaving `getItemId` and `PLAYER_STATE1_400` set.",
+   "trigger": "Unproven: I found no path that gets a non-positive `getItemId` here. It needs `PLAYER_STATE1_400` pending from a dive pickup (human in Player_Action_59, line 17149; flags set at 9476 with no action change) and then `PLAYER_STATE1_CARRYING_ACTOR | PLAYER_STATE1_20000000` cleared before surfacing, so a chest's `Actor_OfferGetItem(..., -id, 50.0f, 10.0f)` can overwrite `getItemId`; Player_Action_60 then calls both functions. Every interrupt I traced is gated by `PLAYER_STATE1_20000000`: damage and water-exit (12592), falling (7495), grabs and cs actions (`Player_InBlockingCsMode`), item buttons (3798). A reviewer should look for any `Player_SetAction` reachable from Player_Action_59 while the pickup is pending.",
+   "effect": "If reached with a chest id -Y, the entry is read from 0x8085C3F4 - 6*(Y+1), i.e. the data just before the table. Y=1 reads `sInvWaterSpeedFactor`: `itemId` 0x40 (`ITEM_MASK_GREAT_FAIRY`) while swimming (2.0f), 0x3F (`ITEM_MASK_COUPLE`) at 1.0f, textId 0. Y=2 reads `sWaterSpeedFactor`: `itemId` 0x00 (`ITEM_OCARINA_OF_TIME`), gid 0x3F. Y>=3 lands in the zero floats of `D_8085C394` (itemId 0), then collider-init bytes and animation pointers. `Item_Give` runs on that byte, so this would be a wrong-item-from-chest primitive.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": "Get Item Manipulation (GIM) in OoT uses the same unchecked table read; MM reachability unverified"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 3108,
+   "function": "Player_ItemToItemAction",
+   "bug_class": "oob-index",
+   "summary": "`return sItemItemActions[item];` has no upper bound. The table has 81 entries (0x00..0x50 `ITEM_SWORD_DEITY`); only `ITEM_FD`+, `ITEM_FC` and `ITEM_FISHING_ROD` are filtered. Ids 0x51-0x53 read padding (0, `PLAYER_IA_NONE`); 0x54 upward read the pointer bytes of `sItemActionUpdateFuncs` (0x80, ...) as an s8 item action.",
+   "trigger": "Needs an item id in 0x51..0xFB on B or a C button when `Player_ProcessItemButtons` / `Player_UseItem` runs. I found no normal-play source: the \"Weird B\" path (`Inventory_GetBtnBItem` returning `bButtonPlayerDoAction`) only yields 0x01..0x29, which are in range, and 0xF0-0xF2 are intercepted at 3866-3882 before this call. Reachable only if another glitch puts an ammo/upgrade item id (e.g. `ITEM_BOMBS_30` 0x92) into `buttonItems`.",
+   "effect": "A garbage item action such as -128 then indexes `sActionModelGroups` and `sItemActionInitFuncs[itemAction]` out of bounds, calling a function pointer read from unrelated data: most likely a crash, in principle a jump to a data-derived address.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 9476,
+   "function": "Player_ActionHandler_2",
+   "bug_class": "state-desync",
+   "summary": "For a pickup while diving (`PLAYER_STATE2_400` set, boots not `PLAYER_BOOTS_ZORA_UNDERWATER`), line 9459 sets `interactRangeActor->parent = &this->actor` at once, but only flags are set (9475-9476); `Item_Give` is deferred to `func_808482E0` when Player_Action_60 finishes surfacing. The giver finalises on `Actor_HasParent` the same frame: z_en_item00.c 667-670 does `Flags_SetCollectible` + `Actor_Kill` for `ITEM00_HEART_PIECE`, `ITEM00_HEART_CONTAINER`, `ITEM00_SMALL_KEY`, `ITEM00_MAP`, `ITEM00_COMPASS`, `ITEM00_SHIELD_HERO`.",
+   "trigger": "As human Link, dive with A held (Player_Action_59, handler call at 17149) onto a freestanding item offered through `Actor_OfferGetItem`, then leave the scene before the surfacing animation gives it. `Player_HandleExitsAndVoids` (called at 12565) is not gated by `PLAYER_STATE1_20000000`, so an underwater loading zone or void in the rise path, or a forced reload such as the day transition, drops the pending `getItemId` when Player is re-initialised. Input is nulled during the rise (17172-17173), so the player must be carried there by current or placement; I did not check scene data for a spot where this lines up.",
+   "effect": "The collectible's permanent flag is set and the actor is gone, but the item is never added to the inventory: a permanently missed heart piece, key, map or compass for that file or cycle. No positive use found.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Chunk c000 = /home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c lines 1-3100: read in full through line 3110 (prototypes, statics, all data tables including sGetItemTable and sItemItemActions, and every function in the range). Nothing was modified or built.\n\nRead selectively outside the chunk, for tracing only (not exhaustive): z_player.c 3285-3312, 3797-3892, 4337-4352, 4361-4443, 4511-4620, 4679-4794, 5212-5345, 6222-6272, 6370-6520, 6886-6930, 7274-7352, 7478-7540, 7600-7630, 7794-7860, 8778-9023, 9025-9100, 9130-9240, 9433-9565, 10436-10495, 10880-10922, 11195-11250, 11470-11549, 12400-12470, 12488-12775, 12866-12899, 13296-13355, 13590-13692, 13988-14005, 15581-15690, 15903-15997, 16810-16895, 17121-17215, 17528-17680, 21056-21124, 21232-21262. z_actor.c 2205-2290, 2589-2792, 3160-3345, 3656-3693. z_player_lib.c 700-800, 1488-1503, 3725-3760, 3850-3888. z_inventory.c 470-512. z_parameter.c 110-130, 2541-2546, 2806-2822, 3005-3016, 3501-3900. z_en_item00.c 455-475, 655-705. z_en_ishi.c 495-565. Headers z64item.h, z64player.h, z64save.h, z64interface.h by grep.\n\nChecked in the chunk and ruled out: Zora barrier magic-state lock in func_8082F1AC across a scene change (Player_Destroy calls Magic_Reset); fidget sfx table indexing in Player_ProcessFidgetAnimSfxList (index 0..29 into a 30-entry table); control-stick history arrays in Player_ProcessControlStick; Player_ResetCylinder / Player_SetCylinderForAttack (reset in Player_SetAction); the hookshot exclusion in Player_DetachHeldActor. Seen but not reported: GI_ARROWS_50 (line 2161) gives ITEM_ARROWS_40, but no actor in src uses that id; Player_Action_38 (15933-15937) dereferences interactRangeActor without the NULL check Player_Action_37 has, but silver boulders are not killed by hits so I found no trigger.\n\nFindings 2 and 3 are confirmed code flaws whose trigger I could not establish; finding 1's room-unload trigger and finding 4's scene placement are likewise unverified. No memory notes were present or used."
+}

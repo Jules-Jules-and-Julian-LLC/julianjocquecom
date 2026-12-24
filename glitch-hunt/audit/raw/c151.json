@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_Obj_Demo/z_obj_demo.c",
+   "line": 87,
+   "function": "func_80983704",
+   "bug_class": "cutscene",
+   "summary": "After `CutsceneManager_IsNext(this->actor.csId)` is true, ObjDemo calls `CutsceneManager_StartWithPlayerCs`/`CutsceneManager_Start` and never checks that the cutscene started. `CutsceneManager_Start` (z_eventmgr.c:387) silently returns `csId` when `sCutsceneMgr.csId != CS_ID_NONE`. ObjDemo then advances `this->actor.csId = CutsceneManager_GetAdditionalCsId(...)` and, if that is `CS_ID_NONE`, calls `Flags_SetSwitch` and `Actor_Kill`. The same unchecked pattern is at z_obj_comb.c:529, where it also sets `WEEKEVENTREG_83_02`.",
+   "trigger": "Another cutscene has to start earlier in the same frame that ObjDemo's cutscene is marked next. `CutsceneManager_MarkNextCutscenes` marks every queued entry with priority -1 plus the single best positive one, so this needs ObjDemo's scene cutscene entry to have priority -1 (not checkable here: no ROM or scene data). ObjDemo queues on the frame the player enters `xzRange`/`yRange`; on the next frame the player (updated before ACTORCAT_PROP) must press A on a door or NPC so z_player.c:6834 / the talk path starts CS_ID_GLOBAL_DOOR or CS_ID_GLOBAL_TALK first. One-frame window; does not apply to the `unk_148 == 1` variant, which handles the door case.",
+   "effect": "The area or intro cutscene never plays, but its switch flag is set and the trigger actor deletes itself, so it is skipped permanently. The player is put in PLAYER_CSACTION_WAIT only until the door or talk cutscene ends.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_Obj_Demo/z_obj_demo.c",
+   "line": 73,
+   "function": "func_80983678",
+   "bug_class": "state-desync",
+   "summary": "The range test (`xzDistToPlayer < xzRange && fabsf(playerHeightRel) < yRange`) runs only until it first passes. `actionFunc` then becomes `func_80983704`, which calls `CutsceneManager_Queue(this->actor.csId)` every frame forever without re-checking the player's position. The switch flag is only set when the cutscene finally starts.",
+   "trigger": "Touch the trigger volume while no new cutscene can become next: during Time Stop (the bottle cutscene id stays current, so `CutsceneManager_Update` never marks queued cutscenes), or during any other running actor cutscene. Then move anywhere in the room or scene and end the blocking state.",
+   "effect": "Under Time Stop the trigger is deferred, not skipped: the cutscene starts with `CutsceneManager_StartWithPlayerCs` the moment Time Stop is cancelled, wherever Link is standing. If you leave the scene first, the flag was never set and the trigger is re-armed on return. This affects routing of Time Stop cutscene skips and allows a scripted cutscene to start with Link out of position.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": "Time stop (cutscene triggers do not fire)"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_Obj_Dora/z_obj_dora.c",
+   "line": 286,
+   "function": "ObjDora_UpdateCollision",
+   "bug_class": "timing",
+   "summary": "The gong's blue-rupee reward is gated only by `ObjDora_IsHalfHour(CURRENT_TIME)` (within about 1 game minute of :00/:30) and a 40-frame `rupeeDropTimer`. Nothing records that the current half-hour has already paid out. `Environment_UpdateTime` (z_kankyo.c:1211) does not advance `gSaveContext.save.time` while `CutsceneManager_GetCurrentCsId() != CS_ID_NONE` or `Play_InCsMode`.",
+   "trigger": "In the Swordsman's School, get the clock inside a half-hour window (pause-buffer; the Inverted Song of Time widens it to about 91 frames), then freeze the clock with Time Stop while Link can still attack. Hit the gong with any `DORA_DMGEFF_LIGHT`/`DORA_DMGEFF_STRONG` attack (sword, Deku spin, arrow, punch) every 40 frames.",
+   "effect": "One `ITEM00_RUPEE_BLUE` per hit every 40 frames for as long as the clock stays frozen, giving unlimited rupees with no time passing. Without Time Stop it gives up to 3 blue rupees per half hour on inverted time.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_Obj_Dora/z_obj_dora.c",
+   "line": 289,
+   "function": "ObjDora_UpdateCollision",
+   "bug_class": "missing-check",
+   "summary": "`itemDrop = Item_DropCollectible(play, &this->actor.world.pos, ITEM00_RUPEE_BLUE);` is dereferenced immediately (`itemDrop->world.rot.y`, `->velocity.y`, `->gravity`) with no NULL check. `Item_DropCollectible` returns NULL when `Actor_Spawn` fails (`actorCtx->totalLoadedActors >= 255` or `ZeldaArena_Malloc` fails).",
+   "trigger": "Hit the gong inside a half-hour window while the actor table or actor heap is full. I found no practical way to reach 255 actors in the Swordsman's School, so this is likely unreachable in normal play.",
+   "effect": "Writes to NULL+0x32 and nearby addresses, which is an unmapped TLB address on console, so the game crashes.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line, all 13 files of chunk c151 under /home/user/zeldaret/mm/src/overlays/actors/: ovl_Obj_Chan/z_obj_chan.c, ovl_Obj_Chikuwa/z_obj_chikuwa.c, ovl_Obj_Comb/z_obj_comb.c, ovl_Obj_Danpeilift/z_obj_danpeilift.c, ovl_Obj_Demo/z_obj_demo.c, ovl_Obj_Dhouse/z_obj_dhouse.c, ovl_Obj_Dinner/z_obj_dinner.c, ovl_Obj_Dora/z_obj_dora.c, ovl_Obj_Dowsing/z_obj_dowsing.c, ovl_Obj_Driftice/z_obj_driftice.c, ovl_Obj_Ending/z_obj_ending.c, ovl_Obj_Entotu/z_obj_entotu.c, ovl_Obj_Etcetera/z_obj_etcetera.c, plus the headers for Comb, Chan, Danpeilift, Demo, Dora, Etcetera and Driftice.\n\nRead in part for tracing: src/code/z_eventmgr.c (lines 1-520), z_actor.c (Actor_SpawnAsChildAndCutscene, Actor_Delete, Actor_Kill, Actor_UpdateActor, Player_SetCsAction*), z_en_item00.c (Item_DropCollectible, func_800A7650, func_800A8150), z_sub_s.c (SubS_StartCutscene, SubS_FillCutscenesList), z_kankyo.c (Environment_UpdateTime), z_play.c (update order), z_player.c (door/talk cutscene start, csActor handlers), z_en_sw.c (parent use), z_en_mm.c (init), z_en_ge3.c and z_en_ge2.c (WEEKEVENTREG_83_02 checks). Also looked at glitch-hunt/catalog/known-a.md and known-b.md for known_as.\n\nNot verifiable: there is no ROM or extracted scene data, so cutscene-entry priorities, which beehives or ObjDemo instances have a csId, and actor placements were not checked. Finding 1 depends on a priority -1 entry.\n\nChecked and rejected (no finding):\n- ObjChan: pots inherit room -1 from the chandelier, so `pots[]` and `actor.parent` do not go stale. Setting `WEEKEVENTREG_37_10` before the EN_MM spawn is covered by the scene's static En_Mm on re-entry.\n- ObjComb: Player `csActor` pointing at the hive is cleared by `func_80859248` on the frame after `Actor_Kill`, before the hive is freed. EnSw's read of `parent->id` is normally ordered safely. The latched `AC_HIT`/`acHitElem` when the hive is culled on the hit frame is a stale read, but it is an engine-wide pattern and only changes wobble/fall/break.\n- ObjDanpeilift: the `child` follow and `cutsceneTimer` paths are dead code; nothing sets them.\n- ObjDriftice, ObjDanpeilift: path indexing depends only on scene data.\n- ObjEtcetera: the Deku flower actor only animates and applies the floor light setting; launch logic is in z_player.c.\n- ObjDhouse, ObjDinner, ObjDowsing, ObjEnding, ObjEntotu, ObjChikuwa (unused): nothing the player can influence.\n\nMemory: no notes existed for this repository; nothing from memory was used."
+}

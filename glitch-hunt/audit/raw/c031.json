@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "/home/user/zeldaret/mm/src/code/z_message.c",
+   "line": 5901,
+   "function": "Message_Update",
+   "bug_class": "oob-index",
+   "summary": "In `case MSGMODE_TEXT_CLOSING`, the Song of Double Time prompt is chosen with `sDoubleTimeSkipToDayTextIds[CURRENT_DAY - 1]` (2 entries, line 5901) or `sDoubleTimeSkipToNightTextIds[CURRENT_DAY - 1]` (3 entries, line 5903). The only guard is `(CURRENT_DAY != 3) || (gSaveContext.save.isNight == 0)`, so `CURRENT_DAY` 4 (index 3) or 0 (index -1) reads outside both tables. From the declaration order at lines 5292-5305 the bytes at index 3 are alignment padding, so the text id is 0; `play->msgCtx.ocarinaMode` is then forced to `OCARINA_MODE_PROCESS_DOUBLE_TIME`.",
+   "trigger": "Reach `gSaveContext.save.day == 4` with control of Link (the 4th Day glitch; `CURRENT_DAY` is `day % 5`), then play the Song of Double Time in an area where `interfaceCtx->restrictions.songOfDoubleTime == 0`. Day 0 with an ocarina would hit index -1 instead (Night[-1] is `D_801D0448[9]` = 0x25, Day[-1] is padding = 0).",
+   "effect": "A wrong message opens (text id 0, which `Message_FindMessageNES` resolves to id 0 or falls back to the first table entry) instead of the 'Proceed to night/dawn of...' prompt. If that message is not `TEXTBOX_ENDTYPE_TWO_CHOICE`, nothing ever sets `OCARINA_MODE_END`, so `Player_Action_63` never leaves the ocarina pose: softlock. If it is a two-choice box, option 0 runs the handler at lines 5691-5708: `save.time` is set to `CLOCK_TIME(6, 0)` or `CLOCK_TIME(18, 0)`, `OCARINA_MODE_APPLY_DOUBLE_SOT` is set and `gSaveContext.timerStates[TIMER_ID_MOON_CRASH]` is turned off on day 4. Which branch happens on console is unverified: the message data is not extracted in this checkout.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/code/z_message.c",
+   "line": 5771,
+   "function": "Message_Update",
+   "bug_class": "state-desync",
+   "summary": "`sLastPlayedSong` is a file-scope static (line 29) set when a song is recognised (line 4467) and only cleared in `Message_DisplayOcarinaStaffImpl` (line 3580) or when `MSGMODE_TEXT_CLOSING` consumes it. `Message_Init` does not reset it, although `PlayState` (and so `msgCtx`) is zeroed on every scene load. The Soaring branch at line 5771 tests only `sLastPlayedSong == OCARINA_SONG_SOARING` with no `ocarinaAction` or `ocarinaMode` check, and the Song of Time, Inverted and Double Time branches at 5870-5914 are guarded only by `ocarinaAction != OCARINA_ACTION_CHECK_NOTIME_DONE`.",
+   "trigger": "Have a song recognised (`MSGMODE_E`), then leave the scene before the ocarina textbox reaches `MSGMODE_TEXT_CLOSING`, and close any ordinary textbox in the next scene without playing the ocarina first. I did not find a concrete way to unload the scene in that window: time, timers and most actors are frozen while `msgMode != MSGMODE_NONE`. The trigger is therefore unproven.",
+   "effect": "If the static goes stale, the next unrelated textbox close (NPC dialogue, sign, item text) behaves as if the song had just been played: Soaring opens the owl-warp map (`pauseCtx->state = PAUSE_STATE_OWL_WARP_0`) or shows 0x1B93/0xFB/0x1B95, and Song of Time opens the 0x1B8A save-and-return prompt with `OCARINA_MODE_PROCESS_SOT`, all while the player is in a talk state rather than `Player_Action_63`. The `restrictions.*` checks still apply.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/code/z_message.c",
+   "line": 4719,
+   "function": "Message_DrawMain",
+   "bug_class": "state-desync",
+   "summary": "In `case MSGMODE_18`, when `msgCtx->ocarinaAction >= OCARINA_ACTION_CHECK_SONATA` and the wrong song was played, the code does `play->msgCtx.ocarinaMode = msgCtx->songPlayed - 1;`, writing a song index into the `OcarinaMode` enum. Sonata gives 0xFFFF, Goron Lullaby `OCARINA_MODE_NONE`, New Wave `OCARINA_MODE_ACTIVE`, Elegy `OCARINA_MODE_WARP`, Oath `OCARINA_MODE_EVENT` (the same value as a correct song), Saria `OCARINA_MODE_END`. Separately, line 4378 starts the listener with `(1 << msgCtx->ocarinaAction) | 0x80000000` for actions 0x22-0x27, which on MIPS shifts by `ocarinaAction & 31` and so listens for the wrong song.",
+   "trigger": "Play a different song than the one requested at an actor that passes an `OCARINA_ACTION_CHECK_*` action. The only users are `En_Okarina_Tag` (`OCARINA_ACTION_CHECK_HEALING + n`) and `EnWarpTag_Unused809C09A0` in `En_Warp_tag`. I could not confirm either is placed in a retail scene (no scene actor lists in this checkout), so this may be unreachable on console.",
+   "effect": "Depending on the wrong song: Oath to Order is accepted as the correct song (`OCARINA_MODE_EVENT`), Saria's cleanly ends, and the dungeon songs leave `ocarinaMode` at a value `Player_Action_63` never exits on (softlock, matching the enum comment 'Broken as playing any dungeon song will softlock').",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/code/z_message.c",
+   "line": 3905,
+   "function": "Message_SpawnSongEffect",
+   "bug_class": "missing-check",
+   "summary": "`msgCtx->ocarinaSongEffectActive = true;` is set before `Actor_Spawn(... sOcarinaEffectActorIds[msgCtx->songPlayed] ...)` and the spawn result is never checked. The flag is cleared only in the Destroy functions of `Oceff_Wipe` and `Oceff_Wipe2`-`Oceff_Wipe7`. The Soaring branch of `MSGMODE_TEXT_CLOSING` (lines 5777-5802) waits on it with `else { msgCtx->stateTimer = 1; }` and has no timeout.",
+   "trigger": "Play the Song of Soaring where `ACTOR_OCEFF_WIPE6` cannot spawn (actor heap exhausted or actor limit reached), in a scene where `Map_CurRoomHasMapI(play)` is false and `restrictions.songOfSoaring == 0`. I did not build a concrete heap-exhaustion setup.",
+   "effect": "The flag stays true with no effect actor alive to clear it, so `MSGMODE_TEXT_CLOSING` re-arms `stateTimer = 1` every frame. The owl-warp map never opens and Link stays in the ocarina state: softlock. For other songs the stuck flag is harmless because only the Soaring branch reads it.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/code/z_message.c",
+   "line": 5526,
+   "function": "Message_Update",
+   "bug_class": "oob-index",
+   "summary": "In `case MSGMODE_TEXT_DISPLAYING`, pressing A with `!msgCtx->textUnskippable` runs `while (true) { temp_v1_2 = msgCtx->decodedBuffer.wchar[msgCtx->textDrawPos]; ... msgCtx->textDrawPos++; }` (again at line 5537). On the US build the buffer is filled and drawn as 8-bit `decodedBuffer.schar[200]`, so the loop reads byte pairs as u16 and only stops when a pair equals 0x0010, 0x0012, 0x0015, 0x0019-0x001D, 0x00BF or 0x00E0. There is no bound against `decodedTextLen` or the 100-entry `wchar` array.",
+   "trigger": "Press A while any skippable textbox is still printing. This is ordinary play; no setup is needed.",
+   "effect": "`textDrawPos` jumps well past the real text, usually by scanning beyond the 200-byte buffer into the following `MessageContext` fields. In practice this makes A print the whole box at once, because `Message_DrawTextNES` stops at the real end or box-break code, and it skips the `(i + 1) == textDrawPos` handling of SFX and delay codes. The stopping point depends on memory after the buffer, so a hang is theoretically possible but I found no useful exploit.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/code/z_message.c lines 3074-6145 (tail of Message_Decode through Message_Init, including all of Message_DrawMain and Message_Update).\n\nRead partially or grepped for definitions and callers only: z_message.c lines 19-256; src/code/z_message_nes.c 19-58 and 425-725; z_player.c 17200-17532 (Player_Action_63) plus a few call sites; z_en_okarina_tag.c; z_en_warp_tag.c 36-165; z_en_onpuman.c; z_en_zos.c; z_en_horse.c and z_en_cow.c excerpts; z_en_test4.c 30-130 and 404-480; z_en_test6.c 140-170, 396-445, 775-830; z_en_test7.c 640-680; z_kaleido_scope_NES.c 3490-3545; z_play.c 955-1085 and 1455-1485; z_kankyo.c 1196-1216; z_demo.c excerpts; z_en_bom_bowl_man.c, z_en_bombers2.c, z_en_jso2.c, z_en_gs.c, z_en_tk.c, z_en_hs.c excerpts; include/z64ocarina.h, z64message.h 171-310, z64item.h 55-80, z64save.h macros.\n\nNot verifiable in this checkout: message text data is not extracted (so the content and end type of text id 0 / the first table entry is unknown), and there are no scene actor lists (so retail placement of En_Okarina_Tag is unknown).\n\nReal code flaws I examined and left out because I found no console trigger:\n- Line 4809: `gOcarinaSongItemMap[OCARINA_SONG_TERMINA_WALL]` indexes a 15-entry array at 23 and passes the result to `Item_Give`; only reachable through `OCARINA_ACTION_3A`, used by the unused En_Onpuman.\n- Line 3907: `sOcarinaEffectActorIds[msgCtx->songPlayed]` is out of range for songPlayed 15-21 (it would read actor id 0, 1 or 2); this needs `OCARINA_ACTION_21` or similar, which nothing passes.\n- Lines 3463/3469: `bombersNotebookEventQueue[bombersNotebookEventQueueCount]` has no bound on its 10 entries; every caller I sampled out of about 145 queues once per conversation.\n- Line 5413: `msgCtx->talkActor` is read in TEXT_START without a liveness check; it only affects textbox Y placement.\n- Line 5856: `TEXTBOX_ENDTYPE_PERSISTENT` in TEXT_CLOSING sets `OCARINA_MODE_WARP`; reachable only when an actor forces `MSGMODE_TEXT_CLOSING` directly, and I found no consumer that matters.\n- Line 3430: `Message_DisplaySceneTitleCard` has no check for an already-active message; the only textboxes during which time advances (0xF7, 0x20D2, 0x140C, 0x100-0x200) are non-blocking overlays, so the clobber is benign.\n\nNo memory notes were used; the memory snapshot was empty."
+}

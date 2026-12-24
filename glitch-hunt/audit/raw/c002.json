@@ -1,0 +1,125 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 7198,
+   "function": "func_808373F8",
+   "bug_class": "missing-check",
+   "summary": "The Deku water-hop does `this->actor.world.pos.y += this->actor.depthInWater;` with no depth limit and no ceiling/collision test. `func_8083BB4C` (line 8979) calls it whenever a Deku with `remainingHopsCounter != 0` is deeper than `ageProperties->unk_2C`, however deep. `remainingHopsCounter` is refilled to 5 every frame the player has `PLAYER_STATE1_8000000` or is grounded (line 7574).",
+   "trigger": "As Zora, stand on the sea floor (boots `PLAYER_BOOTS_ZORA_UNDERWATER` + `BGCHECKFLAG_GROUND`, which `Player_UseItem` line 4519 allows; its ceiling check is skipped while `PLAYER_STATE1_8000000` is set) and put on the Deku Mask. On the first free frame after the transformation `func_8083BB4C` runs for a Deku at depth with 5 hops. Any other way of getting a Deku deep under water while `func_8083BB4C` is suppressed (`PLAYER_STATE1_20000000`, `actor.parent != NULL`) ends the same way.",
+   "effect": "Deku Link is teleported straight up to the water-box surface at his XZ and starts a hop. If solid geometry lies between the floor and that surface (underwater tunnels or pipes under a pool), this is a vertical clip through the ceiling. Not tested in game.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 7519,
+   "function": "func_8083827C",
+   "bug_class": "state-desync",
+   "summary": "In the airborne check, if `this->meleeWeaponState != PLAYER_MELEE_WEAPON_STATE_0` (or `sPrevFloorProperty == FLOOR_PROPERTY_7`), the code copies `actor.prevPos` (including Y) back into `actor.world.pos`, sets `BGCHECKFLAG_GROUND_TOUCH` and returns without ever entering the fall action `Player_Action_25`. It assumes `meleeWeaponState` is only non-zero during a real swing.",
+   "trigger": "Get `meleeWeaponState` stuck non-zero (an interrupted sword attack, i.e. the infinite sword glitch state), then walk off a ledge or otherwise become airborne in any action other than Player_Action_25/27/28/96/82/83.",
+   "effect": "Link cannot fall: every airborne frame he is put back at his previous position and stays in a ground action in mid-air, so ground-only action handlers keep running. This is the building block for standing in the air and hover-style height gain.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": "Infinite Sword Glitch (ISG) no-fall / ISG hover"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 6084,
+   "function": "func_80834600",
+   "bug_class": "missing-check",
+   "summary": "The shield-bounce branch (`shieldQuad`/`shieldCylinder` `AC_BOUNCED`) calls `Player_SetAction(play, this, Player_Action_19, 0)` and sets `speedXZ = -18.0f; yaw = shape.rot.y` (lines 6101-6104) with no `BGCHECKFLAG_GROUND` test. The ground-only recoil action and an 18-unit backward speed are applied in mid-air. `Player_ActionHandler_10` (line 8243, jump/backflip/sidehop) also has no ground test.",
+   "trigger": "Have the shield collider take a blockable hit (e.g. an explosion) while airborne, such as during a backflip with the shield raised. Normally `func_8083827C` re-enters a fresh `Player_Action_25` the same frame, keeping the -18 speed and vertical velocity. With `meleeWeaponState != 0` its early return at line 7519 leaves `Player_Action_19` running in the air.",
+   "effect": "Mid-air shield knockback: large backward speed while airborne. Combined with the stuck sword state, the recoil action survives in the air; I infer its interrupt handlers can then start another backflip from mid-air (repeatable height gain), but I did not confirm the handler list for `Player_Action_19`/`Player_Action_2`.",
+   "confidence": 3,
+   "interest": 4,
+   "known_as": "Hovering (bomb/shield recoil hover) - suspected root cause"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 6375,
+   "function": "func_808354A4",
+   "bug_class": "entrance-math",
+   "summary": "Exit handling does `play->nextEntrance = play->setupExitList[exitIndex]` with no bounds check. For value 0xFFFF it loads `gSaveContext.respawn[RESPAWN_MODE_UNK_3].entrance` with `respawnFlag = 4` without checking that return data was ever written. Only `DoorAna_WaitOpen` writes it, and `Play_SetupRespawnPoint` refuses to while in `SCENE_KAKUSIANA`. For values >= 0xFE00 it indexes the one-element `sReturnEntranceGroupIndices`/`sReturnEntranceGroupData` with `nextEntrance - 0xFE00` and `+ play->curSpawn`, unchecked.",
+   "trigger": "Reach a scene whose exit list uses 0xFFFF (grotto-style return) without falling through a grotto hole in the current session, e.g. via an entrance/index warp, then take its exit. Or reach an exit poly/door whose index exceeds the active setup's exit list. I could not read the scene exit data, so which scenes hold 0xFFFF is unverified.",
+   "effect": "The exit sends Link to whatever entrance, room and position the last grotto hole stored (or entrance 0 at 0,0,0 if never set), spawning via respawn mode 3. Out-of-range indices read adjacent data as an entrance: a wrong warp.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 7573,
+   "function": "func_8083827C",
+   "bug_class": "state-desync",
+   "summary": "The else-branch resets `fallStartHeight = actor.world.pos.y` and `remainingHopsCounter = 5` whenever `stateFlags1` has `PLAYER_STATE1_8000000` or `PLAYER_STATE1_20000000`, even while airborne. The caller at line 12617 also resets `fallStartHeight` on any frame `func_80834600` returns true (damage taken, lines 6112-6171) or `actor.parent != NULL`. `func_80836F10` computes fall damage only from `fallDistance`.",
+   "trigger": "During a long fall, take any hit (enemy, own explosion, damaging wall/floor) or spend one frame in a `PLAYER_STATE1_20000000` state or with a parent actor, shortly before landing. As Deku mid-hop-chain, any frozen-state frame refills the five water hops.",
+   "effect": "Fall distance is measured from the height of the hit, so falls of 400+ or 800+ units deal no fall damage and give no landing stun. Deku can get more than five consecutive water hops.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": "Fall damage cancel via mid-air damage"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 6782,
+   "function": "Player_Door_Knob",
+   "bug_class": "missing-check",
+   "summary": "After `BgCheck_EntityRaycastFloor5(&play->colCtx, &poly, &bgId, ...)` on the far side of the door, it calls `Player_HandleExitsAndVoids(play, this, poly, BGCHECK_SCENE)`, discarding the returned `bgId`. If the floor found is a dynapoly, `SurfaceType_GetSceneExitIndex` reads the scene's surface-type table using the dyna poly's `type` index.",
+   "trigger": "Open a knob door (`EnDoor`) while a dynapoly actor's floor (movable block, platform, anything with collision) sits 22 units behind the door within the downward raycast from door Y + 10.",
+   "effect": "The dyna poly's surface index is looked up in the scene's table, so opening the door can start a scene exit or void that the real floor does not have, or miss an exit that is there. Needs a specific actor layout.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 7802,
+   "function": "Player_ActionHandler_13",
+   "bug_class": "state-desync",
+   "summary": "When a cutscene-type item is used in mid-air, the handler cancels via `func_80833AA0`, which relies on `Player_SetAction(..., Player_Action_25, 0)` to restore `itemAction` (through `func_80123C58` at line 4397). `Player_SetAction` returns false without doing anything when the player is already in `Player_Action_25`, so `this->itemAction` keeps the value `Player_UseItem` wrote while `unk_AA5` is cleared.",
+   "trigger": "While jumping or falling (`Player_Action_25` calls this handler every frame at line 15276), press a C button holding the ocarina, a filled bottle, a trade item or a transformation mask.",
+   "effect": "`itemAction != heldItemAction` for the rest of the airtime, so `Player_UpdateItems` (line 3945) stops processing B/C buttons: no jumpslash or item use until an action change on landing restores it. If landing happens with `PLAYER_STATE1_400000` set, the mismatch survives the landing action change too.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 7924,
+   "function": "Player_ActionHandler_13",
+   "bug_class": "stale-pointer",
+   "summary": "If the ocarina cutscene cannot start yet, `func_808323C0` returns false and the handler returns with `unk_AA5 == PLAYER_UNKAA5_5` still set. The per-frame clear at line 12717 skips `ocarinaInteractionActor` while `unk_AA5 == PLAYER_UNKAA5_5`, and nothing checks `update == NULL` for it. When the cutscene finally starts, the kept pointer is dereferenced (`->id`, `->csId`) and written (`->flags |= ACTOR_FLAG_OCARINA_INTERACTION`, line 7945).",
+   "trigger": "Pull out the ocarina next to an ocarina-interaction actor that has `csId == CS_ID_NONE` or is `ACTOR_EN_ZOT`, while another cutscene is ahead in the CutsceneManager queue so the ocarina cutscene stays pending; have the actor die or unload before it starts. How long the pending window can last was not measured.",
+   "effect": "A flag bit is OR-ed into a freed or reused actor slot, and the ocarina session is set up against an actor that no longer exists (or one the player has walked away from).",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 7379,
+   "function": "func_80837DEC",
+   "bug_class": "missing-check",
+   "summary": "The steep-slope guard `(ABS_ALT(this->floorPitch) < 0xAAA) && (ABS_ALT(this->floorPitchAlt) < 0xAAA)` is always true because both angles were zeroed when the player left the ground (the source carries an `@bug` comment). It then snaps `world.pos` X/Z onto the wall plane via `func_80837CEC` using a line test from `world.pos` back toward `prevPos`.",
+   "trigger": "Walk or slide off a steep slope whose edge has a wall face (|normal.y| < 0x258) with a floor 0 to 11 units above Link's Y just behind it, with `depthInWater < -80` and not Goron/Deku.",
+   "effect": "Link grabs the ledge (or starts a climb-down on climbable walls) from slopes the designers meant to exclude, getting a position snap to the wall instead of sliding or falling.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 7135,
+   "function": "func_80837134",
+   "bug_class": "state-desync",
+   "summary": "After fall damage it writes `av2.fallDamageStunTimer = 10/20` into whichever idle variant `func_80836A98` selected, but only `Player_Action_Idle` reads that field as a stun timer. `Player_Action_2`/`Player_Action_3` (Z-target idles) reuse `av2` differently; with hostile lock-on `func_80836A5C` overwrites it with 1. The source comments note the stun can be skipped.",
+   "trigger": "Hold Z (lock-on or parallel targeting) on the frame Link lands from a damaging fall.",
+   "effect": "The post-fall stun (10 or 20 frames) does not happen; Link can move immediately after landing.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c lines 6081-9180 (the whole c002 range), plus lines 5850-6081 for the start of func_80834600 and its helpers. Read as targeted context in the same file (not full audits): Player_SetAction and the PreserveItemAction/PreserveMoveFlags wrappers (4360-4460), Player_UseItem and Player_UpdateItems/Player_ProcessItemButtons (3790-3960, 4510-4620), Player_SetupWaitForPutAwayWithCs (4729-4795), Player_DetachHeldActor/func_8082DD2C (579-605), Player_ProcessSceneCollision ledge section (11650-11870), Player_UpdateCommon ordering (12540-12740, 12880-12895), Player_Action_1, Player_Action_19, Player_Action_25, Player_Action_77, Player_Action_86-90, Player_ActionHandler_2 (9430-9560), and the door action exit call (15880-15900). Outside the file, skimmed only the relevant functions: src/code/z_play.c (respawn/void helpers 1880-1945), src/code/z_bgcheck.c (BgCheck_RaycastFloorImpl), src/code/z_actor.c (Actor_OfferGetItem, depthInWater), src/code/z_collision_check.c (AT/AC hit bookkeeping), src/code/z_room.c (respawn room selection), src/code/z_player_lib.c (held-item helpers, func_8012301C, strengths), src/code/z_parameter.c (C-button restriction around 2040-2085), src/overlays/actors/ovl_Door_Ana/z_door_ana.c (115-190). Not verified: scene exit-list data (assets not inspected), gPlayerFormItemRestrictions contents, and the action-handler lists of Player_Action_19/Player_Action_2. Nothing was built or run; all findings are from reading the code. No memory notes were available or used."
+}

@@ -1,0 +1,77 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_actor.c",
+   "line": 1712,
+   "function": "Actor_UpdateBgCheckInfo",
+   "bug_class": "collision",
+   "summary": "With UPDBGCHECKINFO_FLAG_200 (only the player passes it: Goron curl/roll, PLAYER_STATE3_1000|PLAYER_STATE3_80000, speedXZ >= 8), if the wall check's first-stage line test hit a floor-like poly (BGCHECKFLAG_PLAYER_1000, set in BgCheck_CheckWallImpl when ny > 0.5) and the FINAL actor->wallPoly has `(s32)sp7C->normal.y > 0`, BGCHECKFLAG_WALL is cleared and `Math_Vec3f_Copy(&actor->world.pos, &pos)` is skipped. That discards the whole corrected position, including any pushback from the sphere-vs-wall stages, and the line test only reports the nearest poly, so a wall behind the slope in the same step is never seen. The only guard (US and later) is `sqrtf(SQXYZ(actor->colChkInfo.displacement)) < 10.0f`; JP builds have no guard.",
+   "trigger": "Roll as Goron fast enough that the per-frame XZ step exceeds the Goron wallCheckRadius of 19.5 (speed above 13; max roll speed 18 gives a 27-unit step since sActorMovementScale is 1.5), so floor polys are included in the line test. Aim at a steep bank or skirt (floor poly with ny between 0.5 and about 0.7) that rises above feet+26.8 within one step and has a wall directly behind it, or at a back-leaning wall (normal.y > 0) next to such a slope. On JP, additionally being shoved by an actor's OC push qualifies.",
+   "effect": "The Goron's position stays at the uncorrected posNext: no bonk (Player's roll code needs BGCHECKFLAG_WALL) and the centre can end up past the wall plane. The floor raycast then places him on whatever is behind the wall or lets him fall out of bounds. Candidate wall clip in areas with banked edges (racetrack, mountain paths, cliff bases); I did not check specific scene geometry.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_actor.c",
+   "line": 2610,
+   "function": "Actor_UpdateActor",
+   "bug_class": "stale-pointer",
+   "summary": "Actors are freed (Actor_Delete from here at 2608-2611, and directly from func_800BA798 at 3287-3288 and Actor_KillAllOnHalfDayChange at 3320-3321, both outside this chunk) without clearing player->heldActor, interactRangeActor, talkActor, rideActor, csActor or other actors' parent/child. Actor_Delete only clears focusActor, attention.tatlHoverActor, forcedLockOnActor and bgmEnemy. Player's only guard is `this->heldActor->update == NULL` (z_player.c:12891-12896), which is read from the possibly freed block; func_800BA798 frees non-drawn out-of-room actors without calling Actor_Kill, so `update` is still non-NULL and the guard passes.",
+   "trigger": "Carry an actor whose `room` is neither curRoom nor prevRoom when Room_FinishRoomChange runs, on a frame where its `isDrawn` is false (culled, draw == NULL, or routed to the lens list), so it is freed by the direct Actor_Delete branch. For the in-chunk path: a held actor that was killed while not drawn, with its block reallocated before Player's next update. I did not find a concrete setup for either.",
+   "effect": "player->heldActor keeps pointing at freed or reallocated heap. Each frame z_player_lib.c:3743-3751 writes heldActor->world.pos, world.rot and shape.rot, and throw/drop writes speed, velocity.y, world.rot.y and parent (z_player.c:10698-10700, 15958-15960, 587). This gives controlled writes into whatever now occupies the block.",
+   "confidence": 4,
+   "interest": 5,
+   "known_as": "Stale Reference Manipulation (SRM)"
+  },
+  {
+   "file": "src/code/z_actor.c",
+   "line": 2063,
+   "function": "Actor_OfferTalkExchange",
+   "bug_class": "state-desync",
+   "summary": "All talk offers share one slot (player->talkActor / talkActorDistance / exchangeItemAction) and the only arbitration is `actor->xzDistToPlayer > player->talkActorDistance`: the nearest offering actor wins, and a forced or continue offer (PLAYER_IA_MINUS1) has no priority. `actor->isLockedOn` also bypasses every range check (yRange, xzRange and nearest), so a Z-targeted actor can offer from any distance inside the lock-on leash, with no line-of-sight recheck.",
+   "trigger": "While NPC X is offering a forced follow-up (Actor_OfferTalkExchange(..., PLAYER_IA_MINUS1), about 98 call sites, typically right after giving an item), stand closer to another actor Y that is also offering ordinary talk. Then talkActor = Y with exchangeItemAction = PLAYER_IA_NONE, so the continue check at the end of the item-get action (z_player.c:17587) is false. Afterwards X's offer is only taken on an A press unless X has ACTOR_FLAG_TALK_OFFER_AUTO_ACCEPTED, and Player_ActionHandler_Talk (z_player.c:8014) refuses any offer while locked onto a different actor.",
+   "effect": "The giver's mandatory post-item dialog does not start and the player regains control with X stuck waiting for Actor_TalkOfferAccepted. This could skip whatever that dialog does (flag sets, second items, scripted transitions) for specific NPCs; I did not identify a concrete NPC where it pays off. Separately, a locked-on NPC can be talked to or shown items from far away or through geometry.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_actor.c",
+   "line": 1642,
+   "function": "func_800B7678",
+   "bug_class": "collision",
+   "summary": "The floor raycast starts at prevPos.y + 50 (10 with UPDBGCHECKINFO_FLAG_800) at the new XZ, and whenever the floor found is at or above the feet (`distToFloor >= 0.0f`) world.pos.y is set to floorHeight unconditionally, even while velocity.y > 0. In the ceiling case with matching bgId (`bgId == D_801ED8B4`) only X/Z are reverted to prevPos; Y is still snapped to the floor found at the rejected XZ. Human and Deku ceilingCheckHeight (40 and 35) are below the 50-unit probe.",
+   "trigger": "As Human or Deku Link, jump or walk so the feet come within 50 units below the top of a thin platform: one-sided floors snap immediately; two-sided platforms thinner than roughly 10 (Human) or 15 (Deku) units snap when the head touches the underside and both faces share a bgId (both scene mesh, or the same dyna actor). If floor and ceiling come from different bg sources and distToFloor > 15, BGCHECKFLAG_CRUSHED is set instead, which voids the player out.",
+   "effect": "Link is teleported up through the platform onto its top surface (up to 50 units), or void-warped by the crush flag. Candidate upward clip through thin ledges, planks or moving platforms; no specific scene geometry was checked.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_actor.c",
+   "line": 2257,
+   "function": "Actor_OfferGetItem",
+   "bug_class": "state-desync",
+   "summary": "All get-item, chest and carry offers share one slot (player->getItemId / interactRangeActor) and the last caller in update order wins, with no check for a pending offer. The gate `!(stateFlags1 & (PLAYER_STATE1_CARRYING_ACTOR | PLAYER_STATE1_20000000))` is bypassed for GI_MASK_CIRCUS_LEADER, GI_PENDANT_OF_MEMORIES and GI_DEED_LAND, and for any positive id when `heldActor != NULL` or `actor == player->talkActor`. Player re-reads interactRangeActor later during a pickup (func_808379C0 after put-away; Player_Action_37 on animation frame 4, z_player.c:15912-15917) and never resets getItemId per frame.",
+   "trigger": "Press A to lift a carriable (CARRYING_ACTOR is set, heldActor is still NULL), and before lift frame 4 have another actor's offer accepted through one of the bypasses, e.g. an NPC that both offers talk and offers a positive item that frame, or one of the three special-cased items. A simpler variant: after an NPC enters its give-item loop, face a pot or chest that updates later in the frame so its offer overwrites the NPC's each frame.",
+   "effect": "In the lift-window case Player_Action_37 sets heldActor and `interactRangeActor->parent = &this->actor` on the NPC instead of the pot: the NPC sees Actor_HasParent and advances as if its item was taken while Link ends up 'carrying' the NPC. In the simpler case the NPC's item is deferred for as long as the other offer wins. I could not confirm a practical setup for the lift-window case.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_actor.c",
+   "line": 656,
+   "function": "Attention_Update",
+   "bug_class": "stale-pointer",
+   "summary": "attention.arrowHoverActor, attention.reticleActor and the global gCameraDriftActor are only refreshed here, but Attention_Update is skipped entirely while PLAYER_STATE1_2 (mask transformation) is set (Actor_UpdateAll line 2785), and Attention_FindActor is skipped while locked on with the stick held back (lines 651-656), leaving gCameraDriftActor untouched. Actor_Delete clears tatlHoverActor, forcedLockOnActor and bgmEnemy but not these three.",
+   "trigger": "Be locked onto actor A with the arrow over actor B, and have B freed before Player's update on a frame where Attention_Update has not rerun (B deleted during a mask transformation, or freed directly at a half-day actor swap while not drawn), then press Z to switch targets. For gCameraDriftActor: hold back while a focus actor is set, let the drift actor be deleted, then return to Camera_Normal1. These windows are narrow and I did not confirm either in practice.",
+   "effect": "Player_UpdateZTargeting (z_player.c:4989-5024) takes the freed pointer as focusActor and writes `flags &= ~ACTOR_FLAG_FOCUS_ACTOR_REFINDABLE` and `targetPriority = 0x28` into freed memory, giving a ghost lock-on at a stale position. The camera case only reads `gCameraDriftActor->world.pos` from freed memory (camera drift toward garbage).",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: /home/user/zeldaret/mm/src/code/z_actor.c lines 1-2740 (the assigned range). For tracing, also read these parts of the same file outside the range: 2740-2870 (end of Actor_UpdateAll, Actor_Draw), 3160-3260 (Actor_DrawAll), 3257-3430 (Actor_KillAllWithMissingObject, func_800BA798, Actor_KillAllOnHalfDayChange, category add/remove), 3497-3870 (spawn, Actor_Delete, Attention_FindActor*). Read targeted excerpts only (not full files): src/overlays/actors/ovl_player_actor/z_player.c (Z-targeting 4895-5050, Player_ActionHandler_2 9438-9560, carry/lift 7270-7360 and 15895-15950, Player_ProcessSceneCollision 11635-11720, per-frame pointer resets 12700-12730 and 12880-12900, talk handler 7978-8085, item-get continue 17578-17600, age property constants); src/code/z_bgcheck.c (BgCheck_CheckWallImpl 1880-2045, ceiling impl 2112-2163); src/code/z_player_lib.c (func_80123590, Player_InBlockingCsMode, heldActor writes via grep); src/code/z_play.c (Play_Update ordering 935-1012, cycle flag save); src/code/z_room.c (Room_FinishRoomChange); src/code/z_scene.c (actor list and object list commands); src/overlays/actors/ovl_En_Test4/z_en_test4.c (day/night swap); brief greps of En_Bombf, Door_Shutter, En_Elforg, En_Sw, En_Si, En_Takaraya, En_Lift_Nuts/En_Gamelupy, z_camera.c. Skimmed only: the shadow/hilite/title-card drawing code inside the range (rendering only). No findings rely on scene geometry or asset data, which I did not inspect; none of the findings were tested in-game. Checked and dropped as not real flaws: Flags_* shift ranges (callers mask to 5 bits or range-check), Actor_InitHalfDaysBit on day 4 (Sram_IncrementDay caps at day 4, so the day % 5 wrap is not reachable that way), func_800B8C20 NULL parent (its only caller checks Actor_HasParent first), stale D_801ED8B4 when the ceiling check is skipped (no reachable trigger found). Memory: no notes existed for this session, so nothing in this report comes from memory."
+}
