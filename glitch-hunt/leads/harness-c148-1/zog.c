@@ -21,7 +21,7 @@ void Player_PostLimbDrawGameplay(PlayState*, s32, Gfx**, Gfx**, Vec3s*, Actor*);
 /* knobs */
 static double kSea = 50, kSlope = 0.15, kEndX = -376, kEndZ = 4793, kEndY = 80, kDepth0 = 90, kWater = 600, kF = 5, kHand = 52;
 static double kAim = 180, kDir = 90, kStopDepth = 21, kSide = 0, kDist = 45, kFace = 0;
-static int kPts = 5, kAway = 6, kLog = 1, kCsLen = -1, kPush = 1, kTail = 400, kButton = BTN_B, kPre = 0, kTurn = 1, kRun = 0;
+static int kPts = 5, kAway = 6, kLog = 1, kCsLen = -1, kPush = 1, kTail = 400, kButton = BTN_B, kPre = 0, kTurn = 1, kRun = 0, kKeep = 0, kKeepYaw = 0;
 
 static Mesh sMesh; static Path sPath[1]; static Vec3s sPts[33]; static CutsceneEntry sCs[8];
 static EnZog* Z; static Actor* sGull; static int sF;
@@ -66,9 +66,11 @@ static void Draw(void) {
     b[PLAYER_BODYPART_LEFT_FOOT].y = b[PLAYER_BODYPART_RIGHT_FOOT].y = o.y; b[PLAYER_BODYPART_HEAD].y = o.y + 38;
     b[PLAYER_BODYPART_LEFT_HAND].x = o.x + s * f + c * 8; b[PLAYER_BODYPART_LEFT_HAND].z = o.z + c * f - s * 8; b[PLAYER_BODYPART_LEFT_HAND].y = o.y + h;
     b[PLAYER_BODYPART_RIGHT_HAND].x = o.x + s * f - c * 8; b[PLAYER_BODYPART_RIGHT_HAND].z = o.z + c * f + s * 8; b[PLAYER_BODYPART_RIGHT_HAND].y = o.y + h;
+    { s16 own = Z->actor.world.rot.y;   /* keepyaw=1: control experiment, undo only the yaw overwrite under test */
     sPlayerCurBodyPartPos = &b[PLAYER_BODYPART_LEFT_HAND];
     Matrix_SetTranslateRotateYXZ(b[PLAYER_BODYPART_LEFT_HAND].x, b[PLAYER_BODYPART_LEFT_HAND].y, b[PLAYER_BODYPART_LEFT_HAND].z, &p->actor.shape.rot);
     Player_PostLimbDrawGameplay(play, PLAYER_LIMB_LEFT_HAND, &d1, &d2, &rot, &p->actor);
+    if (kKeepYaw) Z->actor.world.rot.y = own; }
     sPlayerCurBodyPartPos = &b[PLAYER_BODYPART_RIGHT_HAND];
     Player_PostLimbDrawGameplay(play, PLAYER_LIMB_RIGHT_HAND, &d1, &d2, &rot, &p->actor);
     /* Mikau's draw: records where his root limb is drawn */
@@ -113,7 +115,7 @@ static void World(void) {
 /* what became of Mikau, judged only from game state */
 static const char* verdict(void) {
     double fl = floorAt(Z->actor.world.pos.x, Z->actor.world.pos.z);
-    if (Z->actor.world.pos.y < fl - 30000) return "LOST (falling out of the world)";
+    if (Z->actor.world.pos.y < fl - 20000) return ashoreFlag() ? "LOST: fell out of the world, ashore scene never ends" : "LOST: fell out of the world";
     if (!ashoreFlag()) return Z->actor.world.pos.y < fl - 1 ? "BURIED under the beach, no cutscene" : "still floating";
     if (Z->unk_2FC == 3) return "OK: collapsed on the beach, control back";
     if (Z->actionFunc == func_80B948A8 && Z->unk_302 == 0 && Z->unk_300 == 0 && Z->unk_2FC == 2) return "STUCK: walks on the spot for ever";
@@ -140,7 +142,7 @@ int main(int argc, char** argv) {
 #define K(n, var, conv) if (key(a, n)) var = conv(v)
         K("sea", kSea, atof); K("slope", kSlope, atof); K("pts", kPts, atoi); K("away", kAway, atoi); K("log", kLog, atoi); K("cslen", kCsLen, atoi);
         K("water", kWater, atof); K("fwd", kF, atof); K("hand", kHand, atof); K("push", kPush, atoi); K("tail", kTail, atoi); K("depth0", kDepth0, atof);
-        K("pre", kPre, atoi); K("dir", kDir, atof); K("stop", kStopDepth, atof); K("side", kSide, atof); K("dist", kDist, atof); K("face", kFace, atof); K("turn", kTurn, atoi); K("aim", kAim, atof); K("run", kRun, atoi);
+        K("pre", kPre, atoi); K("dir", kDir, atof); K("stop", kStopDepth, atof); K("side", kSide, atof); K("dist", kDist, atof); K("face", kFace, atof); K("turn", kTurn, atoi); K("aim", kAim, atof); K("run", kRun, atoi); K("keep", kKeep, atoi); K("keepyaw", kKeepYaw, atoi);
         if (key(a, "btn")) kButton = (*v == 'A') ? BTN_A : BTN_B;
     }
     World();
@@ -174,7 +176,7 @@ int main(int argc, char** argv) {
               { double dx = gP->actor.world.pos.x - q.x, dz = gP->actor.world.pos.z - q.z, d = dx * dx + dz * dz; if (d > m) m = d; q = gP->actor.world.pos; } }
           { double dx = gP->actor.world.pos.x - q0.x, dz = gP->actor.world.pos.z - q0.z;
             printf("#  while holding him for %d frames Link ended %.0f units away from where he lifted (stick %s), biggest single-frame move %.1f\n", i, dsqrt(dx * dx + dz * dz), kTurn ? "used" : "untouched", dsqrt(m)); } }
-        for (i = 0; i < 60 && gP->heldActor == &Z->actor; i++) { Step(0, 0, i % 2 == 0 ? kButton : 0); L("drop", 1); }
+        for (i = 0; i < 60 && gP->heldActor == &Z->actor; i++) { Aim(kKeep ? 60 : 0, kAim, i % 2 == 0 ? kButton : 0); L("drop", 1); }
         drop = sF;
     }
     /* 5. watch */
@@ -192,7 +194,7 @@ int main(int argc, char** argv) {
         for (i = 0; i < 20; i++) Aim(60, 90, 0); b = across(gP->actor.world.pos.x, gP->actor.world.pos.z);
         printf("YARDSTICK plain running: %.2f units per frame\n", dsqrt((b - a) * (b - a)) / 20);
     }
-    printf("RESULT push-start %d lift %d drop %d ashore %d control-back %d Mikau (%.0f,%.1f) path-end %d/%d : %s\n", t0, lift, drop, gnd, end,
-        Z->actor.world.pos.x, Z->actor.world.pos.y, Z->unk_30A & 1, kPts, verdict());
+    printf("RESULT push-start %d lift %d drop %d ashore %d control-back %d Mikau (%.0f,%.1f) path-end %d/%d csAction %d : %s\n", t0, lift, drop, gnd, end,
+        Z->actor.world.pos.x, Z->actor.world.pos.y, Z->unk_30A & 1, kPts, gP->csAction, verdict());
     return 0;
 }

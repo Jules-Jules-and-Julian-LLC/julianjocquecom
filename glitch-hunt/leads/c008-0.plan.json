@@ -1,0 +1,21 @@
+{
+  "start": "Save or state with human Link, Bombs (at least 3) on a C button, Blast Mask owned and worn, full hearts, standing on deep snow or loose sand. First choice: Mountain Village (winter), scene 0x50 SCENE_10YUKIYAMANOMURA. Also try Goron Village (winter) 0x4D, Path to Goron Village (winter) 0x5D, Path to Mountain Village 0x1C, Great Bay Coast 0x37, and Termina Field 0x2D after midnight on the final night. Before starting, confirm the floor type under Link is 4, 14 or 15 (see watch); if it is not, move and check again.",
+  "inputs": [
+    {"step": 1, "do": "Stand still for 20 updates so Link settles on the floor", "updates": 20},
+    {"step": 2, "do": "C button with bombs, then A to put the bomb down at Link's feet", "updates": 20},
+    {"step": 3, "do": "Repeat step 2 for the second bomb, no more than 95 units from the first", "updates": 20},
+    {"step": 4, "do": "Repeat step 2 for the third bomb. It must be down before the first fuse ends (70 updates after the first bomb was taken out)", "updates": 15},
+    {"step": 5, "do": "Hold R to shield and press B to use the Blast Mask at once", "updates": 2},
+    {"step": 6, "do": "No input; record every update", "updates": 60},
+    {"step": 7, "do": "Control run: same steps on an ordinary floor (type 0, for example South Clock Town by day)", "updates": 140}
+  ],
+  "watch": [
+    {"field": "play.gameplayFrames", "expect": "goes up by 1 on every game update, also while the picture is held"},
+    {"field": "u32 at (play.state.gfxCtx) + 0x2C8 (GraphicsContext.gfxPoolIdx)", "expect": "goes up by 1 per frame that is drawn; stands still on skipped frames"},
+    {"field": "(u32 at (play.state.gfxCtx) + 0x2C0 minus u32 at (play.state.gfxCtx) + 0x004) / 8 (translucent commands used; read after the frame is built)", "expect": "above 2048 on the skipped frames, highest 2 to 8 updates after the blast"},
+    {"field": "floor type = (surfaceTypeList[player.actor.floorPoly->type].data[0] >> 13) & 0x1F, list taken from play.colCtx.colHeader", "expect": "4, 14 or 15"},
+    {"field": "play.actorCtx.actorLists[3].length (explosives)", "expect": "3 before the Blast Mask, 4 on the update after it"},
+    {"field": "console time or emulator VI count per play.gameplayFrames step", "expect": "3 VIs normally, fewer during skipped frames (only meaningful with accurate CPU timing)"}
+  ],
+  "success": "Between step 5 and the end of step 6, play.gameplayFrames goes up at least 3 more than gfxPoolIdx does, and the control run shows a difference of 0. Any emulator can show this part; the time gained needs a console or a timing-accurate emulator."
+}

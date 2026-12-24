@@ -16,6 +16,10 @@
 #include "overlays/actors/ovl_Obj_Hamishi/z_obj_hamishi.h"
 #include "overlays/actors/ovl_Obj_Bombiwa/z_obj_bombiwa.h"
 #include "overlays/actors/ovl_Obj_Snowball/z_obj_snowball.h"
+#include "overlays/actors/ovl_En_Knight/z_en_knight.h"
+#include "overlays/actors/ovl_Boss_03/z_boss_03.h"
+#include "overlays/actors/ovl_Boss_Hakugin/z_boss_hakugin.h"
+#include "overlays/actors/ovl_Bg_Dblue_Waterfall/z_bg_dblue_waterfall.h"
 #include "zelda_arena.h"
 
 int printf(const char* fmt, ...);
@@ -28,6 +32,14 @@ long strtol(const char*, char**, int);
 extern ActorProfile En_M_Thunder_Profile, Obj_Aqua_Profile, En_Elf_Profile, En_Boom_Profile, En_Arrow_Profile, En_Fish_Profile,
     En_Mushi2_Profile, En_Ot_Profile, En_Dnp_Profile, En_Zoraegg_Profile, En_Torch2_Profile, Eff_Change_Profile,
     Obj_Hugebombiwa_Profile, Obj_Hamishi_Profile, Obj_Bombiwa_Profile, Obj_Snowball_Profile;
+
+#include "build/ovl_bytes.h" /* real instruction bytes of the overlays, made by build_ido.sh */
+#include "assets/objects/gameplay_keep/gameplay_keep.h"
+
+/* Animation data needs the ROM. These zero-filled headers only keep the real SkelAnime code from reading address 0. */
+static s16 sNoFrames[512];
+static JointIndex sNoJoints[64];
+AnimationHeader gameplay_keep_Anim_029140 = { { 20 }, sNoFrames, sNoJoints, 0 };
 
 /* ---------- globals the game code expects ---------- */
 ActorOverlay gActorOverlayTable[ACTOR_ID_MAX];
@@ -63,11 +75,13 @@ static Ovl sOvl[] = {
 /* ---------- stand-ins that matter ---------- */
 size_t Overlay_Load(uintptr_t vs, uintptr_t ve, void* vram, void* vramEnd, void* ram) {
     s32 i;
-    /* The heap block for the overlay is real. Its code bytes are not available without a ROM, so they are marked 0x11. */
+    s32 k;
+    /* The heap block for the overlay is real. Bytes not known are marked 0x11; the first 0x240 come from the matching build. */
     memset(ram, 0x11, (uintptr_t)vramEnd - (uintptr_t)vram);
     for (i = 0; i < ARRAY_COUNT(sOvl); i++) {
         ActorOverlay* e = &gActorOverlayTable[sOvl[i].id];
-        if (e->vramStart == vram) { e->profile = (ActorProfile*)((uintptr_t)sOvl[i].prof + ((uintptr_t)vram - (uintptr_t)ram)); }
+        if (e->vramStart == vram) {
+            for (k = 0; sOvlBytes[k].name != NULL; k++) if (strcmp(sOvlBytes[k].name, sOvl[i].name) == 0) memcpy(ram, sOvlBytes[k].b, 0x240); e->profile = (ActorProfile*)((uintptr_t)sOvl[i].prof + ((uintptr_t)vram - (uintptr_t)ram)); }
     }
     return 0;
 }
@@ -88,6 +102,15 @@ u32 Rand_Next(void) { return sSeed = sSeed * 1664525 + 1013904223; }
 f32 Rand_ZeroOne(void) { return (Rand_Next() >> 9) / 8388608.0f; }
 f32 Rand_ZeroFloat(f32 f) { return Rand_ZeroOne() * f; }
 f32 Rand_CenteredFloat(f32 f) { return (Rand_ZeroOne() - 0.5f) * f; }
+/* the values the game keeps while it runs at its normal 20 fps (R_UPDATE_RATE 3) */
+f32 gFramerateDivisorF = 3.0f, gFramerateDivisorHalf = 1.5f, gFramerateDivisorThird = 1.0f;
+/* a flat floor at y = 0 */
+static CollisionPoly sFloor = { 0, { 0, 1, 2 }, { 0, 0x7FFF, 0 }, 0 };
+f32 BgCheck_EntityRaycastFloor1(CollisionContext* c, CollisionPoly** o, Vec3f* pos) { *o = &sFloor; return 0.0f; }
+f32 BgCheck_EntityRaycastFloor2(PlayState* p, CollisionContext* c, CollisionPoly** o, Vec3f* pos) { *o = &sFloor; return 0.0f; }
+f32 BgCheck_EntityRaycastFloor3(CollisionContext* c, CollisionPoly** o, s32* b, Vec3f* pos) { *o = &sFloor; return 0.0f; }
+f32 BgCheck_EntityRaycastFloor5(CollisionContext* c, CollisionPoly** o, s32* b, Actor* a, Vec3f* pos) { *o = &sFloor; return 0.0f; }
+f32 BgCheck_EntityRaycastFloor5_2(PlayState* p, CollisionContext* c, CollisionPoly** o, s32* b, Actor* a, Vec3f* pos) { *o = &sFloor; return 0.0f; }
 /* The player's Magic_Consume with a full meter: always allowed */
 s32 Magic_Consume(PlayState* p, s16 a, s16 t) { return true; }
 
@@ -111,7 +134,9 @@ static Player* sLink;
 static Actor *sWave, *sVictim, *sItem;
 static u8* sBase;
 static s32 sWaveFreed;
+static u32 sRead, sCodeOnBase; /* word at the stored pointer when the victim resumes; overlay code landed on the block */
 
+static void NoUpdate(Actor* a, PlayState* p) {}
 static void Link_Init(Actor* a, PlayState* play) { a->flags |= ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_DRAW_CULLING_DISABLED; }
 static void Link_Update(Actor* a, PlayState* play) {
     Player* p = (Player*)a;
@@ -125,8 +150,11 @@ static void Link_Update(Actor* a, PlayState* play) {
         if (sFrame == C.freeze) { p->unk_AA5 = PLAYER_UNKAA5_5; p->stateFlags1 |= PLAYER_STATE1_10000000 | PLAYER_STATE1_20000000; }
         if (sFrame == C.freeze + C.spawn && C.item >= 0) {
             sItem = Actor_Spawn(&play->actorCtx, play, C.item, 20, 30, 0, 0, 0, 0, C.itemParams);
+            /* Other contents: real allocation and real Init only. Their Update needs animation data from the ROM. */
+            if (sItem != NULL && C.item != ACTOR_OBJ_AQUA && C.item != ACTOR_EN_ELF) sItem->update = NoUpdate;
         }
-        if (sFrame == C.freeze + C.unfreeze) { p->unk_AA5 = 0; p->stateFlags1 &= ~(PLAYER_STATE1_10000000 | PLAYER_STATE1_20000000); }
+        if (sFrame == C.freeze + C.spawn && C.item >= 0) sCodeOnBase = gActorOverlayTable[C.item].loadedRamAddr == (void*)sBase;
+        if (sFrame == C.freeze + C.unfreeze) { if (sBase != NULL) sRead = *(u32*)(sBase + 0x15C); p->unk_AA5 = 0; p->stateFlags1 &= ~(PLAYER_STATE1_10000000 | PLAYER_STATE1_20000000); }
     }
 }
 static ActorProfile sLinkProfile = { ACTOR_PLAYER, ACTORCAT_PLAYER, 0, GAMEPLAY_KEEP, sizeof(Player), Link_Init, NULL, Link_Update, NULL };
@@ -146,6 +174,8 @@ static ColliderElement* VictimElem(Collider** base) {
     if (sVictim->id == ACTOR_OBJ_BOMBIWA) { *base = &((ObjBombiwa*)sVictim)->collider.base; return &((ObjBombiwa*)sVictim)->collider.elem; }
     *base = &((ObjSnowball*)sVictim)->collider.base; return &((ObjSnowball*)sVictim)->collider.elements[0].base;
 }
+static s32 sOutcome;
+static ActorProfile* sKnightHost;
 static s32 Alive(Actor* t) {
     s32 c; Actor* a;
     for (c = 0; c < ACTORCAT_MAX; c++) for (a = sPlay.actorCtx.actorLists[c].first; a != NULL; a = a->next) if (a == t) return true;
@@ -160,7 +190,7 @@ static s32 Run(Cfg cfg) {
     s32 i, broke = -1, frozenPrev = false, waveDead = false;
     Collider* cb; ColliderElement* ce;
 
-    C = cfg; sWave = sVictim = sItem = NULL; sBase = NULL; sWaveFreed = -1; sSeed = 1;
+    C = cfg; sWave = sVictim = sItem = NULL; sBase = NULL; sWaveFreed = -1; sSeed = 1; sRead = sCodeOnBase = 0;
     memset(play, 0, sizeof(*play)); memset(&gSaveContext, 0, sizeof(gSaveContext));
     memset(gActorOverlayTable, 0, sizeof(gActorOverlayTable)); memset(sHeap, 0, sizeof(sHeap));
     gSegments[0] = 0x80000000; /* native addresses resolve to themselves through the segment macros */
@@ -177,11 +207,15 @@ static s32 Run(Cfg cfg) {
 
     sLink = (Player*)Actor_Spawn(&play->actorCtx, play, ACTOR_PLAYER, 0, 0, 0, 0, 0, 0, 0);
     sLink->bodyPartsPos[PLAYER_BODYPART_WAIST].y = 28.0f;
+    if (cfg.item == ACTOR_EN_ELF) { ActorOverlay* e = &gActorOverlayTable[ACTOR_EN_ELF]; e->loadedRamAddr = ZeldaArena_MallocR(0x4B50); e->numLoaded = 1; /* Tatl keeps this overlay loaded */
+        e->profile = (ActorProfile*)((uintptr_t)&En_Elf_Profile + ((uintptr_t)e->vramStart - (uintptr_t)e->loadedRamAddr)); }
+    if (cfg.victim == ACTOR_EN_KNIGHT) gActorOverlayTable[ACTOR_EN_KNIGHT].profile = sKnightHost;
+    sOutcome = 0;
     sVictim = Actor_Spawn(&play->actorCtx, play, cfg.victim, cfg.dist, 0, 0, 0, 1, 0, cfg.victimParams);
     if (cfg.hole) { /* a free block of exactly cfg.hole bytes, with a used block after it */
         fill = ZeldaArena_Malloc(cfg.hole); guard = ZeldaArena_Malloc(0x20); ZeldaArena_Free(fill);
     }
-    ce = VictimElem(&cb);
+    if (cfg.victim != ACTOR_EN_KNIGHT) ce = VictimElem(&cb);
     for (sFrame = 0; sFrame < 260; sFrame++) {
         s32 frozen, waveWasThere = sWave != NULL && !waveDead;
         CollisionCheck_AT(play, &play->colChkCtx); CollisionCheck_OC(play, &play->colChkCtx);
@@ -204,7 +238,7 @@ static s32 Run(Cfg cfg) {
             printf("  frame %3d  bottle content spawned at heap+0x%X (%s the wave's block); word the victim will read = 0x%08X, damage byte = %d\n", sFrame, (u32)((u8*)sItem - sHeap), (u8*)sItem == sBase ? "EXACTLY" : "not", *(u32*)(sBase + 0x15C), sBase[0x161]);
         if (cfg.verbose && sBase != NULL && !frozen && frozenPrev) printf("  frame %3d  bottle action over, victim runs again; it read 0x%08X\n", sFrame, *(u32*)(sBase + 0x15C));
         frozenPrev = frozen;
-        if (!Alive(sVictim) || sVictim->update == NULL || Flags_GetSwitch(play, SWITCH_FLAG)) { broke = sFrame; break; }
+        if (sOutcome || !Alive(sVictim) || sVictim->update == NULL || Flags_GetSwitch(play, SWITCH_FLAG)) { broke = sFrame; break; }
     }
     if (cfg.verbose) printf(broke >= 0 ? "  frame %3d  VICTIM BROKEN: update gone or switch flag set, with no explosive anywhere\n" : "  victim never broke\n", broke);
     return broke;
@@ -212,7 +246,143 @@ static s32 Run(Cfg cfg) {
 
 static const char* Where(void) {
     if (sItem == NULL) return "-";
-    return (u8*)sItem == sBase ? "same block" : (gActorOverlayTable[C.item].loadedRamAddr == (void*)sBase) ? "its CODE took the block" : "elsewhere";
+    return (u8*)sItem == sBase ? "same block" : sCodeOnBase ? "its CODE took the block" : "elsewhere";
+}
+
+/* ================= part 2: other victims =================
+ * The bosses need object files for their full Init, so a small host actor owns the REAL struct and the REAL collider
+ * init data and calls the REAL damage function, in the real category (so the real freeze rules apply). */
+extern ColliderJntSphInit sBodyColliderJntSphInit, Gyorg_sBodyJntSphInit, Gyorg_sHeadJntSphInit, Goht_sJntSphInit;
+extern DamageTable Goht_sDamageTable;
+extern ActorProfile Bg_Dblue_Waterfall_Profile;
+void EnKnight_UpdateDamageFallenOver(EnKnight*, PlayState*); void EnKnight_Die(EnKnight*, PlayState*);
+void Boss03_UpdateCollision(Boss03*, PlayState*); void Boss03_Stunned(Boss03*, PlayState*); void Boss03_DeathCutscene(Boss03*, PlayState*);
+s32 BossHakugin_UpdateDamage(BossHakugin*, PlayState*); void BossHakugin_Run(BossHakugin*, PlayState*); void BossHakugin_Downed(BossHakugin*, PlayState*);
+void func_80B84AEC(BgDblueWaterfall*, PlayState*);
+
+static void PlaceSpheres(ColliderJntSph* c, Actor* a) {
+    s32 i;
+    for (i = 0; i < c->count; i++) { Sphere16* w = &c->elements[i].dim.worldSphere; w->center.x = a->world.pos.x; w->center.y = 28; w->center.z = a->world.pos.z; w->radius = 40; }
+}
+static void Knight_Init(Actor* a, PlayState* p) { EnKnight* k = (EnKnight*)a; Collider_InitAndSetJntSph(p, &k->bodyCollider, a, &sBodyColliderJntSphInit, k->bodyColliderElements); PlaceSpheres(&k->bodyCollider, a); a->flags |= ACTOR_FLAG_UPDATE_CULLING_DISABLED; }
+static void Knight_Update(Actor* a, PlayState* p) { /* the branch EnKnight_Update takes for a fallen knight: z_en_knight.c:3762-3766 */
+    EnKnight* k = (EnKnight*)a; if (k->invincibilityTimer) k->invincibilityTimer--;
+    EnKnight_UpdateDamageFallenOver(k, p); if (k->actionFunc == EnKnight_Die) sOutcome = 1;
+    CollisionCheck_SetAC(p, &p->colChkCtx, &k->bodyCollider.base);
+}
+static void Gyorg_Init(Actor* a, PlayState* p) { Boss03* g = (Boss03*)a; Collider_InitAndSetJntSph(p, &g->bodyCollider, a, &Gyorg_sBodyJntSphInit, g->bodyColliderElements); PlaceSpheres(&g->bodyCollider, a); Collider_InitAndSetJntSph(p, &g->headCollider, a, &Gyorg_sHeadJntSphInit, g->headColliderElements); /* head never registered: body hits only */ { static Vec3s j[64], m[64]; g->skelAnime.jointTable = j; g->skelAnime.morphTable = m; } a->colChkInfo.health = 10; g->waterHeight = 430.0f; g->actionFunc = Boss03_Stunned; a->flags |= ACTOR_FLAG_UPDATE_CULLING_DISABLED; }
+static s32 sHealth;
+static void Gyorg_Update(Actor* a, PlayState* p) { /* stunned Gyorg, player as Fierce Deity or 50+ units under water */
+    Boss03* g = (Boss03*)a; if (g->unk_25C) g->unk_25C--;
+    Boss03_UpdateCollision(g, p); sHealth = (s8)a->colChkInfo.health; if (g->actionFunc == Boss03_DeathCutscene) sOutcome = 1;
+    CollisionCheck_SetAC(p, &p->colChkCtx, &g->bodyCollider.base);
+}
+static CollisionCheckInfoInit sGohtInfo = { 30, 80, 100, MASS_IMMOVABLE };
+static void Goht_Init(Actor* a, PlayState* p) { BossHakugin* g = (BossHakugin*)a; Collider_InitAndSetJntSph(p, &g->bodyCollider, a, &Goht_sJntSphInit, g->bodyColliderElements); PlaceSpheres(&g->bodyCollider, a); CollisionCheck_SetInfo(&a->colChkInfo, &Goht_sDamageTable, &sGohtInfo); g->actionFunc = BossHakugin_Run; a->flags |= ACTOR_FLAG_UPDATE_CULLING_DISABLED; }
+static void Goht_Update(Actor* a, PlayState* p) { BossHakugin* g = (BossHakugin*)a; if (g->disableBodyCollidersTimer) g->disableBodyCollidersTimer--; BossHakugin_UpdateDamage(g, p); sHealth = a->colChkInfo.health; if (sHealth == 0) sOutcome = 1; if (!g->disableBodyCollidersTimer) CollisionCheck_SetAC(p, &p->colChkCtx, &g->bodyCollider.base); }
+
+static ActorProfile sHostKnight = { ACTOR_EN_KNIGHT, ACTORCAT_BOSS, 0, GAMEPLAY_KEEP, sizeof(EnKnight), Knight_Init, NULL, Knight_Update, NULL };
+static ActorProfile sHostGyorg = { ACTOR_BOSS_03, ACTORCAT_BOSS, 0, GAMEPLAY_KEEP, sizeof(Boss03), Gyorg_Init, NULL, Gyorg_Update, NULL };
+static ActorProfile sHostGoht = { ACTOR_BOSS_HAKUGIN, ACTORCAT_BOSS, 0, GAMEPLAY_KEEP, sizeof(BossHakugin), Goht_Init, NULL, Goht_Update, NULL };
+
+/* A stand-in projectile with the real block size, real collider offset and real damage flag of Link's projectile. It touches the
+ * victim on exactly one collision pass, frame `hit`, then dies `life` frames later. ITEMACTION category, like the real ones. */
+typedef struct { const char* name; s32 size, colOff; u32 flags; s32 life; } Shot;
+static const Shot sShots[] = { { "arrow", 0x278, 0x1A8, 0x20, 1 }, { "Zora fin", 0x1F4, 0x144, 0x10, 20 }, { "sword beam", 0x1C4, 0x144, 0x02000000, 1 } };
+static const Shot* sShot;
+static s32 sHitFrame;
+static void Shot_Update(Actor* a, PlayState* p) {
+    ColliderCylinder* c = (ColliderCylinder*)((u8*)a + sShot->colOff);
+    if (sFrame == sHitFrame - 1) { c->dim.pos.x = sVictim->world.pos.x; c->dim.pos.y = 0; c->dim.pos.z = sVictim->world.pos.z; CollisionCheck_SetAT(p, &p->colChkCtx, &c->base); }
+    if (sFrame == sHitFrame + sShot->life) Actor_Kill(a);
+}
+static void Shot_Init(Actor* a, PlayState* p) {
+    static ColliderCylinderInit init = { { COL_MATERIAL_NONE, AT_ON | AT_TYPE_PLAYER, AC_NONE, OC1_NONE, OC2_NONE, COLSHAPE_CYLINDER }, { ELEM_MATERIAL_UNK2, { 0, 0, 2 }, { 0, 0, 0 }, ATELEM_ON, ACELEM_NONE, OCELEM_NONE }, { 30, 80, 0, { 0, 0, 0 } } };
+    ColliderCylinder* c = (ColliderCylinder*)((u8*)a + sShot->colOff);
+    init.elem.atDmgInfo.dmgFlags = sShot->flags; Collider_InitCylinder(p, c); Collider_SetCylinder(p, c, a, &init); a->room = -1; a->flags |= ACTOR_FLAG_UPDATE_CULLING_DISABLED;
+}
+static ActorProfile sShotProfile = { ACTOR_EN_ARROW, ACTORCAT_ITEMACTION, 0, GAMEPLAY_KEEP, 0, Shot_Init, NULL, Shot_Update, NULL };
+
+typedef struct { const char* name; s16 id; s32 params; s32 spawn, unfreeze; } Content;
+static const Content sContents[] = {
+    { "nothing", -1, 0, 76, 120 }, { "water", ACTOR_OBJ_AQUA, 0, 76, 120 }, { "fairy", ACTOR_EN_ELF, 1, 37, 131 }, { "bugs", ACTOR_EN_MUSHI2, 0, 76, 120 },
+    { "fish", ACTOR_EN_FISH, 0, 76, 120 }, { "egg", ACTOR_EN_ZORAEGG, 0, 76, 120 }, { "princess", ACTOR_EN_DNP, 0, 76, 120 }, { "seahorse", ACTOR_EN_OT, 0, 76, 120 } };
+
+/* one shot, bottle action on the hit frame, content spawned by the real Actor_Spawn. overlayCase: the free block is the big area at
+ * the end of the heap, so the content's overlay takes the old block; else a hole just big enough for the content's instance. */
+static s32 sTrace;
+static s32 sFreezeAt;
+static long sJmp[128] __attribute__((aligned(16)));
+int __sigsetjmp(void*, int) __attribute__((returns_twice)); void siglongjmp(void*, int); void* signal(int, void*);
+static void OnCrash(int n) { siglongjmp(sJmp, 1); }
+static void BlankInit(Actor* a, PlayState* p) {}
+static ActorProfile sBlank[ARRAY_COUNT(sOvl)];
+static const char* CrossRun(s16 victim, ActorProfile* host, s32 vparams, const Shot* shot, const Content* c, s32 overlayCase, u32* read, u32* dmg) {
+    PlayState* play = &sPlay; void *fill; s32 i, sz, off; Actor* att;
+    memset(play, 0, sizeof(*play)); memset(&gSaveContext, 0, sizeof(gSaveContext)); memset(gActorOverlayTable, 0, sizeof(gActorOverlayTable)); memset(sHeap, 0, sizeof(sHeap));
+    gSegments[0] = 0x80000000; R_UPDATE_RATE = 3; sSeed = 1; sOutcome = 0; sHealth = -99; sWave = sVictim = sItem = NULL; sBase = NULL; sShot = shot; sHitFrame = 14;
+    memset(&C, 0, sizeof(C)); C.wave = -5; C.freeze = sFreezeAt ? sFreezeAt : 14; C.spawn = c->spawn; C.unfreeze = c->unfreeze; C.item = c->id; C.itemParams = c->params;
+    for (i = 0; i < ARRAY_COUNT(sOvl); i++) { ActorOverlay* e = &gActorOverlayTable[sOvl[i].id]; e->vramStart = (void*)(0x80800000 + i * 0x10000); e->vramEnd = (u8*)e->vramStart + sOvl[i].size; e->profile = sOvl[i].prof; e->allocType = sOvl[i].alloc; }
+    gActorOverlayTable[ACTOR_PLAYER].profile = &sLinkProfile;
+    if (host != NULL) { memset(&gActorOverlayTable[victim], 0, sizeof(ActorOverlay)); gActorOverlayTable[victim].profile = host; }
+    memset(&gActorOverlayTable[ACTOR_EN_ARROW], 0, sizeof(ActorOverlay)); sShotProfile.instanceSize = shot->size; gActorOverlayTable[ACTOR_EN_ARROW].profile = &sShotProfile;
+    ZeldaArena_Init(sHeap, sizeof(sHeap)); CollisionCheck_InitContext(play, &play->colChkCtx);
+    sLink = (Player*)Actor_Spawn(&play->actorCtx, play, ACTOR_PLAYER, 0, 0, 0, 0, 0, 0, 0); sLink->transformation = PLAYER_FORM_FIERCE_DEITY;
+    if (c->id == ACTOR_EN_ELF) { gActorOverlayTable[ACTOR_EN_ELF].loadedRamAddr = ZeldaArena_MallocR(0x4B50); gActorOverlayTable[ACTOR_EN_ELF].numLoaded = 1; /* Tatl keeps this overlay loaded */
+        gActorOverlayTable[ACTOR_EN_ELF].profile = (ActorProfile*)((uintptr_t)&En_Elf_Profile + ((uintptr_t)gActorOverlayTable[ACTOR_EN_ELF].vramStart - (uintptr_t)gActorOverlayTable[ACTOR_EN_ELF].loadedRamAddr)); }
+    sVictim = Actor_Spawn(&play->actorCtx, play, victim, 150, 0, 0, 0, 1, 0, vparams);
+    if (!overlayCase) {
+        sz = shot->size; for (i = 0; i < ARRAY_COUNT(sOvl); i++) if (sOvl[i].id == c->id && sOvl[i].prof->instanceSize > sz) sz = sOvl[i].prof->instanceSize;
+        fill = ZeldaArena_Malloc((sz + 0xF) & ~0xF); ZeldaArena_Malloc(0x20); ZeldaArena_Free(fill);
+    }
+    att = Actor_Spawn(&play->actorCtx, play, ACTOR_EN_ARROW, 0, 0, 0, 0, 0, 0, 0); sBase = (u8*)att; off = shot->colOff + 0x18; *read = *dmg = 0;
+    for (sFrame = 0; sFrame < 170 && !sOutcome; sFrame++) {
+        CollisionCheck_AT(play, &play->colChkCtx); CollisionCheck_OC(play, &play->colChkCtx); CollisionCheck_Damage(play, &play->colChkCtx); CollisionCheck_ClearContext(play, &play->colChkCtx);
+        play->gameplayFrames++; Actor_UpdateAll(play, &play->actorCtx); DrawPass(play);
+        if (sTrace && sItem != NULL && c->id == ACTOR_EN_ELF && sFrame >= C.freeze + C.spawn && sFrame % 8 == 0) printf("    [fairy] frame %d on block=%d alive=%d curFrame word=%08X playSpeed word=%08X params=%d\n", sFrame, (u8*)sItem == sBase, Alive(sItem), *(u32*)&((EnElf*)sItem)->skelAnime.curFrame, *(u32*)&((EnElf*)sItem)->skelAnime.playSpeed, sItem->params);
+        if (sFrame == C.freeze + C.unfreeze - 1) { *read = *(u32*)(sBase + off); *dmg = sBase[off + 5]; }
+        if (victim == ACTOR_BG_DBLUE_WATERFALL && ((BgDblueWaterfall*)sVictim)->actionFunc == func_80B84AEC) sOutcome = 1;
+        if (victim < 0x400 && host == NULL && victim != ACTOR_BG_DBLUE_WATERFALL && (!Alive(sVictim) || sVictim->update == NULL || Flags_GetSwitch(play, SWITCH_FLAG))) sOutcome = 1;
+        if (victim == ACTOR_OBJ_SNOWBALL && Alive(sVictim) && (sVictim->flags & ACTOR_FLAG_UPDATE_CULLING_DISABLED)) sOutcome = 1;
+    }
+    return sOutcome ? "YES" : ".";
+}
+static const char* Cross(s16 victim, ActorProfile* host, s32 vparams, const Shot* shot, const Content* c, s32 overlayCase, u32* read, u32* dmg) {
+    const char* r; s32 i; ActorProfile* old[ARRAY_COUNT(sOvl)];
+    for (i = 0; i < ARRAY_COUNT(sOvl); i++) { old[i] = sOvl[i].prof; if (overlayCase && c->id != ACTOR_OBJ_AQUA && c->id != ACTOR_EN_ELF && sOvl[i].id == c->id) { sBlank[i] = *sOvl[i].prof; sBlank[i].init = BlankInit; sBlank[i].update = NoUpdate; sBlank[i].destroy = NULL; sOvl[i].prof = &sBlank[i]; } }
+    signal(11, OnCrash); signal(10, OnCrash);
+    if (__sigsetjmp(sJmp, 1)) { r = "n/a"; *read = *dmg = 0xDEAD; } else r = CrossRun(victim, host, vparams, shot, c, overlayCase, read, dmg);
+    for (i = 0; i < ARRAY_COUNT(sOvl); i++) sOvl[i].prof = old[i];
+    return r;
+}
+/* A probe that behaves like every victim here (use AC_HIT in Update, then register again), placed in a chosen category. */
+static s32 sProbeFrame;
+static void Probe_Init(Actor* a, PlayState* p) { static ColliderCylinderInit i = { { COL_MATERIAL_NONE, AT_NONE, AC_ON | AC_TYPE_PLAYER, OC1_NONE, OC2_NONE, COLSHAPE_CYLINDER }, { ELEM_MATERIAL_UNK0, { 0, 0, 0 }, { 0xF7CFFFFF, 0, 0 }, ATELEM_NONE, ACELEM_ON, OCELEM_NONE }, { 40, 80, 0, { 0, 0, 0 } } };
+    ColliderCylinder* c = (ColliderCylinder*)((u8*)a + 0x144); Collider_InitCylinder(p, c); Collider_SetCylinder(p, c, a, &i); Collider_UpdateCylinder(a, c); a->flags |= ACTOR_FLAG_UPDATE_CULLING_DISABLED; }
+static void Probe_Update(Actor* a, PlayState* p) { ColliderCylinder* c = (ColliderCylinder*)((u8*)a + 0x144); if ((c->base.acFlags & AC_HIT) && sProbeFrame < 0) sProbeFrame = sFrame; c->base.acFlags &= ~AC_HIT; CollisionCheck_SetAC(p, &p->colChkCtx, &c->base); }
+static void Order(void) {
+    static ActorProfile prof = { ACTOR_EN_KNIGHT, 0, 0, GAMEPLAY_KEEP, 0x200, Probe_Init, NULL, Probe_Update, NULL };
+    static const struct { const char* n; u8 cat; } K[] = { { "SWITCH", ACTORCAT_SWITCH }, { "BG", ACTORCAT_BG }, { "NPC", ACTORCAT_NPC }, { "ENEMY", ACTORCAT_ENEMY }, { "PROP", ACTORCAT_PROP }, { "ITEMACTION", ACTORCAT_ITEMACTION }, { "BOSS", ACTORCAT_BOSS } };
+    s32 k, d; u32 r, m;
+    for (k = 0; k < ARRAY_COUNT(K); k++) { printf("  %-11s", K[k].n); prof.type = K[k].cat;
+        for (d = 1; d >= -1; d--) { sProbeFrame = -1; sFreezeAt = 14 + d; CrossRun(ACTOR_EN_KNIGHT, &prof, 0, &sShots[1], &sContents[0], 0, &r, &m); printf("  %s: %s", d == 1 ? "hit 1 frame BEFORE the action starts" : d == 0 ? "hit on the SAME frame" : "hit 1 frame AFTER", sProbeFrame > 20 ? "KEPT until the action ends" : sProbeFrame >= 0 ? "used at once" : "never hit"); }
+        printf("\n"); }
+    sFreezeAt = 0;
+}
+static void Matrix(void) {
+    static const struct { const char* name; s16 id; ActorProfile* host; s32 params; } V[] = {
+        { "bronze boulder", ACTOR_OBJ_HAMISHI, NULL, SWITCH_FLAG }, { "large snowball", ACTOR_OBJ_SNOWBALL, NULL, SWITCH_FLAG },
+        { "fallen Igos knight dies", ACTOR_EN_KNIGHT, &sHostKnight, 0 }, { "stunned Gyorg dies (hp 10)", ACTOR_BOSS_03, &sHostGyorg, 0 }, { "running Goht dies (hp 30)", ACTOR_BOSS_HAKUGIN, &sHostGoht, 0 },
+        { "Great Bay waterfall freezes", ACTOR_BG_DBLUE_WATERFALL, &Bg_Dblue_Waterfall_Profile, 0 }, { "Great Bay waterfall thaws", ACTOR_BG_DBLUE_WATERFALL, &Bg_Dblue_Waterfall_Profile, 0x100 } };
+    s32 a, o, c, v; u32 rd, dm;
+    for (a = 0; a < ARRAY_COUNT(sShots); a++) for (o = 0; o < 2; o++) {
+        printf("\n  attacker: %s, %s\n    %-28s", sShots[a].name, o ? "old block is at the end of the heap (content's CODE lands on it)" : "old block is a snug hole (content ITSELF lands on it)", "content");
+        for (c = 0; c < ARRAY_COUNT(sContents); c++) printf("%-10s", sContents[c].name); printf("\n    %-28s", "victim reads (hex)");
+        for (c = 0; c < ARRAY_COUNT(sContents); c++) { Cross(ACTOR_EN_KNIGHT, &sHostKnight, 0, &sShots[a], &sContents[c], o, &rd, &dm); printf("%08X  ", rd); }
+        printf("\n    %-28s", "damage byte"); for (c = 0; c < ARRAY_COUNT(sContents); c++) { Cross(ACTOR_EN_KNIGHT, &sHostKnight, 0, &sShots[a], &sContents[c], o, &rd, &dm); printf("%-10d", dm); }
+        for (v = 0; v < ARRAY_COUNT(V); v++) { printf("\n    %-28s", V[v].name); for (c = 0; c < ARRAY_COUNT(sContents); c++) printf("%-10s", Cross(V[v].id, V[v].host, V[v].params, &sShots[a], &sContents[c], o, &rd, &dm)); }
+        printf("\n");
+    }
 }
 
 int main(int argc, char** argv) {
@@ -226,6 +396,10 @@ int main(int argc, char** argv) {
         { ACTOR_OBJ_BOMBIWA, 0x100 | SWITCH_FLAG, 90.0f, "ordinary boulder, type 1" },
     };
     setvbuf(stdout, 0, 2, 0);
+    if (argc > 4) { signal(11, 0); Order(); return 0; }
+    if (argc > 3) { u32 r, d; signal(11, 0); CrossRun(ACTOR_BOSS_03, &sHostGyorg, 0, &sShots[2], &sContents[1], 1, &r, &d); return 0; }
+    if (argc > 2) { u32 r, d; sTrace = 1; Cross(ACTOR_EN_KNIGHT, &sHostKnight, 0, &sShots[1], &sContents[2], 0, &r, &d); return 0; }
+    if (argc > 1) { Matrix(); return 0; }
     printf("sizes: EnMThunder 0x%X, ObjAqua 0x%X, EnElf 0x%X; dmgFlags offset 0x%X / 0x%X; big-endian: %s\n\n", sizeof(EnMThunder), sizeof(ObjAqua), sizeof(EnElf),
            __builtin_offsetof(EnMThunder, collider.elem.atDmgInfo.dmgFlags), __builtin_offsetof(ObjAqua, collider.elem.atDmgInfo.dmgFlags), (*(u8*)&(u32){ 1 }) ? "no" : "yes");
 
@@ -238,11 +412,19 @@ int main(int argc, char** argv) {
     for (i = 1; i <= 20; i++) { c = water; c.verbose = false; c.freeze = i; r = Run(c); printf("%d:%s ", i, r >= 0 ? "BREAKS" : "no"); }
     printf("\n\nF. size of the free block the wave sat in -> where the water lands -> result\n");
     { static const s32 H[] = { 0x1D0, 0x1E0, 0x210, 0x280, 0x300, 0x400, 0x600, 0x800, 0xA00, 0xC00, 0xDC0, 0xDD0, 0xDE0, 0xE00, 0xF80, 0xF90, 0x1000, 0x2000, 0 };
-      for (i = 0; i < ARRAY_COUNT(H); i++) { c = water; c.verbose = false; c.hole = H[i]; r = Run(c); printf("  %-22s 0x%-5X %-24s %s\n", H[i] ? "hole" : "end of heap", H[i], Where(), r >= 0 ? "BREAKS" : "no"); } }
+      for (i = 0; i < ARRAY_COUNT(H); i++) { c = water; c.verbose = false; c.hole = H[i]; r = Run(c); printf("  %-12s 0x%-5X %-24s victim read 0x%08X  giant: %-7s", H[i] ? "hole" : "end of heap", H[i], Where(), sRead, r >= 0 ? "BREAKS" : "no");
+        c.victim = ACTOR_OBJ_HAMISHI; c.dist = 90.0f; r = Run(c); printf(" bronze: %-7s", r >= 0 ? "BREAKS" : "no");
+        c.victim = ACTOR_OBJ_BOMBIWA; r = Run(c); printf(" ordinary: %s\n", r >= 0 ? "BREAKS" : "no"); } }
     printf("\nG. other victims, spin + water, 0x300 hole\n");
     for (i = 0; i < ARRAY_COUNT(V); i++) { c = water; c.verbose = false; c.victim = V[i].id; c.victimParams = V[i].params; c.dist = V[i].dist; r = Run(c); printf("  %-42s %s", V[i].name, r >= 0 ? "BREAKS" : "no");
         c.item = -1; r = Run(c); printf("   (nothing poured: %s)\n", r >= 0 ? "BREAKS" : "no"); }
     printf("\nH. giant boulder, spin + released fairy (frame 37), end of heap / 0x300 hole\n");
     c = water; c.item = ACTOR_EN_ELF; c.itemParams = 1; c.spawn = 37; c.unfreeze = 131; c.hole = 0; Run(c); c.hole = 0x300; Run(c);
+    printf("\nJ. fallen Igos knight, the real spin wave + water, end of heap: distance -> bottle frames 14/15 that kill it (sword hits not modelled)\n  ");
+    sKnightHost = &sHostKnight; c = water; c.verbose = false; c.hole = 0; c.victim = ACTOR_EN_KNIGHT; c.victimParams = 0;
+    { s32 d; for (d = 60; d <= 104; d += 2) { s32 a14, a15; c.dist = d; c.freeze = 14; a14 = Run(c) >= 0; c.freeze = 15; a15 = Run(c) >= 0; printf("%d:%s%s ", d, a14 ? "14" : "-", a15 ? "15" : "-"); } }
+    printf("\n  any bottle frame 1-15 at distance 70: "); c.dist = 70.0f; for (i = 1; i <= 15; i++) { c.freeze = i; if (Run(c) >= 0) printf("%d ", i); }
+    printf("\n\nI. one projectile hit, bottle action on the hit frame, then each bottle content\n"); Matrix();
+    printf("\nK. which categories keep a hit through the bottle action (single hit on frame 14)\n"); Order();
     return 0;
 }

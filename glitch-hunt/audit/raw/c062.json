@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Boss_07/z_boss_07.c",
+   "line": 901,
+   "function": "Boss07_Init (sIncarnationBodyJntSphElementsInit)",
+   "bug_class": "collision",
+   "summary": "Element [2] of sIncarnationBodyJntSphElementsInit has ACELEM_ON, but no limb maps to MAJORAS_INCARNATION_COLLIDER_BODYPART_ROOM_ORIGIN in sIncarnationLimbToColliderBodyParts, so Boss07_SetColliderSphere (its only positioner, called at line 5120) never touches it and its worldSphere stays at (0,0,0), radius 0, for the whole phase. Math3D_SphVsSphOverlapCenterDist has no zero-radius rejection (the sphere-vs-cylinder version does), so an explosion sphere covering the room origin counts as a hit on Incarnation wherever it is standing.",
+   "trigger": "During the Majora's Incarnation phase, set off a bomb, Bombchu or Blast Mask within 100 units of the centre of the arena floor, or a Powder Keg within 200. All four use EnBom's explosion sphere, the only relevant player sphere attack a grep turned up. The Blast Mask explosion is centred on Link's focus position, so he has to stand almost on the centre.",
+   "effect": "Incarnation, which normally sprints around and is hard to hit, is stunned for 150 frames from anywhere in the room (Boss07_Incarnation_UpdateDamage, line 4790). Another explosion there at least 15 frames later, while it is still stunned or in its damaged animation, deals 2 of its 30 health for a bomb. A Powder Keg deals only 1, because DMG_ENTRY(4, ...) at line 522 selects the 0.25 multiplier. A comment in z_boss_07.h notes that this collider is stuck at the origin, but not that explosions can hit it.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_07/z_boss_07.c",
+   "line": 2496,
+   "function": "Boss07_Wrath_GrabPlayer",
+   "bug_class": "state-desync",
+   "summary": "Boss07_Wrath_GrabPlayer (and Boss07_Wrath_ThrowPlayer at line 2552) copies whipGrabPos into player->actor.world.pos every frame without checking PLAYER_STATE2_80, so the boss never notices that the player has mashed out of Player_Action_72. That action clears PLAYER_STATE2_80 at 100 mash points but leaves actor.parent pointing at Wrath, and z_player.c skips the player's own movement and gravity (line 12556) and damage handling (line 12614) while parent is set.",
+   "trigger": "Get caught by Wrath's whip grab (Boss07_Wrath_TryGrab, 520-900 units away) and reach 100 mash points before the throw: 5 per frame with an A or B press, plus up to about 5 per frame from stick rotation. By calculation, hold plus throw wind-up is about 33 frames at 520 units but only about 16 at 900, so this is realistic only near the short end.",
+   "effect": "Link regains control while still being carried by the rope, with no gravity and no hit damage. Hitting Wrath in this window takes the stun branch (lines 2966-2976), which drops Link and cancels the throw and its 0x10 damage. Otherwise, at throw frame 6 the boss writes 101 into av2.actionVar2 of whatever unrelated action Link is in and launches him. No lasting effect was found.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_07/z_boss_07.c",
+   "line": 1759,
+   "function": "Boss07_Wrath_DeathCutscene",
+   "bug_class": "cutscene",
+   "summary": "Boss07_Wrath_DeathCutscene starts the ending as soon as CutsceneManager_GetCurrentCsId() is CS_ID_NONE and never checks the player's health. The player's own death check (z_player.c, around line 12595) only runs when !Play_InCsMode(play), so once Cutscene_StartManual has run, a player at 0 health never dies.",
+   "trigger": "Take fatal damage on the same frame as the killing blow on Wrath, for example from one explosion that hits both. Wrath must already be stunned or in its damaged animation, because a first hit only stuns. The player updates first on the next frame, so surviving also needs one of two things: Link is airborne, or the scene defines a death cutscene entry, which makes func_808323C0 queue for a frame and return false. The scene data is not in this checkout, so the grounded case is unconfirmed.",
+   "effect": "A trade kill at 0 hearts still wins: Wrath's death cutscene plays and loads the ending (ENTRANCE(TERMINA_FIELD, 0), nextCutsceneIndex 0xFFF7) instead of a game over.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Paths are relative to /home/user/zeldaret/mm. Assigned chunk c062, src/overlays/actors/ovl_Boss_07/z_boss_07.c lines 1-2675: read in full, most of it twice. Also read in full for context: the same file's lines 2676-3958, 4040-6460 and 6773-7844, plus z_boss_07.h. Not read: z_boss_07.c 3959-4039 (shadow texture) and 6461-6772 (tentacle physics and drawing). Read only in part, following specific calls: z_player.c, z_player_lib.c, z_collision_check.c, sys_math3d.c, z_actor.c, z_play.c, z_eventmgr.c, z_demo.c, z_game_over.c, z_parameter.c, z_sram_NES.c, z_en_bom.c, z_en_bom_chu.c, z_en_m_thunder.c, z_en_arrow.c, z_arms_hook.c, z_obj_etcetera.c. \n\nEverything here comes from reading code; nothing was tested in game. The arena's scene data is not extracted in this checkout, so its geometry and cutscene list could not be checked. \n\nLeads traced and dropped: (1) The Mask and Incarnation intros set no invulnerability timer, but no attack was found that can land during them. The Mask is over 1600 units away, a Fierce Deity beam stays level without a lock-on, and a Bombchu expires about 3 frames too early for Incarnation. (2) Bombing the whip to fling a held player out of bounds fails because the wall sweep starts from the last in-bounds home.pos. (3) Wrath's grab can pull burrowed Deku Link out of a flower through a stale subAction, but Player_SetAction cleans up fully, so the player gains nothing. (4) sMajorasMask is never read after the Mask dies in a way that matters."
+}

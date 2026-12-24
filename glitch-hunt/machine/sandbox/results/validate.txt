@@ -1,0 +1,87 @@
+PASS  running: top speed is the boots table's limit (within 5%, never over) fierce deity  got    9.866  expected   10.000
+      run speed limit register for fierce deity: 10.00, steady speed 9.866, ground covered per frame 14.800 (speed x 1.5)
+PASS  home.pos holds the end position of the last update             fierce deity  got    0.000  expected    0.000
+PASS  walking into a wall: closest distance = wall radius            fierce deity  got   27.000  expected   27.000
+PASS  falling: never faster than the terminal speed                  fierce deity  got  -20.000  expected  -20.000
+PASS  falling: speed grows each frame by the form's gravity          fierce deity  got   -1.000  expected   -1.000
+PASS  landing: rests exactly on the floor                            fierce deity  got   -0.000  expected    0.000
+PASS  ceiling: head height never above the ceiling                   fierce deity  got   46.000  expected   46.000
+      ledge    14 high, fierce deity (hop below 62, climb below 119, hang below 166): ends on top
+      ledge    39 high, fierce deity (hop below 62, climb below 119, hang below 166): ends on top
+PASS  ledge in hop range: every form ends on top                     fierce deity  got    1.000  expected    1.000
+      ledge   103 high, fierce deity (hop below 62, climb below 119, hang below 166): ends on top
+PASS  ledge in climb range: ends on top, except Goron                fierce deity  got    1.000  expected    1.000
+      ledge   142 high, fierce deity (hop below 62, climb below 119, hang below 166): ends on top, used the hang/climb state
+PASS  ledge in hang range: hangs and climbs, except Goron and Deku   fierce deity  got    1.000  expected    1.000
+      ledge   196 high, fierce deity (hop below 62, climb below 119, hang below 166): stays below
+PASS  ledge above the reach limit: stays below                       fierce deity  got    0.000  expected    0.000
+PASS  running: top speed is the boots table's limit (within 5%, never over) goron         got    6.000  expected    6.000
+      run speed limit register for goron: 6.00, steady speed 6.000, ground covered per frame 9.000 (speed x 1.5)
+PASS  home.pos holds the end position of the last update             goron         got    0.000  expected    0.000
+PASS  walking into a wall: closest distance = wall radius            goron         got   19.500  expected   19.500
+PASS  falling: never faster than the terminal speed                  goron         got  -20.000  expected  -20.000
+PASS  falling: speed grows each frame by the form's gravity          goron         got   -1.400  expected   -1.400
+PASS  landing: rests exactly on the floor                            goron         got   -0.000  expected    0.000
+PASS  ceiling: head height never above the ceiling                   goron         got   60.000  expected   60.000
+      ledge    14 high, goron        (hop below 41, climb below 79, hang below 111): ends on top
+      ledge    29 high, goron        (hop below 41, climb below 79, hang below 111): ends on top
+PASS  ledge in hop range: every form ends on top                     goron         got    1.000  expected    1.000
+      ledge    69 high, goron        (hop below 41, climb below 79, hang below 111): stays below
+PASS  ledge in climb range: ends on top, except Goron                goron         got    0.000  expected    0.000
+      ledge    95 high, goron        (hop below 41, climb below 79, hang below 111): stays below
+PASS  ledge in hang range: hangs and climbs, except Goron and Deku   goron         got    0.000  expected    0.000
+      ledge   141 high, goron        (hop below 41, climb below 79, hang below 111): stays below
+PASS  ledge above the reach limit: stays below                       goron         got    0.000  expected    0.000
+PASS  running: top speed is the boots table's limit (within 5%, never over) zora          got    6.000  expected    6.000
+      run speed limit register for zora: 6.00, steady speed 6.000, ground covered per frame 9.000 (speed x 1.5)
+PASS  home.pos holds the end position of the last update             zora          got    0.000  expected    0.000
+PASS  walking into a wall: closest distance = wall radius            zora          got   18.000  expected   18.000
+PASS  falling: never faster than the terminal speed                  zora          got  -20.000  expected  -20.000
+PASS  falling: speed grows each frame by the form's gravity          zora          got   -1.000  expected   -1.000
+PASS  landing: rests exactly on the floor                            zora          got   -0.000  expected    0.000
+PASS  ceiling: head height never above the ceiling                   zora          got   74.000  expected   74.000
+      ledge    14 high, zora         (hop below 41, climb below 79, hang below 111): ends on top
+      ledge    29 high, zora         (hop below 41, climb below 79, hang below 111): ends on top
+PASS  ledge in hop range: every form ends on top                     zora          got    1.000  expected    1.000
+      ledge    69 high, zora         (hop below 41, climb below 79, hang below 111): ends on top
+PASS  ledge in climb range: ends on top, except Goron                zora          got    1.000  expected    1.000
+      ledge    95 high, zora         (hop below 41, climb below 79, hang below 111): ends on top, used the hang/climb state
+PASS  ledge in hang range: hangs and climbs, except Goron and Deku   zora          got    1.000  expected    1.000
+      ledge   141 high, zora         (hop below 41, climb below 79, hang below 111): stays below
+PASS  ledge above the reach limit: stays below                       zora          got    0.000  expected    0.000
+PASS  running: top speed is the boots table's limit (within 5%, never over) deku          got    6.000  expected    6.000
+      run speed limit register for deku: 6.00, steady speed 6.000, ground covered per frame 9.000 (speed x 1.5)
+PASS  home.pos holds the end position of the last update             deku          got    0.000  expected    0.000
+PASS  walking into a wall: closest distance = wall radius            deku          got   14.000  expected   14.000
+PASS  falling: never faster than the terminal speed                  deku          got  -20.000  expected  -20.000
+PASS  falling: speed grows each frame by the form's gravity          deku          got   -1.000  expected   -1.000
+PASS  landing: rests exactly on the floor                            deku          got   -0.000  expected    0.000
+PASS  ceiling: head height never above the ceiling                   deku          got   95.000  expected   95.000
+      ledge    14 high, deku         (hop below 27, climb below 49, hang below 71): ends on top
+      ledge    22 high, deku         (hop below 27, climb below 49, hang below 71): ends on top
+PASS  ledge in hop range: every form ends on top                     deku          got    1.000  expected    1.000
+      ledge    44 high, deku         (hop below 27, climb below 49, hang below 71): ends on top
+PASS  ledge in climb range: ends on top, except Goron                deku          got    1.000  expected    1.000
+      ledge    60 high, deku         (hop below 27, climb below 49, hang below 71): stays below
+PASS  ledge in hang range: hangs and climbs, except Goron and Deku   deku          got    0.000  expected    0.000
+      ledge   101 high, deku         (hop below 27, climb below 49, hang below 71): stays below
+PASS  ledge above the reach limit: stays below                       deku          got    0.000  expected    0.000
+PASS  running: top speed is the boots table's limit (within 5%, never over) human         got    5.500  expected    5.500
+      run speed limit register for human: 5.50, steady speed 5.500, ground covered per frame 8.250 (speed x 1.5)
+PASS  home.pos holds the end position of the last update             human         got    0.000  expected    0.000
+PASS  walking into a wall: closest distance = wall radius            human         got   14.000  expected   14.000
+PASS  falling: never faster than the terminal speed                  human         got  -20.000  expected  -20.000
+PASS  falling: speed grows each frame by the form's gravity          human         got   -1.000  expected   -1.000
+PASS  landing: rests exactly on the floor                            human         got   -0.000  expected    0.000
+PASS  ceiling: head height never above the ceiling                   human         got   90.000  expected   90.000
+      ledge    14 high, human        (hop below 27, climb below 49, hang below 71): ends on top
+      ledge    22 high, human        (hop below 27, climb below 49, hang below 71): ends on top
+PASS  ledge in hop range: every form ends on top                     human         got    1.000  expected    1.000
+      ledge    44 high, human        (hop below 27, climb below 49, hang below 71): ends on top
+PASS  ledge in climb range: ends on top, except Goron                human         got    1.000  expected    1.000
+      ledge    60 high, human        (hop below 27, climb below 49, hang below 71): ends on top, used the hang/climb state
+PASS  ledge in hang range: hangs and climbs, except Goron and Deku   human         got    1.000  expected    1.000
+      ledge   101 high, human        (hop below 27, climb below 49, hang below 71): stays below
+PASS  ledge above the reach limit: stays below                       human         got    0.000  expected    0.000
+
+55 checks passed, 0 failed

@@ -1,0 +1,18 @@
+ok    .m64: a line every 600 frames [600, 1200, 1800, 2400, 3000]
+ok    .m64: positions in the log are the ones the movie's stick leads to largest difference 0.0000 units
+ok    .m64: scene, entrance and health are the ones in memory 
+ok    .bk2: a line every 600 frames [600, 1200, 1800, 2400, 3000]
+ok    .bk2: positions in the log are the ones the movie's stick leads to largest difference 0.0000 units
+ok    .bk2: scene, entrance and health are the ones in memory 
+ok    both formats end in the same memory 6b9ba075bc039b3e
+         frame     600   0:10.00  SCENE_CLOCKTOWER             entrance 0xD800  pos (  -289.6      0.0    -93.6)  health 48/48  form 4
+         frame    1200   0:20.00  SCENE_CLOCKTOWER             entrance 0xD800  pos (  -374.5      0.0    126.6)  health 48/48  form 4
+         frame    1800   0:30.00  SCENE_CLOCKTOWER             entrance 0xD800  pos (  -388.4      0.0    266.1)  health 48/48  form 4
+ok    the changed movie's log is exactly what that movie leads to 
+ok    one missing sample at frame 1300: lines 600 and 1200 agree, 1800 differs, later ones as calculated [True, True, False, False, True] / calculated [True, True, False, False, True]
+ok    a change of scene gets its own line at once [(1620, '0x2d', '0x5410')]
+ok    command line: runs from power-on, uses the whole movie, twice the same RAM f10040fe68998bddb1ab
+ok    a movie that starts from a savestate is refused with the reason This movie cannot be replayed from power-on: the movie starts from a savestate (start type 1; needs its .st fi
+ok    a movie for another ROM gets a warning 
+ok    a file that is no movie is refused 
+REPLAY TESTS (stand-in): ALL PASS

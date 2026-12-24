@@ -1,0 +1,32 @@
+== Kotake, repeat mushroom: EnTrt_GetMushroom (0x889) -> EnTrt_PayForMushroom (mushroom on C-left)
+  talking: action=Talk csAction=7 csId=0
+  shown item action=30 heldItemButton=1 action=ShowItem
+  before the last A: action=ShowItem csAction=7 csId=1 npc cutsceneState=2
+  +1  before: locked=1 csAction=6 box=3 | press=0000 hold=0000 | after: action=Idle     heldItemButton=1 getItemId=4 npc.parent=-
+  +2  before: locked=0 csAction=6 box=3 | press=0000 hold=0000 | after: action=CsAction heldItemButton=1 getItemId=4 npc.parent=-
+  +3  before: locked=1 csAction=6 box=3 | press=0000 hold=0000 | after: action=Idle     heldItemButton=1 getItemId=4 npc.parent=-
+  +4  before: locked=0 csAction=0 box=0 | press=0000 hold=0000 | after: action=PutAway  heldItemButton=1 getItemId=4 npc.parent=-
+  no input: bottle emptied 4 frames after the last A press; duplicate=0
+  sweep, one press on frame +1 .. +10 after the last A press (DUPE = sold bottle kept its contents and slot 6 became an empty bottle)
+  press C-down (bombs)                                       . . . DUPE . . . . . .
+  hold R, press C-down (bombs)                               . . . DUPE DUPE . . . . .
+  press START, put bombs on C-left, close the menu           . . . DUPE . . . . . .
+  hold R, press START, put bombs on C-left, close the menu   . . . DUPE DUPE . . . . .
+  press B                                                    . . . . . . . . . .
+  hold R, press B                                            . . . . . . . . . .
+== Curiosity Shop: EnFsn_MakeOffer -> EnFsn_GiveItem (sells gold dust on C-left)
+  talking: action=Talk csAction=7 csId=0
+  shown item action=27 heldItemButton=1 action=ShowItem
+  before the last A: action=ShowItem csAction=7 csId=0 npc cutsceneState=2
+  +1  before: locked=1 csAction=6 box=3 | press=0000 hold=0000 | after: action=Idle     heldItemButton=1 getItemId=7 npc.parent=-
+  +2  before: locked=0 csAction=6 box=3 | press=0000 hold=0000 | after: action=CsAction heldItemButton=1 getItemId=7 npc.parent=-
+  +3  before: locked=1 csAction=6 box=3 | press=0000 hold=0000 | after: action=Idle     heldItemButton=1 getItemId=7 npc.parent=-
+  +4  before: locked=0 csAction=0 box=0 | press=0000 hold=0000 | after: action=PutAway  heldItemButton=1 getItemId=7 npc.parent=-
+  no input: bottle emptied 4 frames after the last A press; duplicate=0
+  sweep, one press on frame +1 .. +10 after the last A press (DUPE = sold bottle kept its contents and slot 6 became an empty bottle)
+  press C-down (bombs)                                       . . . DUPE . . . . . .
+  hold R, press C-down (bombs)                               . . . DUPE DUPE . . . . .
+  press START, put bombs on C-left, close the menu           . . . DUPE . . . . . .
+  hold R, press START, put bombs on C-left, close the menu   . . . DUPE DUPE . . . . .
+  press B                                                    . . . . . . . . . .
+  hold R, press B                                            . . . . . . . . . .

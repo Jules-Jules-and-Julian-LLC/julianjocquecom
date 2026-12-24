@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 260" role="img" aria-label="Side view: Link stands between Epona's head and a boulder. After eight or nine pauses in a row he is shoved out of the far side of the boulder" font-family="'Courier Prime','Courier New',monospace" font-size="15" fill="currentColor">
+<path d="M0 210H640" stroke="currentColor" stroke-width="3"/>
+<path d="M318 210a86 86 0 0 1 172 0z" fill="none" stroke="currentColor" stroke-width="3"/>
+<text x="374" y="186">boulder</text>
+<path d="M0 104C60 92 104 78 150 84l62 34c14 8 10 26-6 28l-42 4c-26 2-40 24-46 60" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<path d="M146 84l4-20 14 24" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="172" cy="110" r="3"/>
+<text x="16" y="150">Epona</text>
+<g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="270" cy="146" r="11"/><path d="M270 157v30M270 187l-9 23M270 187l9 23M270 166l-16 8M270 166l14 10"/></g>
+<path d="M288 150C350 84 470 84 540 140" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 7"/><path d="M548 148l-13-3 8-9z"/>
+<circle cx="560" cy="146" r="11" fill="var(--mark)" stroke="currentColor" stroke-width="2.4"/><path d="M560 157v30M560 187l-9 23M560 187l9 23M560 166l-15 10M560 166l15 10" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<text x="12" y="30">1. Hold the stick into her head</text>
+<text x="12" y="52">2. Pause and unpause, 8 or 9 times</text>
+<text x="390" y="52">3. Let go: one big shove</text>
+<text x="222" y="234">Link</text>
+</svg>

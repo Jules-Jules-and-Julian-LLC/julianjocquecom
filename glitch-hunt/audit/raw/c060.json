@@ -1,0 +1,89 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Boss_03/z_boss_03.c",
+   "line": 1913,
+   "function": "Boss03_UpdateCollision",
+   "bug_class": "cutscene",
+   "summary": "`Boss03_Update` calls `Boss03_UpdateCollision` (line 2045) for every actionFunc except `Boss03_DeathCutscene`. While `Boss03_IntroCutscene` is still in csState 0, waiting at line 1159 for `player->actor.world.pos.y < 1350.0f`, Gyorg is already drawn, hittable (`unk_25C` is 0) and parked at `sGyorgInitialPos` (1216, 140, -1161). A head hit there runs `Boss03_SetupStunned`, which overwrites `actionFunc`, and nothing ever resumes the intro.",
+   "trigger": "On a first visit (`EVENTINF_INTRO_CS_WATCHED_GYORG` unset), hit one of the two head spheres (radius 70 and 50) before dropping below y = 1350, then drop in. From above the arena centre the shot must cover about 2,070 units: a bow arrow flies roughly 2,250-2,400 units, a Fierce Deity beam only about 1,520. NOT VERIFIED: whether the room geometry gives a line of fire from the entrance (no scene data in the repo). A hit landing after the cutscene has started would instead leave the sub camera and `PLAYER_CSACTION_WAIT` on for good (softlock).",
+   "effect": "The whole intro (about 880 frames, 44 s) is skipped with no camera or player lock. Gyorg lies stunned until the 200-frame timer has run out and the player is below y = 540, then fights normally; boss music is not started and the 'watched' flag is not set. The link to the catalogued skip is my inference: the catalog entry has neither steps nor cause.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "Gyorg intro cutscene skip"
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_04/z_boss_04.c",
+   "line": 571,
+   "function": "func_809ED45C",
+   "bug_class": "state-desync",
+   "summary": "Wart's eye hit flag (`ACELEM_HIT` on `collider1`) is only read and cleared here when `unk_1FE == 0`; the only other reset is `CollisionCheck_SetAC`, which stops being called once the eye closes (`unk_2CC <= 3000.0f`, line 750). The eye is last registered 9-11 frames after a hit but the i-frames last 15, so a hit on the closing eye stays latched and is paid out on frame 15 with `damage = this->actor.colChkInfo.damage`. On that frame the damage value comes from whatever touched the metal shell `collider2`, which has no `AC_HARD` and uses the same damage table.",
+   "trigger": "Hit the open eye, have an attack touching the eye again about 10-12 frames later while it closes, and have an attack touching the metal shell on the 15th frame. Infinite Sword does this by itself; two bombs whose blasts start roughly 6-11 frames apart also fit, since a blast stays active about 10 frames with radius 100. Timing worked out by reading and a small calculation, not run in game.",
+   "effect": "Two full damage hits per eye opening instead of one, the second through a closed eye. With Infinite Sword holding Gilded Sword jumpslash damage (6 x 2 = 12 per hit) that is 24 against Wart's 20 health, so he dies in a single opening. If nothing touches the shell on that frame, the stale hit does 0 damage and just restarts the i-frames and closed-eye timer. The link to the catalogued quick kill is my inference.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": "Quick Wart Kill"
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_03/z_boss_03.c",
+   "line": 1728,
+   "function": "Boss03_SpawnSmallFishesCutscene",
+   "bug_class": "cutscene",
+   "summary": "The small-fish cutscene is not protected from `Boss03_UpdateCollision`. Once `unk_25C` runs out at csTimer 15, a head hit replaces `actionFunc` with `Boss03_Stunned`, so the only cleanup (lines 1728-1742: `func_80169AFC`, `Cutscene_StopManual`, `PLAYER_CSACTION_END`) is never reached. `hasSpwanedSmallFishes` was already incremented at line 1827, so the cutscene cannot restart either.",
+   "trigger": "As Fierce Deity on the platform, take Gyorg to 5 health or less while he is about 1,000+ units out on the +x/+z diagonal, and keep swinging with Z-target so a sword beam leaves in the last ~5 frames before the player is locked. The beam must reach the head, near (905, 185, 905), at csTimer 14-19. Beams are the attack still live then: `EnMThunder_SwordBeam_Attack` lacks the `Play_InCsMode` check that the charge and spin have, while arrows and Zora fins freeze and bombs are duds underwater.",
+   "effect": "Softlock: the sub camera and `PLAYER_CSACTION_1` stay on while Gyorg goes back to fighting, and the small fish never spawn. Harmful rather than useful, and the setup is tight.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_03/z_boss_03.c",
+   "line": 919,
+   "function": "Boss03_ChewPlayer",
+   "bug_class": "state-desync",
+   "summary": "The bite and the player's struggle use two separate counters. `Player_Action_72` ends when its own `av2.actionVar2` reaches 0x64 (+5 per A/B press, up to +4 per frame from stick rotation), but `Boss03_ChewPlayer` keeps `player->actor.parent` and pins `player->actor.world.pos = this->insideJawPos` until its own 100-frame timer (-1 per frame, -2 per A/B press) runs out, without checking `PLAYER_STATE2_80`. It then writes `av2.actionVar2 = 101` and `csAction = PLAYER_CSACTION_NONE` into whatever action the player is in by then.",
+   "trigger": "Get bitten and rock the stick instead of mashing: the player is free after roughly 25-50 frames, leaving up to about 75 frames loose inside the jaws. Being caught from mid-air (the near test at line 730 is XZ only and the grab at line 817 has no distance check) leaves the swimming flag unset.",
+   "effect": "For that time the player runs normal land actions inside the jaws with no gravity, movement or damage (all skipped while `actor.parent != NULL`), and if caught out of the water can use every C item. The blind write of 101 lands in another action's counter: in the bottle swing (`Player_Action_68`) it indexes the 2-entry `D_8085D200`, but from the listed addresses that read happens to hit valid animation pointers, so I found no crash or useful corruption.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_03/z_boss_03.c",
+   "line": 1924,
+   "function": "Boss03_UpdateCollision",
+   "bug_class": "missing-check",
+   "summary": "After a head hit calls `Boss03_SetupStunned`, the loop does `continue` without re-checking the `unk_25C` i-frame timer it has just set. If the second head sphere was also hit that frame, `this->actionFunc != stunnedActionFunc` is now false and the code falls into the damage branch in the same pass.",
+   "trigger": "Two separate attack colliders landing on the head and jaw spheres on the same frame (one attack collider flags only one sphere), with the player at y <= 380 or as Fierce Deity: for example both Zora fins, a fin plus the electric barrier, or the two sword quads splitting across the spheres. Rare, since both usually pick the head sphere first.",
+   "effect": "One exchange both stuns and damages Gyorg, removing the need for a second hit in that cycle. With weak attacks such as fins (1 damage) it backfires, because the 200-frame stun is replaced by the 30-frame `Boss03_Damaged` state.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_03/z_boss_03.c",
+   "line": 804,
+   "function": "Boss03_CatchPlayer",
+   "bug_class": "collision",
+   "summary": "The catch state moves `player->actor.world.pos` straight towards `insideJawPos` by up to `unk_2B8` (rising to 100) units per axis per frame with no collision sweep, and does so whether or not `play->grabPlayer` succeeds. `Player_GrabPlayer` refuses while `PLAYER_STATE1_100000` (first-person view) is set or `invincibilityTimer < 0`, so the drag can run for the full 100-frame state without a bite.",
+   "trigger": "As Zora underwater, be in first-person view (`Player_Action_43` has an explicit swimming branch) as Gyorg closes in, and stay in it.",
+   "effect": "The player cannot be bitten and is carried around in front of the jaws for up to 100 frames, then Gyorg simply starts chasing again. The jaw point sits ahead of Gyorg's body, so it could be placed past a wall he is facing (not checked: needs skeleton and scene data); in this sealed arena I see no practical gain from that.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_03/z_boss_03.c",
+   "line": 546,
+   "function": "func_809E344C",
+   "bug_class": "missing-check",
+   "summary": "Every state leaves through `func_809E344C`, which only changes `actionFunc` when `player->actor.world.pos.y < 540.0f`. `Boss03_JumpOverPlatform` calls it only on the frame where `velocity.y` reaches 0 with `gravity` already 0 (line 1104); if the player is at y >= 540 on that frame, the `velocity.y < 0.0f` test at line 1100 is never true again.",
+   "trigger": "Be 100 or more units above the platform (y = 440) on the exact frame Gyorg finishes his jump, for example with a bomb hover or a high Zora dolphin jump. NOT VERIFIED that these reach y = 540 at the right moment.",
+   "effect": "Gyorg glides forward at constant height forever and never chases or charges again until his head is hit. In the same way `Boss03_Stunned` does not end while the player stays at y >= 540.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line, with the key parts re-read: src/overlays/actors/ovl_Boss_03/z_boss_03.c (1-2663) and src/overlays/actors/ovl_Boss_04/z_boss_04.c (1-851), plus both headers. Read only in part, to trace callers and data: z_player.c, z_actor.c, z_play.c, z_player_lib.c, z_parameter.c, z_collision_check.c, z_eventmgr.c, z_demo.c, z_game_over.c, z_lib.c, z_en_boom.c, z_en_arrow.c, z_en_bom.c, z_en_bom_chu.c, z_en_m_thunder.c, and most of z_en_tanron2.c (Wart's bubbles, owned by chunk c139). Not read: z_en_tanron3.c (Gyorg's small fish) and z_en_water_effect.c. Everything is from reading the source plus one small timing calculation for Wart; nothing was built or run. Scene collision and skeleton data are not in the repo, so the line of fire to Gyorg before his intro, whether the player can reach y >= 540, and where the jaw point falls relative to walls are unchecked. Checked and ruled out: Wart taking summed damage from both colliders (`CollisionCheck_ApplyDamage` keeps the maximum, not the sum), a NULL-camera crash in Gyorg's death cutscene, a clean skip of the small-fish cutscene, interrupting Wart's intro with a hit, and health underflow on either boss."
+}

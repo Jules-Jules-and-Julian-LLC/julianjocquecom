@@ -1,0 +1,14 @@
+ok    game looks at the pad every frame: the player can walk after 0:35 of game time
+ok    every third frame: the player can walk after 0:36 of game time
+ok    long opening: the player can walk after 3:40 of game time
+ok    menu fields not where the header says: the player can walk after 0:41 of game time
+   0:00 game time: at the console logo
+   0:03 game time: at the title screen
+   0:05 game time: at the file menu
+   0:08 game time: at the title screen
+   0:10 game time: at the file menu
+   0:14 game time: at loading an area
+   0:29 game time: at a text box
+ok    gets out of the empty-name dead end: the player can walk after 0:30 of game time
+ok    gives up with an explanation when control never comes: no control over the player within 1 minutes of game time; the last place was a cutscene
+GAMEPLAY NAVIGATION (stand-in): ALL PASS

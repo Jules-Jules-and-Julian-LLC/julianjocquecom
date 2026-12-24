@@ -1,0 +1,7 @@
+{
+  "c014-0": {
+    "confirmed": true,
+    "note": "The game's own player and collision code, compiled and run on a PC, put a rolling Goron through a wall on the frame he landed from a drop; the same run with only the rolling flags hidden was stopped by the wall. The room was a made-up test shape, so no real place in the game is confirmed yet, and nothing has been tried on a console or emulator.",
+    "title": "A Goron roll that lands from a drop rolls straight through a wall just ahead."
+  }
+}

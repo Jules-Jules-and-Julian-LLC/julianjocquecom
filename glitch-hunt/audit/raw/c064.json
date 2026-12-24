@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Boss_07/z_boss_07.c",
+   "line": 6371,
+   "function": "Boss07_Mask_Update",
+   "bug_class": "missing-check",
+   "summary": "While the mask hangs on the wall waiting for the player (Boss07_Mask_IntroCutscene, 5874-5881), nothing makes it invulnerable. Boss07_Mask_UpdateDamage is called every frame (6371) and both quads are registered as AC (6422-6426). The only gate, damagedTimer == 0 (6262), is never raised by the intro, although the other scripted or locked states do raise it (5437, 5510, 6157, 6166). A single AC_HIT on maskBackCollider calls Boss07_Mask_SetupStunned (6285), which permanently overwrites the intro actionFunc.",
+   "trigger": "NO WORKING TRIGGER FOUND; treat this as a latent flaw. An attack has to reach the back quad (plane z = -932.5, y 237-317) while the player stays at z >= 700, because crossing 700 starts the intro (5879). Arrows, hookshot and Zora fins are ATELEM_NEAREST quads, so the front quad absorbs them. A Bombchu covers at most about 1440 units plus a 100-unit blast, and about 1632 is needed. The closest candidate is Fierce Deity's sword beam. It is a cylinder, so the front quad does not block it, and its pitch comes from focusActor (z_player.c:5480), which can be the player's own Bombchu climbing a wall (lock-on leash 5600). In my simulation the beam makes 19 moves of 80 units and connects only at about 6.3 degrees upward with FD's waist at z <= 696.8 (assuming waist height 50.6), so it misses by about 3 units. FD also turns to face the locked target when standing still. Whether a pose, root motion or a push can supply those 3 units needs an emulator. The other way in would be walking up to the mask while some other glitch keeps the current csId from being CS_ID_NONE; I found no way to do that in the lair.",
+   "effect": "From tracing the code, not tested: the 610-frame (about 30 s) intro, title card and music start (6083-6088) never run, and EVENTINF_INTRO_CS_WATCHED_MAJORA is not set. Boss07_Remains_SetupMove (5999-6002) is skipped too, so the four remains stay in Boss07_Remains_IntroCutscene. Its switch ignores the REMAINS_MOVE_SUB_ACTION_DETACH_FROM_WALL value written later (7665, 7684, 7703, 7722), so they stay at scale 0 with no colliders for the whole fight. If the hit landed after the cutscene had already started, the cleanup at 6116-6119 would never run and the game would softlock.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_07/z_boss_07.c",
+   "line": 6263,
+   "function": "Boss07_Mask_UpdateDamage",
+   "bug_class": "collision",
+   "summary": "The mask's front armour never cancels a hit on its back. A hit on the AC_HARD front quad (local z +10) only sets maskShakeTimer (6263-6266), and the back quad 20 units behind it is then tested independently (6268). The front only protects against attacks that obey ATELEM_NEAREST, and the engine applies that rule only to AT quads (Collider_QuadSetNearestAC). Cylinder and sphere attacks have no such filter and set AC_HIT on both quads in the same frame.",
+   "trigger": "Hit the face of the mask with a cylinder or sphere attack: Fierce Deity sword beams (Z-target and swing), a spin attack when the mask is low enough, or an explosion close to the front. Blast radius is 100 for a bomb and 200 for a powder keg, so the burst must be within about 80 or 180 units of the front face. Sword swings, arrows, hookshot and Zora fins are NEAREST quads and are blocked as intended.",
+   "effect": "The mask drops stunned without the player getting behind it. While it is stunned the front quad is not registered at all (6422), so follow-up damage also lands from the front. FD beams deal 3 x 2 = 6 against 14 health, so the whole phase can be done from the front at range. The FD version is probably already used in practice; the explosive and spin-attack versions matter more for runs without Fierce Deity.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: z_boss_07.c 5200-7844 (assigned 5231-7844). Also read: z_boss_07.c 1-760, 826-868, 1004-1760 and 5085-5200, plus z_boss_07.h. The rest of z_boss_07.c was only grepped. Read in part as supporting code: z_player.c, z_player_lib.c, z_actor.c, z_collision_check.c, z_eventmgr.c, z_skelanime.c, z_en_m_thunder.c, z_en_bom_chu.c, z_en_bom.c, z_en_arrow.c, z_en_boom.c, z_arrow_fire.c.\n\nLimits: nothing was run on a console or emulator. The FD beam reach comes from my own float32 simulation. The lair's scene collision and the player animation data are not in the repo, so I could not check room geometry or FD's exact waist position.\n\nLooked at and left out as not worth a finding: (1) Boss07_Mask_FireBeam uses one beamDamageTimer for the mask and all four remains (5652, 5726), so reflecting the beam through a remain also charges the mask, but this saves only about 4 frames. (2) sMajorasMask is never cleared after Actor_Kill (6231) and is still read by surviving remains at 7149, with no visible effect found. (3) The Incarnation's Actor_Spawn result is not checked (6229), which would softlock only if a roughly 44 KB allocation failed. (4) Killing the mask from 10 or more health in one frame to bypass the remains cutscene is not possible, because simultaneous hits take the highest damage instead of adding up (z_collision_check.c:3514) and the largest single hit is about 8."
+}

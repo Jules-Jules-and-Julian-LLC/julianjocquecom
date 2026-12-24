@@ -170,21 +170,20 @@ static void s11_same_button(void) {
 
 static void s12_keep_alive(void) {
     int i, n = 0;
-    printf("\n== 12. Keeping the stale id alive for another go\n");
+    printf("\n== 12. One bottle write gives one go: the cache is refreshed as soon as the menu is idle again\n");
     reset(); setup_bottle_and_park(ITEM_POTION_RED, PAUSE_ITEM, 0); bottle_write(CL, ITEM_BOTTLE); open_menu(); frame(0, 60, BTN_CDOWN); finish_equip();
-    printf("  equip finished: cached=%s (this frame is the first idle one after it)\n", nm(PC->cursorItem[PAUSE_ITEM] & 0xFF));
+    check(PC->cursorItem[PAUSE_ITEM] != ITEM_BOTTLE, "after the equip the stale bottle id is gone from the cache");
     frame(0, 0, BTN_START); while (IS_PAUSED(PC)) frame(0, 0, 0);
-    check(PC->cursorItem[PAUSE_ITEM] == ITEM_BOTTLE, "START on the first idle frame after the equip keeps the stale id for the next pause");
-    open_menu(); press_first_idle(0, 60, CR); check(C(CR) == ITEM_BOTTLE && S(CR) == 0, "and it can be equipped again from that next pause");
+    open_menu(); press_first_idle(0, 60, CR); check(C(CR) == ITEM_NONE, "so repeating up + C in the next pause gives nothing (a new bottle write is needed)");
     reset(); setup_bottle_and_park(ITEM_POTION_RED, PAUSE_ITEM, 0); bottle_write(CL, ITEM_BOTTLE); open_menu(); frame(0, 60, 0); for (i = 0; i < 30; i++) { frame(0, 60, 0); if (PC->cursorItem[PAUSE_ITEM] == ITEM_BOTTLE) n++; }
-    printf("  holding the stick up after the first idle frame: stale id present on %d of 30 later frames\n", n);
-    /* infinite fairy: revive, re-equip phantom, START on first idle frame, repeat */
+    snprintf(sMsg, 256, "stick held up without C: stale id gone on all 30 later frames (present on %d)", n); check(n == 0, sMsg);
+    /* one phantom fairy on C + real fairies: how many revives in total */
     reset(); INV[18] = ITEM_FAIRY; INV[19] = ITEM_FAIRY; open_and_settle(); goto_slot(PAUSE_ITEM, 18); equip_here(CL); idle(2); close_menu();
     for (i = 0, n = 0; i < 5; i++) {
         if (!Inventory_ConsumeFairy(sPlay)) break; n++;
         open_menu(); frame(0, -60, BTN_CLEFT); finish_equip(); frame(0, 0, BTN_START); while (IS_PAUSED(PC)) frame(0, 0, 0);
     }
-    snprintf(sMsg, 256, "5 revives from 2 fairies: %d worked, slot 19 still holds %s", n, nm(INV[19])); check(n == 5 && INV[19] == ITEM_FAIRY, sMsg);
+    snprintf(sMsg, 256, "re-equipping the phantom fairy after each revive: %d revives from 2 fairies", n); check(n == 3, sMsg);
 }
 
 static void s13_hot_water(void) {
@@ -205,6 +204,43 @@ static void s14_fill_over(void) {
     Item_Give(sPlay, ITEM_OCARINA_OF_TIME); show("then receive the real Ocarina"); check(INV[0] == ITEM_OCARINA_OF_TIME, "the real Ocarina simply overwrites the bottle");
 }
 
+static void s15_trade_sot(void) {
+    static const int id[] = { ITEM_MOONS_TEAR, ITEM_DEED_LAND, ITEM_DEED_SWAMP, ITEM_DEED_MOUNTAIN, ITEM_DEED_OCEAN, ITEM_ROOM_KEY, ITEM_LETTER_MAMA, ITEM_LETTER_TO_KAFEI, ITEM_PENDANT_OF_MEMORIES };
+    static const int own[] = { 5, 5, 5, 5, 5, 11, 11, 17, 17 };
+    int i, a = 0, b = 0;
+    printf("\n== 15. Song of Time (real Sram_SaveEndOfCycle) with a trade item left on a C button\n");
+    for (i = 0; i < 9; i++) {
+        /* control: the item is really owned */
+        reset(); INV[0] = ITEM_OCARINA_OF_TIME; INV[own[i]] = id[i]; BUTTON_ITEM_EQUIP(0, CL) = id[i]; C_SLOT_EQUIP(0, CL) = own[i]; Sram_SaveEndOfCycle(sPlay);
+        printf("  owned %-14s -> slot %2d=%s C-left=%s", nm(id[i]), own[i], nm(INV[own[i]]), nm(C(CL))); if (C(CL) == ITEM_NONE) a++;
+        /* phantom: the NPC has taken it, the stale cursor put the id back on C (slot byte 5 for slot-5 items, 0 for the arrow route) */
+        reset(); INV[0] = ITEM_OCARINA_OF_TIME; BUTTON_ITEM_EQUIP(0, CL) = id[i]; C_SLOT_EQUIP(0, CL) = own[i] == 5 ? 5 : 0; Sram_SaveEndOfCycle(sPlay);
+        printf(" | phantom -> C-left=%s/slot%d\n", nm(C(CL)), S(CL)); if (C(CL) == id[i]) b++;
+    }
+    snprintf(sMsg, 256, "owned trade items are taken off C at the Song of Time: %d of 9", a); check(a == 9, sMsg);
+    snprintf(sMsg, 256, "phantom trade items are wiped from C too, so they only last for the current cycle: %d of 9 survive", b); check(b == 0, sMsg);
+}
+
+static void s16_moon(void) {
+    static const int m[] = { 0x3E, 0x38, 0x47, 0x45, 0x40, 0x43, 0x41, 0x3B, 0x44, 0x49 }, sl[] = { 24, 25, 26, 27, 28, 42, 43, 44, 45, 46 };
+    int i, normal = 0, stale = 0;
+    printf("\n== 16. Moon children: a mask already given is still in the inventory, only marked in masksGivenOnMoon\n");
+    for (i = 0; i < 10; i++) {
+        int bit = m[i] - 0x36, k;
+        for (k = 0; k < 2; k++) {
+            reset(); INV[sl[i]] = m[i]; open_and_settle(); goto_slot(PAUSE_MASK, sl[i] - 24); equip_here(CL); idle(2); close_menu();
+            gSaveContext.masksGivenOnMoon[bit / 8] |= 1 << (bit % 8); /* the global half of EnJs_TakeMask (z_en_js.c:378) */
+            Inventory_UnequipItem(m[i]);                              /* real, what the child does next (z_en_js.c:555) */
+            open_menu();
+            if (k == 0) { idle(4); frame(0, 0, BTN_CLEFT); wait_idle(); normal += (C(CL) == m[i]); }
+            else { press_first_idle(0, sl[i] < 30 ? 60 : -60, CL); stale += (C(CL) == m[i]); }
+            close_menu();
+        }
+    }
+    snprintf(sMsg, 256, "normal equip of a given mask is refused: %d of 10 allowed", normal); check(normal == 0, sMsg);
+    snprintf(sMsg, 256, "edge push + C on the first idle frame puts the given mask back on C: %d of 10", stale); check(stale == 10, sMsg);
+}
+
 static void run_all(void) {
-    s1_first_idle_frame(); s2_known(); s3_sweep(); s4_extra_bottle(); s5_arrow(); s6_trade(); s7_fairy(); s8_sot(); s9_masks(); s10_bslot(); s11_same_button(); s12_keep_alive(); s13_hot_water(); s14_fill_over();
+    s1_first_idle_frame(); s2_known(); s3_sweep(); s4_extra_bottle(); s5_arrow(); s6_trade(); s7_fairy(); s8_sot(); s9_masks(); s10_bslot(); s11_same_button(); s12_keep_alive(); s13_hot_water(); s14_fill_over(); s15_trade_sot(); s16_moon();
 }

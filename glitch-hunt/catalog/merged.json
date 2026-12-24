@@ -4739,5 +4739,24 @@
   "year": 2019,
   "src": "b",
   "kid": "k276"
+ },
+ {
+  "name": "Item Recovery (trade item kept on C)",
+  "aliases": [
+   "Equip Swap item recovery",
+   "trade item recovery"
+  ],
+  "also": [],
+  "do": "Hover a trade item (for example the priority mail / Letter to Mama) in the pause menu, move to another menu page, close the menu and hand the item over. On the next pause do a first-try equip swap.",
+  "effect": "The item goes back on a C button although it is no longer in the inventory, so it can be handed over again. Used for Zora Egg duplication; one letter can serve two people.",
+  "cause": "Inventory_DeleteItem clears the slot and the C buttons but not the pause menu's remembered item (pauseCtx->cursorItem).",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:372",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:573"
+  ],
+  "category": "inventory",
+  "year": null,
+  "src": "web check 24 Dec 2026, https://zeldaspeedruns.com/mm/tech/equip-swap",
+  "kid": "k277"
  }
 ]

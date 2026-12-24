@@ -1,0 +1,83 @@
+{
+ "start": "Milk Road (play.sceneId == 34, SCENE_ROMANYMAE), day 1 or 2, boulder still there (an actor with id 366, ACTOR_OBJ_HUGEBOMBIWA, in the prop list). Human Link, Epona's Song learned. Epona (actor id 13, ACTOR_EN_HORSE, in actor list 1) stands still with her head pointing at the boulder, and her head sphere centre is 147 to 150 units from the boulder's centre. Link stands between them, facing her head, no more than 3 units from touching the boulder (135 units or less from its centre). Epona is on screen. No Z-target, no open text box.",
+ "units": "Frames are game frames, that is, calls of Play_Main. Normal play runs at 20 per second and the menu at 30. From the first START to the last closing frame is 171 frames.",
+ "inputs": [
+  {
+   "step": 1,
+   "hold": "stick full toward Epona's head",
+   "frames": 20,
+   "until": "the push per frame (player + 0xA4) stays at 8 to 9 units for 3 frames in a row"
+  },
+  {
+   "step": 2,
+   "press": "START, stick still held",
+   "frames": 1
+  },
+  {
+   "step": 3,
+   "press": "nothing (stick may be released)",
+   "frames": 11,
+   "until": "play.pauseCtx.state == 6"
+  },
+  {
+   "step": 4,
+   "press": "B",
+   "frames": 1
+  },
+  {
+   "step": 5,
+   "press": "nothing",
+   "frames": 6,
+   "until": "play.pauseCtx.state == 0 again"
+  },
+  {
+   "step": 6,
+   "press": "START on the very next frame after the state returns to 0",
+   "frames": 1,
+   "note": "one frame later and the stored pushes are spent"
+  },
+  {
+   "step": 7,
+   "repeat": "steps 3 to 6 until the menu has been opened 9 times; after the last B leave out step 6",
+   "frames": 151
+  },
+  {
+   "step": 8,
+   "press": "nothing",
+   "frames": 10
+  }
+ ],
+ "watch": [
+  {
+   "address": "play + 0x18A48, 50 pointers, of which the first s32 at (play + 0x18A44) are in use",
+   "read": "count the entries equal to (Epona's actor address + 0x310)",
+   "expect": "1 before the first START, then 3, 5, 7 ... (two more per visit) each time play.pauseCtx.state returns to 0; 19 after 9 visits"
+  },
+  {
+   "field": "play.pauseCtx.state",
+   "expect": "0 for exactly one frame between two visits"
+  },
+  {
+   "field": "player.actor.world.pos",
+   "expect": "does not change between the first START and the end of the last visit, then jumps by more than 130 units (horizontal) in one frame"
+  },
+  {
+   "address": "player + 0xA4, three f32 (player.actor.colChkInfo.displacement)",
+   "expect": "about 19 times the push seen in step 1, on the first frame after the last visit"
+  },
+  {
+   "address": "Epona's actor address + 0x360, four s16: head sphere centre x, y, z and radius",
+   "expect": "radius 12; use the centre to line Link up between it and the boulder"
+  },
+  {
+   "address": "0x801F6B40, two s8: black bar target and size",
+   "expect": "0 and 0 in this test; with 27 at the first START the first visit gives 5 copies instead of 3"
+  },
+  {
+   "field": "play.actorCtx.freezeFlashTimer",
+   "expect": "0 in this test; set to 5 when an enemy dies, which gives 5 copies with no menu"
+  }
+ ],
+ "success": "Link ends up on the far side of the boulder: the vector from the boulder's centre to player.actor.world.pos points away from Epona, and he is about 132 units or more from that centre. Partial success: his one-frame jump is at least 3 times the push of step 1 after a single visit.",
+ "basis": "The whole input list was replayed with fixed frame counts in a native run of the game's own code ('./build/horse plan' in harness-c022-2) and put Link past the real boulder's centre. Frame counts and push counts were measured by running the game's own code natively (harness-c022-2). The skeleton there is made up, so the step 1 push and Epona's distance may differ on the real game. Addresses that are not in ramap.json were checked with a compiler against the decomp headers, except 0x801F6B40, which comes from the decomp's symbol list."
+}

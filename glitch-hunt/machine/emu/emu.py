@@ -211,6 +211,9 @@ class Emu:
         # the RSP plugin keeps its audio state in a static that survives a closed ROM: clear it, so that a
         # second Emu in one process starts from the same machine as a fresh process does
         self.rsp.HsRspStateLoad(ctypes.create_string_buffer(self.rsp.HsRspStateSize()))
+        # the same goes for the core's exception counters: without this, a crash in one Emu made health()
+        # call the next Emu of the process crashed as well
+        ctypes.memset(core.CoreHsGetExcInfo(), 0, 128 * 4)
 
         _instance_alive = True
         self._closed = False

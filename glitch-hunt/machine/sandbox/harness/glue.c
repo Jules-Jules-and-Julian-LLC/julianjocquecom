@@ -97,3 +97,8 @@ f32 nearbyintf(f32 x) { int i; __asm__("cvtss2si %1, %0" : "=r"(i) : "x"(x)); re
 f64 nearbyint(f64 x) { int i; __asm__("cvtsd2si %1, %0" : "=r"(i) : "x"(x)); return i; }
 s32 Health_ChangeBy(PlayState* p, s16 a) { gSim.damage -= a; return 1; }  /* health is not modelled; damage is counted */
 void* KaleidoManager_GetRamAddr(void* vram) { return vram; }   /* the player overlay is linked in, not relocated */
+
+/* the game asks for a respawn after a fall out of the world (both calls live in z_play.c, which is not linked) */
+int gVoidOut;
+void func_80169EFC(PlayState* this) { gVoidOut++; }
+void func_80169FDC(PlayState* this) { gVoidOut++; }

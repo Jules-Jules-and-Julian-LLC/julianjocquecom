@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 250" role="img" aria-label="Link with three bombs around him on snow. Below, a strip of game updates: five in a row are not drawn and not waited for" font-family="'Courier Prime','Courier New',monospace" font-size="15" fill="currentColor">
+<path d="M0 118H640" stroke="currentColor" stroke-width="3"/>
+<path d="M14 126h18M58 130h26M120 126h14M190 130h30M262 126h18M330 130h22M400 126h30M476 130h16M530 126h30M592 130h20" stroke="currentColor" stroke-width="1.6"/>
+<g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="156" cy="58" r="11"/><path d="M156 69v28M156 97l-8 21M156 97l8 21M156 76l-14 10M156 76l14 10"/></g>
+<g stroke="currentColor" stroke-width="2.4"><circle cx="104" cy="104" r="13" fill="none"/><circle cx="198" cy="104" r="13" fill="none"/><circle cx="232" cy="104" r="13" fill="none"/><path d="M110 92l5-8M204 92l5-8M238 92l5-8" fill="none"/></g>
+<text x="12" y="28">Three bombs and the Blast Mask, on snow or sand</text>
+<g stroke="currentColor" stroke-width="2"><rect x="14" y="166" width="42" height="34" fill="none"/><rect x="64" y="166" width="42" height="34" fill="none"/><rect x="114" y="166" width="42" height="34" fill="none"/></g>
+<g stroke="currentColor" stroke-width="2" fill="var(--mark)" stroke-dasharray="4 4"><rect x="172" y="166" width="16" height="34"/><rect x="194" y="166" width="16" height="34"/><rect x="216" y="166" width="16" height="34"/><rect x="238" y="166" width="16" height="34"/><rect x="260" y="166" width="16" height="34"/></g>
+<g stroke="currentColor" stroke-width="2"><rect x="292" y="166" width="42" height="34" fill="none"/><rect x="342" y="166" width="42" height="34" fill="none"/><rect x="392" y="166" width="42" height="34" fill="none"/></g>
+<text x="14" y="224">normal speed</text><text x="172" y="224">run ahead,</text><text x="172" y="242">not drawn</text><text x="292" y="224">normal speed</text>
+</svg>

@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Bg_F40_Block/z_bg_f40_block.c",
+   "line": 333,
+   "function": "func_80BC4448",
+   "bug_class": "collision",
+   "summary": "Stone Tower blocks move 40 units a frame on the way home (`speed = 40.0f`, line 333) and 20 on the way out (line 273), and nothing checks whether Link is in the way. The game's moving-wall test only pushes Link out of a wall face if he is at most 4 units behind it (z_bgcheck.c:3452 and 3530), but his wall radius is only 14 units as human or Deku, 18 as Zora, 19.5 as Goron and 27 as Fierce Deity (z_player.c:772-1156). So the face jumps past him and leaves him inside the block, and from inside its walls don't stop him because they only block from the outside.",
+   "trigger": "Be in the block's path when it comes back. Put an Elegy statue on the switch, walk into the space the block left, then play Elegy again as the same form: about 3 seconds later the old statue leaves the switch and the block comes home through Link. Tapping the switch and running into the path can also work, because a one-frame press still sends the block out and back (it only re-reads the switch at the end of its path), unless a cutscene freezes Link meanwhile. On the way out, human or Deku Link is swallowed just standing there; the other forms are pushed along if they stand still.",
+   "effect": "The block passes through Link: he ends up inside or behind it and can walk out any side. This is useful if a block plugs a gap or doorway in Stone Tower when at rest. Block positions are in the ROM, so whether any do is unknown. If the block's underside is a few units above the floor, the game treats Link as crushed and voids him out instead.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Bg_Dblue_Waterfall/z_bg_dblue_waterfall.c",
+   "line": 304,
+   "function": "func_80B84610",
+   "bug_class": "other",
+   "summary": "The sideways shove from a flowing Great Bay Temple waterfall is a running total, `unk_1A8`, which the code seems meant to keep within about half a unit. Its lower limit uses `CLAMP_MAX(this->unk_1A8, -0.5f)` where `CLAMP_MIN` was needed, so there is no lower bound: it drifts further negative the longer Link touches the water, and nothing resets it until the room unloads. It is added straight to Link's position (lines 312-313).",
+   "trigger": "Keep running or rolling into the flowing waterfall; the total only moves on frames when Link touches it. In a simulation using the game's random number generator, the typical shove was about 7 units a frame after 10 minutes of contact and 17 after an hour. One run in ten passed 15 after 10 minutes. Each touch also throws Link back, so it takes longer than that in real time.",
+   "effect": "Each touch slides Link sideways around the waterfall by that many units at once, which could carry him across a gap or off a ledge. The shove still goes through his next wall check, so it is a fling, not a wall clip. If Link is touching the ice when it melts, a leftover touch flag also gives him one such shove about 3 seconds later, wherever he is in the room.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "All 12 assigned files were read in full: Bg_Dblue_Movebg, Bg_Dblue_Waterfall, Bg_Dkjail_Ivy, Bg_Dy_Yoseizo, Bg_F40_Block, Bg_F40_Flift, Bg_F40_Switch, Bg_F40_Swlift, Bg_Fire_Wall, Bg_Fu_Kaiten, Bg_Fu_Mizu and Bg_Goron_Oyu.\n\nSupporting code:\n- Read in part: z_bgcheck.c (wall, ceiling and line tests), z_actor.c, z_player.c, z_eventmgr.c, z_room.c, z_door_shutter.c and z_en_torch2.c.\n- Read in full: z_en_elfgrp.c, z_en_encount4.c, z_obj_hunsui.c, z_bg_spout_fire.c and z_obj_ghaka.c.\n- Searched only: z_collision_check.c.\n\nNothing was run in the game. Two small standalone programs were run:\n- A simulation of the waterfall total.\n- A model of the wall-push test. It assumes a 160-unit block and Link standing still. On the return trip every form ended up behind the block from every starting distance; on the way out only human and Deku did.\n\nNo level data is available without the ROM, so where the blocks and waterfalls sit was not checked.\n\nDropped after checking:\n- The one-way valve accepting a pull from the wrong side: it turns the same way, so it looks intended.\n- An input-lock softlock if a two-way valve unloads mid-turn: the valve's cutscene appears to hold Link in place, though this depends on level data.\n- A stale projectile pointer in the waterfall: practically unreachable and no useful effect.\n- A freed parent pointer in the Captain Keeta fire walls: no useful effect.\n- The Great Fairy reward order: time stops during the cutscene, so nothing found can interrupt it.\n- An out-of-bounds write in Bg_F40_Swlift: the actor is unused."
+}

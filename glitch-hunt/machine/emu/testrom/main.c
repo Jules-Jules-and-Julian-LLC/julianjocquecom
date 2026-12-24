@@ -15,6 +15,7 @@
  *   0x80200038 graphics tasks whose "SP done" interrupt arrived, 0x8020003C ... "DP done" arrived
  *   0x80200040 audio tasks completed, 0x80200044 mix state after folding in the decoded audio
  *   0x80217000 last decoded PCM block (64 bytes)
+ *   0x80202000 optional per-frame rules (see run_rules), off unless the host writes the magic word
  *   0x80300000..0x8030FFFF work buffer
  */
 typedef unsigned int u32;
@@ -157,6 +158,38 @@ static u32 audio_task(u32 frame, u32 s, u32 *done)
     return s;
 }
 
+/* Optional rules the host can write into RAM (standin.py): once per frame, small updates of memory driven by the
+ * pad, so that a made-up game image placed in RAM behaves a little like a running game. Off without the magic. */
+#define RULES       ((volatile u32 *)0x80202000)
+#define RULES_MAGIC 0x47485255u    /* "GHRU" */
+#define F32(a)      (*(volatile float *)(a))
+
+static void run_rules(u32 pad)
+{
+    volatile u32 *r = RULES;
+    float stick[2];
+    if (*r++ != RULES_MAGIC) return;
+    stick[0] = (float)(signed char)(pad >> 8);
+    stick[1] = (float)(signed char)pad;
+    for (; r[0]; r += 8) {
+        if (r[0] == 1) {                       /* word[1] = the pad as the game reads it */
+            REG(r[1]) = pad;
+        } else if (r[0] == 2) {                /* word[1] += n */
+            REG(r[1]) += r[2];
+        } else if (r[0] == 3) {                /* word[1] = word[2] */
+            REG(r[1]) = REG(r[2]);
+        } else if (r[0] == 4) {                /* float[1] += stick axis * factor, kept between low and high */
+            float v = F32(r[1]) + stick[r[2] & 1] * F32(&r[3]);
+            if (v < F32(&r[4])) v = F32(&r[4]);
+            if (v > F32(&r[5])) v = F32(&r[5]);
+            F32(r[1]) = v;
+        } else if (r[0] == 5) {                /* buttons held and two floats above limits: byte[6] = n */
+            if (((pad >> 16) & r[1]) && F32(r[2]) > F32(&r[3]) && F32(r[4]) > F32(&r[5]))
+                *(volatile u8 *)r[6] = (u8)r[7];
+        }
+    }
+}
+
 void exc_handler(u32 cause, u32 epc, u32 badvaddr)
 {
     OUT[8] = 0xDEAD0000u | ((cause >> 2) & 31);
@@ -191,6 +224,7 @@ int main(void)
             for (;;) { }
         }
 
+        run_rules(w[0]);
         frame++;
         s ^= w[0] + (w[1] << 1) + (w[2] << 2) + (w[3] << 3) + frame;
         for (i = 0; i < 4096; i++) {

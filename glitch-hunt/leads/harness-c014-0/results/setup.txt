@@ -1,0 +1,35 @@
+[14] run-up needed (curl on the spot, then slam the stick)
+  spikes come out 57 frames (2.8 s) after the stick push, 1220 units from the standing spot
+[15] standing spot 300 units before the ledge, plain roll: where the ball is on its first airborne frame
+  slammed: full in 1 frame      7.80 past the ledge, frame  18 | waited 20 frames more:    7.80 | waited 40 frames more:    7.80
+  30 then full                  7.80 past the ledge, frame  18 | waited 20 frames more:    7.80 | waited 40 frames more:    7.80
+  50 then full                  7.80 past the ledge, frame  18 | waited 20 frames more:    7.80 | waited 40 frames more:    7.80
+  15, 45, full                  7.80 past the ledge, frame  18 | waited 20 frames more:    7.80 | waited 40 frames more:    7.80
+  20, 40, full                  7.80 past the ledge, frame  18 | waited 20 frames more:    7.80 | waited 40 frames more:    7.80
+  35, 55, full                  7.80 past the ledge, frame  18 | waited 20 frames more:    7.80 | waited 40 frames more:    7.80
+  slow: 10, 30, 50, full        7.80 past the ledge, frame  18 | waited 20 frames more:    7.80 | waited 40 frames more:    7.80
+  spread over all of these: 0.00 units
+  check that the measurement can show a difference: stick at 20 for ten frames, then full: 14.31
+  stick pushed slightly sideways (x=-8: 5.11, -5: 6.73, -3: 7.44, 0: 7.80, 3: 7.44, 5: 6.80, 8: 5.11) spread 2.69 units
+[15] standing spot 600 units before the ledge, plain roll: where the ball is on its first airborne frame
+  slammed: full in 1 frame     12.00 past the ledge, frame  31 | waited 20 frames more:   12.00 | waited 40 frames more:   12.00
+  30 then full                 12.00 past the ledge, frame  31 | waited 20 frames more:   12.00 | waited 40 frames more:   12.00
+  50 then full                 12.00 past the ledge, frame  31 | waited 20 frames more:   12.00 | waited 40 frames more:   12.00
+  15, 45, full                 12.00 past the ledge, frame  31 | waited 20 frames more:   12.00 | waited 40 frames more:   12.00
+  20, 40, full                 12.00 past the ledge, frame  31 | waited 20 frames more:   12.00 | waited 40 frames more:   12.00
+  35, 55, full                 12.00 past the ledge, frame  31 | waited 20 frames more:   12.00 | waited 40 frames more:   12.00
+  slow: 10, 30, 50, full       12.00 past the ledge, frame  31 | waited 20 frames more:   12.00 | waited 40 frames more:   12.00
+  spread over all of these: 0.00 units
+  check that the measurement can show a difference: stick at 20 for ten frames, then full: 18.51
+  stick pushed slightly sideways (x=-8: 6.65, -5: 9.88, -3: 11.28, 0: 12.00, 3: 11.28, 5: 10.02, 8: 6.65) spread 5.35 units
+[15] standing spot 1800 units before the ledge, spiked roll: where the ball is on its first airborne frame
+  slammed: full in 1 frame     13.50 past the ledge, frame  79 | waited 20 frames more:   13.50 | waited 40 frames more:   13.50
+  30 then full                 13.50 past the ledge, frame  79 | waited 20 frames more:   13.50 | waited 40 frames more:   13.50
+  50 then full                 13.50 past the ledge, frame  79 | waited 20 frames more:   13.50 | waited 40 frames more:   13.50
+  15, 45, full                 13.50 past the ledge, frame  79 | waited 20 frames more:   13.50 | waited 40 frames more:   13.50
+  20, 40, full                 13.50 past the ledge, frame  79 | waited 20 frames more:   13.50 | waited 40 frames more:   13.50
+  35, 55, full                 13.50 past the ledge, frame  79 | waited 20 frames more:   13.50 | waited 40 frames more:   13.50
+  slow: 10, 30, 50, full       13.50 past the ledge, frame  79 | waited 20 frames more:   13.50 | waited 40 frames more:   13.50
+  spread over all of these: 0.00 units
+  check that the measurement can show a difference: stick at 20 for ten frames, then full: 5.62
+  stick pushed slightly sideways (x=-8: 24.40, -5: 7.22, -3: 11.37, 0: 13.50, 3: 11.37, 5: 7.65, 8: 24.40) spread 17.18 units

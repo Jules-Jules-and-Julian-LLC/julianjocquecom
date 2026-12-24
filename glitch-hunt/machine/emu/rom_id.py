@@ -56,14 +56,18 @@ def identify(path):
     """Look at a file; returns a dict with ok, form, md5 (of the .z64 order), and why (plain text) if not ok."""
     r = {"path": os.path.abspath(path), "ok": False, "why": None, "form": None, "md5": None, "order": None}
     if not os.path.isfile(path):
-        r["why"] = "There is no file at that path."
+        r["why"] = "That is a folder. I need the ROM file itself." if os.path.isdir(path) else "There is no file at that path."
         return r
     size = r["bytes"] = os.path.getsize(path)
     if size > 128 << 20:
         r["why"] = "The file is %d MB; no Nintendo 64 cartridge is that large." % (size >> 20)
         return r
-    with open(path, "rb") as f:
-        raw = f.read()
+    try:
+        with open(path, "rb") as f:
+            raw = f.read()
+    except OSError as ex:
+        r["why"] = "I am not allowed to read it, or the disk failed: %s" % ex
+        return r
     if zipfile.is_zipfile(path) or raw[:4] == b"Rar!" or raw[:6] == b"7z\xbc\xaf\x27\x1c" or raw[:2] == b"\x1f\x8b":
         r["why"] = "This is a compressed archive. Please unpack it and give me the ROM file inside."
         return r

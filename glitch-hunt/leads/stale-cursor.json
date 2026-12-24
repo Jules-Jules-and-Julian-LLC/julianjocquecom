@@ -1,1 +1,295 @@
-[]
+[
+ {
+  "name": "Bottle in the Ocarina slot (Stale Cursor Bottle Duplication, the October 2026 trick)",
+  "mechanism": "Every bottle write also overwrites the pause menu's remembered item, whatever the cursor is on. Bumping the cursor off the top row refreshes the slot but not the item, so a C press that frame equips (bottle, slot 0). The next bottle write with that button lands in slot 0. Checks that only ask 'is slot 0 empty' then count it as the Ocarina.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:536-597 (SPECIAL_POS skips the re-read)",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:650-652 (equip uses stale item, fresh slot)",
+   "src/code/z_parameter.c:3222-3234 Inventory_UpdateBottleItem",
+   "src/code/z_player_lib.c:1504 Player_UpdateBottleHeld",
+   "src/overlays/actors/ovl_En_Osn/z_en_osn.c:721",
+   "src/overlays/actors/ovl_Obj_Tokeidai/z_obj_tokeidai.c:625"
+  ],
+  "steps": [
+   "Slot 0 empty, one bottle on C-left. Stay in one scene for steps 2 to 4 (a loading zone wipes the memory).",
+   "Pause, move the cursor onto empty slot 0, close.",
+   "Empty or fill the bottle (drink, dump or catch).",
+   "Pause again. On the FIRST frame the cursor can move after the menu opens, press stick straight up (at least 31, from neutral) and the C button together. One frame later fails; holding the stick early fails. Use C-down.",
+   "Catch something, or empty the bottle, with C-down."
+  ],
+  "confirm": [
+   "play->pauseCtx.cursorItem[0] == 0x0012 while gSaveContext.save.saveInfo.inventory.items[0] == 0xFF (after step 3)",
+   "gSaveContext.save.saveInfo.equips.buttonItems[0][2] == 0x12 and gSaveContext.save.saveInfo.equips.cButtonSlots[0][2] == 0x00 (after step 4)",
+   "gSaveContext.save.saveInfo.inventory.items[0] == the caught item, or 0x12 (after step 5)",
+   "gSaveContext.save.saveInfo.inventory.items[18] still holds the first bottle"
+  ],
+  "ran_natively": "true: whole memory effect, timing window and slot sweep. The NPC and Clock Tower checks were read, not run.",
+  "documented": "yes",
+  "value": 10,
+  "confidence": 5
+ },
+ {
+  "name": "One Letter to Mama, both rewards: Postman's Hat and Chateau bottle in the same cycle",
+  "mechanism": "Inventory_DeleteItem clears the slot and the C buttons but not the pause menu's remembered item. After the Postman takes the letter, the arrow route puts it back on C, tied to slot 0. Madame Aroma tests only the item shown on C, and her only 'already delivered' flag is set by Link's own delivery, not by the Postman's.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:455-597 (arrow landing, then SPECIAL_POS)",
+   "src/overlays/actors/ovl_En_Pm/z_en_pm.c:151 (Postman checks the inventory, so he must be first)",
+   "src/overlays/actors/ovl_En_Pm/z_en_pm.c:175-177 (takes the letter)",
+   "src/overlays/actors/ovl_En_Al/z_en_al.c:190-236 (CHECK_ITEM_ACTION, GI_CHATEAU_BOTTLE)",
+   "src/overlays/actors/ovl_En_Al/z_en_al.c:744 EnAl_GetMsgScript"
+  ],
+  "steps": [
+   "Day 3 after 18:00, in the Post Office, with the real letter on a C button and something in slot 0 (normally the Ocarina).",
+   "Pause, put the cursor on the letter (slot 11), press Z to go to the mask page, close the menu there.",
+   "Talk to the Postman and show the letter. He takes it.",
+   "Without leaving the room, pause (mask page), press R. The cursor arrives on the left arrow of the item page. On the first frame it can move, press stick up-right + C.",
+   "Go to the Milk Bar, wear Kafei's Mask, talk to Madame Aroma (there 18:00 to 06:00) and press the C button with the letter. Avoid the moment the Postman's own delivery scene starts.",
+   "Collect the Postman's Hat from the Postman afterwards, as usual."
+  ],
+  "confirm": [
+   "after step 3: gSaveContext.save.saveInfo.inventory.items[11] == 0xFF and gSaveContext.save.saveInfo.weekEventReg[86] & 0x01",
+   "gSaveContext.save.saveInfo.equips.buttonItems[0][n] == 0x2E and gSaveContext.save.saveInfo.equips.cButtonSlots[0][n] == 0x00 (after step 4)",
+   "after step 5: 0x25 (Chateau) in the first free slot of gSaveContext.save.saveInfo.inventory.items[18..23], gSaveContext.save.saveInfo.weekEventReg[57] & 0x0C == 0x0C",
+   "after step 6: gSaveContext.save.saveInfo.inventory.items[24] == 0x3E"
+  ],
+  "ran_natively": "true, in three separate pieces: the letter goes back on C after the real Inventory_DeleteItem; the Postman's real script takes the real letter and ignores a phantom; Madame Aroma's real script hands Link the Chateau bottle for the phantom letter exactly as for the real one (control item: nothing). Not run end to end. Her camera callback and the text box were stand-ins; both timetables were only read.",
+  "documented": "no",
+  "value": 9,
+  "confidence": 4
+ },
+ {
+  "name": "Kotake gap: turn any C item into an empty bottle, 20 rupees each time",
+  "mechanism": "Separate root cause. On a repeat mushroom sale Kotake closes the text box and only empties 'the held button' when Link takes the rupees. Link is free for exactly one frame in between, so the held button, or the item on it, can be changed. That slot becomes an empty bottle and the mushroom stays. Same shape and same frame as the documented Curiosity Shop method. Confirms audit/raw/c143.json finding 0.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Trt/z_en_trt.c:362-388",
+   "src/overlays/actors/ovl_En_Fsn/z_en_fsn.c:990-1056 (documented twin)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:3886 (held button written by a C press)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:20899 Player_CsAction_End",
+   "src/code/z_kaleido_setup.c:86 KaleidoSetup_Update"
+  ],
+  "steps": [
+   "Give Kotake one mushroom this cycle (that first sale has no gap). Bring another.",
+   "Show the second mushroom from, say, C-left and advance to the last box.",
+   "Press A to close it. Exactly 4 game frames later (the first frame the box is fully gone) press START. Holding R with a shield also allows frame 5.",
+   "In the menu, put the item you want to sacrifice on C-left, then close the menu. (Or skip the menu and press another C item on that same frame.)",
+   "Link receives 20 rupees. Repeat with the same mushroom."
+  ],
+  "confirm": [
+   "gSaveContext.save.saveInfo.inventory.items[slot of the sacrificed item] == 0x12",
+   "gSaveContext.save.saveInfo.inventory.items[mushroom's slot] still == 0x23",
+   "player->heldItemButton (Player + 0x146) == the button that was emptied",
+   "rupees +20"
+  ],
+  "ran_natively": "true: real player, Kotake, Curiosity Shop, cutscene manager and pause-entry code, sweeping presses 1 to 10 frames after the last A. Only frame 4 works (4 and 5 with R). Room, camera scene and text box were simple stand-ins.",
+  "documented": "no",
+  "value": 7,
+  "confidence": 4
+ },
+ {
+  "name": "Extra bottles in slots 19 to 23 without sacrificing an item",
+  "mechanism": "The same trick with the cursor parked on an empty bottle slot and pushed DOWN. The result is an ordinary extra bottle. The older duplications have to overwrite an item.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:536-597 (SPECIAL_POS skips the re-read)",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:650-652 (equip uses stale item, fresh slot)",
+   "src/code/z_parameter.c:3222-3234 Inventory_UpdateBottleItem",
+   "src/code/z_player_lib.c:1504 Player_UpdateBottleHeld"
+  ],
+  "steps": [
+   "Pause, park the cursor on an empty slot 19 to 23, close.",
+   "Empty or fill a bottle.",
+   "Pause. On the FIRST frame the cursor can move after the menu opens, press stick straight down (at least 31, from neutral) and the C button together. One frame later fails; holding the stick early fails.",
+   "Empty or fill a bottle with that C button."
+  ],
+  "confirm": [
+   "gSaveContext.save.saveInfo.equips.cButtonSlots[0][n] == 0x13 to 0x17 after step 3",
+   "gSaveContext.save.saveInfo.inventory.items[parked slot] == 0x12 or the caught item after step 4"
+  ],
+  "ran_natively": "true: all five slots.",
+  "documented": "unsure",
+  "value": 7,
+  "confidence": 5
+ },
+ {
+  "name": "Toilet hand takes a deed that you keep using",
+  "mechanism": "Deeds sit in slot 5, on the top row, so one straight push up puts a deed back on C after the toilet hand takes it. The Deku Scrubs test only the item shown.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Bjt/z_en_bjt.c:185-210 and 291-297",
+   "src/overlays/actors/ovl_En_Akindonuts/z_en_akindonuts.c:1127-1170",
+   "src/code/z_parameter.c:2950-2962 Item_Give"
+  ],
+  "steps": [
+   "In the Stock Pot Inn at night, pause with the cursor on the deed (slot 5), close.",
+   "Show the deed to the toilet hand and take the Heart Piece.",
+   "Still in the inn, pause. On the FIRST frame the cursor can move after the menu opens, press stick straight up (at least 31, from neutral) and the C button together. One frame later fails; holding the stick early fails.",
+   "Later in the same cycle, show that C button to the matching scrub. The new deed goes into slot 5; the old one stays on C, so put the new one on another button."
+  ],
+  "confirm": [
+   "after step 2: gSaveContext.save.saveInfo.inventory.items[5] == 0xFF",
+   "after step 3: gSaveContext.save.saveInfo.equips.buttonItems[0][n] == 0x29 (Land; 0x2A Swamp, 0x2B Mountain, 0x2C Ocean), gSaveContext.save.saveInfo.equips.cButtonSlots[0][n] == 0x05",
+   "after step 4: gSaveContext.save.saveInfo.inventory.items[5] == the next deed"
+  ],
+  "ran_natively": "true for the menu half (Moon's Tear and all four deeds, with the real Inventory_DeleteItem). The toilet hand and the scrubs were read, not run. It lasts one cycle: the Song of Time wipes trade items off C (ran).",
+  "documented": "no",
+  "value": 7,
+  "confidence": 3
+ },
+ {
+  "name": "Bottle contents in slots 0 to 4 survive the Song of Time",
+  "mechanism": "The end-of-cycle code empties bottles only in slots 18 to 23 and deletes slot 5. Contents written to slots 0 to 4 are left alone. Only things a bottle swing produces can get there: fairy, fish, bug, water, Zora egg, Deku Princess, seahorse, mushroom, Poe, Big Poe. Not gold dust, Chateau or potions.",
+  "code_refs": [
+   "src/code/z_sram_NES.c:440-640 Sram_SaveEndOfCycle",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:536-597 (SPECIAL_POS skips the re-read)",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:650-652 (equip uses stale item, fresh slot)"
+  ],
+  "steps": [
+   "Make a C button (bottle, slot 0 to 4) with variant 1, parking on that empty slot.",
+   "Catch the thing you want to keep with that button.",
+   "Play the Song of Time.",
+   "In the new cycle, equip it again from its top-row slot."
+  ],
+  "confirm": [
+   "gSaveContext.save.saveInfo.inventory.items[0..4] still holds the item (egg, seahorse, princess, mushroom...) after the reset",
+   "gSaveContext.save.saveInfo.inventory.items[18..23] all read 0x12"
+  ],
+  "ran_natively": "true: real Sram_SaveEndOfCycle.",
+  "documented": "no",
+  "value": 6,
+  "confidence": 5
+ },
+ {
+  "name": "One catch, two deliveries",
+  "mechanism": "The remembered item is whatever the bottle write just produced, so a freshly caught egg can be equipped a second time with the wrong slot. Emptying that button leaves the original full and creates an extra bottle.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:536-597 (SPECIAL_POS skips the re-read)",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:650-652 (equip uses stale item, fresh slot)",
+   "src/code/z_parameter.c:3222-3234 Inventory_UpdateBottleItem",
+   "src/code/z_player_lib.c:1504 Player_UpdateBottleHeld"
+  ],
+  "steps": [
+   "Park the cursor on empty slot 0 (or another empty edge slot), close.",
+   "Catch the egg, seahorse, mushroom or other target.",
+   "Pause. On the FIRST frame the cursor can move after the menu opens, press stick straight up (at least 31, from neutral) and the C button together. One frame later fails; holding the stick early fails.",
+   "Deliver from the new button, then deliver the original."
+  ],
+  "confirm": [
+   "gSaveContext.save.saveInfo.equips.buttonItems[0][n] == the caught id and gSaveContext.save.saveInfo.equips.cButtonSlots[0][n] == 0x00 after step 3",
+   "gSaveContext.save.saveInfo.inventory.items[18] still holds the caught id and gSaveContext.save.saveInfo.inventory.items[0] == 0x12 after the first delivery"
+  ],
+  "ran_natively": "true: memory effect for all 13 possible ids. Deliveries to NPCs or tanks were not run.",
+  "documented": "unsure (Zora Egg duplication by Equip Swap is documented; this route and the other contents are not in the catalogue)",
+  "value": 6,
+  "confidence": 5
+ },
+ {
+  "name": "Letter to Kafei pays the toilet hand and is still posted",
+  "mechanism": "The letter is in slot 17, a middle row, so it needs the arrow route. Post boxes test only the shown item.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Pst/z_en_pst.c:467-469",
+   "src/overlays/actors/ovl_En_Bjt/z_en_bjt.c:185-188",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:455-597"
+  ],
+  "steps": [
+   "In the inn, pause with the cursor on the letter (slot 17), press Z to the mask page, close there.",
+   "Give the letter to the toilet hand.",
+   "Still in the inn, pause, press R, and on the first frame the cursor can move press stick up-right + C.",
+   "Post the letter from that C button before the usual deadline."
+  ],
+  "confirm": [
+   "gSaveContext.save.saveInfo.inventory.items[17] == 0xFF, gSaveContext.save.saveInfo.equips.buttonItems[0][n] == 0x2F, gSaveContext.save.saveInfo.equips.cButtonSlots[0][n] == 0x00 after step 3",
+   "the postbox's 'deposited letter' flag in gSaveContext.save.saveInfo.weekEventReg after step 4"
+  ],
+  "ran_natively": "true for the menu half only. The toilet hand and post box were read, not run.",
+  "documented": "no",
+  "value": 5,
+  "confidence": 3
+ },
+ {
+  "name": "A fairy revive that uses up no fairy",
+  "mechanism": "A revive first needs a real fairy in slots 18 to 23, but then writes the empty bottle to the slot stored on the C button that shows a fairy. If that button is tied to slot 1, both real fairies are untouched.",
+  "code_refs": [
+   "src/code/z_parameter.c Inventory_ConsumeFairy",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:536-597 (SPECIAL_POS skips the re-read)",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:650-652 (equip uses stale item, fresh slot)"
+  ],
+  "steps": [
+   "Keep a real fairy in a bottle. Park the cursor on empty slot 1, close.",
+   "Catch another fairy.",
+   "Pause. On the FIRST frame the cursor can move after the menu opens, press stick straight up (at least 31, from neutral) and the C button together. One frame later fails; holding the stick early fails.",
+   "Die."
+  ],
+  "confirm": [
+   "gSaveContext.save.saveInfo.equips.cButtonSlots[0][n] == 0x01 before",
+   "gSaveContext.save.saveInfo.inventory.items[1] == 0x12 and both fairies (0x16) still in gSaveContext.save.saveInfo.inventory.items[18..23] after"
+  ],
+  "ran_natively": "true: real Inventory_ConsumeFairy. Also ran: putting a used fairy back on C gave 3 revives from 2 fairies.",
+  "documented": "no",
+  "value": 5,
+  "confidence": 4
+ },
+ {
+  "name": "Give one mask to two different moon children",
+  "mechanism": "Children do not delete a mask; they mark it as given. The menu's 'already given' check sits in the same branch that the edge push skips. A mask counts once per child, so it must go to a different child. One hover gives one extra gift. Only the 10 regular masks on the top and bottom rows work. The Fierce Deity child still needs 20 different masks.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_mask.c:505-518 (CHECK_GIVEN_MASK_ON_MOON skipped by SPECIAL_POS)",
+   "src/overlays/actors/ovl_En_Js/z_en_js.c:378 EnJs_TakeMask",
+   "src/overlays/actors/ovl_En_Js/z_en_js.c:435 (enough masks left?)"
+  ],
+  "steps": [
+   "On the moon, pause with the cursor on a top or bottom row mask that is on C, close.",
+   "Give it to a child.",
+   "Pause. On the first frame the cursor can move, push off that row (up for the top row, down for the bottom row) + C.",
+   "Give the same mask to a different child who still needs masks."
+  ],
+  "confirm": [
+   "gSaveContext.save.saveInfo.equips.buttonItems[0][n] == the mask id again after step 3",
+   "gSaveContext.masksGivenOnMoon[child * 3 + byte] gains the mask's bit for the second child while masksGivenOnMoon[0..2] does not change"
+  ],
+  "ran_natively": "true for the menu half: normal equip is refused 10 of 10 times, the edge push works 10 of 10. The children were read, not run.",
+  "documented": "no",
+  "value": 4,
+  "confidence": 3
+ },
+ {
+  "name": "Hot spring water that never cools, bottom-row version",
+  "mechanism": "When hot water cools, the game rewrites the slot but not the menu's remembered item, and starts no new timer for the re-equipped copy. A different route from the one in leads/never-cooling-water.*, which covers the top row.",
+  "code_refs": [
+   "src/code/z_parameter.c:3231 (timer start)",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:536-597 (SPECIAL_POS skips the re-read)",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:650-652 (equip uses stale item, fresh slot)"
+  ],
+  "steps": [
+   "Pause with the cursor on the bottle's own slot, close, scoop hot spring water with it.",
+   "Let it cool, staying in the scene.",
+   "Pause. On the FIRST frame the cursor can move after the menu opens, press stick straight down (at least 31, from neutral) and the C button together. One frame later fails; holding the stick early fails.",
+   "Use the hot water within the cycle."
+  ],
+  "confirm": [
+   "gSaveContext.save.saveInfo.inventory.items[18] == cold spring water while gSaveContext.save.saveInfo.equips.buttonItems[0][n] == hot spring water, unchanged minutes later"
+  ],
+  "ran_natively": "true: cooled after 1202 frames, then stayed hot for 2400 more.",
+  "documented": "unsure",
+  "value": 4,
+  "confidence": 5
+ },
+ {
+  "name": "Bottles in slots 1 to 4 (bow and magic arrows)",
+  "mechanism": "Same trick on the other top-row slots. Useful mainly as storage (they survive the Song of Time). A bottle in slot 1 also makes arrow drops start appearing. The real Bow chest is not blocked.",
+  "code_refs": [
+   "src/code/z_en_item00.c:888-891",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:536-597 (SPECIAL_POS skips the re-read)",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:650-652 (equip uses stale item, fresh slot)",
+   "src/code/z_parameter.c:3222-3234 Inventory_UpdateBottleItem",
+   "src/code/z_player_lib.c:1504 Player_UpdateBottleHeld"
+  ],
+  "steps": [
+   "As variant 1, parking on slot 1, 2, 3 or 4."
+  ],
+  "confirm": [
+   "gSaveContext.save.saveInfo.equips.cButtonSlots[0][n] == 0x01 to 0x04, then gSaveContext.save.saveInfo.inventory.items[1..4] == bottle or contents"
+  ],
+  "ran_natively": "true: memory effect. The drop table was read, not run.",
+  "documented": "unsure",
+  "value": 3,
+  "confidence": 5
+ }
+]

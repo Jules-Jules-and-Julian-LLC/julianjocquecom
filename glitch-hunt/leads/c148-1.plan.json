@@ -1,0 +1,94 @@
+{
+ "start": "Human Link in Great Bay Coast (play.sceneId 0x37), Zora Mask not owned, save.save.saveInfo.weekEventReg[88] & 0x10 clear, first talk with Mikau finished, Link swimming about 45 units on the sea side of him. 'mikau' below is the actor with s16 id 0x224 (first field) in play.actorCtx.actorLists[4]; offsets are from the EnZog struct in z_en_zog.h.",
+ "read_first": [
+  "path = *(u32*)(mikau+0x2E8): u8 count at +0, segmented Vec3s points pointer at +4. Write down every point and the floor height under it.",
+  "ashore scene: s16 csIdList[0] at mikau+0x30C, then the length of that CutsceneEntry in the scene. -1 means Link freezes in the bad outcome.",
+  "sea surface height and the x/z extent of the water box around the path"
+ ],
+ "inputs": [
+  {
+   "step": 1,
+   "do": "hold A, stick towards the beach (along Mikau's world.rot.y)",
+   "frames": "until player.stateFlags1 & 0x8000000 is clear and player.actor.depthInWater < 22, at most 3000",
+   "note": "stop at once if weekEventReg[88] & 0x10 gets set: he ran aground, reload"
+  },
+  {
+   "step": 2,
+   "do": "nothing",
+   "frames": 4
+  },
+  {
+   "step": 3,
+   "do": "stick only: walk to a spot 45 units from Mikau, 50 to 100 degrees anticlockwise from his world.rot.y (his left side)",
+   "frames": "about 40 to 80",
+   "note": "sweep the angle in steps of 10 degrees; if A starts a talk the spot is too far round to the front"
+  },
+  {
+   "step": 4,
+   "do": "short stick tap towards Mikau so Link faces him, then nothing",
+   "frames": 8
+  },
+  {
+   "step": 5,
+   "do": "press A for 1 frame, then nothing",
+   "frames": "until player.heldActor == mikau, at most 15"
+  },
+  {
+   "step": 6,
+   "do": "variant SEA: stick away from Mikau's next path point. Variant BEACH: stick along his path, up to 30 degrees either side",
+   "frames": "N, sweep 0 to 60",
+   "note": "the stick is ignored for about the first 10 frames, while the lift animation plays"
+  },
+  {
+   "step": 7,
+   "do": "tap B every second frame",
+   "frames": "until player.heldActor == 0, at most 20"
+  },
+  {
+   "step": 8,
+   "do": "nothing",
+   "frames": 1500
+  }
+ ],
+ "watch": [
+  {
+   "field": "player.interactRangeActor",
+   "expect": "mikau after step 4"
+  },
+  {
+   "field": "player.heldActor",
+   "expect": "mikau after step 5, 0 after step 7"
+  },
+  {
+   "field": "s32 at mikau+0x2EC (points ticked off)",
+   "expect": "+1 every frame while Link faces more than 90 degrees away from path point [value+1]; otherwise it only moves when he passes a point"
+  },
+  {
+   "field": "u16 at mikau+0x30A, bit 0",
+   "expect": "set once the counter + 1 reaches the path's point count"
+  },
+  {
+   "field": "actor.world.pos of mikau",
+   "expect": "SEA: on the first frame player.heldActor is 0, x/z jump from Link's hands to path point [s32 at mikau+0x2EC]"
+  },
+  {
+   "field": "save.save.saveInfo.weekEventReg[88] & 0x10",
+   "expect": "set within about 20 frames of step 7; if it never is, he sank under the beach"
+  },
+  {
+   "field": "s16 at mikau+0x2FC, +0x300, +0x302 (animation table, target, index)",
+   "expect": "good: +0x2FC reaches 3. Locked up: stays at 2, 0, 0"
+  },
+  {
+   "field": "player.csAction",
+   "expect": "7 during the ashore scene. Good: back to 0 after he collapses. Locked up: still 7 at the end of step 8"
+  },
+  {
+   "field": "player.actor.world.pos",
+   "expect": "while holding him in the shallows Link moves clearly more than his normal running distance per frame (test world: about 24 against 8.25)"
+  }
+ ],
+ "baseline": "Same start, hold A and the stick until weekEventReg[88] & 0x10 is set, then nothing. Record the frame on which player.csAction returns to 0.",
+ "success": "Glitch shown: mikau's x/z on the drop frame are more than 100 units from Link's hands and equal one of his path points. Useful: player.csAction returns to 0 earlier than in the baseline. Drop him with at least 40 units of path left for the useful outcome. Locked up: player.csAction is still 7 more than 1200 frames after the drop.",
+ "source": "leads/harness-c148-1 (game code run natively on a made-up beach); frame counts will differ on the real one"
+}

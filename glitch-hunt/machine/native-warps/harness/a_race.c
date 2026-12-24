@@ -13,7 +13,7 @@
 #include "overlays/actors/ovl_Bg_Crace_Movebg/z_bg_crace_movebg.h"
 #include "overlays/actors/ovl_Obj_Roomtimer/z_obj_roomtimer.h"
 #include "counts.h"
-int printf(const char*, ...); void* memset(void*, int, unsigned); int atoi(const char*); char* getenv(const char*);
+int printf(const char*, ...); void* memset(void*, int, unsigned); void* memcpy(void*, const void*, unsigned); static int raceMain(int argc, char** argv); int atoi(const char*); char* getenv(const char*);
 int strcmp(const char*, const char*);
 void nw_stub_hit(const char* n) { (void)n; }
 
@@ -166,7 +166,51 @@ static const struct { int sec, scene; } secs[] = {
     { SEC_DROWN, SCENE_20SICHITAI }, { SEC_DROWN, SCENE_30GYOSON }, { SEC_DROWN, SCENE_31MISAKI }, { SEC_DROWN, SCENE_TORIDE },
     { SEC_SHRINEDOOR, SCENE_DANPEI }, { SEC_ROOMTIMER, SCENE_CLOCKTOWER } };
 
+/* ---- clocks and the owl save: hot spring water (real Interface_StartBottleTimer / Interface_UpdateBottleTimers) and the
+ * rooftop moon timer.  "Owl save + reset + load" = copy the 0x3CA0 saved bytes, zero the save context and the console clock
+ * (osInitialize starts it at 0), put the bytes back; FileSelect_LoadGame then switches every timerStates[] entry off. ---- */
+extern void Interface_StartBottleTimer(s16 seconds, s16 timerId);
+extern void Interface_UpdateBottleTimers(PlayState*);
+extern void Interface_StartTimer(s16 timerId, s16 seconds);
+static int histories;
+static u8 owlBytes[0x3CA0];
+static void freshPlay(void) {
+    memset(&P, 0, sizeof P); memset(&L, 0, sizeof L); L.csAction = PLAYER_CSACTION_NONE; P.state.running = 1; P.state.framerateDivisor = 3; P.state.gfxCtx = &Gfx_;
+    P.actorCtx.actorLists[ACTORCAT_PLAYER].first = &L.actor; P.interfaceCtx.parameterSegment = LifeBuf; P.csCtx.state = CS_STATE_IDLE;
+}
+static void tick(int frames) { while (frames-- > 0) { Clock += OS_USEC_TO_CYCLES(50000); Interface_UpdateBottleTimers(&P); if (gSaveContext.bottleTimerStates[0] == BOTTLE_TIMER_STATE_OFF) break; } }
+static int waterLife(int scoopAt, int saveAfter, int loadAt) { /* seconds; loadAt < 0: never saved. returns seconds of hot water after the load (or after the save moment) */
+    int f; histories++;
+    memset(&gSaveContext, 0, sizeof gSaveContext); memset(&Regs, 0, sizeof Regs); freshPlay();
+    Clock = OS_USEC_TO_CYCLES((u64)scoopAt * 1000000);
+    gSaveContext.save.saveInfo.inventory.items[SLOT_BOTTLE_1] = ITEM_HOT_SPRING_WATER;
+    Interface_UpdateBottleTimers(&P); Interface_StartBottleTimer(60, 0);
+    tick(saveAfter * 20);
+    if (loadAt >= 0) {
+        memcpy(owlBytes, &gSaveContext, sizeof owlBytes); memset(&gSaveContext, 0, sizeof gSaveContext); memcpy(&gSaveContext, owlBytes, sizeof owlBytes);
+        Clock = OS_USEC_TO_CYCLES((u64)loadAt * 1000000); freshPlay();
+    }
+    for (f = 0; f < 20 * 200; f++) { tick(1); if (gSaveContext.bottleTimerStates[0] == BOTTLE_TIMER_STATE_OFF) break; }
+    return f / 20;
+}
+static void expClocks(void) {
+    int a, d, l;
+    printf("CLOCK hot spring water, never saved: scooped at 100 s, looked at after 30 s: %d s left\n", waterLife(100, 30, -1));
+    for (a = 60; a <= 600; a += 180) for (d = 10; d <= 50; d += 20) for (l = 20; l <= 620; l += 50)
+        printf("CLOCK water scooped %d s after power-on, owl save %d s later, file loaded %d s after the next power-on: hot for %d s more (never saved: %d)\n", a, d, l, waterLife(a, d, l), 60 - d);
+    /* rooftop timer */
+    memset(&gSaveContext, 0, sizeof gSaveContext); freshPlay(); Clock = OS_USEC_TO_CYCLES(1000000);
+    Interface_StartTimer(TIMER_ID_MOON_CRASH, 300);
+    printf("CLOCK rooftop timer started: state %d at SaveContext+0x%X; owl save copies only the first 0x3CA0 bytes, so it is not saved, and FileSelect_LoadGame sets every timer state to 0\n",
+           gSaveContext.timerStates[TIMER_ID_MOON_CRASH], (int)((u8*)&gSaveContext.timerStates[TIMER_ID_MOON_CRASH] - (u8*)&gSaveContext));
+}
+
 int main(int argc, char** argv) {
+    if (argc > 1 && !strcmp(argv[1], "-c")) { expClocks(); printf("SUMMARY clock_histories=%d\n", histories); return 0; }
+    return raceMain(argc, argv);
+}
+
+static int raceMain(int argc, char** argv) {
     int first, day, cs, oc, s, off, inv, n = 0; Res r, base; Case c;
     int verbose = argc > 1 && !strcmp(argv[1], "-v");
     for (first = 0; first < FIRST_MAX; first++) for (day = 1; day <= 4; day++) for (cs = 0; cs < 2; cs++) for (oc = 0; oc < 2; oc++) for (inv = 0; inv < 2; inv++)

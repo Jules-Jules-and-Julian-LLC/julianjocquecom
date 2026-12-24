@@ -43,7 +43,7 @@ static u64 gNextVi, gSpAt, gDpAt, gTimerAt;
 static OSTimer* gTimer; static OSMesgQueue* gTimerQ; static OSMesg gTimerMsg;
 static OSMesgQueue *gSpQ, *gDpQ; static OSMesg gSpMsg, gDpMsg;
 static void *gFbNext, *gFbCur;
-static u32 gTasksStarted, gSwaps, gTimeouts;
+static int gFrame; static u32 gTasksStarted, gSwaps, gTimeouts; static u64 gLastSwapAt, gLongestHold; /* how long one picture stayed on screen */
 
 static ucontext_t gGraphCtx, gSchedCtx;
 static int gInSched, gSchedAlive;
@@ -80,7 +80,7 @@ static void RunEventsUntil(u64 t) {
         if (gSpAt == e) { gSpAt = 0; Post(gSpQ, gSpMsg); }
         else if (gDpAt == e) { gDpAt = 0; Post(gDpQ, gDpMsg); }
         else if (gTimerAt == e) { gTimerAt = 0; gTimeouts++; Post(gTimerQ, gTimerMsg); }
-        else { gNextVi = e + MS(16.6833); if (gFbCur != gFbNext) { gFbCur = gFbNext; gSwaps++; } Post(&gScheduler.interruptQueue, (OSMesg)&gRetrace); }
+        else { gNextVi = e + MS(16.6833); if (gFbCur != gFbNext) { gFbCur = gFbNext; gSwaps++; if (gLastSwapAt && gFrame > 10 && e - gLastSwapAt > gLongestHold) gLongestHold = e - gLastSwapAt; gLastSwapAt = e; } Post(&gScheduler.interruptQueue, (OSMesg)&gRetrace); }
     }
     if (t > gNow) gNow = t;
 }
@@ -134,7 +134,14 @@ RegEditor* gRegEditor = &sRegs;
 SaveContext gSaveContext;
 ActorOverlay gActorOverlayTable[ACTOR_ID_MAX];
 ActorId gMaxActorId = ACTOR_ID_MAX;
-extern ActorProfile En_Clear_Tag_Profile, En_Bom_Profile, En_Hanabi_Profile;
+extern ActorProfile En_Clear_Tag_Profile, En_Bom_Profile, En_Hanabi_Profile, Object_Kankyo_Profile;
+volatile OSTime gIrqMgrRetraceTime = (OSTime)(16.6833 * 46875.0); /* irqmgr.c measures this on the console */
+void guPerspectiveF(float mf[4][4], u16* perspNorm, float fovy, float aspect, float n, float f, float scale);
+void guLookAtF(float mf[4][4], float, float, float, float, float, float, float, float, float);
+void Play_GetScreenPos(PlayState* play, Vec3f* w, Vec3f* s) { /* same arithmetic as z_play.c:1604-1612 */
+    f32 invW; Actor_GetProjectedPos(play, w, s, &invW);
+    s->x = SCREEN_WIDTH / 2 + s->x * invW * (SCREEN_WIDTH / 2); s->y = SCREEN_HEIGHT / 2 - s->y * invW * (SCREEN_HEIGHT / 2);
+}
 #define DEFINE_EFFECT_SS(name, _enumValue) extern EffectSsProfile name##_Profile;
 #define DEFINE_EFFECT_SS_UNSET(_enumValue)
 #include "tables/effect_ss_table.h"
@@ -173,8 +180,8 @@ static GraphicsContext gGfxCtx;
 static PlayState* gPlay;
 static Player* gPl;
 static int gFill;     /* extra POLY_XLU commands per frame, standing in for the rest of a scene */
-static int gFillOpa;
-static void (*gScenario)(PlayState*, int); static int gFrame;
+static int gFillOpa, gSnow, gRain;
+static void (*gScenario)(PlayState*, int);
 void Graph_Init(GraphicsContext*); void Graph_Update(GraphicsContext*, GameState*);
 
 static void Sim_Main(GameState* s) { /* the calls of Play_UpdateMain / Play_DrawMain that matter here, same order */
@@ -197,6 +204,7 @@ static void Sim_Main(GameState* s) { /* the calls of Play_UpdateMain / Play_Draw
     for (i = 0; i < gFill; i++) { gDPPipeSync(POLY_XLU_DISP++); }
     for (i = 0; i < gFillOpa; i++) { gDPPipeSync(POLY_OPA_DISP++); }
     CLOSE_DISPS(gfxCtx);
+    if (play->envCtx.precipitation[PRECIP_RAIN_CUR] != 0) Environment_DrawRain(play, &play->view, gfxCtx); /* z_play.c:1326 */
     Actor_DrawAll(play, &play->actorCtx);
     RunEventsUntil(gNow + MS(gCpuMs)); /* CPU time of this update passes; interrupts and the scheduler run meanwhile */
 }
@@ -205,12 +213,22 @@ static void Sim_Init(GameState* s) {
     PlayState* play = (PlayState*)s;
     s->main = Sim_Main; s->destroy = NULL;
     Matrix_Init(s);
-    SkinMatrix_Clear(&play->viewProjectionMtxF); SkinMatrix_Clear(&play->billboardMtxF);
+    SkinMatrix_Clear(&play->billboardMtxF);
     gPl = calloc(1, sizeof(Player));
     gPl->actor.id = ACTOR_PLAYER; gPl->actor.category = ACTORCAT_PLAYER; gPl->actor.update = Dummy; gPl->actor.world.pos.x = 5000.0f;
     gPl->actor.flags = ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_UPDATE_DURING_OCARINA; gPl->actor.room = -1;
     play->actorCtx.actorLists[ACTORCAT_PLAYER].first = &gPl->actor; play->actorCtx.actorLists[ACTORCAT_PLAYER].length = 1;
     play->skyboxId = SKYBOX_NONE;
+    { /* a camera 300 units behind and 120 above the scene centre, normal 60 degree view */
+        MtxF p, v; u16 n;
+        play->cameraPtrs[CAM_ID_MAIN] = &play->mainCamera; play->mainCamera.play = play;
+        play->view.eye.x = 0; play->view.eye.y = 120; play->view.eye.z = 300; play->view.at.x = 0; play->view.at.y = 50; play->view.at.z = 0;
+        guPerspectiveF(p.mf, &n, 60, 4.0f / 3.0f, 10, 12800, 1);
+        guLookAtF(v.mf, 0, 120, 300, 0, 50, 0, 0, 1, 0);
+        SkinMatrix_MtxFMtxFMult(&p, &v, &play->viewProjectionMtxF);
+    }
+    play->envCtx.stormState = STORM_STATE_ON; /* room behaviour flag of rooms with weather */
+    if (gRain) { play->envCtx.precipitation[PRECIP_SOS_MAX] = 60; play->envCtx.precipitation[PRECIP_RAIN_CUR] = 60; } /* Song of Storms, full strength */
     LightContext_Init(play, &play->lightCtx);
     EffFootmark_Init(play); Effect_Init(play); EffectSs_InitInfo(play, 100); /* 100: z_play.c:2183 */
     CollisionCheck_InitContext(play, &play->colChkCtx);
@@ -221,6 +239,7 @@ static void Boot(int floorType, int water) {
     u64 stack[64];
     gActorOverlayTable[ACTOR_EN_CLEAR_TAG].profile = &En_Clear_Tag_Profile;
     gActorOverlayTable[ACTOR_EN_BOM].profile = &En_Bom_Profile;
+    gActorOverlayTable[ACTOR_OBJECT_KANKYO].profile = &Object_Kankyo_Profile;
     gActorOverlayTable[ACTOR_EN_HANABI].profile = &En_Hanabi_Profile;
     gFramebuffers[0] = sFb[0]; gFramebuffers[1] = sFb[1]; gFbCur = gFbNext = sFb[2];
     gZBufferPtr = calloc(1, 320 * 240 * 2);

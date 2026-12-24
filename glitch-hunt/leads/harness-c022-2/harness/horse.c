@@ -120,11 +120,12 @@ static void World(int form, float linkZ, float gap0, float gap1, float wall, flo
     sF = 0;
 }
 /* one whole pause: START, wait for the menu, START, wait until it has closed (state 0). Returns frames used. */
+static int sClose = BTN_START;
 static int PauseCycle(int x, int y) {
     int n = 0;
     Frame(x, y, BTN_START); n++;
     while (gPlay.pauseCtx.state != PAUSE_STATE_MAIN && n < 100) { Frame(x, y, 0); n++; }
-    Frame(x, y, BTN_START); n++;
+    Frame(x, y, sClose); n++;
     while (gPlay.pauseCtx.state != PAUSE_STATE_OFF && n < 200) { Frame(x, y, 0); n++; }
     return n;
 }
@@ -143,6 +144,8 @@ static void After(int n) { int i; for (i = 0; i < n; i++) Frame(0, 0, 0); }
 /* k menu visits with START pressed again on the first frame after each close */
 static int Chain(int k, int y) { int i, n = 0; for (i = 0; i < k; i++) n += PauseCycle(0, y); return n; }
 
+/* the same, but START comes one frame late each time, so the game updates once between visits */
+static void ChainLate(int k, int y) { int i; for (i = 0; i < k; i++) { PauseCycle(0, y); Frame(0, y, 0); } }
 static void Blow(int y) { sBlow = 1; Frame(0, y, 0); }
 
 int main(int argc, char** argv) {
@@ -169,7 +172,9 @@ int main(int argc, char** argv) {
         }
         World(form, 110, 0, 0, 0, 0); Contact(20); Bars(27); Reset(); Blow(127); Frame(0, 127, 0); PauseCycle(0, 127); for (i = 0; i < 8; i++) Frame(0, 127, 0); Row("enemy dies, START two frames later (in the freeze), bars at 27");
         for (k = 1; k <= 30; k += (k < 8) ? 1 : (k < 16 ? 4 : 5)) {
-            int n; World(form, 110, 0, 0, 0, 0); Contact(20); Reset(); n = Chain(k, 127); Frame(0, 127, 0); sprintf(nm, "%2d menu visits back to back (%d menu frames)", k, n); Row(nm);
+            int n; if (k == 1) { World(form, 110, 0, 0, 0, 0); Contact(20); Reset(); ChainLate(8, 127); Row("8 menu visits, START one frame late each time (largest push)"); }
+            if (k == 1) { sClose = BTN_B; World(form, 110, 0, 0, 0, 0); Contact(20); Reset(); n = Chain(8, 127); Frame(0, 127, 0); sClose = BTN_START; sprintf(nm, " 8 menu visits back to back, closing with B (%d menu frames)", n); Row(nm); }
+            World(form, 110, 0, 0, 0, 0); Contact(20); Reset(); n = Chain(k, 127); Frame(0, 127, 0); sprintf(nm, "%2d menu visits back to back (%d menu frames)", k, n); Row(nm);
         }
     } else if (!strcmp(what, "wall")) {                    /* a real wall 30 units behind Link */
         World(form, 60, 0, 0, 90, 0); Contact(20); Frame(0, 127, 0); k = sLog; sLog = 0; Chain(a2, 127); sLog = k; Frame(0, 127, 0); After(4);
@@ -180,6 +185,19 @@ int main(int argc, char** argv) {
         World(form, 110, 0, 0, 0, 195);
         printf("boulder: radius %d height %d centre z %.0f mass %d (Link must cross z=%.0f)\n", R->collider.dim.radius, R->collider.dim.height, R->actor.world.pos.z, R->actor.colChkInfo.mass, R->actor.world.pos.z);
         Contact(20); if (bs) Bars(bs); Frame(0, 127, 0); k = sLog; sLog = 0; Chain(a2, 127); sLog = k; Frame(0, 127, 0); After(5);
+    } else if (!strcmp(what, "late")) {                    /* boulder again, START one frame late each time */
+        World(form, 110, 0, 0, 0, 195); Contact(20); k = sLog; sLog = 0; ChainLate(a2, 127); sLog = k; printf("after %d visits with one update in between:\n", a2); After(3);
+    } else if (!strcmp(what, "plan")) {                    /* ../c022-2.plan.json played as fixed frame counts, without looking at the game's state */
+        int v, n = 0; World(form, 110, 0, 0, 0, 195); Contact(20); sLog = 0; Reset();
+        Frame(0, 127, BTN_START); n++;
+        for (v = 1; v <= 9; v++) {
+            for (i = 0; i < 11; i++, n++) Frame(0, 0, 0);
+            Frame(0, 0, BTN_B); n++;
+            for (i = 0; i < 6; i++, n++) Frame(0, 0, 0);
+            printf("visit %d: menu state %d, head copies stored %2d, Link z %.2f\n", v, gPlay.pauseCtx.state, HeadCopies(), gP->actor.world.pos.z);
+            if (v < 9) { Frame(0, 0, BTN_START); n++; }
+        }
+        printf("%d frames from the first START to the last closing frame\n", n); sLog = 1; After(10);
     } else if (!strcmp(what, "deep")) {                     /* how far into the head can Link get before the push? tries start distances and the frame A (roll) is pressed */
         float best[2] = { 0, 0 }, bz[2]; int bt[2], bf[2], z, t, f;
         sLog = 0;
@@ -195,6 +213,6 @@ int main(int argc, char** argv) {
     } else if (!strcmp(what, "nod")) {                     /* the idle animation lowers the head onto a standing Link (synthetic head path) */
         sLog = 0; sUp = 100; World(form, 47, 0, 0, 0, 0); Contact(0); sLog = 1; Frame(0, 0, 0); Head(45, 45); Frame(0, 0, 0);
         k = sLog; sLog = 0; if (a2) Chain(a2, 0); sLog = k; for (i = 0; i < 3; i++) Frame(0, 0, 0);
-    }
+    } else printf("usage: horse base | blow | pause [bars] | chain K | table | wall K | gap K | boulder K [bars] | late K | plan | deep | nod [K]\n");
     return 0;
 }

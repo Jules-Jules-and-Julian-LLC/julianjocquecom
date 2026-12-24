@@ -21,7 +21,7 @@ for o in objs:
     for l in subprocess.run(["readelf", "-rW", o], capture_output=True, text=True).stdout.splitlines():
         p = l.split()
         if len(p) >= 5 and p[2] in ("R_386_PC32", "R_386_PLT32"): call.add(p[4])
-libc = set("printf sscanf puts calloc malloc free memset memcpy memmove memcmp strcmp strlen abort exit gStub "
+libc = set("setbuf stdout printf sscanf puts calloc malloc free memset memcpy memmove memcmp strcmp strlen abort exit gStub "
            # assembly maths routines of the game; the host libm versions are IEEE exact and give the same results
            "sqrtf sqrt nearbyint nearbyintf roundf truncf floorf ceilf round trunc floor ceil".split())
 need = sorted(s for s in und - dfd if s not in libc and not s.startswith(("__", "_GLOBAL")))

@@ -1,0 +1,36 @@
+ok    expected checksums: the decompilation's files and the built-in copy agree 2a0a8acb61538235bc1094d297fb6556 f46493eaa0628827dbd6ad3ecd8d65d6
+ok    .z64 byte order is recognised, whatever the file is called 
+ok    ... and the emulator runs it the same 
+ok    .v64 byte order is recognised, whatever the file is called 
+ok    ... and the emulator runs it the same 
+ok    .n64 byte order is recognised, whatever the file is called 
+ok    ... and the emulator runs it the same 
+ok    refused: another game exit 3, both checksums shown: True
+      | STEP 1 of 6   Is this the right game file?
+      |    I cannot use this file: /home/user/ext/glitch-hunt-emu/ghtest.z64
+      | 
+      |      This is a Nintendo 64 ROM, but another game: 'GLITCHHUNT PLUMBING'.
+      | 
+      |      Its checksum (md5, in .z64 byte order):  8e5532337d7d0e823b50548f0a7fe99c
+      |      What I need is your own copy of The Legend of Zelda: Majora's Mask, Nintendo 64, US version.
+      |      Either form is fine, in any byte order (.z64, .v64 or .n64):
+      |        md5 2a0a8acb61538235bc1094d297fb6556   original cartridge image (compressed, 32 MB)
+      |        md5 f46493eaa0628827dbd6ad3ecd8d65d6   decompressed image as rebuilt by the decompilation project
+      | 
+      |    Nothing was changed or copied. When you have the right file, run the same command again.
+ok    refused: a text file exit 3, both checksums shown: True
+ok    refused: no such file exit 3, both checksums shown: True
+ok    refused: a folder exit 3, both checksums shown: True
+ok    refused: a zip file exit 3, both checksums shown: True
+ok    refused: an empty file exit 3, both checksums shown: True
+ok    refused: Japanese version exit 3, both checksums shown: True
+ok    refused: European version exit 3, both checksums shown: True
+ok    refused: incomplete copy exit 3, both checksums shown: True
+ok    refused: changed copy exit 3, both checksums shown: True
+ok    results with savestates are refused inside the repository 
+
+STEP 1 of 6   Is this the right game file?
+   This is the right game, but the file lies inside the project's repository:
+     /home/user/julianjocquecom/glitch-hunt/machine/emu/rom_checks.py
+   Please move it somewhere outside /home/user/julianjocquecom first, so that it can never be uploaded by accident.
+ok    a ROM lying inside the repository is refused before anything runs 

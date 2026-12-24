@@ -1,25 +1,25 @@
 [6] approach angle (drop 200)
-  spiked, head on                                THROUGH for walls 427-459; best 433: 24% of alignments; ends 135 behind the wall, y=-0, on a floor
-  spiked, 10 degrees off                         THROUGH for walls 420-452; best 427: 26% of alignments; ends 133 behind the wall, y=-0, on a floor
-  spiked, 20 degrees off                         THROUGH for walls 402-432; best 407: 24% of alignments; ends 127 behind the wall, y=-0, on a floor
-  spiked, 30 degrees off                         THROUGH for walls 372-398; best 375: 17% of alignments; ends 117 behind the wall, y=-0, on a floor
-  spiked, 40 degrees off                         THROUGH for walls 331-352; best 340:  7% of alignments; ends 104 behind the wall, y=-0, on a floor
-  spiked, 43 degrees off                         THROUGH for walls 326-336; best 326:  2% of alignments; ends 99 behind the wall, y=-0, on a floor
+  spiked, head on                                THROUGH for walls 427-459; best 433: 24% of alignments; ends 135 behind the wall, y=-0, on a floor; misses: 10503 of 10503 bonked normally
+  spiked, 10 degrees off                         THROUGH for walls 420-452; best 427: 26% of alignments; ends 133 behind the wall, y=-0, on a floor; misses: 10490 of 10490 bonked normally
+  spiked, 20 degrees off                         THROUGH for walls 402-432; best 407: 24% of alignments; ends 127 behind the wall, y=-0, on a floor; misses: 9945 of 9945 bonked normally
+  spiked, 30 degrees off                         THROUGH for walls 372-398; best 375: 17% of alignments; ends 117 behind the wall, y=-0, on a floor; misses: 9259 of 9259 bonked normally
+  spiked, 40 degrees off                         THROUGH for walls 331-352; best 340:  7% of alignments; ends 104 behind the wall, y=-0, on a floor; misses: 8388 of 8388 bonked normally
+  spiked, 43 degrees off                         THROUGH for walls 326-336; best 326:  2% of alignments; ends 99 behind the wall, y=-0, on a floor; misses: 8029 of 8029 bonked normally
   spiked, 46 degrees off                         never (7638 attempts)
 [7] what stands there (drop 200, head on)
-  gate 4 units thick                             THROUGH for walls 427-459; best 433: 24% of alignments; ends 135 behind the wall, y=-0, on a floor
-  gate 8 units thick                             THROUGH for walls 427-459; best 433: 24% of alignments; ends 36 behind the wall, y=32, falling
-  gate 16 units thick                            THROUGH for walls 427-459; best 433: 24% of alignments; ends 44 behind the wall, y=32, falling
-  block 30 units thick                           THROUGH for walls 427-459; best 433: 24% of alignments; ends 58 behind the wall, y=32, falling
-  wall is a moving object (door, gate)           THROUGH for walls 427-459; best 433: 24% of alignments; ends 135 behind the wall, y=-0, on a floor
-  landing floor is a moving object               THROUGH for walls 427-459; best 433: 24% of alignments; ends 135 behind the wall, y=-0, on a floor
-  nothing at all behind the wall                 THROUGH for walls 427-459; best 433: 24% of alignments; ends 135 behind the wall, y=-17, falling
+  gate 4 units thick                             THROUGH for walls 427-459; best 433: 24% of alignments; ends 135 behind the wall, y=-0, on a floor; misses: 2133 of 2133 bonked normally
+  gate 8 units thick                             THROUGH for walls 427-459; best 433: 24% of alignments; ends 36 behind the wall, y=32, falling; misses: 2133 of 2133 bonked normally
+  gate 16 units thick                            THROUGH for walls 427-459; best 433: 24% of alignments; ends 44 behind the wall, y=32, falling; misses: 2133 of 2133 bonked normally
+  block 30 units thick                           THROUGH for walls 427-459; best 433: 24% of alignments; ends 58 behind the wall, y=32, falling; misses: 2133 of 2133 bonked normally
+  wall is a moving object (door, gate)           THROUGH for walls 427-459; best 433: 24% of alignments; ends 135 behind the wall, y=-0, on a floor; misses: 2133 of 2133 bonked normally
+  landing floor is a moving object               THROUGH for walls 427-459; best 433: 24% of alignments; ends 135 behind the wall, y=-0, on a floor; misses: 2133 of 2133 bonked normally
+  nothing at all behind the wall                 THROUGH for walls 427-459; best 433: 24% of alignments; ends 135 behind the wall, y=-17, falling; misses: 2133 of 2133 bonked normally
 [8] cliff with a floor on top (drop 300)
-  ledge 20 high, floor on top                    THROUGH for walls 525-575; best 553: 100% of alignments; ends 135 behind the wall, y=20, on a floor
-  ledge 40 high, floor on top                    THROUGH for walls 534-568; best 542: 31% of alignments; ends 161 behind the wall, y=40, on a floor
-  ledge 50 high, floor on top                    THROUGH for walls 534-568; best 542: 31% of alignments; ends 161 behind the wall, y=50, on a floor
-  ledge 55 high, floor on top                    THROUGH for walls 534-568; best 542: 31% of alignments; ends 161 behind the wall, y=55, on a floor
-  ledge 60 high, floor on top                    THROUGH for walls 534-568; best 542: 31% of alignments; ends 161 behind the wall, y=60, on a floor
-  ledge 70 high, floor on top                    THROUGH for walls 534-567; best 541: 28% of alignments; ends 135 behind the wall, y=-17, falling
-  ledge 80 high, floor on top                    THROUGH for walls 534-567; best 541: 28% of alignments; ends 135 behind the wall, y=-17, falling
-  ledge 90 high, floor on top                    THROUGH for walls 534-567; best 541: 28% of alignments; ends 135 behind the wall, y=-17, falling
+  ledge 20 high, floor on top                    THROUGH for walls 525-575; best 553: 100% of alignments; ends 135 behind the wall, y=20, on a floor; misses: 674 of 674 bonked normally
+  ledge 40 high, floor on top                    THROUGH for walls 534-568; best 542: 31% of alignments; ends 161 behind the wall, y=40, on a floor; misses: 2295 of 2295 bonked normally
+  ledge 50 high, floor on top                    THROUGH for walls 534-568; best 542: 31% of alignments; ends 161 behind the wall, y=50, on a floor; misses: 2295 of 2295 bonked normally
+  ledge 55 high, floor on top                    THROUGH for walls 534-568; best 542: 31% of alignments; ends 161 behind the wall, y=55, on a floor; misses: 2295 of 2295 bonked normally
+  ledge 60 high, floor on top                    THROUGH for walls 534-568; best 542: 31% of alignments; ends 161 behind the wall, y=60, on a floor; misses: 2295 of 2295 bonked normally
+  ledge 70 high, floor on top                    THROUGH for walls 534-567; best 541: 28% of alignments; ends 135 behind the wall, y=-17, falling; misses: 2349 of 2349 bonked normally
+  ledge 80 high, floor on top                    THROUGH for walls 534-567; best 541: 28% of alignments; ends 135 behind the wall, y=-17, falling; misses: 2349 of 2349 bonked normally
+  ledge 90 high, floor on top                    THROUGH for walls 534-567; best 541: 28% of alignments; ends 135 behind the wall, y=-17, falling; misses: 2349 of 2349 bonked normally

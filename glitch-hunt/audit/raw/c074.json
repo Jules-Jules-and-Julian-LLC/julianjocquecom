@@ -1,0 +1,89 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c",
+   "line": 357,
+   "function": "func_8088AA98",
+   "bug_class": "stale-pointer",
+   "summary": "A magic arrow's effect actor (ArrowFire / ArrowIce) kills itself 10 frames after release (z_arrow_fire.c:193-195, z_arrow_ice.c:165-167) or 32 frames after a hit, and is freed one frame later. Nothing ever clears the arrow's actor.child. When the arrow later drops below a water surface, func_8088AA98 only checks child != NULL and calls Actor_Kill(this->actor.child) on the freed address. That zeroes update/draw (+0x138/+0x13C) and clears bit 0 of flags (+0x4) of whatever has been allocated there since.",
+   "trigger": "Simple case: a fire arrow that reaches water 12-15 frames into its flight (about 1650-2100 units away). Easier case: a fire or ice arrow that hits a target it cannot carry. func_8088B6B0 then lets it fall through everything for 50 frames; aimed about 11 degrees upward at a target beside water, it comes back down about 40 frames later, after the child is gone (needs 34+ frames after an early hit). The flying arrow also freezes in mid-air during doors and cutscenes (lines 591-596) while its effect actor keeps running and dies, which stretches the window. During the window, make a new actor load: cross a room-change plane, pull out a bomb or hookshot, or get an item drop. Arrow_Fire and Arrow_Ice overlays use ALLOCTYPE_ABSOLUTE, so the heap hole is only the instance (0x264 or 0x164 bytes), and the first-fit allocator gives its start address to the next actor that fits if no earlier hole does. Extension: if the new actor is the flame of a second, already nocked fire arrow, that arrow keeps a dead child pointer for as long as the bow stays drawn, so it can be carried to another room and fired into water there.",
+   "effect": "Silently deletes a freshly loaded actor. By size a sliding door (Door_Shutter 0x170), loading plane (En_Holl 0x14C), switch (Obj_Switch 0x258), chest (En_Box 0x224), hookshot or bomb would all fit the fire arrow's slot. Deleting the last enemy of a room also sets its temporary clear flag (z_actor.c:3420-3423). If the address lands in the middle of other data, two words are zeroed and a crash is likely. The pointer flaw is certain from the code; heap layouts were not simulated, so which actor can be hit in a given room is untested.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c",
+   "line": 531,
+   "function": "func_8088ACE0",
+   "bug_class": "stale-pointer",
+   "summary": "An arrow that skewers a carriable enemy stores a raw pointer to it in this->unk_264 (line 442). Every flight frame it only checks unk_264->update != NULL, then writes unk_264->world.pos (lines 539-547) and clears a flag bit (544, 551, and EnArrow_Destroy 181-182). Off-screen actors removed by a room change (func_800BA798, z_actor.c:3287) or a half-day change (Actor_KillAllOnHalfDayChange, 3320) go straight to Actor_Delete, which frees them without clearing update. The heap is not wiped, so the check still passes on freed memory. The arrow has room -1 and survives both events.",
+   "trigger": "Shoot a flying enemy the arrow can carry (En_Crow, En_Bat, En_Firefly and similar) and have it deleted while off camera before the 16-frame flight ends. (1) Time the shot so the clock reaches 18:00 mid-flight in a scene that plays the day/night cutscene: the arrow freezes for about 60 frames, the old half-day actors are freed and the new ones spawned in the same call, then the arrow resumes. (2) Shoot, then open a door or cross a room-change plane; anything allocated during the remaining flight frames can take the slot.",
+   "effect": "The arrow keeps writing three aim-controlled floats to +0x24..+0x2F of whatever now occupies the slot. A new actor starting at that address is dragged along the arrow's path; otherwise unrelated data is overwritten. This is stale-reference corruption using only the bow. Which carriable enemies are day-only is scene data and is not in the repo.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c",
+   "line": 329,
+   "function": "func_8088AA98",
+   "bug_class": "missing-check",
+   "summary": "The ice platform position is interpolated between the arrow's previous and current position, assuming the previous one was above water. If the arrow is released already under the surface, world.pos equals home.pos on the first flight frame, so sp44 is (0,0,0), the sp44.y != 0 branch is skipped, and line 348 spawns ACTOR_BG_ICEFLOE at the world origin. If the arrow enters a water box from the side below its surface height, the ratio at line 332 is not limited to 0..1, so the platform is placed where the aim line would reach water height, far ahead or behind the player.",
+   "trigger": "Origin case: as human Link, stand in the deepest water that does not start swimming (limit 32 units, ageProperties->unk_2C, against a 40-unit ceiling check height), so the drawn bow is under the surface, and release an ice arrow. Extrapolation case: shoot an ice arrow from a spot lower than a water surface but outside that water box, into its x,z range (water boxes have no bottom). The aim angle then sets the distance.",
+   "effect": "A solid platform appears at the scene origin, or in mid-air or past a wall along the aim line at water height. BgIcefloe accepts any position: about 70 frames of solid footing without water, about 350 with water below, where it snaps to that surface. The height of the bow hand and any useful room need an in-game test, because skeleton and scene data are not in the repo.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Aob_01/z_en_aob_01.c",
+   "line": 850,
+   "function": "EnAob01_AfterRace_GiveRaceResult",
+   "bug_class": "state-desync",
+   "summary": "The chosen dog's index and its finishing place share the same bits of gSaveContext.eventInf[0] (z64save.h:1730-1737). The place is only written when the chosen dog crosses the line (z_en_racedog.c:593-595), but EnAob01_Race_IsRaceOver (line 752) also ends the race 500 frames after the tenth dog finishes. If the chosen dog is still running then, its index is read as its placing.",
+   "trigger": "Bet on dog index 1 or 2 and have it still running 500 frames after the tenth dog finishes. The player has no control during the race, so this needs the dog to get stuck or fall very far behind. I found no reliable way to force it.",
+   "effect": "Dog 1 is paid as first place (triple the bet, and the Heart Piece if that comes to 150 or more), dog 2 as second (double), dogs 3-5 get the bet refunded, all without finishing.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c",
+   "line": 412,
+   "function": "func_8088ACE0",
+   "bug_class": "missing-check",
+   "summary": "Hits are ignored when params == ARROW_TYPE_NORMAL_LIT. A plain arrow that passes through a lit torch is switched to that type with dmgFlags 0x800 (z_obj_syokudai.c:221-222, z_fireobj.c:230-233), so it no longer stops, bounces or attaches when it hits something. The water check at line 346 only handles ICE and FIRE, so water does not put it out either.",
+   "trigger": "Shoot a normal arrow through a lit torch flame with several targets behind it.",
+   "effect": "One ordinary arrow deals fire-arrow damage to everything on its line, costs no magic and keeps working after passing through water. It stops only at walls or when the flight timer runs out. Could light or burn several things, or hit a target behind an enemy, with one shot.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Bg_Icefloe/z_bg_icefloe.c",
+   "line": 61,
+   "function": "BgIcefloe_Init",
+   "bug_class": "state-desync",
+   "summary": "The three-platform limit uses numberSpawned as the next slot index, but BgIcefloe_Destroy (lines 73-80) decrements the count and sets a slot to NULL without closing the gap. After platform A expires the slots are [NULL,B,C] with count 2, so the next platform D overwrites C's slot and C is no longer tracked. The one after that finds slot 0 NULL and melts nothing. (Outside the assigned files; found while tracing the ice arrow.)",
+   "trigger": "Place three ice platforms, wait for the oldest to melt on its own, then quickly place two more.",
+   "effect": "Four solid ice platforms exist at once instead of three, which allows a longer chain of footholds over water.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Aob_01/z_en_aob_01.c",
+   "line": 614,
+   "function": "EnAob01_BeforeRace_Talk",
+   "bug_class": "state-desync",
+   "summary": "Bumping into the owner while holding a dog sets an automatic talk offer and ENAOB01_FLAG_TALKING_TO_PLAYER_HOLDING_DOG. If the dog is gone on the next frame, this failsafe cancels the talk and returns her to idle. When the dog was dropped by raising the shield, the player has already entered the conversation, so it never starts or ends.",
+   "trigger": "Walk into Mamamu Yan while carrying a dog and drop it with the shield on the exact frame of contact.",
+   "effect": "Softlock. No known benefit.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": "Doggy Racetrack shield-drop softlock (documented as an @bug comment in the decomp)"
+  }
+ ],
+ "coverage": "Read in full, line by line: z_en_ani.c, z_en_aob_01.c, z_en_arrow.c and z_en_attack_niw.c, plus their headers. \n\nSupporting files read in full or nearly so: z_arrow_fire.c, z_arrow_ice.c, z_bg_icefloe.c, z_en_racedog.c, z_eventmgr.c, z_en_test4.c, z_en_niw.c (except the end of its draw code). \n\nRead in part: z_actor.c (update, draw, spawn, delete, room and half-day code), z_player.c (bow, item switching, doors, water, respawn), z_player_lib.c, z_parameter.c (magic and rupees), z_play.c (update order), z_room.c, z_en_holl.c, z_bgcheck.c (water lookup), __osMalloc.c, z_obj_syokudai.c, z_fireobj.c, z_bg_numa_hana.c, z_en_dg.c 1-515, z_en_wood02.c. \n\nOnly grepped: z_arrow_light.c and the enemies an arrow can carry. \n\nChecked and dropped: \n- z_en_ani.c has nothing exploitable; the climber always lives as long as its tree. \n- EnAttackNiw uses its parent before the NULL check at line 402, but parent and child are always deleted in the same pass. \n- Quick-tapping the Deku bubble does not avoid its magic cost; the two-frame draw animation lets the cost land first. \n- Real but trivial, so not listed: an arrow nocked within 3 frames of the last shot and detached by switching arrow type flies without using ammo (z_en_arrow.c:213, z_player.c:4614). \n\nNothing was run in game. Scene and skeleton data are not in the repo, so room geometry, bow height and heap layouts are untested. No files were changed."
+}

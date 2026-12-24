@@ -1,0 +1,9 @@
+<svg viewBox="0 0 640 210" role="img" aria-label="File 2 saves at an owl statue while its rupees are still counting up. File 1, opened next, receives the rest" font-family="'Courier Prime','Courier New',monospace" font-size="15" fill="currentColor">
+<g fill="none" stroke="currentColor" stroke-width="2.4"><rect x="12" y="50" width="232" height="112"/><rect x="430" y="50" width="196" height="112"/></g>
+<text x="26" y="78" font-weight="700">File 2</text><text x="26" y="108">rupees still ticking</text><text x="26" y="130">up when you save</text>
+<text x="444" y="78" font-weight="700">File 1</text><text x="444" y="108">brand new</text>
+<rect x="442" y="124" width="98" height="24" fill="var(--mark)" style="color:var(--mark-ink)"/><text x="450" y="141" fill="var(--mark-ink)">99 rupees</text>
+<path d="M256 106H412" stroke="currentColor" stroke-width="2.4" stroke-dasharray="2 7"/><path d="M422 106l-13-6v12z"/>
+<text x="262" y="92">the rest lands</text><text x="262" y="130">in the wrong</text><text x="262" y="148">file</text>
+<text x="12" y="30">1. Save at an owl</text><text x="430" y="30">2. Start a new file</text>
+</svg>

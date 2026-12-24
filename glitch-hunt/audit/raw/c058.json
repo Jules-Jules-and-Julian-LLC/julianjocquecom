@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Boss_01/z_boss_01.c",
+   "line": 1000,
+   "function": "Boss01_IntroCutscene",
+   "bug_class": "cutscene",
+   "summary": "Until the player crosses z = 590, Odolwa waits at (0, 2400, 0) with gravity 0, but this function never sets disableCollisionTimer. The bug-summoning and death cutscenes both do (lines 1183 and 2126). Boss01_Update (2404-2408) therefore keeps his body hittable and runs Boss01_UpdateDamage, and any arrow hit replaces actionFunc with Boss01_Dazed, Boss01_Damaged or Boss01_Stunned, which discards the intro.",
+   "trigger": "On first entry, stay in the doorway at z >= 590, draw the bow in first person and shoot almost straight up at about (0, 2430-2550, 0). He is too far away to lock on. From the source numbers, an arrow flies 3375 units (15 moves of 225) and the target is about 2460-2600 away. The needed pitch is about 73.6-76.8 degrees depending on z, and the aim clamp is 76.9 (0x36B0). NOT checked: whether a ceiling polygon below y = 2400 or the door recess blocks the shot (scene collision is not in the tree), and any small offset from the bow-hand animation. One in-game test would settle it.",
+   "effect": "The 313-frame (about 15.6 s) intro never plays and the player keeps control. Boss music does not start and EVENTINF_INTRO_CS_WATCHED_ODOLWA stays unset. A fire or light arrow also takes 4 of his 20 HP, and he lands about 130 frames later. A normal arrow only dazes him for 70 frames, and he then hangs in the air until he picks a jump or run, so stay more than 450 units from the centre. In principle, alternating normal arrows with five fire or light arrows kills him from the doorway: the blue warp still spawns on the floor, but the heart container is left about 2400 units up.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_01/z_boss_01.c",
+   "line": 1863,
+   "function": "Boss01_Guard",
+   "bug_class": "state-desync",
+   "summary": "When the guard timer reaches 0, Boss01_Guard calls Boss01_SetupWait. After 1000 frames that sets up the bug-summoning cutscene and already marks it as played (hasPlayedSummonBugCs++, line 1167), but line 1863 then sets canGuardOrEvade = true. Later in the same Boss01_Update, lines 2441-2456 overwrite actionFunc with Boss01_Guard or Boss01_JumpSquat if the player has just attacked or an explosive is within 150 units, so the cutscene is lost for the whole fight.",
+   "trigger": "Keep him guarding past phaseFrameCounter 1000 (50 s). While you face each other, every sword swing within 120 units and every arrow or bubble release resets his 5-frame guard timer, and he never picks the random jump while already guarding. Then let player->unk_ADC and unk_D57 read 0 for exactly four frames and start the next swing or release the next shot on the fifth. For Deku Link that is 24 frames after the previous bubble release. It is a one-frame window with one try per fight.",
+   "effect": "Skips the 170-frame (8.5 s) cutscene, the 5 bugs it spawns and the forced move of the player to x = 0, z = -600. Phase 2 dances and attacks still switch on.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_01/z_boss_01.c",
+   "line": 1921,
+   "function": "Boss01_SetupDamaged",
+   "bug_class": "timing",
+   "summary": "The check is timers[TIMER_CURRENT_ACTION] > 5. A second sword, punch or bomb hit in the first 14 frames of the 20-frame damaged state turns his collision off for 20 frames, but a hit on frames 15-19 restarts the state with no protection. A hit during the 5-frame crouch that follows (frames 20-24) also re-enters it, and nothing limits how often this repeats.",
+   "trigger": "After the first hit, space hits 15-24 frames apart (0.75-1.2 s) instead of mashing. Faster hits give him immunity and he jumps away at frame 25. Spin attacks, fire and light arrows and sword beams never trigger the immunity, because only ODOLWA_DMGEFF_DAMAGE_TIMER_CHECK is tested.",
+   "effect": "He never gets up or attacks. In a small Python model of these timers (not the game), every fixed spacing from 15 to 24 frames took him from 20 HP to 0 at 1 HP per hit, and he escaped at every other spacing from 1 to 30. The decomp comment at 1929-1933 already says well-timed hits can keep him down, but the comment at 1909-1912 describes the two windows the wrong way round.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_01/z_boss_01.c",
+   "line": 1403,
+   "function": "Boss01_Wait",
+   "bug_class": "state-desync",
+   "summary": "On waitTimer == 30 in four of the dances, line 1403 sets timers[TIMER_CURRENT_ACTION] = 120 without checking that Boss01_Wait is still the active state. If line 1375 has just called Boss01_SetupJump in the same frame (timer 5), the 120 replaces it, and Boss01_JumpSquat waits for that timer to reach 0 before jumping.",
+   "trigger": "Phase 2 only. During the hip-shake, up-and-down, double-slash or side-to-side-hop dance, first step inside 150 units on exactly the 30th frame, when the ring of fire appears. It also needs jumpIfPlayerIsClose, a 50% roll made when the dance starts.",
+   "effect": "He stays crouched beside the player for 120 frames (6 s) without guarding, dodging or attacking, which gives a free opening for hits. His shield still blocks anything that touches it.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: src/overlays/actors/ovl_Boss_01/z_boss_01.c lines 1-3592 and z_boss_01.h (under /home/user/zeldaret/mm). Read only in part, to trace specific paths: z_en_tanron1.c/.h, z_en_arrow.c, z_en_bom.c, z_en_bom_chu.c, z_door_warp1.c, z_item_b_heart.c, z_collision_check.c, z_actor.c, z_player.c, z_player_lib.c, z_play.c, z_demo.c, z_parameter.c. Nothing was run in the game or an emulator. The aim, reach, cutscene-length and hit-spacing figures come from two small Python models of the source. The arena's scene collision and the animation data are not in the tree, so room geometry is unchecked. Checked and dropped: hookshot and Goron-roll stagger (zero-damage hits never register), stale sMothSwarm/sOdolwa pointers, reuse of play->specialEffects by another actor, heart container duplication, out-of-range random indices, the bug cutscene starting while in the Deku Flower, and hitting Odolwa in the middle of the intro. Real but not useful to a player: a shield hit on the last frame before a state that turns the shield collider off leaves ACELEM_HIT set (line 1955), so he stays invulnerable for that whole action."
+}

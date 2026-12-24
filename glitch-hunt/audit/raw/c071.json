@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Dnh/z_en_dnh.c",
+   "line": 187,
+   "function": "func_80A50F38 (MsgScript D_80A5138C)",
+   "bug_class": "item-logic",
+   "summary": "Koume's boat archery script gives the heart piece at line 184 but only sets the persistent received flag `WEEKEVENTREG_26_40` at line 190, after a second forced talk (`MSCRIPT_CMD_AUTOTALK`, line 187). That talk is offered with `PLAYER_IA_NONE`, so `Player_Action_65` (z_player.c:17587-17599) first returns Link to idle for one frame, and on that frame item use (`Player_ActionHandler_0`, z_player.c:8095) is checked before the talk. This file is in chunk c085, not c071; I found it while tracing the same ordering flaw in Madame Aroma's script.",
+   "trigger": "Woodfall Temple cleared this cycle, Koume saved, human Link, ocarina on a C button, at least one owl statue activated. Win the boat archery with a score above the stored record (19 on a new file). After the heart piece text closes, press the ocarina C button on Link's first idle frame. By my count of the code that is the 4th game frame after the press that closed the text, and it lasts 1 frame (it comes later if the piece completes a heart, because the health refill must finish first). Play the Song of Soaring and leave. Return and pay 10 rupees: the check at line 140 still fails, so the game restarts in first-win mode. Beat your own new record by at least 1 and repeat.",
+   "effect": "Another heart piece for every record-beating win, in the same cycle, and `Item_Give` has no cap on total hearts (z_parameter.c:2570-2576). Each win must beat the record set by the previous one (z_en_tru_mt.c:348), so aiming for 20, 21, 22, 23 gives one full extra heart. Likely sign that the dodge worked: `EVENTINF_35` stays set, so Koume should still be flying over the cleared swamp with no ride running (her placement is in scene data I could not check). From code reading only; not run on console or emulator.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Al/z_en_al.c",
+   "line": 226,
+   "function": "func_80BDF6C4 (MsgScript D_80BDFDF8; same order in D_80BDFED4 line 311 and D_80BDFF24 line 359)",
+   "bug_class": "item-logic",
+   "summary": "Madame Aroma's script deletes the letter (line 218) and gives a new bottle of Chateau Romani (line 220), but sets `WEEKEVENTREG_57_08`, the only flag that blocks a second bottle, at line 236, after a forced talk (`MSCRIPT_CMD_AUTOTALK`, line 226). The talk is offered with `PLAYER_IA_NONE`, so Link gets one idle frame after the item text on which item use is handled before the talk, and the flag line can be skipped.",
+   "trigger": "Deliver the Priority Mail (Letter to Mama) to her in the Milk Bar with the ocarina on a C button. After the Chateau Romani text and any Bombers' Notebook popup have closed, press the ocarina C button on Link's first idle frame (by my count of the code, the 4th game frame after the press that closed the last box; 1 frame long), then play the Song of Time, which is allowed indoors. In the next cycle, get the Priority Mail again and deliver it. Possible alternative, less certain: on that frame press and hold Z while Tatl is hovering over a different NPC, because `Player_ActionHandler_Talk` refuses the talk while another actor is locked on (z_player.c:8014), then walk out.",
+   "effect": "The bottle is kept through the cycle reset while `WEEKEVENTREG_57_08` stays clear, so the next delivery gives another new bottle instead of the purple rupee. That is one extra bottle per cycle until all six bottle slots are full, so other bottle side quests could be skipped. It cannot be repeated within one cycle because the letter is already deleted. From code reading only; not run on console or emulator.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Assigned files read in full, line by line: src/overlays/actors/ovl_En_Ah/z_en_ah.c (1-660), src/overlays/actors/ovl_En_Akindonuts/z_en_akindonuts.c (1-1825), src/overlays/actors/ovl_En_Al/z_en_al.c (1-1256), plus their headers and the En_Ah and En_Al schedule scripts. Nothing exploitable found in En_Ah or En_Akindonuts. Supporting code read in full or nearly so: src/code/z_msgevent.c, src/overlays/actors/ovl_En_Test4/z_en_test4.c, ovl_En_Dnh/z_en_dnh.c (20-368), ovl_En_Shn/z_en_shn.c (20-780), ovl_Bg_Ingate/z_bg_ingate.c (60-396), src/code/z_eventmgr.c (1-560). Read in part only, where the traces led: z_player.c, z_message.c, z_play.c, z_parameter.c, z_actor.c, z_sram_NES.c, z_sub_s.c, z_kaleido_setup.c, z_kankyo.c, z_player_lib.c, z_map_exp.c, z_en_tru_mt.c (195-560), z_en_test6.c, z_en_an.c, z_en_fsn.c, z_en_pm.c. Skimmed, scripts only: z_en_pst.c, z_en_go.c. Scene actor placement data was not available in the source. Everything comes from reading the US code; nothing was run on console or emulator."
+}

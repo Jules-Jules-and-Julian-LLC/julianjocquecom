@@ -23,8 +23,9 @@
      333 Message_GetState
      999 Play_InCsMode
        9 PlayerAnimation_Change
-       6 PlayerAnimation_InterpJointMorph
+       3 PlayerAnimation_InterpJointMorph
        6 PlayerAnimation_LoadToJoint
+       3 PlayerAnimation_LoadToMorph
        3 PlayerAnimation_PlayLoop
        2 Quake_Request
        2 Quake_SetDuration

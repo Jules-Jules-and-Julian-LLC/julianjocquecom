@@ -1,0 +1,89 @@
+{
+ "findings": [
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Boom/z_en_boom.c",
+   "line": 281,
+   "function": "func_808A2918",
+   "bug_class": "stale-pointer",
+   "summary": "A Zora fin keeps a raw pointer (`unk_1C8`) to the item it hit and copies its own position into `targetActor->world.pos` every frame, guarded only by `targetActor->update == NULL` (278). The fin has `actor.room = -1` (119), so it survives a room change, but `Room_FinishRoomChange` -> `func_800BA798` (z_actor.c 3277) frees undrawn old-room actors with `Actor_Delete` and never clears `update`, so the pointer dangles and the test still passes. The catch path (262-270) writes position, `gravity`, `bgCheckFlags` or `flags` with no `update` test at all.",
+   "trigger": "As Zora, hit an item that belongs to the room: a placed `En_Item00` (rupee, small key) or a Skulltula token. Ordinary drops have room -1 and do not work. Then cross a loading plane or go through a door before the fins return, with the item not drawn (about 350+ units behind or beside the camera) when the old room is deleted. `Player_ActionHandler_1` has no check for thrown fins, and doors freeze them (line 291), which gives a wide window.",
+   "effect": "Position-write SRM: the fin's x/y/z overwrite offset 0x24-0x2F of the freed block until it is caught, so an actor spawned into that block is dragged along and dropped at Link. With planes and knob doors the new room's own actors are allocated before the old room is freed, so the victim is something spawned later (bomb, arrow, drop). Not checkable from the repo: which rooms have a suitable item, and the heap layout.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": "Stale Reference Manipulation (SRM)"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Boom/z_en_boom.c",
+   "line": 291,
+   "function": "EnBoom_Update",
+   "bug_class": "stale-pointer",
+   "summary": "`EnBoom_Update` does nothing while `PLAYER_STATE1_20000000` is set, so a frozen fin misses the one frame in which a killed item still shows `update == NULL`, and `unk_1C8` goes stale even for items that were on screen. On spiral staircases `Player_Action_35` (z_player.c 15764-15776) sets `curRoom.num = -1` and calls `Room_FinishRoomChange` before `Room_RequestNewRoom`, so the new room's actors are allocated over the memory the fin still points at.",
+   "trigger": "As Zora, hit a room-owned item (placed `En_Item00` or Skulltula token) near a `Door_Spiral` staircase and press A on the staircase before the fin gets back. `z_door_spiral.c` lists staircases for `SCENE_MITURIN`, `SCENE_HAKUGIN`, `SCENE_INISIE_N`, `SCENE_INISIE_R`, `SCENE_DANPEI2TEST`, `SCENE_IKNINSIDE` and `SCENE_CASTLE`.",
+   "effect": "When the climb ends the fin resumes, drags whatever new-room actor sits at that address and drops it at Link's position on the catch. That could move a chest, door or enemy across the room. If the new block starts at a different address, the 12 bytes land in other data instead and may crash. Unchecked: whether a suitable item sits near one of these staircases.",
+   "confidence": 4,
+   "interest": 5,
+   "known_as": "Stale Reference Manipulation (SRM)"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Bomjimb/z_en_bomjimb.c",
+   "line": 817,
+   "function": "func_80C02A14",
+   "bug_class": "stale-pointer",
+   "summary": "While a catch text is open the Bomber kid writes `player->actor.freezeTimer = 3` every frame, so `Actor_UpdateActor` (z_actor.c 2634) skips `Player_Update`, which holds the only `heldActor->update == NULL` check (z_player.c 12895). The held actor is exempt from the freeze and keeps running: a held Bombchu counts down its 120-frame `timer` and `EnBomChu_Explode` never clears `player->heldActor`, and a held Deku bubble times out through `func_8088A594` -> `func_8088ACE0` -> `Actor_Kill`. Both are freed while Link still points at them.",
+   "trigger": "During hide-and-seek, have a kid come within 40 units while you hold a Bombchu (human) or hold B on a bubble (Deku, so possible on the first cycle). Then leave the text open: about 6 seconds for the Bombchu, about 3.5 for the bubble.",
+   "effect": "Link's draw code (z_player_lib.c 3751 and 3884, or 4128-4132 for Deku) keeps writing position and rotation into the freed block for as long as the text stays open, and the Bombchu explodes in his hand harmlessly because his hurtbox is only registered from his own update. He normally drops the pointer on his first update after the text. If another actor was allocated there first, he is left holding it, for example the drop from a pot or crate frozen in mid-air that breaks in the two frames before he updates. I did not find an easier spawn for that window.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Boom/z_en_boom.c",
+   "line": 228,
+   "function": "func_808A2918",
+   "bug_class": "collision",
+   "summary": "The only wall test sits inside `if (DECR(this->unk_1CC) != 0)`. Once that timer runs out, or after the first wall bounce sets `unk_1CC = 0` (247), the fin homes on Link's current position with no collision, while `func_80126440` keeps its hitbox active every frame.",
+   "trigger": "Throw the fins past or over an obstacle, or bounce them off a wall, then move so that the straight line from the fin back to Link crosses solid geometry.",
+   "effect": "The returning fin can hit things on the far side of a wall or grate. Crystal switches accept it (`0x01CBFFBE` in z_obj_switch.c includes the fin's `0x10`), and it can carry an `En_Item00`, small keys included, back through the wall; heart pieces and containers are excluded. May be intended behaviour, and I have no specific room to name.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Bombers2/z_en_bombers2.c",
+   "line": 377,
+   "function": "EnBombers2_Walking",
+   "bug_class": "cutscene",
+   "summary": "After the correct code the hideout guard calls `CutsceneManager_Stop(this->csId)` (374) and then opens his last text with `Message_StartTextbox` (377), so Link regains control with the box still open. Only the guard's own `EnBombers2_Talking` closes it, and he is update-culled when off screen (no `ACTOR_FLAG_UPDATE_CULLING_DISABLED`).",
+   "trigger": "Give the guard the right Bombers code, let him step aside, then walk away without pressing A, B or C-up until he is outside the culling volume (about 350 units behind or beside the camera).",
+   "effect": "The box stays up while Link moves freely in East Clock Town. The clock is stopped, because `Environment_UpdateTime` only advances with no text open, and START is ignored, because z_play.c 968-974 only calls `KaleidoSetup_Update` with no text open. It lasts until a scene change, another text replaces it, or you return and press A near the guard.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Bomjimb/z_en_bomjimb.c",
+   "line": 495,
+   "function": "func_80C01CD0",
+   "bug_class": "stale-pointer",
+   "summary": "A kid hiding in a crate keeps a raw pointer to it (`unk_2E4`, plus the overlay static `D_80C03170`) and only learns it is gone by testing `this->unk_2E4->update == NULL` in his own update. He is update-culled off screen but the crate is not (`ACTOR_FLAG_UPDATE_CULLING_DISABLED` in z_obj_kibako.c), so a crate broken off screen is killed and freed without him noticing.",
+   "trigger": "Chase a kid until he ducks into a crate, leave a bomb beside it, and have the crate outside his culling volume (about 350 units behind or beside the camera) but within 800 units of Link when it explodes. Beyond 800 the crate ignores damage.",
+   "effect": "If nothing reuses the block, he simply reappears when you return. If another actor was allocated there, he stays invisible and uncatchable (`draw` is NULL and this action has no catch test) until that actor dies or the area reloads. Meanwhile he writes 1000, -100 and 0 into its `shape.rot.z`, and no other kid will hide in a crate.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Boom/z_en_boom.c",
+   "line": 159,
+   "function": "EnBoom_Destroy",
+   "bug_class": "state-desync",
+   "summary": "When the last fin of any pair is destroyed it clears `player->zoraBoomerangActor` and `PLAYER_STATE1_ZORA_BOOMERANG_THROWN` without checking that it belongs to the pair Link most recently threw. A form change clears the thrown flag (z_player.c 11155-11156) but leaves the fins alive, as does `Player_CsAction_5` (20473), so two pairs can exist at once.",
+   "trigger": "Throw the fins, take the Zora mask off and put it back on before they return, then throw again. The first pair's return clears the flag while the second pair is still flying, which allows a third throw.",
+   "effect": "Several pairs of fins in flight at once, for extra damage and more items or switches hit per volley. It also gives more chances to set up the stale item pointer in line 281.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_boom.c, z_en_bombf.c, z_en_bombers2.c, z_en_bomjima.c, z_en_bomjimb.c. No exploitable flaw found in z_en_bombf.c or z_en_bomjima.c (Jim resets the catch counter and all caught bits together, so `bombersCaughtNum` cannot pass 5).\n\nRead in part, only to trace findings: z_actor.c, z_room.c, z_play.c, z_player.c, z_player_lib.c, z_message.c, z_eventmgr.c, z_kankyo.c, z_kaleido_setup.c, z_en_item00.c, __osMalloc.c, and the actors En_Si, En_Arrow, En_Bom, En_Bom_Chu, En_Bombal, En_Holl, En_Niw, Door_Spiral, Door_Shutter, Obj_Kibako, Obj_Switch.\n\nEverything here is from reading code; nothing was run or tested in game. Not checkable from this repo: scene actor placements, message text data and heap layout. No files were changed."
+}

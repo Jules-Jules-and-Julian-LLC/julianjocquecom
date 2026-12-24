@@ -19,23 +19,29 @@ SRC="src/boot/libc64/__osMalloc.c src/code/z_malloc.c src/code/z_collision_check
  $A/ovl_En_Arrow/z_en_arrow.c $A/ovl_En_Fish/z_en_fish.c $A/ovl_En_Mushi2/z_en_mushi2.c $A/ovl_En_Ot/z_en_ot.c
  $A/ovl_En_Dnp/z_en_dnp.c $A/ovl_En_Zoraegg/z_en_zoraegg.c $A/ovl_En_Torch2/z_en_torch2.c $A/ovl_Eff_Change/z_eff_change.c
  $A/ovl_Obj_Hugebombiwa/z_obj_hugebombiwa.c $A/ovl_Obj_Hamishi/z_obj_hamishi.c $A/ovl_Obj_Bombiwa/z_obj_bombiwa.c
- $A/ovl_Obj_Snowball/z_obj_snowball.c $A/ovl_Boss_Hakugin/z_boss_hakugin.c $A/ovl_Boss_03/z_boss_03.c"
+ $A/ovl_Obj_Snowball/z_obj_snowball.c $A/ovl_Boss_Hakugin/z_boss_hakugin.c $A/ovl_Boss_03/z_boss_03.c
+ $A/ovl_En_Knight/z_en_knight.c $A/ovl_Bg_Dblue_Waterfall/z_bg_dblue_waterfall.c $A/ovl_Obj_Syokudai/z_obj_syokudai.c"
 OBJS=""
 for s in $SRC; do
   o=$B/$(basename $s .c).o; OBJS="$OBJS $o"
   [ $o -nt $MM/$s ] && [ $o -nt build.sh ] || $CC $DEF $INC -c $MM/$s -o $o
 done
 # file-static functions/data the harness calls directly keep their real code; only their visibility changes
-mips-linux-gnu-objcopy --globalize-symbol=BossHakugin_UpdateDamage --globalize-symbol=sBodyJntSphInit $B/z_boss_hakugin.o 2>/dev/null || true
+OC=mips-linux-gnu-objcopy
+$OC --redefine-sym sJntSphInit=Goht_sJntSphInit --globalize-symbol=Goht_sJntSphInit --redefine-sym sDamageTable=Goht_sDamageTable --globalize-symbol=Goht_sDamageTable $B/z_boss_hakugin.o $B/g_goht.o
+$OC --redefine-sym sBodyJntSphInit=Gyorg_sBodyJntSphInit --globalize-symbol=Gyorg_sBodyJntSphInit --redefine-sym sHeadJntSphInit=Gyorg_sHeadJntSphInit --globalize-symbol=Gyorg_sHeadJntSphInit $B/z_boss_03.o $B/g_gyorg.o
+$OC --globalize-symbol=sBodyColliderJntSphInit $B/z_en_knight.o $B/g_knight.o
+OBJS=$(echo $OBJS | sed "s#$B/z_boss_hakugin.o#$B/g_goht.o#; s#$B/z_boss_03.o#$B/g_gyorg.o#; s#$B/z_en_knight.o#$B/g_knight.o#")
+./build_ido.sh > $B/overlay_words.txt
 $CC $DEF $INC -c harness.c -o $B/harness.o
 # everything still undefined becomes a stand-in: functions return 0, data is zero-filled. List: build/standins.txt
 mips-linux-gnu-ld -r -o $B/all.o $B/harness.o $OBJS -z muldefs
-mips-linux-gnu-nm -u $B/all.o | awk '{print $2}' | grep -vE '^(__gnu_local_gp|_gp_disp|printf|exit|memset|memcpy|memmove|strtol|atoi|sinf|cosf|sqrtf|sin|cos|atan2f|fflush|stdout|setvbuf)$' > $B/standins.txt
+mips-linux-gnu-nm -u $B/all.o | awk '{print $2}' | grep -vE '^(__gnu_local_gp|_gp_disp|printf|exit|memset|memcpy|memmove|strtol|atoi|sinf|cosf|sqrtf|sin|cos|atan2f|fflush|stdout|setvbuf|strcmp|strlen|memcmp|sprintf|strcpy|floorf|fabsf|atan2|signal|__sigsetjmp|siglongjmp)$' > $B/standins.txt
 {
   echo '.set noreorder'; echo '.text'; echo 'standin_ret0: move $2,$0'; echo ' mtc1 $0,$f0'; echo ' jr $31'; echo ' move $3,$0'
   grep -vE '^(g[A-Z]|object_|_ovl_|_link_|gameplay_|ovl_|s[A-Z]|D_|k[A-Z])' $B/standins.txt | sed 's/.*/.globl &\n.set &, standin_ret0/'
-  echo '.bss'; echo '.balign 16'
-  grep -E '^(g[A-Z]|object_|_ovl_|_link_|gameplay_|ovl_|s[A-Z]|D_|k[A-Z])' $B/standins.txt | sed 's/.*/.globl &\n&: .space 1024/'
+  echo '.data'; echo '.balign 16'; echo 'standin_zero: .space 4096'
+  grep -E '^(g[A-Z]|object_|_ovl_|_link_|gameplay_|ovl_|s[A-Z]|D_|k[A-Z])' $B/standins.txt | sed 's/.*/.globl &\n&: .half 20,0\n .word standin_zero,standin_zero,0\n .space 1008/'
 } > $B/standins.s
 mips-linux-gnu-as -EB -mabi=32 -mips32r2 $B/standins.s -o $B/standins.o
 mips-linux-gnu-gcc -EB -mabi=32 -static -no-pie -Wl,-z,muldefs -Wl,--no-warn-mismatch -o $B/harness $B/all.o $B/standins.o -lm

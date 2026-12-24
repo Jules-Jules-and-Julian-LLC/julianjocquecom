@@ -1,0 +1,289 @@
+SaveContext offsets in this build: horseData 0x1000, checksum 0x100A, eventInf 0x100C, bottleTimerStates 0x101A, StartOsTimes 0x1020, TimeLimits 0x1050, CurTimes 0x1080, PausedOsTimes 0x10B0 (decomp comments: 0x1000 0x100A 0x100C 0x101A 0x1020 0x1050 0x1080 0x10B0)
+
+== 1. stale cursor equip from a legal state (Ocarina, one bottle of red potion) ==
+  potion equipped normally                       C-left=13 slot=18  | items[0..5]=00 FF FF FF FF FF bottles=13 FF FF FF FF FF
+  menu is live on frame 10 after START (30 fps frames)
+  frame scan: frame 0 = START; stick UP first tilted (and held) on frame S; C-left pressed on frame C
+    works: S=10 C=10
+  1 working combinations out of 888
+  frame scan: frame 0 = START; stick DOWN first tilted (and held) on frame S; C-left pressed on frame C
+    works: S=10 C=10
+  1 working combinations out of 888
+  cursor parked on the top-right slot            C-left=13 slot=18  | items[0..5]=00 FF FF FF FF FF bottles=13 FF FF FF FF FF
+  potion drunk                                   C-left=12 slot=18  | items[0..5]=00 FF FF FF FF FF bottles=12 FF FF FF FF FF
+  START, then stick up + C-left on the live frame C-left=12 slot=5   | items[0..5]=00 FF FF FF FF FF bottles=12 FF FF FF FF FF
+
+== 2. bytes changed by scooping hot spring water with the bottle in top-row slot N ==
+ slot 0 (timer id -18):
+    0x0F90 scarecrowSpawnSong[42]: AA -> 00
+    0x0F91 scarecrowSpawnSong[43]: AB -> 00
+    0x0F92 scarecrowSpawnSong[44]: AC -> 00
+    0x0F93 scarecrowSpawnSong[45]: AD -> 06
+    0x0F94 scarecrowSpawnSong[46]: AE -> 9F
+    0x0F95 scarecrowSpawnSong[47]: AF -> 84
+    0x0F96 scarecrowSpawnSong[48]: B0 -> F1
+    0x0F97 scarecrowSpawnSong[49]: B1 -> B6
+    0x0FC0 scarecrowSpawnSong[90]: 9A -> 00
+    0x0FC1 scarecrowSpawnSong[91]: 9B -> 00
+    0x0FC2 scarecrowSpawnSong[92]: 9C -> 00
+    0x0FC3 scarecrowSpawnSong[93]: 9D -> 00
+    0x0FC4 scarecrowSpawnSong[94]: 9E -> 00
+    0x0FC5 scarecrowSpawnSong[95]: 9F -> 00
+    0x0FC6 scarecrowSpawnSong[96]: A0 -> 17
+    0x0FC7 scarecrowSpawnSong[97]: A1 -> 70
+    0x0FF0 lotteryCodes[4]: 05 -> 00
+    0x0FF1 lotteryCodes[5]: 04 -> 00
+    0x0FF2 lotteryCodes[6]: 09 -> 00
+    0x0FF3 lotteryCodes[7]: 08 -> 00
+    0x0FF4 lotteryCodes[8]: 07 -> 00
+    0x0FF5 spiderHouseMaskOrder[0]: 02 -> 00
+    0x0FF6 spiderHouseMaskOrder[1]: 01 -> 17
+    0x0FF7 spiderHouseMaskOrder[2]: 02 -> 70
+    0x1008 horseData.yaw[0]: 8AAC -> 01AC
+    0x0070 inventory.items[0]: FF -> 20
+    0x004D equips.buttonItems[1]: 12 -> 20
+ slot 1 (timer id -17):
+    0x0F98 scarecrowSpawnSong[50]: B2 -> 00
+    0x0F99 scarecrowSpawnSong[51]: B3 -> 00
+    0x0F9A scarecrowSpawnSong[52]: B4 -> 00
+    0x0F9B scarecrowSpawnSong[53]: B5 -> 06
+    0x0F9C scarecrowSpawnSong[54]: B6 -> A1
+    0x0F9D scarecrowSpawnSong[55]: B7 -> 02
+    0x0F9E scarecrowSpawnSong[56]: B8 -> 69
+    0x0F9F scarecrowSpawnSong[57]: B9 -> F6
+    0x0FC8 scarecrowSpawnSong[98]: A2 -> 00
+    0x0FC9 scarecrowSpawnSong[99]: A3 -> 00
+    0x0FCA scarecrowSpawnSong[100]: A4 -> 00
+    0x0FCB scarecrowSpawnSong[101]: A5 -> 00
+    0x0FCC scarecrowSpawnSong[102]: A6 -> 00
+    0x0FCD scarecrowSpawnSong[103]: A7 -> 00
+    0x0FCE scarecrowSpawnSong[104]: A8 -> 17
+    0x0FCF scarecrowSpawnSong[105]: A9 -> 70
+    0x0FF8 spiderHouseMaskOrder[3]: 01 -> 00
+    0x0FFA spiderHouseMaskOrder[5]: 02 -> 00
+    0x0FFB bomberCode[0]: 03 -> 00
+    0x0FFC bomberCode[1]: 05 -> 00
+    0x0FFD bomberCode[2]: 02 -> 00
+    0x0FFE bomberCode[3]: 04 -> 17
+    0x0FFF bomberCode[4]: 01 -> 70
+    0x1008 horseData.yaw[0]: 8AAC -> 8A01
+    0x0071 inventory.items[1]: FF -> 20
+    0x004D equips.buttonItems[1]: 12 -> 20
+ slot 2 (timer id -16):
+    0x0FA0 scarecrowSpawnSong[58]: BA -> 00
+    0x0FA1 scarecrowSpawnSong[59]: BB -> 00
+    0x0FA2 scarecrowSpawnSong[60]: BC -> 00
+    0x0FA3 scarecrowSpawnSong[61]: BD -> 06
+    0x0FA4 scarecrowSpawnSong[62]: BE -> A1
+    0x0FA5 scarecrowSpawnSong[63]: BF -> 61
+    0x0FA6 scarecrowSpawnSong[64]: 80 -> C8
+    0x0FA7 scarecrowSpawnSong[65]: 81 -> 06
+    0x0FD0 scarecrowSpawnSong[106]: AA -> 00
+    0x0FD1 scarecrowSpawnSong[107]: AB -> 00
+    0x0FD2 scarecrowSpawnSong[108]: AC -> 00
+    0x0FD3 scarecrowSpawnSong[109]: AD -> 00
+    0x0FD4 scarecrowSpawnSong[110]: AE -> 00
+    0x0FD5 scarecrowSpawnSong[111]: AF -> 00
+    0x0FD6 scarecrowSpawnSong[112]: B0 -> 17
+    0x0FD7 scarecrowSpawnSong[113]: B1 -> 70
+    0x1000 horseData.sceneId[0]: 0035 -> 0000
+    0x1002 horseData.pos[0]: FA74 -> 0000
+    0x1004 horseData.pos[1]: 0101 -> 0000
+    0x1006 horseData.pos[2]: FAFB -> 1770
+    0x100A checksum[0]: 0000 -> 0100
+    0x0072 inventory.items[2]: FF -> 20
+    0x004D equips.buttonItems[1]: 12 -> 20
+ slot 3 (timer id -15):
+    0x0FA8 scarecrowSpawnSong[66]: 82 -> 00
+    0x0FA9 scarecrowSpawnSong[67]: 83 -> 00
+    0x0FAA scarecrowSpawnSong[68]: 84 -> 00
+    0x0FAB scarecrowSpawnSong[69]: 85 -> 06
+    0x0FAC scarecrowSpawnSong[70]: 86 -> A1
+    0x0FAD scarecrowSpawnSong[71]: 87 -> C1
+    0x0FAE scarecrowSpawnSong[72]: 88 -> 26
+    0x0FAF scarecrowSpawnSong[73]: 89 -> 16
+    0x0FD8 scarecrowSpawnSong[114]: B2 -> 00
+    0x0FD9 scarecrowSpawnSong[115]: B3 -> 00
+    0x0FDA scarecrowSpawnSong[116]: B4 -> 00
+    0x0FDB scarecrowSpawnSong[117]: B5 -> 00
+    0x0FDC scarecrowSpawnSong[118]: B6 -> 00
+    0x0FDD scarecrowSpawnSong[119]: B7 -> 00
+    0x0FDE scarecrowSpawnSong[120]: B8 -> 17
+    0x0FDF scarecrowSpawnSong[121]: B9 -> 70
+    0x1008 horseData.yaw[0]: 8AAC -> 0000
+    0x100E eventInf[2]: 00 -> 17
+    0x100F eventInf[3]: 00 -> 70
+    0x0073 inventory.items[3]: FF -> 20
+    0x004D equips.buttonItems[1]: 12 -> 20
+ slot 4 (timer id -14):
+    0x0FB0 scarecrowSpawnSong[74]: 8A -> 00
+    0x0FB1 scarecrowSpawnSong[75]: 8B -> 00
+    0x0FB2 scarecrowSpawnSong[76]: 8C -> 00
+    0x0FB3 scarecrowSpawnSong[77]: 8D -> 06
+    0x0FB4 scarecrowSpawnSong[78]: 8E -> A2
+    0x0FB5 scarecrowSpawnSong[79]: 8F -> 20
+    0x0FB6 scarecrowSpawnSong[80]: 90 -> 84
+    0x0FB7 scarecrowSpawnSong[81]: 91 -> 26
+    0x0FE0 scarecrowSpawnSong[122]: BA -> 00
+    0x0FE1 scarecrowSpawnSong[123]: BB -> 00
+    0x0FE2 scarecrowSpawnSong[124]: BC -> 00
+    0x0FE3 scarecrowSpawnSong[125]: BD -> 00
+    0x0FE4 scarecrowSpawnSong[126]: BE -> 00
+    0x0FE5 scarecrowSpawnSong[127]: BF -> 00
+    0x0FE6 bombersCaughtNum[0]: 00 -> 17
+    0x0FE7 bombersCaughtOrder[0]: 00 -> 70
+    0x100C eventInf[0]: 00 -> 01
+    0x1016 jinxTimer[0]: 0000 -> 1770
+    0x0074 inventory.items[4]: FF -> 20
+    0x004D equips.buttonItems[1]: 12 -> 20
+ slot 5 (timer id -13):
+    0x0FB8 scarecrowSpawnSong[82]: 92 -> 00
+    0x0FB9 scarecrowSpawnSong[83]: 93 -> 00
+    0x0FBA scarecrowSpawnSong[84]: 94 -> 00
+    0x0FBB scarecrowSpawnSong[85]: 95 -> 06
+    0x0FBC scarecrowSpawnSong[86]: 96 -> A2
+    0x0FBD scarecrowSpawnSong[87]: 97 -> 7F
+    0x0FBE scarecrowSpawnSong[88]: 98 -> E2
+    0x0FBF scarecrowSpawnSong[89]: 99 -> 36
+    0x0FEC lotteryCodes[0]: 06 -> 00
+    0x0FED lotteryCodes[1]: 03 -> 00
+    0x0FEE lotteryCodes[2]: 03 -> 17
+    0x0FEF lotteryCodes[3]: 06 -> 70
+    0x100D eventInf[1]: 00 -> 01
+    0x101E bottleTimerStates[4]: 00 -> 17
+    0x101F bottleTimerStates[5]: 00 -> 70
+    0x0075 inventory.items[5]: FF -> 20
+    0x004D equips.buttonItems[1]: 12 -> 20
+
+== 3. does it cool? ==
+  control, normal bottle: turned to item 1F after 61 s of play
+  slot 0: still hot after 60 minutes; after 10 pauses hot; after a scene change + 70 s hot; after Song of Time + 70 s hot (slot holds 20)
+  slot 1: still hot after 60 minutes; after 10 pauses hot; after a scene change + 70 s hot; after Song of Time + 70 s hot (slot holds 20)
+  slot 2: still hot after 60 minutes; after 10 pauses hot; after a scene change + 70 s hot; after Song of Time + 70 s hot (slot holds 20)
+  slot 3: still hot after 60 minutes; after 10 pauses hot; after a scene change + 70 s hot; after Song of Time + 70 s hot (slot holds 20)
+  slot 4: still hot after 60 minutes; after 10 pauses hot; after a scene change + 70 s hot; after Song of Time + 70 s hot (slot holds 20)
+  slot 5: still hot after 60 minutes; after 10 pauses hot; after a scene change + 70 s hot; after Song of Time + 70 s hot (slot holds FF)
+
+== 4. copy variant: scoop first in a NORMAL bottle, then stale-equip the hot water itself ==
+  slot  0: C-down=20 slot=0, other save bytes changed: 0; original bottle cooled after 60 s; C-down after 10 min: 20; after pouring items[0]: FF -> 12
+  slot  1: C-down=20 slot=1, other save bytes changed: 0; original bottle cooled after 60 s; C-down after 10 min: 20; after pouring items[1]: FF -> 12
+  slot  2: C-down=20 slot=2, other save bytes changed: 0; original bottle cooled after 60 s; C-down after 10 min: 20; after pouring items[2]: FF -> 12
+  slot  3: C-down=20 slot=3, other save bytes changed: 0; original bottle cooled after 60 s; C-down after 10 min: 20; after pouring items[3]: FF -> 12
+  slot  4: C-down=20 slot=4, other save bytes changed: 0; original bottle cooled after 60 s; C-down after 10 min: 20; after pouring items[4]: FF -> 12
+  slot  5: C-down=20 slot=5, other save bytes changed: 0; original bottle cooled after 60 s; C-down after 10 min: 20; after pouring items[5]: FF -> 12
+  slot 19: C-down=20 slot=19, other save bytes changed: 0; original bottle cooled after 60 s; C-down after 10 min: 20; after pouring items[19]: FF -> 12
+  slot 20: C-down=20 slot=20, other save bytes changed: 0; original bottle cooled after 60 s; C-down after 10 min: 20; after pouring items[20]: FF -> 12
+  slot 21: C-down=20 slot=21, other save bytes changed: 0; original bottle cooled after 60 s; C-down after 10 min: 20; after pouring items[21]: FF -> 12
+  slot 22: C-down=20 slot=22, other save bytes changed: 0; original bottle cooled after 60 s; C-down after 10 min: 20; after pouring items[22]: FF -> 12
+  slot 23: C-down=20 slot=23, other save bytes changed: 0; original bottle cooled after 60 s; C-down after 10 min: 20; after pouring items[23]: FF -> 12
+
+== 4b. the copy across a scene change, the Song of Time and an owl save + reload ==
+  slot 0, original still hot: C-down=20; scene change 20; owl save and load 20; Song of Time 12; items[0]=00
+  slot 5, original still hot: C-down=20; scene change 20; owl save and load 20; Song of Time 12; items[5]=FF
+  slot 0, original cooled: C-down=20; scene change 20; owl save and load 20; Song of Time 20; items[0]=00
+  slot 5, original cooled: C-down=20; scene change 20; owl save and load 20; Song of Time 20; items[5]=FF
+
+== 5. the long-known Equip Swap (page switch, then diagonal off the arrow) with hot water ==
+  page switch takes 8 frames, back 8 frames (30 fps); arrow=11
+  stick up-left + C-down on frame 8: C-down=20 slot=5 (land deed 29 was in slot 5)
+  after 10 minutes: C-down=20, original bottle=1F
+  page-switch version works: stick first tilted on frame 8 after Z, C on frame 8
+  1 working combinations out of 256
+
+== 6. every slot: which fields a scoop changes, and what happens to hot water in a normal bottle ==
+  (slots 6-17 and 24-47 are bound directly, standing in for the known bottle duplications)
+  slot  0: scarecrowSpawnSong[42..97] lotteryCodes[4..8] spiderHouseMaskOrder[0..2] horseData.yaw bottleTimerStartOsTimes[0..0] | normal bottle cooled | this one hot after 10 min
+  slot  1: scarecrowSpawnSong[50..105] spiderHouseMaskOrder[3..5] bomberCode[0..4] horseData.yaw | normal bottle cooled | this one hot after 10 min
+  slot  2: scarecrowSpawnSong[58..113] horseData.sceneId horseData.pos[0..2] checksum | normal bottle cooled | this one hot after 10 min
+  slot  3: scarecrowSpawnSong[66..121] horseData.yaw eventInf[2..3] | C BUTTONS LOCKED | normal bottle cooled | this one hot after 10 min
+  slot  4: scarecrowSpawnSong[74..127] bombersCaughtNum bombersCaughtOrder[0..0] eventInf[0..0] jinxTimer | jinx 6000 frames | normal bottle cooled | this one hot after 10 min
+  slot  5: scarecrowSpawnSong[82..89] lotteryCodes[1..3] eventInf[1..1] bottleTimerStates[0..5] | normal bottle STILL HOT after 2 min | this one hot after 10 min
+  slot  6: scarecrowSpawnSong[90..97] lotteryCodes[5..8] spiderHouseMaskOrder[0..2] eventInf[2..2] bottleTimerStartOsTimes[0..0] bottleTimerTimeLimits[0..0] | normal bottle cooled | this one hot after 10 min
+  slot  7: scarecrowSpawnSong[98..105] spiderHouseMaskOrder[3..5] bomberCode[0..4] eventInf[3..3] bottleTimerStartOsTimes[1..1] | normal bottle cooled | this one hot after 10 min
+  slot  8: scarecrowSpawnSong[106..113] horseData.sceneId horseData.pos[0..2] eventInf[4..4] bottleTimerStartOsTimes[2..2] | normal bottle cooled | this one hot after 10 min
+  slot  9: scarecrowSpawnSong[114..121] horseData.yaw eventInf[2..5] bottleTimerStartOsTimes[3..3] | C BUTTONS LOCKED | normal bottle cooled | this one hot after 10 min
+  slot 10: scarecrowSpawnSong[122..127] bombersCaughtNum bombersCaughtOrder[0..0] jinxTimer bottleTimerStartOsTimes[4..4] | jinx 6000 frames | normal bottle cooled | this one hot after 10 min
+  slot 11: bombersCaughtOrder[4..4] lotteryCodes[0..3] eventInf[7..7] bottleTimerStates[0..5] bottleTimerStartOsTimes[5..5] | normal bottle STILL HOT after 2 min | this one hot after 10 min
+  slot 12: lotteryCodes[4..8] spiderHouseMaskOrder[0..2] unk_1014 bottleTimerStartOsTimes[0..0] bottleTimerCurTimes[0..0] | normal bottle cooled | this one hot after 10 min
+  slot 13: spiderHouseMaskOrder[3..5] bomberCode[0..4] bButtonStatus bottleTimerStartOsTimes[1..1] bottleTimerTimeLimits[1..1] | normal bottle cooled | this one hot after 10 min
+  slot 14: horseData.sceneId horseData.pos[0..2] jinxTimer bottleTimerStartOsTimes[2..2] bottleTimerTimeLimits[2..2] | jinx 256 frames | normal bottle cooled | this one hot after 10 min
+  slot 15: horseData.yaw checksum eventInf[0..3] jinxTimer bottleTimerStartOsTimes[3..3] bottleTimerTimeLimits[3..3] | C BUTTONS LOCKED | jinx 1 frames | normal bottle cooled | this one hot after 10 min
+  slot 16: eventInf[7..7] unk_1014 bButtonStatus jinxTimer rupeeAccumulator bottleTimerStartOsTimes[4..4] bottleTimerTimeLimits[4..4] | jinx 4604 frames | normal bottle cooled | this one hot after 10 min
+  slot 17: bottleTimerStates[0..5] bottleTimerStartOsTimes[5..5] bottleTimerTimeLimits[5..5] | normal bottle STILL HOT after 2 min | this one hot after 10 min
+  slot 24: bottleTimerStartOsTimes[0..0] bottleTimerTimeLimits[0..0] bottleTimerCurTimes[0..0] bottleTimerPausedOsTimes[0..0] | normal bottle cooled | this one hot after 10 min
+  slot 25: bottleTimerStartOsTimes[0..0] bottleTimerTimeLimits[1..1] bottleTimerCurTimes[1..1] bottleTimerPausedOsTimes[1..1] | normal bottle cooled | this one hot after 10 min
+  slot 26: bottleTimerStartOsTimes[0..0] bottleTimerTimeLimits[2..2] bottleTimerCurTimes[2..2] bottleTimerPausedOsTimes[2..2] | normal bottle cooled | this one hot after 10 min
+  slot 27: bottleTimerStartOsTimes[0..0] bottleTimerTimeLimits[3..3] bottleTimerCurTimes[3..3] bottleTimerPausedOsTimes[3..3] | normal bottle cooled | this one hot after 10 min
+  slot 28: bottleTimerStartOsTimes[0..0] bottleTimerTimeLimits[4..4] bottleTimerCurTimes[4..4] bottleTimerPausedOsTimes[4..4] | normal bottle cooled | this one hot after 10 min
+  slot 29: bottleTimerStartOsTimes[0..0] bottleTimerTimeLimits[5..5] bottleTimerCurTimes[5..5] bottleTimerPausedOsTimes[5..5] | normal bottle cooled | this one hot after 10 min
+  slot 30: bottleTimerStartOsTimes[0..0] bottleTimerCurTimes[0..0] bottleTimerPausedOsTimes[0..0] | normal bottle cooled | this one hot after 10 min
+  slot 31: bottleTimerStartOsTimes[0..0] bottleTimerCurTimes[1..1] bottleTimerPausedOsTimes[1..1] | normal bottle cooled | this one hot after 10 min
+  slot 32: bottleTimerStartOsTimes[1..1] bottleTimerCurTimes[2..2] bottleTimerPausedOsTimes[2..2] | normal bottle cooled | this one hot after 10 min
+  slot 33: bottleTimerStartOsTimes[1..1] bottleTimerCurTimes[3..3] bottleTimerPausedOsTimes[3..3] | normal bottle cooled | this one hot after 10 min
+  slot 34: bottleTimerStartOsTimes[1..1] bottleTimerCurTimes[4..4] bottleTimerPausedOsTimes[4..4] | normal bottle cooled | this one hot after 10 min
+  slot 35: bottleTimerStartOsTimes[1..1] bottleTimerCurTimes[5..5] bottleTimerPausedOsTimes[5..5] | normal bottle cooled | this one hot after 10 min
+  slot 36: bottleTimerStartOsTimes[1..1] bottleTimerPausedOsTimes[0..0] | normal bottle cooled | this one hot after 10 min
+  slot 37: bottleTimerStartOsTimes[1..1] bottleTimerPausedOsTimes[1..1] | normal bottle cooled | this one hot after 10 min
+  slot 38: bottleTimerStartOsTimes[1..1] bottleTimerPausedOsTimes[2..2] | normal bottle cooled | this one hot after 10 min
+  slot 39: bottleTimerStartOsTimes[1..1] bottleTimerPausedOsTimes[3..3] | normal bottle cooled | this one hot after 10 min
+  slot 40: bottleTimerStartOsTimes[2..2] bottleTimerPausedOsTimes[4..4] | normal bottle cooled | this one hot after 10 min
+  slot 41: bottleTimerStartOsTimes[2..2] bottleTimerPausedOsTimes[5..5] | normal bottle cooled | this one hot after 10 min
+  slot 42: bottleTimerStartOsTimes[2..2] | normal bottle cooled | this one hot after 10 min
+  slot 43: bottleTimerStartOsTimes[2..2] | normal bottle cooled | this one hot after 10 min
+  slot 44: bottleTimerStartOsTimes[2..2] | normal bottle cooled | this one hot after 10 min
+  slot 45: bottleTimerStartOsTimes[2..2] | normal bottle cooled | this one hot after 10 min
+  slot 46: bottleTimerStartOsTimes[2..2] | normal bottle cooled | this one hot after 10 min
+  slot 47: bottleTimerStartOsTimes[2..2] | normal bottle cooled | this one hot after 10 min
+
+== 7. Song of Time (real Sram_SaveEndOfCycle) and other contents ==
+  item 16 placed in slots 0-5 and in bottle 1; after the song slots hold: 16 16 16 16 16 FF bottle 1: 12
+  item 15 placed in slots 0-5 and in bottle 1; after the song slots hold: 15 15 15 15 15 FF bottle 1: 12
+  item 18 placed in slots 0-5 and in bottle 1; after the song slots hold: 18 18 18 18 18 FF bottle 1: 12
+  item 1E placed in slots 0-5 and in bottle 1; after the song slots hold: 1E 1E 1E 1E 1E FF bottle 1: 12
+  item 22 placed in slots 0-5 and in bottle 1; after the song slots hold: 22 22 22 22 22 FF bottle 1: 12
+  item 25 placed in slots 0-5 and in bottle 1; after the song slots hold: 25 25 25 25 25 FF bottle 1: 12
+  item 20 placed in slots 0-5 and in bottle 1; after the song slots hold: 20 20 20 20 20 FF bottle 1: 12
+  item 12 placed in slots 0-5 and in bottle 1; after the song slots hold: 12 12 12 12 12 FF bottle 1: 12
+  slot 0 hot water on C-left, normal bottle empty: after the song C-left=20 slot=0, items[0]=20
+  slot 0 hot water on C-left, normal bottle ALSO hot: after the song C-left=12 slot=0, items[0]=20
+
+== 8. owl save, power off, load (real save code, RAM instead of the flash chip) ==
+  slot 0: loaded C-left=20 slot=0 items[0]=20; 10 minutes later C-left=20 | lottery 595 500 000, Bombers' code 52143
+  slot 1: loaded C-left=20 slot=1 items[1]=20; 10 minutes later C-left=20 | lottery 875 441 497, Bombers' code 00023112
+  slot 2: loaded C-left=20 slot=2 items[2]=20; 10 minutes later C-left=20 | lottery 903 627 046, Bombers' code 41325
+  slot 3: loaded C-left=20 slot=3 items[3]=20; 10 minutes later C-left=20 | lottery 313 106 898, Bombers' code 13524
+  slot 4: loaded C-left=20 slot=4 items[4]=20; 10 minutes later C-left=20 | lottery 846 260 721, Bombers' code 14523
+  slot 5: loaded C-left=20 slot=5 items[5]=20; 10 minutes later C-left=20 | lottery 0023 11244 428, Bombers' code 34521
+
+== 9. fill all six normal bottles, 5 s apart, then the bottle in slot 5 last ==
+  with the slot-5 scoop: 6 of 6 normal bottles still hot after 10 min, a scene change and an owl save + reload; slot 5 = 20
+  without the slot-5 scoop: 0 of 6 normal bottles still hot after 10 min, a scene change and an owl save + reload; slot 5 = 12
+  control, normal bottle saved 30 s after the scoop: cooled 1 s after loading
+== hot and cold water on Obj_Ice_Poly; water released 35 units above the floor ==
+  size  50 frozen switch (Obj_Switch)           hot: melts up to 66 units from the centre; cold: never melts
+  size  80 frozen Goron Elder (En_Jg)           hot: melts up to 80 units from the centre; cold: never melts
+  size 100 frozen hookshot post (Obj_Hsblock)   hot: melts up to 90 units from the centre; cold: never melts
+  size 200 a block twice that size              hot: melts up to 138 units from the centre; cold: never melts
+== ice on a ledge above the floor the water lands on (size 100, 60 units away) ==
+  hand 35 units above the floor: reaches ice whose base is up to 43 units up
+  hand 55 units above the floor: reaches ice whose base is up to 63 units up
+  hand 75 units above the floor: reaches ice whose base is up to 83 units up
+== which hit flags does the water carry, and is the hot kind different? ==
+  cold: atFlags 21, dmgFlags F7CFFFFF, damage 0, height 10
+  hot : atFlags 21, dmgFlags F7CFFFFF, damage 0, height 10
+== Doggy Racetrack owner: which start-up states give her something to do? ==
+  dog race state 0: action function set
+  dog race state 1: action function NOT SET (address 0)   <- the state a slot-4 scoop leaves
+  dog race state 2: action function set
+  dog race state 3: action function set
+  dog race state 4: action function NOT SET (address 0)
+  dog race state 5: action function NOT SET (address 0)
+  dog race state 6: action function NOT SET (address 0)
+  dog race state 7: action function NOT SET (address 0)
+-- her real Update with state 1; a crash is the expected result --
+== Doggy Racetrack owner: which start-up states give her something to do? ==
+  dog race state 1: action function NOT SET (address 0)   <- the state a slot-4 scoop leaves
+  now calling her real Update once...
+qemu: uncaught target signal 11 (Segmentation fault) - core dumped
+./run.sh: line 9:  7595 Segmentation fault      qemu-mips build/racetrack crash 2>&1
+exit code 139 (139 = crashed)

@@ -1,0 +1,9 @@
+{
+  "c022-2": {
+    "confirmed": true,
+    "novelty": "variant",
+    "known_as": "Epona push",
+    "title": "Pausing back to back, or killing an enemy, multiplies the shove from Epona's head",
+    "note": "In a native run of the game's own code, one enemy kill gave 5 pushes at once and 8 back-to-back pauses gave 17, enough to put Link through the Milk Road boulder; Epona's skeleton was made up and nothing was run on a ROM. The basic trick is the documented Epona push; our catalogue does not list the kill version or how the pushes add up."
+  }
+}

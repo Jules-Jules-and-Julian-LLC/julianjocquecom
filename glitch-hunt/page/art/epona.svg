@@ -1,29 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif" font-size="14" fill="currentColor">
-<title id="t">How the game decides whether Epona jumps a fence</title>
-<desc id="d">Side view. A line goes forward from Epona, 19 units above the ground, and hits the fence. Five units behind that point a second line drops down to measure the height. She must be 150 to 230 units away, and there must be ground 390 units ahead.</desc>
-<g stroke="currentColor" fill="none" stroke-width="2">
-<path d="M20 220H620"/>
-<path d="M340 220V160H352V220"/>
-<path d="M44 220v-30h44l10-20h12l-4 26v24M54 190v30M96 196v24"/>
-<path d="M108 206H332" stroke-dasharray="6 5"/>
-<path d="M326 201l8 5-8 5"/>
-<path d="M530 100V212" stroke-dasharray="6 5"/>
-<path d="M525 206l5 8 5-8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-labelledby="epona-t epona-d" font-family="system-ui, sans-serif" font-size="14" fill="currentColor">
+<title id="epona-t">How the game decides whether Epona jumps a fence</title>
+<desc id="epona-d">Side view, to scale. Epona must be 150 to 230 units before the fence at full speed. 1: a line goes forward from her, 19 units above the ground, to find a wall. 2: five units past the front of the fence the game measures its height from above. 3: it looks for ground 390 units ahead of her.</desc>
+<rect x="74" y="221" width="96" height="13" fill="var(--mark)"/>
+<g stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 220H624"/>
+<path d="M350 220V148H361V220"/>
+<path d="M94 192V178q0-6 6-6H140L156 148 175 157 172 164 160 163 148 182V192ZM98 192 95 219M106 192 108 219M136 192 134 219M145 192 148 219M94 176 84 194"/>
+<path d="M74 221V234M170 221V234"/>
+<path d="M154 197H340M356 78V138M590 78V210" stroke-dasharray="7 6"/>
+<path d="M340 192 348 197 340 202M351 138 356 146 361 138M585 210 590 218 595 210"/>
+<path d="M122 262V274M590 262V274M122 268H590" stroke-width="1.5"/>
 </g>
-<g stroke="var(--mark)" fill="none" stroke-width="3">
-<path d="M347 84V154"/>
-<path d="M341 147l6 9 6-9"/>
-</g>
-<g stroke="currentColor" fill="none" stroke-width="1.5">
-<path d="M80 238v10M340 238v10M80 243H340"/>
-<path d="M80 268v10M530 268v10M80 273H530"/>
-</g>
-<text x="120" y="198">1. Line forward: is there a wall?</text>
-<text x="236" y="54" fill="var(--mark)" font-weight="600">2. Drop a line 5 units behind the hit:</text>
-<text x="236" y="72" fill="var(--mark)" font-weight="600">how tall is it?</text>
-<text x="362" y="180">Fence</text>
-<text x="452" y="92">3. Ground to land on?</text>
-<text x="210" y="260" text-anchor="middle">150 to 230 at full speed</text>
-<text x="305" y="291" text-anchor="middle">390</text>
-<text x="20" y="24">Only the first wall is checked, once, before she jumps.</text>
+<text x="250" y="189" text-anchor="middle">1. Is there a wall?</text>
+<text x="356" y="50" text-anchor="middle">2. How tall is it?</text>
+<text x="356" y="68" text-anchor="middle">Measured 5 units past the front</text>
+<text x="624" y="140" text-anchor="end"><tspan x="580">3. Ground to land on?</tspan></text>
+<text x="372" y="212">Fence</text>
+<text x="180" y="239">Epona has to be here: 150 to 230 units away at full speed</text>
+<text x="356" y="288" text-anchor="middle">390 units</text>
+<text x="16" y="24" font-weight="600">Only the first wall is checked, and only before she jumps.</text>
 </svg>

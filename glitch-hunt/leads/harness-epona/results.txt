@@ -1,0 +1,284 @@
+T1 flat ground, solid fence 10 thick, straight on. Heights 1..80, distances 20..260, every whole unit.
+   speed | jump | fence heights taken | distances taken
+     8.0 | none | -                   | -
+     8.1 | low  | 19 to 25             |  80 to 159   (560 accepted of 19280)
+    10.0 | low  | 19 to 25             |  80 to 159   (560 accepted of 19280)
+    12.7 | low  | 19 to 25             |  80 to 159   (560 accepted of 19280)
+    12.8 | high | 19 to 46             | 150 to 229   (2240 accepted of 19280)
+    13.0 | high | 19 to 46             | 150 to 229   (2240 accepted of 19280)
+    13.7 | high | 19 to 46             | 150 to 229   (2240 accepted of 19280)
+    13.8 | none | -                   | -
+    13.9 | high | 19 to 72             | 150 to 229   (4320 accepted of 19280)
+    14.5 | high | 19 to 72             | 150 to 229   (4320 accepted of 19280)
+    15.0 | high | 19 to 72             | 150 to 229   (4320 accepted of 19280)
+
+T2 angle. Fence 30 tall, 10 thick, speed 14.5. Angle off straight-on; 190 units away along her nose, then 100 units (too close).
+   from  0 degrees: jump high | too close: no reaction
+   from 26 degrees: jump high | too close: brakes and backs up
+   from 60 degrees: jump no   | too close: no reaction
+   straight on, landing ground fine: jump high, no reaction
+   straight on, landing ground 80 lower: jump no, brakes and backs up
+   straight on, landing ground marked "no horses": jump no, brakes and backs up
+   straight on, landing ground missing: jump no, no reaction
+
+T3 thin fences with a solid top, 40 tall, speed 14.5, 190 units along her nose: angles at which she jumps
+   0 thick: never
+   1 thick: never
+   2 thick: 54 to 59 degrees  (head-on she refuses)
+   3 thick: 37 to 59 degrees  (head-on she refuses)
+   4 thick: 1 to 59 degrees  (head-on she refuses)
+   5 thick: 0 to 59 degrees
+   6 thick: 0 to 59 degrees
+   7 thick: 0 to 59 degrees
+   8 thick: 0 to 59 degrees
+
+T4 climbing towards a 100-tall fence with NO solid top (a bare sheet). On the flat she always refuses it. Distances at which she jumps:
+   sheet reaches 0 units below the ground
+   slope |  speed 10  |  speed 13  | speed 14.5
+     0   |     -      |     -      |     -      |
+     2   |     -      |     -      |     -      |
+     4   |     -      |     -      |     -      |
+     6   |     -      |     -      |     -      |
+     8   |     -      |     -      |     -      |
+    10   |     -      | 202 to 221 | 202 to 221 |
+    12   |     -      | 165 to 185 | 165 to 185 |
+    14   |     -      | 149 to 158 | 149 to 158 |
+    16   |     -      |     -      |     -      |
+    18   |     -      |     -      |     -      |
+    20   |     -      |     -      |     -      |
+    22   |     -      |     -      |     -      |
+    24   |     -      |     -      |     -      |
+    26   |     -      |     -      |     -      |
+    28   |     -      |     -      |     -      |
+    30   |     -      |     -      |     -      |
+   sheet reaches 10 units below the ground
+   slope |  speed 10  |  speed 13  | speed 14.5
+     0   |     -      |     -      |     -      |
+     2   |     -      |     -      |     -      |
+     4   |     -      |     -      |     -      |
+     6   |     -      |     -      |     -      |
+     8   |     -      |     -      |     -      |
+    10   |     -      | 202 to 229 | 202 to 229 |
+    12   |     -      | 165 to 214 | 165 to 229 |
+    14   |     -      | 149 to 181 | 149 to 229 |
+    16   |     -      | 149 to 156 | 149 to 205 |
+    18   |     -      |     -      |     -      |
+    20   |     -      |     -      |     -      |
+    22   |     -      |     -      |     -      |
+    24   |     -      |     -      |     -      |
+    26   |     -      |     -      |     -      |
+    28   |     -      |     -      |     -      |
+    30   |     -      |     -      |     -      |
+   sheet reaches 20 units below the ground
+   slope |  speed 10  |  speed 13  | speed 14.5
+     0   |     -      |     -      |     -      |
+     2   |     -      |     -      |     -      |
+     4   |     -      |     -      |     -      |
+     6   |     -      |     -      |     -      |
+     8   |     -      |     -      |     -      |
+    10   |     -      | 202 to 229 | 202 to 229 |
+    12   |     -      | 165 to 214 | 165 to 229 |
+    14   |     -      | 149 to 181 | 149 to 229 |
+    16   |     -      | 149 to 156 | 149 to 229 |
+    18   |     -      |     -      |     -      |
+    20   |     -      |     -      |     -      |
+    22   |     -      |     -      |     -      |
+    24   |     -      |     -      |     -      |
+    26   |     -      |     -      |     -      |
+    28   |     -      |     -      |     -      |
+    30   |     -      |     -      |     -      |
+
+T5 coming DOWN towards a solid fence 10 thick: tallest fence she takes (flat limits 25, 46, 72)
+   a) even slope
+   slope | speed 10 | speed 13 | speed 14.5
+     0   |   25     |   46     |   72
+     2   |   31     |   54     |   80
+     4   |   36     |   62     |   88
+     6   |   42     |   70     |   96
+     8   |   47     |   78     |  104
+    10   |   53     |   86     |  112
+    12   |   58     |    0     |    0
+    14   |   64     |    0     |    0
+    16   |    0     |    0     |    0
+    18   |    0     |    0     |    0
+    20   |    0     |    0     |    0
+   b) from a flat bank this much higher than the ground at the fence (ramp 60 long, fence 100 past its foot)
+   bank  | speed 10 | speed 13 | speed 14.5
+     0   |   25     |   46     |   72
+    10   |   35     |   57     |   83
+    20   |   43     |   66     |   92
+    30   |   53     |   76     |  102
+    40   |   63     |   87     |  113
+    50   |   71     |   96     |  122
+    60   |   75     |  106     |  132
+
+T6 a whole approach at gallop 8.0, stick held forward, ONE carrot pressed this far before the fence (solid, 10 thick, flat).
+   height | carrot distances after which she ends up on the far side (in units; seconds before she would reach the fence)
+    25    | 96 to 316; 328 to 3396;
+    40    | 328 to 1260;
+    46    | 328 to 1260;
+    50    | 388 to 920;
+    60    | 388 to 920;
+    72    | 388 to 920;
+   pressing  200 units before = 0.65 s before reaching it, speed there 13.69
+   pressing  400 units before = 1.10 s before reaching it, speed there 14.64
+   pressing  600 units before = 1.55 s before reaching it, speed there 14.10
+   pressing  800 units before = 2.05 s before reaching it, speed there 13.50
+   pressing 1000 units before = 2.55 s before reaching it, speed there 12.90
+   pressing 1200 units before = 3.05 s before reaching it, speed there 12.30
+   after one carrot: speed over 13.8 from 0.65 s to 1.75 s (22 updates); 12.8 or more for 2.10 s
+
+T7 a legal 30-tall fence, then a forbidden one this far behind it. One carrot about 900 units out, 23 start positions 1 unit apart:
+   how often she ends up beyond BOTH. (Depends on the SYNTHETIC jump curve, peak 95.)
+   second fence: every face marked "no horses", top included
+   gap  |  30 tall |  50 tall |  70 tall |  90 tall | 110 tall |
+    20  |   4/23   |   0/23   |   0/23   |   0/23   |   0/23   |
+    60  |   0/23   |   0/23   |   0/23   |   0/23   |   0/23   |
+   100  |   0/23   |   0/23   |   0/23   |   0/23   |   0/23   |
+   140  |   0/23   |   0/23   |   0/23   |   0/23   |   0/23   |
+   180  |   0/23   |   0/23   |   0/23   |   0/23   |   0/23   |
+   220  |   0/23   |   0/23   |   0/23   |   0/23   |   0/23   |
+   second fence: sides marked, top plain
+   gap  |  30 tall |  50 tall |  70 tall |  90 tall | 110 tall |
+    20  |  23/23   |  23/23   |  23/23   |  23/23   |  23/23   |
+    60  |  23/23   |  23/23   |  23/23   |  23/23   |  23/23   |
+   100  |  23/23   |  23/23   |  23/23   |  23/23   |  23/23   |
+   140  |  17/23   |   0/23   |   0/23   |   0/23   |   7/23   |
+   180  |   0/23   |   0/23   |   0/23   |   0/23   |   0/23   |
+   220  |   0/23   |   0/23   |   0/23   |   0/23   |   0/23   |
+   second fence: bare sheet, marked, no top
+   gap  |  30 tall |  50 tall |  70 tall |  90 tall | 110 tall |
+    20  |  23/23   |  23/23   |  23/23   |  23/23   |  23/23   |
+    60  |  23/23   |  23/23   |  23/23   |  23/23   |  23/23   |
+   100  |  23/23   |  23/23   |  23/23   |  23/23   |  23/23   |
+   140  |  15/23   |  10/23   |   6/23   |   6/23   |   6/23   |
+   180  |   0/23   |   0/23   |   0/23   |   0/23   |   0/23   |
+   220  |   0/23   |   0/23   |   0/23   |   0/23   |   0/23   |
+   control: a marked fence (30 tall, plain top) with nothing in front: 0/23
+
+T8 no jump at all: a 10-thick solid fence marked "no horses" on its faces, plain top, ridden into without a carrot
+   height | walk 3 | trot 6 | gallop 8   (THROUGH = she ends up on the far side)
+    16    | THROUGH| THROUGH| THROUGH|
+    17    | THROUGH| THROUGH| THROUGH|
+    18    | THROUGH| THROUGH| THROUGH|
+    19    | THROUGH| THROUGH| stopped|
+    20    | THROUGH| THROUGH| stopped|
+    21    | THROUGH| THROUGH| stopped|
+    22    | THROUGH| THROUGH| stopped|
+    23    | THROUGH| THROUGH| stopped|
+    24    | THROUGH| THROUGH| stopped|
+    25    | THROUGH| THROUGH| stopped|
+    26    | THROUGH| THROUGH| stopped|
+    27    | THROUGH| THROUGH| stopped|
+    28    | stopped| stopped| stopped|
+    29    | stopped| stopped| stopped|
+    30    | stopped| stopped| stopped|
+    31    | stopped| stopped| stopped|
+    32    | stopped| stopped| stopped|
+
+T9 the real fence object Bg_Umajump with a SYNTHETIC 40-tall, 10-thick shape. One carrot 900 units out, 23 start positions.
+   type 0, nothing else happening: jumped over 23/23
+   type 3, nothing else happening: jumped over 23/23
+   type 4, nothing else happening: jumped over 0/23
+   type 5, nothing else happening: jumped over 0/23
+   type 6, nothing else happening: jumped over 0/23
+   type 4, one unrelated solid object removed at one moment during the ride:
+     tried 60 moments x 23 starts = 1380 rides, jumped 89 times; moments that can work: update 31 to 35, best moment 23/23
+     per moment: 31:6 32:23 33:23 34:23 35:14
+     average number of single updates that work per ride: 3.87 (of 20 a second)
+   type 6, aliens beaten, area entered at 5:20 on night 2: fence there at 5:20 in 0/23; after 5:30 jumped over 23/23
+   type 6, same night, area entered at 5:31 instead: jumped over 0/23
+
+T10a no carrot at all, flat ground, solid fence 10 thick, 23 start positions: rides that end on the far side by jumping
+   height | stick 60 (full) | stick 54 | stick 50
+    16    |      0/23      |      0/23      |      0/23      |
+    17    |      0/23      |      0/23      |      0/23      |
+    18    |      0/23      |      0/23      |      0/23      |
+    19    |     23/23      |     23/23      |      0/23      |
+    20    |     23/23      |     23/23      |      0/23      |
+    21    |     23/23      |     23/23      |      0/23      |
+    22    |     23/23      |     23/23      |      0/23      |
+    23    |     23/23      |     23/23      |      0/23      |
+    24    |     23/23      |     23/23      |      0/23      |
+    25    |     23/23      |     23/23      |      0/23      |
+    26    |      0/23      |      0/23      |      0/23      |
+    27    |      0/23      |      0/23      |      0/23      |
+    28    |      0/23      |      0/23      |      0/23      |
+   speed of a gallop with the stick fully forward and no carrot: 8.36 to 9.32
+   low jump, no carrot: take-off 157 before the fence, 230 units long, speed 8.6
+   high jump after a carrot: take-off 230 before the fence, 393 units long, speed 14.8   (landing moment depends on the SYNTHETIC curve)
+T10b whole rides, one carrot 700 units out (jump curve SYNTHETIC, peak 95): far side reached out of 23
+   from higher ground: solid fence 10 thick, bank of the given height ending 160 before the fence
+   fence | bank  0 | bank 10 | bank 20 | bank 30 | bank 40 |
+    60   |  23/23  |  23/23  |  23/23  |  23/23  |  23/23  |
+    70   |  23/23  |  23/23  |  23/23  |  23/23  |  23/23  |
+    80   |   0/23  |  23/23  |  23/23  |  23/23  |  23/23  |
+    90   |   0/23  |   0/23  |  23/23  |  23/23  |  23/23  |
+   100   |   0/23  |   0/23  |   0/23  |  23/23  |  23/23  |
+   110   |   0/23  |   0/23  |   0/23  |   0/23  |  23/23  |
+   climbing: a bare sheet with no top, reaching 10 below ground, even slope from 600 before to 600 after
+   sheet |  8 deg  | 10 deg  | 12 deg  | 14 deg  | 16 deg  |
+    40   |   0/23  |  23/23  |  23/23  |  23/23  |  23/23  |
+    60   |   0/23  |  23/23  |  23/23  |  23/23  |  23/23  |
+    80   |   0/23  |  23/23  |  23/23  |   9/23  |   5/23  |
+   100   |   0/23  |   0/23  |   0/23  |   0/23  |   0/23  |
+   control, same sheets on flat ground:  40 tall 0/23; 60 tall 0/23; 80 tall 0/23; 100 tall 0/23;
+   at an angle: thin solid fence 60 tall
+   thick |  0 deg  | 10 deg  | 20 deg  | 30 deg  | 40 deg  | 50 deg  | 60 deg  |
+     2   |   0/23  |   0/23  |   0/23  |   0/23  |   0/23  |   0/23  |   0/23  |
+     3   |   0/23  |   0/23  |   0/23  |   0/23  |  23/23  |  23/23  |   0/23  |
+     4   |   0/23  |  23/23  |  23/23  |  23/23  |  23/23  |  23/23  |   0/23  |
+     5   |  23/23  |  23/23  |  23/23  |  23/23  |  23/23  |  23/23  |   0/23  |
+     6   |  23/23  |  23/23  |  23/23  |  23/23  |  23/23  |  23/23  |   0/23  |
+
+T11 down a ramp towards a bare 60-tall sheet with no top, standing on the flat this far beyond the foot of the ramp, speed 14.5.
+   Best foot-to-fence distance per slope, length of the stretch where she says yes, and whole rides with one carrot (SYNTHETIC jump curve)
+   slope | sheet ends at ground level    | sheet goes 10 into the ground
+     8   |            never              |            never              |
+    12   | 205 away: 10 units,  9/23     | 205 away: 10 units, 23/23     |
+    16   | 160 away:  9 units, 11/23     | 185 away: 36 units, 23/23     |
+    20   | 155 away:  8 units,  7/23     | 170 away: 55 units, 23/23     |
+    24   | 145 away:  7 units,  4/23     | 155 away: 61 units, 23/23     |
+    28   | 150 away:  5 units,  4/23     | 150 away: 51 units, 23/23     |
+    32   | 110 away:  3 units,  3/23     | 150 away: 42 units, 23/23     |
+   Whole rides out of 23, one carrot pressed 700 units before the fence. Columns: distance from the foot of the ramp to the fence
+   sheet reaching 2 into the ground
+   slope | 100 | 120 | 140 | 160 | 180 | 200 | 220 | 240 | 260 |
+     6   |   0 |   0 |   0 |   0 |   0 |   0 |   0 |   0 |   0 |
+    10   |   0 |   0 |   0 |   0 |   0 |   0 |   2 |   0 |   0 |
+    14   |   0 |   0 |   0 |  15 |  23 |  10 |   4 |   2 |   0 |
+    18   |   0 |   0 |  13 |  18 |  15 |   2 |   3 |   4 |   0 |
+    22   |   0 |   0 |  16 |  15 |   3 |   3 |   3 |   2 |   0 |
+    26   |   0 |  14 |  12 |   7 |   2 |   2 |   2 |   2 |   0 |
+    30   |   0 |  10 |  11 |   0 |   2 |   2 |   2 |   1 |   0 |
+   sheet reaching 6 into the ground
+   slope | 100 | 120 | 140 | 160 | 180 | 200 | 220 | 240 | 260 |
+     6   |   0 |   0 |   0 |   0 |   0 |   0 |   0 |   0 |   0 |
+    10   |   0 |   0 |   0 |   0 |   0 |   0 |   2 |   0 |   0 |
+    14   |   0 |   0 |   0 |  15 |  23 |  23 |   9 |   6 |   0 |
+    18   |   0 |   0 |  13 |  23 |  23 |   6 |   6 |   7 |   0 |
+    22   |   0 |   0 |  23 |  23 |   7 |   6 |   6 |   6 |   0 |
+    26   |   0 |  15 |  23 |  23 |   5 |   5 |   6 |   4 |   0 |
+    30   |   0 |  23 |  23 |  10 |   5 |   5 |   4 |   3 |   0 |
+   sheet reaching 10 into the ground
+   slope | 100 | 120 | 140 | 160 | 180 | 200 | 220 | 240 | 260 |
+     6   |   0 |   0 |   0 |   0 |   0 |   0 |   0 |   0 |   0 |
+    10   |   0 |   0 |   0 |   0 |   0 |   0 |   2 |   0 |   0 |
+    14   |   0 |   0 |   0 |  15 |  23 |  23 |  23 |   6 |   0 |
+    18   |   0 |   0 |  13 |  23 |  23 |  23 |   9 |  10 |   0 |
+    22   |   0 |   0 |  23 |  23 |  23 |   9 |   9 |   8 |   0 |
+    26   |   0 |  15 |  23 |  23 |   8 |   7 |   8 |   6 |   0 |
+    30   |   0 |  23 |  23 |  23 |   7 |   8 |   7 |   5 |   0 |
+   how much does the carrot matter? slope 18, foot 180 before, sheet 6 into the ground; carrot pressed this far out:  200:0 300:0 400:7 500:23 600:23 700:23 800:23 900:22 1000:0 1100:0 1200:0  no carrot: 0
+   the same sheet, level ground, carrot pressed 700 out: 0/23
+   solid fence 90 tall from a bank 20 higher: carrot 23/23, no carrot 0/23
+   real fence object type 4 (top switched off; made-up shape 40 tall, 10 thick, 6 into the ground), flat ground: 0/23
+   real fence object type 4 (top switched off; made-up shape 40 tall, 10 thick, 6 into the ground), down an 18 degree ramp ending 180 before it: 23/23
+   real fence object type 4 (top switched off; made-up shape 40 tall, 10 thick, 6 into the ground), same ramp, no carrot: 0/23
+   real fence object type 5 (top switched off; made-up shape 40 tall, 10 thick, 6 into the ground), flat ground: 0/23
+   real fence object type 5 (top switched off; made-up shape 40 tall, 10 thick, 6 into the ground), down an 18 degree ramp ending 180 before it: 23/23
+   real fence object type 5 (top switched off; made-up shape 40 tall, 10 thick, 6 into the ground), same ramp, no carrot: 0/23
+   real fence object type 6 (top switched off; made-up shape 40 tall, 10 thick, 6 into the ground), flat ground: 0/23
+   real fence object type 6 (top switched off; made-up shape 40 tall, 10 thick, 6 into the ground), down an 18 degree ramp ending 180 before it: 23/23
+   real fence object type 6 (top switched off; made-up shape 40 tall, 10 thick, 6 into the ground), same ramp, no carrot: 0/23
+

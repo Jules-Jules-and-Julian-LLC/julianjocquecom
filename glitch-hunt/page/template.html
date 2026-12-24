@@ -139,7 +139,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   if ((S.need || []).length) { $('need').hidden = false; $('needList').innerHTML = S.need.map(n => `<li>${esc(n)}</li>`).join(''); }
   if ((S.machine || []).length) { $('machine').hidden = false; $('machineLead').textContent = S.machineLead || ''; $('machineTable').innerHTML = '<tr><th>Part</th><th>What it does</th><th>Measured</th></tr>' + S.machine.map(m => `<tr><td>${esc(m.part)}</td><td>${esc(m.state)}</td><td>${esc(m.measured)}</td></tr>`).join(''); }
   $('ledgerLead').textContent = S.ledgerLead || ''; $('foot').textContent = S.foot || '';
-  const tagOf = l => l.confirmed ? ['conf', 'ran in game code'] : l.novelty === 'new' ? ['new', 'no documented match'] : l.novelty === 'variant' ? ['new', 'new twist on ' + (l.known_as || 'a known glitch')] : l.novelty === 'known' ? ['', l.known_as || 'documented'] : ['', 'not yet matched'];
+  const short = k => { const t = String(k || '').split(/[;(,\/]| listed | in its /)[0].trim(); return t.length > 34 ? t.slice(0, 32).trim() + '…' : t; };
+  const tagOf = l => l.confirmed ? ['conf', 'ran in game code'] : l.novelty === 'new' ? ['new', 'no documented match'] : l.novelty === 'variant' ? ['new', 'new twist on ' + (short(l.known_as) || 'a known glitch')] : l.novelty === 'known' ? ['', short(l.known_as) || 'documented'] : ['', 'not yet matched'];
   function draw() {
     const q = $('q').value.trim().toLowerCase(), kind = $('kind').value, min = +$('minScore').value;
     const rows = leads.filter(l => (l.score || 0) >= min)

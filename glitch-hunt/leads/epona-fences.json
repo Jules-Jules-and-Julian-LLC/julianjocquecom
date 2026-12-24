@@ -1,3 +1,178 @@
 [
-  {"name": "Draft, being refined", "mechanism": "see epona-fences.md", "code_refs": [], "steps": [], "confirm": "", "ran_natively": false, "documented": "unsure", "value": 1, "confidence": 1}
+ {
+  "name": "Epona takes a too-tall fence from higher ground",
+  "mechanism": "The height of an obstacle is measured from Epona's own feet, not from the ground at the fence. Standing N units higher makes the fence read N units shorter, so a fence she always refuses on the level is accepted. Best guess for the 2005 trick (about one chance in three).",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3875-3889",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3950-3988",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3989-4003"
+  ],
+  "steps": [
+   "Find a spot where the ground 150 to 230 units before the fence (a third to half a second at carrot speed) is higher than the ground at its foot",
+   "Stick fully forward for 3 seconds or more, one carrot (A) 1.1 to 2.3 seconds before the fence",
+   "Ride straight at the fence, less than 26 degrees off",
+   "Repeat with the same carrot timing from level ground as a control"
+  ],
+  "confirm": "She hops from the high side and refuses from the level side with the same carrot timing. With the game file: the fence stands 46 to 72 units plus the height of the bank above its foot.",
+  "ran_natively": "true: Synthetic fences, real horse and collision code (leads/harness-epona). 90-tall fence, one carrot: 23 of 23 rides from a 20-unit bank, 0 of 23 on the flat. Every 10 units of bank added 10. Whole rides use a made-up jump curve; the decision itself does not depend on it.",
+  "documented": "unsure",
+  "value": 8,
+  "confidence": 4
+ },
+ {
+  "name": "A switched-off fence top comes back for one update",
+  "mechanism": "Fence object types 4, 5 and 6 have their top switched off so that Epona refuses them. When any solid object in the area is created, removed or switched, the collision list is rebuilt, and the rebuild adds floors without looking at the switch. For one update the fence is an ordinary jumpable fence.",
+  "code_refs": [
+   "src/code/z_bgcheck.c:3029-3032",
+   "src/code/z_bgcheck.c:2911-2916",
+   "src/code/z_bgcheck.c:2713",
+   "src/code/z_bgcheck.c:2733",
+   "src/code/z_bgcheck.c:2740",
+   "src/code/z_bgcheck.c:3110",
+   "src/code/z_bgcheck.c:3122",
+   "src/overlays/actors/ovl_Bg_Umajump/z_bg_umajump.c:164",
+   "src/overlays/actors/ovl_Bg_Umajump/z_bg_umajump.c:167"
+  ],
+  "steps": [
+   "Find a wooden fence object that Epona always refuses although it looks like the ones she jumps",
+   "Put a bomb beside a large crate or barrel nearby and get on Epona",
+   "Gallop at the fence with a carrot so that the crate breaks a third to half a second before she reaches it"
+  ],
+  "confirm": "She jumps a fence of type 4, 5 or 6. In an emulator: floor entries of that object are present for exactly one update after the crate's collision goes away.",
+  "ran_natively": "true: real fence object, real collision rebuild, real horse; synthetic fence shape. 0 of 23 rides normally; 23 of 23 with an unrelated object removed at the best update; 3.87 different updates per ride work on average.",
+  "documented": "no",
+  "value": 7,
+  "confidence": 4
+ },
+ {
+  "name": "A fence without a top becomes jumpable when she climbs towards it",
+  "mechanism": "The game samples the ground 15 units in front of and behind Epona but divides by 60 (right for the larger horse), so she is tilted by half the real slope. Riding uphill, her forward line rises too slowly, and the hillside 5 units behind the fence counts as the top of an easy obstacle.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3576",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3595",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3611",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3820-3826",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3875-3889",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3930"
+  ],
+  "steps": [
+   "Find a thin fence on a slope of roughly 10 to 16 degrees that she refuses on the level",
+   "Approach from below, straight on",
+   "Stick fully forward for 3 seconds or more, one carrot (A) 1.1 to 2.3 seconds before the fence"
+  ],
+  "confirm": "She hops from below and refuses from the level or from above. With the game file: the fence is a sheet without a top and the ground slopes up through it.",
+  "ran_natively": "true: Synthetic fences, real horse and collision code (leads/harness-epona). Bare sheets 40 and 60 tall reaching 10 below ground: 23 of 23 on slopes of 10, 12, 14 and 16 degrees, 0 of 23 on 8 degrees and on the flat.",
+  "documented": "unsure",
+  "value": 7,
+  "confidence": 3
+ },
+ {
+  "name": "Over a forbidden fence by jumping a legal one in front of it",
+  "mechanism": "Only the first wall on the line is judged and the line is off for the whole flight. A legal obstacle within reach in front of a forbidden fence carries her over both. A top marked 'no horses' defeats it, because the ground under her is still checked in the air.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3802-3805",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3831-3846",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3639-3646"
+  ],
+  "steps": [
+   "Find a step, rock or low fence she jumps normally, up to 100 units in front of a fence she refuses",
+   "Jump it straight on, with a carrot"
+  ],
+  "confirm": "She lands beyond the second fence without a second jump.",
+  "ran_natively": "true: Synthetic fences, real horse and collision code (leads/harness-epona). Legal 30-tall fence, marked fence 20 to 100 behind it: 23 of 23 when its top is plain or missing; 0 of 23 when the top is marked too, apart from 4 of 23 at 20 units and 30 tall. How tall the second fence may be depends on the real jump curve.",
+  "documented": "unsure",
+  "value": 7,
+  "confidence": 3
+ },
+ {
+  "name": "The one-second carrot bonus",
+  "mechanism": "Above speed 13.8 she accepts 72 units instead of 46. She is above it only from 0.65 to 1.75 seconds after pressing A.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:1084-1099",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3997-4002"
+  ],
+  "steps": [
+   "Straight on, level ground, stick fully forward",
+   "Press A once 388 to 920 units (1.1 to 2.3 seconds) before the fence"
+  ],
+  "confirm": "The same fence is refused when A is pressed earlier or later.",
+  "ran_natively": "true: Synthetic fences, real horse and collision code (leads/harness-epona). Fences 50, 60 and 72 tall crossed only for presses 388 to 920 units out; 40 and 46 tall for 328 to 1260.",
+  "documented": "unsure",
+  "value": 5,
+  "confidence": 5
+ },
+ {
+  "name": "Thin fence taken at an angle, refused straight on",
+  "mechanism": "The height probe goes 5 units along her nose. Straight on it drops past a fence thinner than about 5 units and finds ground; at an angle it is shallower and lands on the top.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3875-3883",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3844"
+  ],
+  "steps": [
+   "Come in 40 to 55 degrees off straight-on, from far enough away that she never has to turn close to the fence",
+   "Stick fully forward for 3 seconds or more, one carrot (A) 1.1 to 2.3 seconds before the fence"
+  ],
+  "confirm": "She hops at 40 to 55 degrees and runs into it straight on.",
+  "ran_natively": "true: Synthetic fences, real horse and collision code (leads/harness-epona). 60-tall fence, 3 thick: 23 of 23 at 40 and 50 degrees, 0 of 23 at 0 to 30. 4 thick: works from 10 to 50, not straight on.",
+  "documented": "unsure",
+  "value": 6,
+  "confidence": 3
+ },
+ {
+  "name": "The type 6 fence that arrives at 5:30 on night 2 can be jumped",
+  "mechanism": "Once the aliens have been beaten, type 6 fences are absent and return from 5:30 to 6:00 in the morning of the second night. The code that brings them back in a loaded area never switches their top off. Their arrival also gives every other switched-off fence in the area its top back for one update.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Bg_Umajump/z_bg_umajump.c:189-206",
+   "src/overlays/actors/ovl_Bg_Umajump/z_bg_umajump.c:164"
+  ],
+  "steps": [
+   "Beat the aliens on night 1",
+   "Be in the area on Epona before 5:30 AM on night 2 (Milk Road or Romani Ranch are the likely ones)",
+   "Look for a fence that was not there before and jump it before 6:00"
+  ],
+  "confirm": "She jumps it when you were there before 5:30 and refuses it when you enter after 5:30.",
+  "ran_natively": "true: real fence object with a synthetic shape. Already there at 5:20: 23 of 23. Entering at 5:31: 0 of 23.",
+  "documented": "no",
+  "value": 5,
+  "confidence": 4
+ },
+ {
+  "name": "Getting on Epona across a fence",
+  "mechanism": "Link may climb on from up to 75 units away and 30 units above or below. Nothing checks for a wall in between, so a fence between them does not matter.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:4422-4448",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:4450-4460",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3663-3665"
+  ],
+  "steps": [
+   "Leave her standing close behind a fence, side towards you",
+   "Stand on the other side facing her, within 75 units of her middle, and press A"
+  ],
+  "confirm": "Link ends up riding on the far side.",
+  "ran_natively": "false: read only. Whether Link's own collision lets him stand close enough depends on the fence.",
+  "documented": "unsure",
+  "value": 5,
+  "confidence": 3
+ },
+ {
+  "name": "Gorman Track: holes, drops and water do not stop her",
+  "mechanism": "In this one area the refusal at missing ground, drops and water is skipped, and so is the automatic braking. Only ground marked 'no horses' or too steep still counts.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3521",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3849",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3903",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3915",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3978",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3984"
+  ],
+  "steps": [
+   "At Gorman Track, take any of the tricks above over the outer fence",
+   "Keep riding: edges that would stop her elsewhere do not"
+  ],
+  "confirm": "She rides off an edge or into water that would make her rear in any other area.",
+  "ran_natively": "false: read only. The harness used Great Bay Coast's area number.",
+  "documented": "unsure",
+  "value": 5,
+  "confidence": 3
+ }
 ]

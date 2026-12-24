@@ -123,24 +123,27 @@ static void opNewFile(int slot) {
     Sram_SetFlashPagesDefault(&fs->sramCtx, gFlashSaveStartPages[fs->buttonIndex * 2], gFlashSpecialSaveNumPages[fs->buttonIndex * 2]);
     Sram_StartWriteToFlashDefault(&fs->sramCtx);
 }
-static void opLoad(int slot) { /* z_file_choose_NES.c:2156-2198 */
-    int i;
+/* the real FileSelect_LoadGame, cut out of z_file_choose_NES.c at build time */
+extern void Play_Init(GameState* thisx);
+#include "load_game.inc"
+static void opLoad(int slot) {
     fs->buttonIndex = slot;
-    gSaveContext.fileNum = fs->buttonIndex;
-    Sram_OpenSave(fs, &fs->sramCtx);
-    gSaveContext.gameMode = GAMEMODE_NORMAL;
-    gSaveContext.respawnFlag = 0;
-    gSaveContext.respawn[RESPAWN_MODE_DOWN].entrance = ENTR_LOAD_OPENING;
-    gSaveContext.showTitleCard = true;
-    gSaveContext.dogParams = 0;
-    for (i = 0; i < TIMER_ID_MAX; i++) gSaveContext.timerStates[i] = TIMER_STATE_OFF;
-    gSaveContext.nayrusLoveTimer = 0;
-    gSaveContext.healthAccumulator = 0;
-    gSaveContext.magicFlag = 0;
-    gSaveContext.nextDayTime = NEXT_TIME_NONE;
-    gSaveContext.save.saveInfo.playerData.tatlTimer = 0;
+    FileSelect_LoadGame(&fs->state);
     memset(play, 0, sizeof(*play));
     Sram_Alloc(&play->state, &play->sramCtx);
+}
+/* after an owl save (and from the game-over / pause save paths) the game goes to TitleSetup_Init WITHOUT SaveContext_Init:
+ * z_opening.c:15-33 and :50-66, transcribed (six assignments), Sram_InitNewSave is the real one */
+static void opBackToTitle(void) {
+    gSaveContext.respawnFlag = 0;
+    gSaveContext.respawn[RESPAWN_MODE_GORON].entrance = gSaveContext.respawn[RESPAWN_MODE_ZORA].entrance = 0xFF;
+    gSaveContext.respawn[RESPAWN_MODE_DEKU].entrance = gSaveContext.respawn[RESPAWN_MODE_HUMAN].entrance = 0xFF;
+    CLEAR_EVENTINF(EVENTINF_17);
+    gSaveContext.gameMode = GAMEMODE_TITLE_SCREEN;
+    Sram_InitNewSave();
+    gSaveContext.save.entrance = ENTRANCE(CUTSCENE, 0);
+    gSaveContext.nextCutsceneIndex = gSaveContext.save.cutsceneIndex = 0xFFFA;
+    gSaveContext.sceneLayer = 0; gSaveContext.save.time = CLOCK_TIME(8, 0); gSaveContext.save.day = 1; gSaveContext.save.playerForm = PLAYER_FORM_HUMAN;
 }
 static void opFirstCycleSave(void) { Sram_SaveSpecialEnterClockTown(play); }
 static void opSongOfTime(void) { /* z_message.c:6011-6030 */
@@ -381,6 +384,115 @@ static void expDay(void) {
     (void)bad;
 }
 
+/* B6: which named fields survive (a) the Song of Time, (b) Song of Time + console reset + load, (c) owl save + console reset + load.
+ * Start state: playRandomly() plus random bytes in every listed field outside `Save` (so "kept" means really carried, not "was 0"). */
+#define SF(f) { #f, offsetof(SaveContext, f), sizeof(((SaveContext*)0)->f) }
+static const struct { const char* n; int off, size; } sFields[] = {
+    SF(save.entrance), SF(save.equippedMask), SF(save.isFirstCycle), SF(save.cutsceneIndex), SF(save.time), SF(save.owlWarpId), SF(save.timeSpeedOffset), SF(save.day), SF(save.eventDayCount),
+    SF(save.playerForm), SF(save.snowheadCleared), SF(save.hasTatl), SF(save.isOwlSave), SF(save.saveInfo.playerData.threeDayResetCount), SF(save.saveInfo.playerData.playerName),
+    SF(save.saveInfo.playerData.healthCapacity), SF(save.saveInfo.playerData.health), SF(save.saveInfo.playerData.magicLevel), SF(save.saveInfo.playerData.magic), SF(save.saveInfo.playerData.rupees),
+    SF(save.saveInfo.playerData.swordHealth), SF(save.saveInfo.playerData.tatlTimer), SF(save.saveInfo.playerData.isMagicAcquired), SF(save.saveInfo.playerData.isDoubleMagicAcquired),
+    SF(save.saveInfo.playerData.doubleDefense), SF(save.saveInfo.playerData.owlWarpId), SF(save.saveInfo.playerData.owlActivationFlags), SF(save.saveInfo.playerData.savedSceneId),
+    SF(save.saveInfo.equips), SF(save.saveInfo.inventory.items), SF(save.saveInfo.inventory.ammo), SF(save.saveInfo.inventory.upgrades), SF(save.saveInfo.inventory.questItems),
+    SF(save.saveInfo.inventory.dungeonItems), SF(save.saveInfo.inventory.dungeonKeys), SF(save.saveInfo.inventory.defenseHearts), SF(save.saveInfo.inventory.strayFairies), SF(save.saveInfo.inventory.dekuPlaygroundPlayerName),
+    SF(save.saveInfo.permanentSceneFlags), SF(save.saveInfo.dekuPlaygroundHighScores), SF(save.saveInfo.pictoFlags0), SF(save.saveInfo.pictoFlags1), SF(save.saveInfo.unk_E5C), SF(save.saveInfo.unk_E60),
+    SF(save.saveInfo.alienInfo), SF(save.saveInfo.scenesVisible), SF(save.saveInfo.skullTokenCount), SF(save.saveInfo.unk_EA0), SF(save.saveInfo.unk_EA4), SF(save.saveInfo.unk_EA8), SF(save.saveInfo.stolenItems),
+    SF(save.saveInfo.unk_EB4), SF(save.saveInfo.highScores), SF(save.saveInfo.weekEventReg), SF(save.saveInfo.regionsVisited), SF(save.saveInfo.worldMapCloudVisibility), SF(save.saveInfo.unk_F40),
+    SF(save.saveInfo.scarecrowSpawnSongSet), SF(save.saveInfo.scarecrowSpawnSong), SF(save.saveInfo.bombersCaughtNum), SF(save.saveInfo.bombersCaughtOrder), SF(save.saveInfo.lotteryCodes),
+    SF(save.saveInfo.spiderHouseMaskOrder), SF(save.saveInfo.bomberCode), SF(save.saveInfo.horseData),
+    SF(eventInf), SF(unk_1014), SF(bButtonStatus), SF(jinxTimer), SF(rupeeAccumulator), SF(bottleTimerStates), SF(bottleTimerStartOsTimes), SF(bottleTimerTimeLimits), SF(bottleTimerCurTimes), SF(bottleTimerPausedOsTimes), SF(pictoPhotoI5),
+    SF(powderKegTimer), SF(unk_3CA6), SF(unk_3CA7), SF(sceneLayer), SF(respawnFlag), SF(respawn), SF(entranceSpeed), SF(retainWeatherMode), SF(dogParams), SF(envHazardTextTriggerFlags), SF(postmanTimerStopOsTime),
+    SF(timerStates), SF(timerCurTimes), SF(timerTimeLimits), SF(timerStartOsTimes), SF(timerPausedOsTimes), SF(unk_3F14), SF(buttonStatus), SF(magicState), SF(isMagicRequested), SF(magicCapacity), SF(magicFillTarget), SF(magicToConsume), SF(magicToAdd),
+    SF(mapIndex), SF(minigameStatus), SF(minigameScore), SF(minigameHiddenScore), SF(forcedSeqId), SF(cutsceneTransitionControl), SF(nextCutsceneIndex), SF(cutsceneTrigger), SF(chamberCutsceneNum), SF(nextDayTime), SF(skyboxTime), SF(dogIsLost),
+    SF(worldMapArea), SF(sunsSongState), SF(healthAccumulator), SF(unk_3F5C), SF(screenScaleFlag), SF(cycleSceneFlags), SF(dungeonSceneSharedIndex), SF(masksGivenOnMoon) };
+static void expFields(int n) {
+    static SaveContext before; static unsigned kept[3][ARRAY_COUNT(sFields)], zero[3][ARRAY_COUNT(sFields)], runs[3]; int it, m, k, i;
+    for (it = 0; it < n; it++) for (m = 0; m < 3; m++) {
+        memset(nwFlash, 0, sizeof(nwFlash));
+        opPowerCycle(); opFileSelectInit(); opNewFile(0); opFileSelectInit(); opLoad(0); opFirstCycleSave(); playRandomly();
+        for (k = 0; k < (int)ARRAY_COUNT(sFields); k++) if (sFields[k].off >= (int)sizeof(Save) && sFields[k].off != offsetof(SaveContext, cycleSceneFlags))
+            for (i = 0; i < sFields[k].size; i++) ((u8*)&gSaveContext)[sFields[k].off + i] = 1 + nwRand() % 255;
+        memcpy(&before, &gSaveContext, sizeof(before));
+        if (m < 2) opSongOfTime(); else opOwlSave(4);
+        if (m > 0) { opPowerCycle(); opFileSelectInit(); opLoad(0); }
+        runs[m]++;
+        for (k = 0; k < (int)ARRAY_COUNT(sFields); k++) {
+            u8* a = (u8*)&before + sFields[k].off; u8* b = (u8*)&gSaveContext + sFields[k].off; int z = 1;
+            for (i = 0; i < sFields[k].size; i++) if (b[i]) z = 0;
+            if (!memcmp(a, b, sFields[k].size)) kept[m][k]++; else if (z) zero[m][k]++;
+        }
+    }
+    for (k = 0; k < (int)ARRAY_COUNT(sFields); k++) {
+        printf("FIELD,%s,%X,%d", sFields[k].n, sFields[k].off, sFields[k].size);
+        for (m = 0; m < 3; m++) printf(",%s", kept[m][k] == runs[m] ? "kept" : kept[m][k] + zero[m][k] == runs[m] && kept[m][k] < runs[m] ? "cleared" : kept[m][k] > runs[m] / 2 ? "sometimes changed" : "changed");
+        printf("\n");
+    }
+    printf("B6 fields: %d named fields, %u + %u + %u histories\n", (int)ARRAY_COUNT(sFields), runs[0], runs[1], runs[2]);
+}
+
+/* B7: days outside 1..3 through every save path, and the counters at their ends */
+static void expDayPaths(void) {
+    static const int days[] = { 0, 1, 2, 3, 4, 5, 9 }; int d, i;
+    for (d = 0; d < (int)ARRAY_COUNT(days); d++) {
+        int owl, crash, sot;
+        memset(nwFlash, 0, sizeof(nwFlash)); opPowerCycle(); opFileSelectInit(); opNewFile(0); opFileSelectInit(); opLoad(0); opFirstCycleSave(); playRandomly(); opSongOfTime();
+        gSaveContext.save.day = days[d]; gSaveContext.save.time = CLOCK_TIME(9, 0); opOwlSave(4); opPowerCycle(); opFileSelectInit(); opLoad(0); owl = gSaveContext.save.day;
+        gSaveContext.save.day = days[d]; opMoonCrash(); crash = gSaveContext.save.day;
+        gSaveContext.save.day = days[d]; opSongOfTime(); opPowerCycle(); opFileSelectInit(); opLoad(0); sot = gSaveContext.save.day;
+        for (i = days[d], gSaveContext.save.day = i, gSaveContext.save.eventDayCount = i; i < 100; i++) Sram_IncrementDay();
+        printf("B7 day %d: after owl save+reset+load %d, after moon-crash reset %d, after song of time+reset+load %d, after 100 more dawns %d (CURRENT_DAY %d)\n", days[d], owl, crash, sot, gSaveContext.save.day, (int)CURRENT_DAY);
+    }
+    /* reset counter: 1000 songs of time in a row through the real code */
+    memset(nwFlash, 0, sizeof(nwFlash)); opPowerCycle(); opFileSelectInit(); opNewFile(0); opFileSelectInit(); opLoad(0); opFirstCycleSave();
+    for (i = 0; i < 1005; i++) opSongOfTime();
+    printf("B7 threeDayResetCount after 1005 songs of time: %d\n", gSaveContext.save.saveInfo.playerData.threeDayResetCount);
+    gSaveContext.save.saveInfo.playerData.threeDayResetCount = 0xFFFF; opSongOfTime();
+    printf("B7 threeDayResetCount damaged to 65535, one more song of time: %d\n", gSaveContext.save.saveInfo.playerData.threeDayResetCount);
+    /* day-indexed records: where index 3 (day 4) and -1 (day 0) land */
+    printf("B7 dekuPlaygroundHighScores[-1] is Save+0x%X, [3] is Save+0x%X (pictoFlags0 at Save+0x%X); dekuPlaygroundPlayerName[-1] = Save+0x%X (strayFairies at Save+0x%X), [3] = Save+0x%X (permanentSceneFlags at Save+0x%X); lotteryCodes[-1] = Save+0x%X (bombersCaughtOrder at Save+0x%X), [3] = Save+0x%X (spiderHouseMaskOrder at Save+0x%X)\n",
+        (int)offsetof(Save, saveInfo.dekuPlaygroundHighScores) - 4, (int)offsetof(Save, saveInfo.dekuPlaygroundHighScores) + 12, (int)offsetof(Save, saveInfo.pictoFlags0),
+        (int)offsetof(Save, saveInfo.inventory.dekuPlaygroundPlayerName) - 8, (int)offsetof(Save, saveInfo.inventory.strayFairies), (int)offsetof(Save, saveInfo.inventory.dekuPlaygroundPlayerName) + 24, (int)offsetof(Save, saveInfo.permanentSceneFlags),
+        (int)offsetof(Save, saveInfo.lotteryCodes) - 3, (int)offsetof(Save, saveInfo.bombersCaughtOrder), (int)offsetof(Save, saveInfo.lotteryCodes) + 9, (int)offsetof(Save, saveInfo.spiderHouseMaskOrder));
+}
+
+/* B8: owl save, then back to the title WITHOUT a console reset, then load a file: which fields differ from the same story with a reset? */
+static void expSoftReturn(int n) {
+    static SaveContext a; static unsigned diff[3][ARRAY_COUNT(sFields)]; int it, m, k; static const char* nm[3] = { "same file (its owl save)", "other file, slot 1 -> slot 2", "other file, slot 2 -> slot 1" };
+    for (it = 0; it < n; it++) for (m = 0; m < 3; m++) {
+        int owner = m == 2 ? 1 : 0, target = m == 0 ? 0 : 1 - owner; u32 keep; static u8 flashKeep[sizeof(nwFlash)]; int k2, i;
+        memset(nwFlash, 0, sizeof(nwFlash)); opPowerCycle();
+        for (i = 0; i < 2; i++) { opFileSelectInit(); opNewFile(i); }
+        opFileSelectInit(); opLoad(target); opFirstCycleSave(); playRandomly(); opSongOfTime();
+        opPowerCycle(); opFileSelectInit(); opLoad(owner); opFirstCycleSave(); playRandomly();
+        for (k2 = 0; k2 < (int)ARRAY_COUNT(sFields); k2++) if (sFields[k2].off >= (int)sizeof(Save) && sFields[k2].off != offsetof(SaveContext, cycleSceneFlags))
+            for (i = 0; i < sFields[k2].size; i++) ((u8*)&gSaveContext)[sFields[k2].off + i] = 1 + nwRand() % 255;
+        opOwlSave(4); memcpy(flashKeep, nwFlash, sizeof(nwFlash)); (void)keep;
+        opBackToTitle(); opFileSelectInit(); opLoad(target); memcpy(&a, &gSaveContext, sizeof(a));       /* soft */
+        memcpy(nwFlash, flashKeep, sizeof(nwFlash)); opPowerCycle(); opFileSelectInit(); opLoad(target);   /* reset */
+        for (k = 0; k < (int)ARRAY_COUNT(sFields); k++) if (memcmp((u8*)&a + sFields[k].off, (u8*)&gSaveContext + sFields[k].off, sFields[k].size)) diff[m][k]++;
+    }
+    for (m = 0; m < 3; m++) { printf("B8 %s, %d stories: differs from a console reset in", nm[m], n); for (k = 0; k < (int)ARRAY_COUNT(sFields); k++) if (diff[m][k]) printf(" %s(%u)", sFields[k].n, diff[m][k]); printf("\n"); }
+}
+/* B9: every week-event bit alone, and all scene-flag bits, through the real song of time */
+static void expEveryFlag(void) {
+    int i, b, r, kept = 0, moved = 0, scenes = 0;
+    for (i = 0; i < 100; i++) for (b = 0; b < 8; b++) {
+        memset(nwFlash, 0, sizeof(nwFlash)); opPowerCycle(); opFileSelectInit(); opNewFile(0); opFileSelectInit(); opLoad(0); opFirstCycleSave();
+        memset(gSaveContext.save.saveInfo.weekEventReg, 0, 100); gSaveContext.save.saveInfo.weekEventReg[i] = 1 << b;
+        opSongOfTime(); r = 0;
+        { int q; for (q = 0; q < 100; q++) if (gSaveContext.save.saveInfo.weekEventReg[q] & ~(q == i ? 1 << b : 0)) { r = 1; printf("WEEK,%d,%02X,sets,%d,%02X\n", i, 1 << b, q, gSaveContext.save.saveInfo.weekEventReg[q]); } }
+        if (gSaveContext.save.saveInfo.weekEventReg[i] & (1 << b)) { kept++; printf("WEEK,%d,%02X,kept\n", i, 1 << b); }
+        moved += r;
+    }
+    memset(nwFlash, 0, sizeof(nwFlash)); opPowerCycle(); opFileSelectInit(); opNewFile(0); opFileSelectInit(); opLoad(0); opFirstCycleSave();
+    memset(gSaveContext.cycleSceneFlags, 0xFF, sizeof(gSaveContext.cycleSceneFlags)); opSongOfTime();
+    for (i = 0; i < (int)ARRAY_COUNT(gSaveContext.cycleSceneFlags); i++) {
+        CycleSceneFlags* f = &gSaveContext.cycleSceneFlags[i];
+        if (f->chest | f->switch0 | f->switch1 | f->collectible | f->clearedRoom) { scenes++; printf("SCENE,%02X,%08X,%08X,%08X,%08X,%08X\n", i, (unsigned)f->chest, (unsigned)f->switch0, (unsigned)f->switch1, (unsigned)f->clearedRoom, (unsigned)f->collectible); }
+    }
+    printf("B9 every flag: 800 week-event bits set one at a time, %d survive the song of time, %d cause another bit to change; %d of %d scenes keep some scene flags\n", kept, moved, scenes, (int)ARRAY_COUNT(gSaveContext.cycleSceneFlags));
+}
+
 int main(void) {
     int n = getenv("NW_N") ? atoi(getenv("NW_N")) : 20000;
     play = calloc(1, sizeof(PlayState)); fs = calloc(1, sizeof(FileSelectState)); nwFsTha = &fs->state.tha;
@@ -392,6 +504,10 @@ int main(void) {
     expPowerCut();
     expChecksum(4000);
     expDay();
+    expFields(getenv("NW_F") ? atoi(getenv("NW_F")) : 1000);
+    expDayPaths();
+    expSoftReturn(200);
+    expEveryFlag();
     printf("SUMMARY cases=%u oracle_failures=%u flash_writes=%u flash_reads=%u out_of_range_pages=%u stub_calls=%u\n", nCases, nFail, nwWrites, nwReads, nwBadPage, nwStubHits);
     return 0;
 }

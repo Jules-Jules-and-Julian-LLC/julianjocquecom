@@ -1,0 +1,172 @@
+
+== 1. Timing: the cursor code first runs on which KaleidoScope_Update call, and how wide is the window
+  menu reaches MAIN/IDLE during call 9 (10 game frames after the START frame)
+  [PASS] stick up + C works on exactly 1 of 24 tested calls (call 9)
+  [PASS] holding the stick up early (from call 1..8) never works (0 hits)
+  smallest stick value that works: 31
+  [PASS] C one call after the stick push fails (slot was re-read)
+  [PASS] stale value still there after 1200 unpaused frames (no time limit inside a scene)
+  [PASS] a scene load (KaleidoSetup_Init) wipes it
+
+== 2. The known trick, start to finish
+  after parking: cursorPoint=0 cursorItem=999
+  after drinking: cursorPoint=0 cursorItem=0x12 (menu closed)
+  re-pause, up + C-down                          C-left=EmptyBottle/slot18 C-down=EmptyBottle/slot0 C-right=-/slot-1 | row0: - - - - - - | bottles: EmptyBottle - - - - -
+  [PASS] C-down = empty bottle bound to slot 0; nothing written to slot 0 yet
+  catch a fish with C-down                       C-left=EmptyBottle/slot18 C-down=Fish/slot0 C-right=-/slot-1 | row0: Fish - - - - - | bottles: EmptyBottle - - - - -
+  [PASS] slot 0 now holds the catch, the original bottle is untouched (1 bottle -> 2)
+
+== 3. Sweep: every parked slot x 9 stick directions; cached item = EmptyBottle; own bottle in slot 18
+  none       ->
+  up         -> 0>0 1>1 2>2 3>3 4>4 5>5
+  down       -> 19>19 20>20 21>21 22>22 23>23
+  left       ->
+  right      ->
+  up+left    ->
+  up+right   ->
+  down+left  ->
+  down+right ->
+  (a>b = parked on slot a, C button bound to slot b which does not hold that item)
+  [PASS] 11 hits; reachable empty slots mask = 0xF8003F (only rows 0 and 3: slots 0-5 and 19-23)
+
+== 4. Ordinary extra bottles: park on empty slots 19-23, stick DOWN + C
+  slot 23 after a bug catch                      C-left=EmptyBottle/slot18 C-down=Bug/slot23 C-right=-/slot-1 | row0: - - - - - - | bottles: EmptyBottle - - - - Bug
+  [PASS] each of slots 19-23 becomes a real, normal bottle slot
+
+== 5. Arrow route (same pause): hover X, leave the page and come back, push inward+up with C on the first idle frame
+    page=3 arrow=LEFT cached=ZoraEgg switchPageTimer=56
+  egg, LEFT arrow, Ocarina owned                 C-left=-/slot-1 C-down=-/slot-1 C-right=ZoraEgg/slot0 | row0: Ocarina - - - - - | bottles: ZoraEgg - - - - -
+  [PASS] stale item landed with the arrow+diagonal push
+    page=1 arrow=RIGHT cached=ZoraEgg switchPageTimer=56
+  egg, RIGHT arrow, deed owned                   C-left=-/slot-1 C-down=-/slot-1 C-right=ZoraEgg/slot5 | row0: - - - - - LandDeed | bottles: ZoraEgg - - - - -
+  [PASS] stale item landed with the arrow+diagonal push
+  -- across pauses: menu closed on the neighbouring page, NPC takes the item, menu reopened
+    page=3 arrow=LEFT cached=LetterToKafei switchPageTimer=56
+  Letter to Kafei given away, LEFT arrow         C-left=-/slot-1 C-down=-/slot-1 C-right=LetterToKafei/slot0 | row0: Ocarina - - - - - | bottles: - - - - - -
+  [PASS] stale item landed with the arrow+diagonal push
+  [PASS] slot 17 is empty, yet the letter is on C-right
+    page=3 arrow=LEFT cached=RoomKey switchPageTimer=56
+  Room Key given away, LEFT arrow                C-left=-/slot-1 C-down=-/slot-1 C-right=RoomKey/slot0 | row0: Ocarina - - - - - | bottles: - - - - - -
+  [PASS] stale item landed with the arrow+diagonal push
+    page=3 arrow=LEFT cached=LetterToMama switchPageTimer=56
+  Letter to Mama given away, LEFT arrow          C-left=-/slot-1 C-down=-/slot-1 C-right=LetterToMama/slot0 | row0: Ocarina - - - - - | bottles: - - - - - -
+  [PASS] stale item landed with the arrow+diagonal push
+    page=3 arrow=LEFT cached=Pendant switchPageTimer=56
+  Pendant given away, LEFT arrow                 C-left=-/slot-1 C-down=-/slot-1 C-right=Pendant/slot0 | row0: Ocarina - - - - - | bottles: - - - - - -
+  [PASS] stale item landed with the arrow+diagonal push
+
+== 6. Trade slot 5: hover it, close, give it away (real Inventory_DeleteItem / Item_Give), re-pause, up + C
+  [PASS] MoonsTear
+  [PASS] LandDeed
+  [PASS] SwampDeed
+  [PASS] MountainDeed
+  [PASS] OceanDeed
+  scrub swaps Land Deed for Swamp Deed           C-left=SwampDeed/slot5 C-down=-/slot-1 C-right=-/slot-1 | row0: - - - - - SwampDeed | bottles: - - - - - -
+  re-pause, up + C-down                          C-left=-/slot-1 C-down=LandDeed/slot5 C-right=-/slot-1 | row0: - - - - - SwampDeed | bottles: - - - - - -
+  [PASS] old deed back on C while slot 5 holds the new deed
+  then equip the new deed normally on C-right    C-left=-/slot-1 C-down=-/slot-1 C-right=SwampDeed/slot5 | row0: - - - - - SwampDeed | bottles: - - - - - -
+
+== 7. Fairy: revive empties the bottle without touching the cached cursor item
+  fairy used by the revive (real Inventory_ConsumeFairy) C-left=EmptyBottle/slot18 C-down=-/slot-1 C-right=-/slot-1 | row0: - - - - - - | bottles: EmptyBottle - - - - -
+  re-pause, down + C-left                        C-left=Fairy/slot18 C-down=-/slot-1 C-right=-/slot-1 | row0: - - - - - - | bottles: EmptyBottle - - - - -
+  [PASS] a fairy that no longer exists is on C-left
+  revive again: Inventory_ConsumeFairy returns 0
+  after the second revive attempt                C-left=Fairy/slot18 C-down=-/slot-1 C-right=-/slot-1 | row0: - - - - - - | bottles: EmptyBottle - - - - -
+  (fairy on C-left bound to stale slot 1)
+  ConsumeFairy=1
+  revive with a mis-bound fairy button           C-left=EmptyBottle/slot1 C-down=-/slot-1 C-right=-/slot-1 | row0: - EmptyBottle - - - - | bottles: Fairy Fairy - - - -
+  [PASS] revive writes the empty bottle to the stale slot and both real fairies survive
+
+== 8. Song of Time (real Sram_SaveEndOfCycle) with bottle contents in the top row
+  before                                         C-left=Chateau/slot0 C-down=Fairy/slot5 C-right=Chateau/slot18 | row0: Chateau Seahorse Mushroom GoldDust ZoraEgg Fairy | bottles: Chateau ZoraEgg - - - -
+  after the Song of Time                         C-left=EmptyBottle/slot0 C-down=Fairy/slot5 C-right=EmptyBottle/slot18 | row0: Chateau Seahorse Mushroom GoldDust ZoraEgg - | bottles: EmptyBottle EmptyBottle - - - -
+  [PASS] contents in slots 0-4 all survive the reset
+  [PASS] contents in slots 18-19 are emptied and slot 5 is deleted
+
+== 9. Mask page: hover mask, close, mask is taken (slot emptied), re-pause, push off the edge row + C
+  mask item 0x3E slot 24 row 0 -> C-left=0x3E slot=24
+  [PASS] taken mask 0x3E is back on C
+  mask item 0x38 slot 25 row 0 -> C-left=0x38 slot=25
+  [PASS] taken mask 0x38 is back on C
+  mask item 0x47 slot 26 row 0 -> C-left=0x47 slot=26
+  [PASS] taken mask 0x47 is back on C
+  mask item 0x45 slot 27 row 0 -> C-left=0x45 slot=27
+  [PASS] taken mask 0x45 is back on C
+  mask item 0x40 slot 28 row 0 -> C-left=0x40 slot=28
+  [PASS] taken mask 0x40 is back on C
+  mask item 0x32 slot 29 row 0 -> C-left=0x32 slot=29
+  [PASS] taken mask 0x32 is back on C
+  mask item 0x43 slot 42 row 3 -> C-left=0x43 slot=42
+  [PASS] taken mask 0x43 is back on C
+  mask item 0x41 slot 43 row 3 -> C-left=0x41 slot=43
+  [PASS] taken mask 0x41 is back on C
+  mask item 0x3B slot 44 row 3 -> C-left=0x3B slot=44
+  [PASS] taken mask 0x3B is back on C
+  mask item 0x44 slot 45 row 3 -> C-left=0x44 slot=45
+  [PASS] taken mask 0x44 is back on C
+  mask item 0x49 slot 46 row 3 -> C-left=0x49 slot=46
+  [PASS] taken mask 0x49 is back on C
+  mask item 0x35 slot 47 row 3 -> C-left=0x35 slot=47
+  [PASS] taken mask 0x35 is back on C
+  mask item 0x3A slot 30 row 1 -> C-left=- slot=-1
+  [PASS] middle-row mask: straight push does not work
+  mask item 0x3C slot 36 row 2 -> C-left=- slot=-1
+  [PASS] middle-row mask: straight push does not work
+
+== 10. What slot is behind the B button in a new file
+  form index 0: B item=0x4D B slot=0x00
+  form index 1: B item=0x4D B slot=0xFF
+  form index 2: B item=0x4D B slot=0xFF
+  form index 3: B item=0xFD B slot=0xFF
+  NPC empties "the held button" while B is the held button C-left=-/slot-1 C-down=-/slot-1 C-right=-/slot-1 | row0: EmptyBottle - - - - - | bottles: GoldDust - - - - -
+  [PASS] human Link: bottle lands in the Ocarina slot AND on B; the sold bottle stays full
+
+== 11. Contents, not just empty bottles: which cached ids work, and which button
+  [PASS] all 13 ids a bottle write can leave behind can be put on C with slot 0
+  caught an egg, then stale-equipped it on C-down C-left=ZoraEgg/slot18 C-down=ZoraEgg/slot0 C-right=-/slot-1 | row0: - - - - - - | bottles: ZoraEgg - - - - -
+  empty C-down into the tank                     C-left=ZoraEgg/slot18 C-down=EmptyBottle/slot0 C-right=-/slot-1 | row0: EmptyBottle - - - - - | bottles: ZoraEgg - - - - -
+  [PASS] one egg delivered, the egg is still in slot 18, and slot 0 has become an empty bottle
+  re-equipped onto the SAME C button             C-left=EmptyBottle/slot0 C-down=-/slot-1 C-right=-/slot-1 | row0: - - - - - - | bottles: EmptyBottle - - - - -
+  [PASS] works on the bottle's own C button too
+
+== 12. One bottle write gives one go: the cache is refreshed as soon as the menu is idle again
+  [PASS] after the equip the stale bottle id is gone from the cache
+  [PASS] so repeating up + C in the next pause gives nothing (a new bottle write is needed)
+  [PASS] stick held up without C: stale id gone on all 30 later frames (present on 0)
+  [PASS] re-equipping the phantom fairy after each revive: 3 revives from 2 fairies
+
+== 13. Hot spring water: the cool-down rewrites the slot but not the cached cursor item
+  slot 18 cooled after 1202 frames; cached=HotSpringWater
+  cooled                                         C-left=SpringWater/slot18 C-down=-/slot-1 C-right=-/slot-1 | row0: - - - - - - | bottles: SpringWater - - - - -
+  re-pause, down + C-left                        C-left=HotSpringWater/slot18 C-down=-/slot-1 C-right=-/slot-1 | row0: - - - - - - | bottles: SpringWater - - - - -
+  [PASS] hot water back on C although the slot holds cold water
+  two more minutes later                         C-left=HotSpringWater/slot18 C-down=-/slot-1 C-right=-/slot-1 | row0: - - - - - - | bottles: SpringWater - - - - -
+  [PASS] and it never cools (no timer is running for it)
+
+== 14. Item_Give (shop / NPC refill) with a stale-bound bottle
+  slot 0 = empty bottle                          C-left=EmptyBottle/slot18 C-down=EmptyBottle/slot0 C-right=-/slot-1 | row0: EmptyBottle - - - - - | bottles: EmptyBottle - - - - -
+  Inventory_HasEmptyBottle=1
+  only slot 0 empty: Inventory_HasEmptyBottle=0, HasItemInBottle(fish)=1
+  buy a red potion                               C-left=RedPotion/slot18 C-down=EmptyBottle/slot0 C-right=-/slot-1 | row0: EmptyBottle - - - - - | bottles: RedPotion - - - - -
+  [PASS] NPC refills only ever go to slots 18-23
+  then receive the real Ocarina                  C-left=RedPotion/slot18 C-down=EmptyBottle/slot0 C-right=-/slot-1 | row0: Ocarina - - - - - | bottles: RedPotion - - - - -
+  [PASS] the real Ocarina simply overwrites the bottle
+
+== 15. Song of Time (real Sram_SaveEndOfCycle) with a trade item left on a C button
+  owned MoonsTear      -> slot  5=- C-left=- | phantom -> C-left=-/slot5
+  owned LandDeed       -> slot  5=- C-left=- | phantom -> C-left=-/slot5
+  owned SwampDeed      -> slot  5=- C-left=- | phantom -> C-left=-/slot5
+  owned MountainDeed   -> slot  5=- C-left=- | phantom -> C-left=-/slot5
+  owned OceanDeed      -> slot  5=- C-left=- | phantom -> C-left=-/slot5
+  owned RoomKey        -> slot 11=- C-left=- | phantom -> C-left=-/slot0
+  owned LetterToMama   -> slot 11=- C-left=- | phantom -> C-left=-/slot0
+  owned LetterToKafei  -> slot 17=- C-left=- | phantom -> C-left=-/slot0
+  owned Pendant        -> slot 17=- C-left=- | phantom -> C-left=-/slot0
+  [PASS] owned trade items are taken off C at the Song of Time: 9 of 9
+  [PASS] phantom trade items are wiped from C too, so they only last for the current cycle: 0 of 9 survive
+
+== 16. Moon children: a mask already given is still in the inventory, only marked in masksGivenOnMoon
+  [PASS] normal equip of a given mask is refused: 0 of 10 allowed
+  [PASS] edge push + C on the first idle frame puts the given mask back on C: 10 of 10
+
+56 passed, 0 failed

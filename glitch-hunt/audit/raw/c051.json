@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_JPN.c",
+   "line": 3513,
+   "function": "KaleidoScope_Update",
+   "bug_class": "state-desync",
+   "summary": "On confirming a Song of Soaring warp, `play->msgCtx.ocarinaMode = sCursorPointsToOcarinaModes[pauseCtx->cursorPoint[PAUSE_WORLD_MAP]]` trusts the map cursor and never checks that the chosen statue is activated. The menu opens whenever `owlActivationFlags != 0` (z_message.c:5778, any of 16 bits), but `func_800F4A10` (z_kaleido_setup.c:56-65) only seeds the cursor from bits 0-9, so if the only set bit is 10-15 the cursor still holds the `RegionId` left by the normal map page and is reused as an `OwlWarpId`. This JPN file is linked only into the Japanese builds (spec/spec); the identical US line is z_kaleido_scope_NES.c:3520.",
+   "trigger": "Have no ordinary owl statue activated, only a statue whose id (`params & 0xF`, z_obj_warpstone.h:29) is 10-15. The community's hidden owl statue is the known case; I recall its id as 0xF, but scene data is not in the repo so I could not check it. In an overworld scene, open the pause map, leave the cursor on the wanted visited region, unpause, play the Song of Soaring in the same scene, then press A and A again on Yes without moving the stick. `KaleidoSetup_Init` zeroes the cursor on every scene load, so not touching the map gives index 0.",
+   "effect": "Warps to a statue that was never activated, chosen by the region index: Great Bay (or map untouched) -> Great Bay Coast, Zora Hall -> Zora Cape, Romani Ranch -> Snowhead, Deku Palace -> Mountain Village, Woodfall -> Clock Town, Clock Town -> Milk Road, Snowhead -> Woodfall, Ikana Graveyard -> Southern Swamp, Ikana Canyon -> Ikana Canyon, Goron Village -> Stone Tower.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": "Index Warp"
+  },
+  {
+   "file": "src/code/z_sram_NES.c",
+   "line": 1298,
+   "function": "Sram_OpenSave",
+   "bug_class": "oob-index",
+   "summary": "`gSaveContext.save.entrance = sOwlWarpEntrances[gSaveContext.save.owlWarpId]` has no range check: the table has 10 entries, while z_obj_warpstone.c:147 stores `params & 0xF` (0-15) when the player saves at a statue. On US the table is at 0x801C6A58, so id 15 reads 0x801C6A76, the alignment padding after `sOcarinaButtonIndexBufPos`, giving 0x0000 = `ENTRANCE(MAYORS_RESIDENCE, 0)`. This is outside my chunk but shares the first finding's root cause; the L-transitions audit already lists this line, without the resolved value.",
+   "trigger": "US or later build (the owl save prompt is compiled only for `MM_VERSION >= N64_US`). Open the hidden statue, talk to it, choose to save and quit, then load that file. This needs the statue's id to be 15 and the statue to be close enough to talk to; neither can be checked without scene data.",
+   "effect": "The file should load inside the Mayor's Residence in Clock Town at the saved time of day, not at the statue, and without a crash: a one-way trip to town without the Song of Soaring, possibly inside the building outside opening hours. Ids 10, 11 and 13 also read 0; id 12 reads `sMessageStartFrameCount` and id 14 reads `sOcarinaButtonIndexBufPos`.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_JPN.c",
+   "line": 3513,
+   "function": "KaleidoScope_Update",
+   "bug_class": "oob-index",
+   "summary": "`sCursorPointsToOcarinaModes` has 10 entries, but in the state described in the first finding the cursor can also be 10 (`REGION_STONE_TOWER`), 11 (`REGION_MAX`, moved off the right edge) or -1 (`REGION_NONE`, off the left edge), with no range check. In the US layout (table at 0x8082BE88) index 10 reads `sUnpausedHudVisibility`, which is 0 after the overlay reload and never set on the owl-warp path, and 11 and -1 read zero padding, so `ocarinaMode` becomes `OCARINA_MODE_NONE`. The identical US line is z_kaleido_scope_NES.c:3520.",
+   "trigger": "Same setup as the first finding, but leave the pause-map cursor on Stone Tower, or on the left or right page arrow, before playing the Song of Soaring, then confirm with Yes. With the cursor on Stone Tower the prompt names the destination \"Entrance\".",
+   "effect": "The menu closes with no warp. `Player_Action_63` (z_player.c:17439-17532) has no branch for `OCARINA_MODE_NONE`, so Link holds the ocarina forever, and `Play_InCsMode` stays true, which blocks pausing: a softlock needing a reset. Separately, pushing the stick left or right in this menu with no ordinary statue active hangs the game in the do-while loops at z_kaleido_map.c:966-971 and 975-980. Mostly a hazard when setting up Index Warp.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_kaleido_scope_JPN.c, all 3741 lines (the gameplay state machine, 2771-3047 and 3421-3741, read twice). Diffed against the US z_kaleido_scope_NES.c: the logic is identical, so findings carry over to US. Lines 3048-3421 (save prompt and game-over states) are unreachable in retail because nothing ever sets PAUSE_STATE_SAVEPROMPT or PAUSE_STATE_GAMEOVER_0.\n\nAlso read in full: z_kaleido_setup.c, z_kaleido_scope_call.c, z_kaleido_manager.c, z_game_over.c, sys_cmpdma.c. Read in part, only as needed: z_kaleido_map.c, z_kaleido_item.c, z_kaleido_collect.c, z_play.c, z_message.c, z_message_nes.c, z_parameter.c, z_player.c, z_player_lib.c, z_bgcheck.c, z_scene.c, z_map_disp.c, z_sram_NES.c, z_kankyo.c, yaz0.c, z_en_test7.c, z_obj_warpstone.c, and object-slot code in several moving-platform actors.\n\nWhat ran: only searches and one small scratch script that computed the US data layout of this overlay. It matched the four named addresses in the source and the section end, which confirms the index 10, 11 and -1 values. No build, no ROM, nothing tested in game. The hidden statue's location and id come from memory of community knowledge, not from the repo.\n\nOverlap: after my own analysis I checked the other audit results for duplicates. The cursor-seeding side of Index Warp is already in c026 and L-transitions, and the owl-save table read is in L-transitions. I kept the owl-save one only because the resolved entrance value is new.\n\nChecked and rejected: pausing during ocarina or song processing; pausing during an NPC item prompt (the message code returns early, and equipping is the only action open); Player overlay reload on unpause (every modified static is rewritten before use); swapping a C button mid drink or release (pausing is blocked) or mid bottle swing (the catch re-checks for ITEM_BOTTLE); stale currentTextId after cancelling the warp prompt (time only depends on msgMode); collision header re-conversion and object reload on unpause; out-of-range map name index (loads nothing); stale choiceIndex on an instant A press; wrong B item written while mounted (does not persist).\n\nNot checked: whether floor-visited bits 5-8 can ever be set, which would push the dungeon map cursor out of range (z_kaleido_map.c:410)."
+}

@@ -197,3 +197,9 @@ entries rest on search-engine summaries of these pages plus the decomp.
 - speedrun.com MM forum (human in first cycle thread): https://www.speedrun.com/mm/forums/30lp3
 - News: Zelda Dungeon (Oct 2026 Stale Cursor article, Zelda Runners column), Kotaku (2019 x3), GamesRadar/RetroDodo (2026), The Gold Split, ResetEra, Zelda Universe, Nintendo Life
 - Not found at all: the MM speedrun Discord (where most 2022+ finds are first posted), any SRM/ACE payload write-up, a full ZSR page index.
+
+## Added after the first pass
+
+- **Item Recovery (equip swap)**: hover a trade item such as the priority mail (Letter to Mama), switch menu page, hand it over, then a first-try equip swap
+  puts it back on C although it has left the inventory. Main use is duplicating Zora Eggs; the same letter can be given to a second person.
+  Source: https://zeldaspeedruns.com/mm/tech/equip-swap (seen through a search summary). The first pass missed it.

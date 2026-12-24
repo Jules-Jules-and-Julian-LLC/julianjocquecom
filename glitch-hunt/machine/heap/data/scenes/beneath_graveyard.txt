@@ -1,0 +1,45 @@
+# room tables transcribed from Project Oceanside (https://github.com/kyleburnette/Project-Oceanside, GPL-3.0)
+# act <id> <flags> <kids> <kid id> <leaks> <leak size> <note>   flags: s singleton, h can be held, b breakable, l spawns after the rest, - none
+scene BtG
+trans 05 0 -1 door_room0
+trans 1E 1 -1 door_room1
+trans 18 0 1 plane0
+room 0
+act 15A s 0 0 0 0 clock
+act 0E8 - 7 E 0 0 rupee_cluster
+act 170 - 0 0 0 0 dripping_water_sound_effec
+act 170 - 0 0 0 0 dripping_water_sound_effec
+act 039 - 0 0 0 0 torch_stand_generic
+act 082 hb 0 0 0 0 pot
+act 082 hb 0 0 0 0 pot
+act 082 hb 0 0 0 0 pot
+act 158 - 0 0 0 0 x
+room 1
+act 15A s 0 0 0 0 clock
+act 15B - 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 15B l 0 0 0 0 bad_bat
+act 039 - 0 0 0 0 torch
+act 039 - 0 0 0 0 torch
+act 039 - 0 0 0 0 torch
+act 082 hb 0 0 0 0 pot
+act 082 hb 0 0 0 0 pot
+act 082 hb 0 0 0 0 pot
+act 006 - 0 0 0 0 chest

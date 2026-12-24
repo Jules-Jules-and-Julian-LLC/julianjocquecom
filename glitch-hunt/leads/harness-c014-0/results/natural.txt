@@ -1,0 +1,13 @@
+[13] random standing spot, random heading, stick up + A held, no frame counting. 6000 tries per line
+  plain,  good spot: drop 125, wall 261 (best distance), within 5 deg          956 of 6000 = 15.9%  (bonked 5044, neither 0)
+  plain,  good spot, within 15 deg                                             968 of 6000 = 16.1%  (bonked 5032, neither 0)
+  plain,  good spot, within 30 deg                                             644 of 6000 = 10.7%  (bonked 5356, neither 0)
+  plain,  drop 125, wall anywhere in the workable band 255-281, within 15 deg   734 of 6000 = 12.2%  (bonked 5266, neither 0)
+  spiked, good spot: drop 170, wall 406 (best distance), within 5 deg         1654 of 6000 = 27.6%  (bonked 4346, neither 0)
+  spiked, good spot, within 15 deg                                            1555 of 6000 = 25.9%  (bonked 4445, neither 0)
+  spiked, good spot, within 30 deg                                            1012 of 6000 = 16.9%  (bonked 4988, neither 0)
+  spiked, drop 170, wall anywhere in the workable band 398-432, within 15 deg  1133 of 6000 = 18.9%  (bonked 4867, neither 0)
+  spiked, drop 170, wall anywhere from 100 to 600 past the ledge, within 15 deg    97 of 6000 =  1.6%  (bonked 5903, neither 0)
+  plain,  drop 125, wall anywhere from 100 to 600 past the ledge, within 15 deg    41 of 6000 =  0.7%  (bonked 5959, neither 0)
+  spiked, drop too low: 150, wall anywhere from 100 to 600, within 15 deg        0 of 6000 =  0.0%  (bonked 6000, neither 0)
+  plain,  drop too low: 110, wall anywhere from 100 to 600, within 15 deg        0 of 6000 =  0.0%  (bonked 6000, neither 0)

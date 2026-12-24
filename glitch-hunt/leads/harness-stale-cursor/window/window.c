@@ -27,8 +27,7 @@ void ZeldaArena_Free(void* p) { host_free(p); }
 void* THA_AllocTailAlign(TwoHeadArena* t, size_t n, uintptr_t mask) { return host_calloc(n + 16); }
 void* THA_AllocTailAlign16(TwoHeadArena* t, size_t n) { return host_calloc(n + 16); }
 Camera* Play_GetCamera(PlayState* play, s16 id) { return &play->mainCamera; }
-s16 CutsceneManager_GetCurrentCsId(void) { return CS_ID_NONE; }
-s16 CutsceneManager_IsNext(s16 id) { return true; }
+static CutsceneEntry sCs[2] = { { 700, -1, 0, CS_SCRIPT_ID_NONE, -1, 0, 255, 0, 0, 0 }, { 700, -1, 0, CS_SCRIPT_ID_NONE, -1, 0, 255, 0, 0, 0 } }; /* made-up camera cutscenes, no scripts */
 s16 Play_GetOriginalSceneId(s16 id) { return id; }
 Lights* LightContext_NewLights(LightContext* l, GraphicsContext* g) { return &sLights; }
 void* Effect_GetByIndex(s32 i) { return sEffect; }
@@ -38,9 +37,9 @@ s16 Camera_GetInputDirYaw(Camera* camera) { return -0x8000; }
 u8 Item_CheckObtainability(u8 item) { return ITEM_NONE; }
 f32 sqrtf(f32 x) { return __builtin_sqrtf(x); }
 
-/* message box model: state 0 none, 1 open and waiting for A (EVENT), 2 choice, 3 closing */
-static int sBox, sAdvance, sClosedBy;
-u8 Message_GetState(MessageContext* m) { return sBox == 1 ? TEXT_STATE_EVENT : sBox == 2 ? TEXT_STATE_CHOICE : sBox == 3 ? TEXT_STATE_CLOSING : sBox == 4 ? TEXT_STATE_PAUSE_MENU : TEXT_STATE_NONE; }
+/* message box model: 0 none, 1 waits for A (EVENT), 2 choice, 3 closing (4-frame timer set by the NPC), 4 pause-menu prompt (0xFF) */
+static int sBox, sAdvance;
+u8 Message_GetState(MessageContext* m) { return m->msgMode == MSGMODE_TEXT_CLOSING ? TEXT_STATE_CLOSING : sBox == 1 ? TEXT_STATE_EVENT : sBox == 2 ? TEXT_STATE_CHOICE : sBox == 4 ? TEXT_STATE_PAUSE_MENU : TEXT_STATE_NONE; }
 bool Message_ShouldAdvance(PlayState* play) { return sAdvance; }
 void Message_StartTextbox(PlayState* play, u16 id, Actor* a) { play->msgCtx.currentTextId = id; sBox = 1; }
 void Message_ContinueTextbox(PlayState* play, u16 id) { play->msgCtx.currentTextId = id; sBox = 1; }
@@ -84,67 +83,80 @@ static void setup(int form) {
     bzero(CONTROLLER1(&play->state), sizeof(Input)); Rand_Seed(1); sBox = 0;
     link_ = (Player*)Actor_Spawn(&play->actorCtx, play, ACTOR_PLAYER, 0, 0, 60, 0, -0x8000, 0, PLAYER_PARAMS(0xFF, PLAYER_START_MODE_D));
 }
+void KaleidoSetup_Update(PlayState* play); void Player_SetupTalk(PlayState* play, Player* this); void Player_Action_Talk(Player*, PlayState*); void Player_Action_CsAction(Player*, PlayState*); void Player_Action_65(Player*, PlayState*); void Player_Action_WaitForPutAway(Player*, PlayState*);
+static int sPausedOn, sReequip, sReItem, sReSlot; /* START was accepted; what the player puts on the held button in the menu */
+/* one game frame, in the order of Play_UpdateMain / Play_Main */
 static void step(u16 press, u16 hold) {
-    Input* in = CONTROLLER1(&play->state); int wasClosing = (sBox == 3);
+    Input* in = CONTROLLER1(&play->state); MessageContext* m = &play->msgCtx;
     in->press.button = press; in->cur.button = press | hold;
-    AnimTaskQueue_Reset(&play->animTaskQueue); play->gameplayFrames++;
-    CollisionCheck_ClearContext(play, &play->colChkCtx);
-    Actor_UpdateAll(play, &play->actorCtx); /* real: Link (category 2) before NPCs (category 4) */
-    AnimTaskQueue_Update(play, &play->animTaskQueue);
-    if (wasClosing) sBox = 0; /* Message_Update: MSGMODE_TEXT_CLOSING ends */
-    if (play->msgCtx.msgMode == MSGMODE_TEXT_CLOSING) { play->msgCtx.msgMode = MSGMODE_NONE; sBox = 3; }
+    if (sBox != 3) { m->msgMode = sBox ? MSGMODE_TEXT_DONE : MSGMODE_NONE; m->textboxEndType = sBox == 4 ? TEXTBOX_ENDTYPE_PAUSE_MENU : TEXTBOX_ENDTYPE_EVENT; if (sBox == 4) m->currentTextId = 0xFF; }
+    /* gate copied from z_play.c:969-975 */
+    if ((m->msgMode == MSGMODE_NONE) || ((m->currentTextId == 0xFF) && (m->msgMode == MSGMODE_TEXT_DONE) && (m->textboxEndType == TEXTBOX_ENDTYPE_PAUSE_MENU)) || ((m->currentTextId >= 0x100) && (m->currentTextId <= 0x200)))
+        KaleidoSetup_Update(play); /* real, before the actors */
+    if (play->pauseCtx.state != PAUSE_STATE_OFF) {
+        sPausedOn = 1; /* GLUE: the menu itself. Its real equip code is what ../harness runs; here only the result is written */
+        if (sReequip) { EQ.buttonItems[0][sReequip] = sReItem; EQ.cButtonSlots[0][sReequip] = sReSlot; }
+        play->pauseCtx.state = PAUSE_STATE_OFF;
+    } else { /* actors do not run on a paused frame (z_play.c:1003) */
+        AnimTaskQueue_Reset(&play->animTaskQueue); play->gameplayFrames++;
+        CollisionCheck_ClearContext(play, &play->colChkCtx);
+        Actor_UpdateAll(play, &play->actorCtx); /* real: Link (category 2) before NPCs (category 4) */
+        AnimTaskQueue_Update(play, &play->animTaskQueue);
+    }
+    if (m->msgMode == MSGMODE_TEXT_CLOSING) { sBox = 3; if (--m->stateTimer == 0) { sBox = 0; m->msgMode = MSGMODE_NONE; } } /* z_message.c:5765 */
+    CutsceneManager_Update(); CutsceneManager_ClearWaiting(); /* real, end of Play_Main (z_play.c:1513) */
 }
-static const char* act(void) { return link_->actionFunc == Player_Action_Idle ? "Idle" : link_->actionFunc == Player_Action_18 ? "Shield" : link_->actionFunc == Player_Action_ExchangeItem ? "ShowItem" : "other"; }
+static const char* act(void) { void* f = link_->actionFunc; return f == Player_Action_Idle ? "Idle" : f == Player_Action_18 ? "Shield" : f == Player_Action_ExchangeItem ? "ShowItem" : f == Player_Action_Talk ? "Talk" : f == Player_Action_CsAction ? "CsAction" : f == Player_Action_65 ? "GetItem" : f == Player_Action_WaitForPutAway ? "PutAway" : "other"; }
 
-/* who: 0 = Kotake repeat mushroom, 1 = Curiosity Shop. pressAt = frames after Link regains control (1 = first free frame).
- * holdR: hold R that many frames from the first free frame, pressing the button on frame pressAt. */
-static void run(int who, u16 btn, int pressAt, int holdR, int slotX, int itemX, int verbose, const char* name) {
-    Actor* npc; int f, freeF = 0, wrote = -1, before[48], i; u8 sold = who ? ITEM_GOLD_DUST : ITEM_MUSHROOM;
-    setup(PLAYER_FORM_HUMAN);
+typedef struct { int dupe, slot, started, wrote, held; } Res;
+/* who: 0 = Kotake repeat mushroom, 1 = Curiosity Shop. offset = frames after the A press that ends the talk (1 = the next frame). */
+static Res run(int who, u16 btn, int offset, u16 hold, int slotX, int itemX, int verbose) {
+    Actor* npc; int f, i, before[48]; Res r = { 0, -1, 0, -1, 0 }; u8 sold = who ? ITEM_GOLD_DUST : ITEM_MUSHROOM;
+    setup(PLAYER_FORM_HUMAN); CutsceneManager_Init(play, sCs, 2);
     INV[SLOT_BOTTLE_1] = sold; EQ.buttonItems[0][1] = sold; EQ.cButtonSlots[0][1] = SLOT_BOTTLE_1;
     if (itemX != ITEM_NONE) { INV[slotX] = itemX; EQ.buttonItems[0][2] = itemX; EQ.cButtonSlots[0][2] = slotX; }
     npc = Actor_Spawn(&play->actorCtx, play, who ? ACTOR_EN_FSN : ACTOR_EN_TRT, 0, 0, 0, 0, 0, 0, 0);
-    if (who) ((EnFsn*)npc)->actionFunc = EnFsn_MakeOffer; else ((EnTrt*)npc)->actionFunc = EnTrt_GetMushroom;
-    /* Link shows the bottle on C-left through the real show-item code */
-    for (f = 0; f < 4; f++) { void* a = who ? (void*)((EnFsn*)npc)->actionFunc : (void*)((EnTrt*)npc)->actionFunc; if (who) ((EnFsn*)npc)->actionFunc = (void*)NoInit; else ((EnTrt*)npc)->actionFunc = (void*)NoInit; step(0, 0); if (who) ((EnFsn*)npc)->actionFunc = a; else ((EnTrt*)npc)->actionFunc = a; }
-    link_->talkActor = npc; link_->actor.flags |= ACTOR_FLAG_TALK; CONTROLLER1(&play->state)->press.button = BTN_CLEFT; sBox = 4;
-    gSaveContext.save.unk_06 = 0;
-    { int ia = func_80123810(play); /* real: sets heldItemButton and starts Player_Action_ExchangeItem */
-      if (verbose) host_printf("  shown item action=%d heldItemButton=%d action=%s\n", ia, link_->heldItemButton, act()); }
-    if (who) { ((EnFsn*)npc)->price = 200; ((EnFsn*)npc)->cutsceneState = 0; play->msgCtx.choiceIndex = 0; sBox = 2; link_->actor.textId = 0; }
-    else { ((EnTrt*)npc)->textId = 0x889; ((EnTrt*)npc)->cutsceneState = 2; link_->actor.textId = 0; sBox = 1; }
-    sAdvance = 0; for (f = 0; f < 80; f++) step(0, 0); /* let the show animation finish */
-    sAdvance = 1; step(0, 0); sAdvance = 0; /* player presses A on the last box: NPC closes it */
+    if (who) ((EnFsn*)npc)->actionFunc = (void*)NoInit; else ((EnTrt*)npc)->actionFunc = (void*)NoInit;
+    for (f = 0; f < 4; f++) step(0, 0);
+    /* a conversation in progress, with the shop's camera cutscene running (real Player_SetupTalk and CutsceneManager) */
+    link_->talkActor = npc; link_->actor.flags |= ACTOR_FLAG_TALK; Player_SetupTalk(play, link_); sBox = 1;
+    CutsceneManager_Queue(0); step(0, 0); CutsceneManager_StartWithPlayerCsAndSetFlag(0, npc); step(0, 0);
+    if (verbose) host_printf("  talking: action=%s csAction=%d csId=%d\n", act(), link_->csAction, CutsceneManager_GetCurrentCsId());
+    sBox = 4; step(0, 0); CONTROLLER1(&play->state)->press.button = BTN_CLEFT;
+    i = func_80123810(play); /* real: sets heldItemButton and starts Player_Action_ExchangeItem */
+    if (verbose) host_printf("  shown item action=%d heldItemButton=%d action=%s\n", i, link_->heldItemButton, act());
+    link_->actor.textId = 0; sAdvance = 0;
+    if (who) { ((EnFsn*)npc)->price = 200; ((EnFsn*)npc)->csId = 0; ((EnFsn*)npc)->cutsceneState = 2; play->msgCtx.choiceIndex = 0; sBox = 2; ((EnFsn*)npc)->actionFunc = EnFsn_MakeOffer; }
+    else { ((EnTrt*)npc)->textId = 0x889; ((EnTrt*)npc)->csId = 0; ((EnTrt*)npc)->getMushroomCsId = 1; ((EnTrt*)npc)->cutsceneState = 3; sBox = 1; ((EnTrt*)npc)->actionFunc = EnTrt_GetMushroom; }
+    for (f = 0; f < 80; f++) step(0, 0);
+    if (verbose) host_printf("  before the last A: action=%s csAction=%d csId=%d npc cutsceneState=%d\n", act(), link_->csAction, CutsceneManager_GetCurrentCsId(), who ? ((EnFsn*)npc)->cutsceneState : ((EnTrt*)npc)->cutsceneState);
     for (i = 0; i < 48; i++) before[i] = INV[i];
-    for (f = 0; f < 200 && wrote < 0; f++) {
-        u16 press = 0, hold = 0;
-        if (freeF || !(link_->stateFlags1 & PLAYER_STATE1_20000000)) {
-            if (link_->stateFlags1 & PLAYER_STATE1_CARRYING_ACTOR) {} else { freeF++; if (freeF == pressAt) press = btn; if (freeF <= holdR) hold = BTN_R; }
-        }
-        step(press, hold);
-        if (verbose) host_printf("  f%-3d free=%-2d press=%04X hold=%04X -> action=%-8s heldItemButton=%d getItemId=%d parent=%s box=%d\n", f, freeF, press, hold, act(), link_->heldItemButton, link_->getItemId, npc->parent ? "Link" : "-", sBox);
-        for (i = 0; i < 48; i++) if (INV[i] != before[i]) wrote = f;
-        if (EQ.buttonItems[0][0] != ITEM_SWORD_KOKIRI) wrote = f;
+    sPausedOn = 0; sAdvance = 1; step(BTN_A, 0); sAdvance = 0; /* the player confirms the last box: the NPC closes it */
+    for (f = 1; f < 60 && r.wrote < 0; f++) {
+        int locked = (link_->stateFlags1 & PLAYER_STATE1_20000000) != 0, cs0 = link_->csAction, box0 = sBox;
+        step(f == offset ? btn : 0, hold);
+        if (verbose) host_printf("  +%-2d before: locked=%d csAction=%d box=%d | press=%04X hold=%04X | after: action=%-8s heldItemButton=%d getItemId=%d npc.parent=%s\n", f, locked, cs0, box0, f == offset ? btn : 0, hold, act(), link_->heldItemButton, link_->getItemId, npc->parent ? "Link" : "-");
+        for (i = 0; i < 48; i++) if (INV[i] != before[i]) { r.wrote = f; if (i != SLOT_BOTTLE_1) { r.dupe = 1; r.slot = i; } }
     }
-    host_printf("%-64s -> free frames before get-item: %d; slot 18 = 0x%02X, slot %d = 0x%02X, B = 0x%02X, C-left = 0x%02X, C-down = 0x%02X, heldItemButton=%d%s\n", name, freeF, INV[18], slotX, INV[slotX],
-                EQ.buttonItems[0][0], EQ.buttonItems[0][1], EQ.buttonItems[0][2], link_->heldItemButton, wrote < 0 ? " (NO WRITE)" : "");
+    r.started = sPausedOn; r.held = link_->heldItemButton;
+    return r;
+}
+static void sweep(int who, u16 btn, u16 hold, const char* name) {
+    int o; Res r;
+    host_printf("  %-58s", name);
+    for (o = 1; o <= 10; o++) { r = run(who, btn, o, hold, SLOT_BOMB, ITEM_BOMB, 0); host_printf(" %s", r.dupe ? "DUPE" : r.started ? "open" : r.wrote < 0 ? "none" : "."); }
+    host_printf("\n");
 }
 int main(int argc, char** argv) {
-    int v = argc > 1, i; static char nmb[128];
-    host_printf("== Kotake, second mushroom of the cycle (EnTrt_GetMushroom 0x889 -> EnTrt_PayForMushroom)\n");
-    run(0, 0, 1, 0, SLOT_BOMB, ITEM_BOMB, v, "no input");
-    for (i = 1; i <= 3; i++) run(0, BTN_CDOWN, i, 0, SLOT_BOMB, ITEM_BOMB, v, i == 1 ? "press C-down (bombs) on free frame 1" : i == 2 ? "press C-down (bombs) on free frame 2" : "press C-down (bombs) on free frame 3");
-    run(0, BTN_CDOWN, 15, 30, SLOT_BOMB, ITEM_BOMB, v, "hold R 30 frames, press C-down (bombs) on frame 15");
-    run(0, BTN_CDOWN, 15, 30, SLOT_OCARINA, ITEM_OCARINA_OF_TIME, 0, "hold R 30 frames, press C-down (Ocarina) on frame 15");
-    run(0, BTN_CDOWN, 1, 0, SLOT_MASK_ALL_NIGHT, ITEM_MASK_ALL_NIGHT, 0, "press C-down (All-Night Mask) on free frame 1");
-    run(0, BTN_CDOWN, 15, 30, SLOT_MASK_ALL_NIGHT, ITEM_MASK_ALL_NIGHT, 0, "hold R, press C-down (All-Night Mask) on frame 15");
-    run(0, BTN_B, 1, 0, SLOT_OCARINA, ITEM_NONE, v, "press B on free frame 1 (B is masked for 10 frames)");
-    run(0, BTN_B, 15, 30, SLOT_OCARINA, ITEM_NONE, v, "hold R 30 frames, press B (sword) on frame 15");
-    host_printf("== Curiosity Shop (EnFsn_MakeOffer -> EnFsn_GiveItem)\n");
-    run(1, 0, 1, 0, SLOT_BOMB, ITEM_BOMB, v, "no input");
-    run(1, BTN_CDOWN, 1, 0, SLOT_BOMB, ITEM_BOMB, v, "press C-down (bombs) on free frame 1");
-    run(1, BTN_CDOWN, 15, 30, SLOT_BOMB, ITEM_BOMB, 0, "hold R 30 frames, press C-down (bombs) on frame 15");
-    run(1, BTN_B, 15, 30, SLOT_OCARINA, ITEM_NONE, 0, "hold R 30 frames, press B (sword) on frame 15");
+    int w, v = argc > 1; Res r;
+    for (w = 0; w < 2; w++) {
+        host_printf("== %s\n", w ? "Curiosity Shop: EnFsn_MakeOffer -> EnFsn_GiveItem (sells gold dust on C-left)" : "Kotake, repeat mushroom: EnTrt_GetMushroom (0x889) -> EnTrt_PayForMushroom (mushroom on C-left)");
+        r = run(w, 0, 0, 0, SLOT_BOMB, ITEM_BOMB, 1);
+        host_printf("  no input: bottle emptied %d frames after the last A press; duplicate=%d\n  sweep, one press on frame +1 .. +10 after the last A press (DUPE = sold bottle kept its contents and slot 6 became an empty bottle)\n", r.wrote, r.dupe);
+        sReequip = 0; sweep(w, BTN_CDOWN, 0, "press C-down (bombs)"); sweep(w, BTN_CDOWN, BTN_R, "hold R, press C-down (bombs)");
+        sReequip = 1; sReItem = ITEM_BOMB; sReSlot = SLOT_BOMB; sweep(w, BTN_START, 0, "press START, put bombs on C-left, close the menu"); sweep(w, BTN_START, BTN_R, "hold R, press START, put bombs on C-left, close the menu"); sReequip = 0;
+        sweep(w, BTN_B, 0, "press B"); sweep(w, BTN_B, BTN_R, "hold R, press B");
+    }
     if (v) host_stub_report();
     return 0;
 }

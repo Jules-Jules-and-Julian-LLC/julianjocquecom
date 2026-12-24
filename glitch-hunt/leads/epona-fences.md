@@ -1,141 +1,178 @@
 # Why Epona jumps fences she should not
 
-Written for the person who found the 2005 trick. Plain language first, code second. Every number comes from the rebuilt game source
-(`/home/user/zeldaret/mm`, US version); file and line are given so anyone can check. Epona is `z_en_horse.c` (short: EH).
-What was **run** and what is only **read** is marked. No game file was available, so the shape of the real fences is unknown here.
+For the person who found the 2005 trick. Plain language first, code at the end. The rules below were checked by running the game's real
+horse, fence and collision code on a PC (`harness-epona/`). The **fences in those tests are made up**: the shape of the real ones is
+in the game file, which was not available. Distances are in game units; at full carrot speed she covers about 450 a second.
 
 ## 1. The answer in one minute
 
-**The game does not know what a fence is.** There is no "this fence may be jumped" list. Twenty times a second, while Epona gallops, the
-game does this:
+**The game does not know what a fence is.** Twenty times a second, while Epona gallops, it does this:
 
-1. It shoots one straight line forward from her chest-low point (19 units above her feet). Did it hit something upright?
-2. If yes, it goes **5 units past** the spot it hit and drops a plumb line from above. Whatever ground it lands on is "the top of the
-   thing in front of me". That minus her own height is "how tall it is".
-3. If that number is in the allowed range, and there is decent ground further on, she jumps.
+1. It draws one line forward from a point 19 units above her feet. Did it hit something upright?
+2. If so, it goes **5 units past** that spot and drops a plumb line. What it lands on is "the top". The top minus **the height of her own
+   feet** is "how tall this is".
+3. If that number suits her speed and there is decent ground further on, she jumps.
 
-So she can only be stopped from jumping by (a) a "no horses" mark on the wall the line hits, (b) a measured height out of range,
-or (c) bad ground beyond. **All the tricks are ways to spoil that single measurement**, or to let it be right about one thing and
-then sail over a second thing the game never looked at. Once she is in the air the jump is never judged again.
+After that the jump is never judged again. So a fence only stops her if the wall carries a "no horses" mark, or the measured height is
+out of range, or the ground beyond is bad. **Every trick is a way to spoil that one measurement**, or to let it be right about one thing and
+then fly over a second thing the game never looked at.
 
-For a sense of scale: at full carrot speed she covers 450 units per second. She decides between 230 and 150 units before the fence,
-which is **a third to half a second before she reaches it, and the window lasts only about 0.2 seconds** (3 or 4 checks).
+She decides **230 to 150 units before the fence**. At full speed that is half to a third of a second before it, and she gets only 3 or 4 checks.
 
-## 2. When does she jump? The full rule
+## 2. The 2005 trick: most likely explanation
 
-All of these must be true in the same 1/20 s:
+**Certain:** if she really hopped, the game's own rule said yes. Nothing pushed her through.
 
-| # | Rule | Number | Where |
+**Best guess: you came down a slope towards the fence, a second or two after a carrot.** On the level she refuses the same fence every time, so it looks
+like a fence she is not supposed to cross. There are two separate reasons in the code why coming from above works, one for each way a fence can be built:
+
+* **The fence has no solid top** (a flat sheet, or one of the game's fences with its top switched off). The forward line tilts with the ground she
+  is on. As she comes off the foot of the slope it still points down, so it meets the fence at its foot, at or just under the ground. Behind the
+  fence there is only ground, so the "height" comes out as zero or less. At normal speeds the game then says "nothing to jump". **Above speed 13.8, in
+  the second after a carrot, somebody left out the lower limit**, and it says "jump".
+* **The fence is solid but too tall.** Height counts from her feet. From 20 units higher up, a fence 90 tall counts as 70, and she takes it.
+
+| Test, one carrot, 23 starting positions | From above | On the level | From above, no carrot |
 |---|---|---|---|
-| 1 | She is ridden, not already jumping, not stopping, rearing or backing up | - | EH 3802, 3946 |
-| 2 | She is faster than a normal gallop | speed **over 8.0**. A gallop without a carrot tops out at exactly 8.0, so **no carrot, no jump** (exception: just after another jump) | EH 3807, 1446 |
-| 3 | The forward line hits a wall | length **160** below speed 12.8, **230** from 12.8 up, 19 above her feet | EH 3807-3832 |
-| 4 | That wall is not marked "no horses" | one bit on that one polygon | EH 3844 |
-| 5 | She comes at it no more than **60 degrees** off straight-on | cos 0.5 | EH 3844 |
-| 6 | It is not too close | at least **80** (slow) or **150** (fast) | EH 3848 |
-| 7 | The spot 5 units behind the hit has ground below it, not steeper than 35 degrees, not marked "no horses" | probe dropped from 120 above her feet | EH 3875-3920 |
-| 8 | That ground is not lower than the point where the line hit | - | EH 3930 |
-| 9 | There is acceptable ground where she should land, not more than 70 below | **276** ahead (slow), **390** ahead (fast) | EH 3950-3988 |
-| 10 | The measured height fits her speed | see next table | EH 3989-4003 |
+| Sheet without a top, 60 tall, reaching 6 into the ground; 18 degree slope ending 180 before it | **23 of 23** | 0 of 23 | 0 of 23 |
+| The game's own fence object with its top switched off (types 4, 5 and 6), same slope | **23 of 23** | 0 of 23 | not run |
+| Solid fence, 90 tall, from a bank 20 higher | **23 of 23** | 0 of 23 | not run |
 
-**Height by speed** (the game multiplies its limits by 0.648 because this Epona is a foal; EH 3989):
+It also fits the one similar trick on record, a fence at Gorman Track that works "at a specific spot", and Great Bay is a beach that slopes down to the
+water. It is still a guess about *your* fence. The other candidates are in section 4, and the steps below tell them apart.
 
-| Speed | Meaning | Tallest thing she takes | Shortest | Jump |
+### Try it on a console
+1. Find the side where the ground **comes down** to the fence and levels out **140 to 200 units before it**: a third to half a second of full-speed
+   galloping. The slope has to be easy to see. 10 degrees was not enough in the tests, 14 was. The steeper it is, the closer its foot may be.
+2. Start at the top with a run-up of 3 seconds or more. Stick fully forward the whole time: letting go cancels the burst.
+3. Aim **straight at the fence**. More than 26 degrees off, a late check makes her dig in and back away.
+4. Press A for **one carrot 1.3 to 2.3 seconds before the fence**; aim for 1.7. Earlier or later failed every time or nearly.
+5. If she hops, do it again on level ground with the same carrot timing. Refused there: it was the slope. Hops there too: it was only the carrot
+   (trick 3 below).
+
+If it does not work, keep the carrot timing and change one thing at a time:
+
+| Change | If she now hops, the reason is |
+|---|---|
+| Come in 40 to 55 degrees off straight-on, from both sides | the fence is very thin (trick 4) |
+| Come from below, climbing towards it | the fence has no top and the hillside behind it is mistaken for one (trick 5) |
+| Start so that a step, rock or low fence she normally jumps is up to 100 units in front of it | only the first obstacle is judged (trick 6) |
+
+### What would settle it for good
+* **Your old video.** Was she coming down, level or climbing? How far off straight-on? How long between the carrot and the jump (0.65 to 1.75
+  seconds means the high limit was active)? Did anything stand in front? Does she ever brake there?
+* **The game file.** The harness can already read an area's shape from it and list every wall she can be made to jump, marking the ones that
+  should be impossible: `build/epona scan extracted/n64-us/baserom/Z2_30GYOSON`.
+
+### What her refusals tell you
+| At carrot speed she... | It means |
+|---|---|
+| runs into it without reacting | too tall, too low, no top, marked "no horses", or more than 60 degrees off |
+| digs in and backs away, coming at an angle | the fence was a candidate; she was 26 to 60 degrees off and already too close |
+| digs in and backs away, straight on | the fence is fine, the **landing** is not: too steep, marked, or more than 70 lower |
+
+## 3. The full rule
+
+| Her speed | When | Fence heights taken | Deciding distance | Landing checked at |
 |---|---|---|---|---|
-| 8.0 to 12.8 | carrot building up or long gone | **25.92** | over 12.31 (in practice 19) | low |
-| 12.8 to 13.8 | carrot fading | **46.66** | over 12.31 (in practice 19) | high |
-| above 13.8 | **the first second after a carrot peaks** | **72.58** | **no lower limit at all** | high |
+| up to 8.0 | walk, trot, stick not fully forward | none | | |
+| 8.0 to 12.8 | **plain gallop, stick fully forward** (8.4 to 9.3), or carrot building up or fading | **19 to 25** | 80 to 159 | 276 ahead |
+| 12.8 to 13.8 | carrot fading | **19 to 46** | 150 to 229 | 390 ahead |
+| over 13.8 | from 0.65 to 1.75 s after pressing A | **19 to 72** | 150 to 229 | 390 ahead |
 
-That last row matters. For about one second after a carrot she accepts fences more than half as tall again as she does a moment
-later. If a fence "sometimes works", look here first.
+Whole numbers, level ground, straight on, solid fence, measured with the real code. Over 13.8 there is **no lower limit** in the code; on the level the
+19 comes only from the height of the forward line. Also needed: less than 60 degrees off, wall not marked, top not steeper
+than 35 degrees and not marked, landing ground not steep, not marked, and not more than 70 below her. At exactly 13.8 she jumps nothing.
 
-### What refusing looks like
-* Straight-on (within 26 degrees) and refused: **nothing**. No brake, she just runs into it and slides to a halt.
-* More than 26 degrees off and too close: she **digs in and backs away** (EH 3849-3855).
-* Wall marked "no horses", or over 60 degrees off: nothing at all, the game drops the subject (EH 3844-3846).
+**In the air.** The forward line is off. She still bumps into walls (tested 40 above her feet), and the jump is cancelled if there is water, a hole or
+"no horses" ground under her. A cancelled jump puts her back one step. In the tests a low jump was about 230 units long and a high one about 390. You cannot
+get off in mid-air. There is no special bridge jump in this game.
 
-So a video tells you a lot: *brake and back up* means the wall is **not** marked, the game was considering a jump and came too late.
+**On the ground**, without jumping, walls under **28** tall do not stop her at a walk or trot. At a gallop anything from 19 up does.
 
-## 3. What happens during the jump
+## 4. Ways over a fence she should refuse
 
-* The jump is decided in one step and starts in the next. Speed is raised to at least **12** (low) or **13** (high) (EH 1745, 1843).
-* Her height follows a drawn curve stored in the animation until frame 17 (low) or 23 (high), about 0.6 and 0.8 s, then she drops
-  fast: -6.0 or -10.5 plus 3.5 more every step (EH 1766-1779, 1863-1867). The curve itself is in the game file, not in the source.
-* Distance covered: about **216** units (low), **312 to 360** (high).
-* **The forward line is switched off for the whole flight** (EH 3802). No second fence is ever noticed.
-* What still works in the air: ordinary bumping into walls, tested only at **40 units above her feet** with a 35 unit radius
-  (EH 3761); and the ground check below her: water, no ground, or "no horses" ground under her cancels the jump (EH 3566-3646).
-* Landing: she is snapped down onto the floor under her once she is within about 80 units plus one step of it (EH 1782-1793). If she
-  is over a ledge or bridge with another floor up to **120** units lower, the game counts the lower one (EH 1749-1761).
-* If the jump is cancelled in the air she is put back at her previous spot but at the height of the *new* spot (EH 3523-3531).
-* You cannot get on or off in mid-air: dismounting needs her standing still (`z_player.c` 13472-13515).
-* There is no separate "bridge jump" in this game. Nothing in the horse code mentions one.
+Each was run with whole rides in the real code: 23 starting positions, and the same fence without the trick for comparison.
 
-## 4. Seven ways to get her over a fence she should not cross
+| # | Trick | What the test showed |
+|---|---|---|
+| 1 | **Down a slope at a fence with no top.** Section 2. Only over speed 13.8 | slopes of 14 to 30 degrees whose foot is 120 to 200 units before the fence. 23 of 23 when the sheet goes 6 or more into the ground; 10 to 23 of 23 in the best spots when it goes only 2 in |
+| 2 | **Higher ground at a fence that is too tall.** Height counts from her feet | every 10 units of bank add 10 to what she takes. On an even downhill of 10 degrees she accepts up to 112 instead of 72. Steeper even slopes fail: the landing is too low |
+| 3 | **Carrot timing.** The limit is 72 only for about a second | 50 to 72 tall: only when A is pressed 388 to 920 units (1.1 to 2.3 seconds) before the fence. 40 to 46 tall: 328 to 1260 |
+| 4 | **Thin fence at an angle.** The probe goes 5 units along her nose, so at an angle it is less deep | 3 thick: 37 to 59 degrees only. 4 thick: anything but dead straight. 5 or more: any angle under 60. 2: 54 to 59 at best. 1 or less: never |
+| 5 | **Climbing at a fence with no top.** The game tilts its line by only **half** the real slope, so the hillside behind the fence is mistaken for its top | bare sheets 40 to 60 tall: 23 of 23 on slopes of 10 to 16 degrees, 0 of 23 on the level |
+| 6 | **Something legal in front.** The second fence is never looked at | up to 100 units behind a legal 30-tall fence: 23 of 23, even marked "no horses". **But 0 of 23 if its top is marked too**, except a few flukes at 20 units |
 
-**A. The one-second carrot bonus.** Fence between 46.7 and 72.6 tall: refused at any normal speed, taken only while speed is above 13.8.
+Two more ways need no jump at all (read in the code, not run):
+* **Getting on across a fence.** Link may climb on from 75 units away and nothing checks for a wall between them.
+* **Being put there.** Epona's Song places her at the listed point nearest to Link in a straight line, fences ignored. If she is on screen
+  she walks to him instead. Where you last got off is stored, and she is put back exactly there without a check.
 
-**B. The hill trick.** When she stands on a slope the game tilts its forward line to follow it, but by **half the real angle**. It
-measures the ground 15 units in front of and behind her (EH 3576, 3595) and then divides by 60 instead of 30 (EH 3611; 60 was right
-for the bigger horse). Going uphill, the ground therefore rises faster than the line. At the fence, the *hillside behind it* is
-higher than the line and gets measured as "the top of the fence". A fence far too tall, or a fence with no top at all, then reads as an
-easy 19 to 72 unit hop. Needs roughly a 9.5 degree slope at 230 units, 13.5 at 160, 14 at 150.
+## 5. New: two bugs in the fence object itself
 
-**C. The sideways trick.** The probe goes 5 units past the hit **along her nose**, not straight through the fence. Come at 50 degrees and it
-is only 3.2 units deep. A fence thinner than about 4 units is missed head-on (she refuses) and found at an angle (she jumps).
+The ready-made wooden fence is an object with six types. In **types 4, 5 and 6** the game switches the top off so that she refuses. The slope
+trick from section 2 beats all three. Besides that, two bugs bring the top back, and then she jumps them from level ground. Neither is in our catalogue of
+known glitches.
 
-**D. The fence behind the fence.** Only the first wall is ever judged. Put anything legal in front (a low fence, a step, a rock) and she
-flies 216 to 360 units. A forbidden fence inside that distance is never looked at.
+**A. The top that comes back.** Whenever *any* solid object in the area appears, disappears or is switched, the game rebuilds its list of solid things. The
+rebuild forgets which tops were switched off, for one update. If that falls inside her 3 or 4 checks, she jumps a fence that is meant to be
+impossible. Shown with the real code: 0 of 23 rides normally, **23 of 23** when an unrelated object vanished at the right moment, with about 4 of the
+20 updates in a second being right.
+*To try:* put a bomb beside a large crate or barrel near such a fence, get on, and time the approach so it breaks a third to half a second before you
+reach the fence. Bombs break them; plain arrows do not.
 
-**E. The back door.** Walls are one-sided. A fence whose wall faces one way only does not exist for the line from the other side.
+**B. The fence that arrives late.** A type 6 fence is away once the aliens have been beaten, and returns from **5:30 to 6:00 in the morning of the second
+night**. If you are already in the area at 5:30, the code that brings it back forgets to switch its top off. Shown: **23 of 23** when already there,
+**0 of 23** when entering at 5:31. Its arrival also triggers bug A for every other such fence in that area at 5:30.
+*To try:* beat the aliens, be on Milk Road or at the ranch on Epona before 5:30 on night 2, and look for a fence that was not there a moment ago.
 
-**F. Walking through low ones.** Bumping is tested at 40 units above her feet. A wall lower than that never stops her at a walk, backing up,
-or sliding to a stop. She can also step up 50 units at once (`z_actor.c` 1638-1687).
+Which areas hold types 4, 5 and 6 is in the game file. Types 5 and 6 follow the alien story, so Milk Road and Romani Ranch are the likely places.
 
-**G. Being put on the other side.** Epona's Song places her at the listed spot nearest to Link in a straight line, fences ignored
-(EH 607-676). Climbing on works from 75 units away with **no check for a wall in between** (EH 4422-4448). Where you last got off is saved and she
-is put back exactly there, unchecked (`z_horse.c` 119-158). Exits work at any height while riding (`z_player.c` 6410-6460).
+## 6. Place by place
 
-## 5. The 2005 trick: most likely explanation
+* **Great Bay Coast, Zora Cape, Termina Field, Road to Ikana:** no special rules in the horse code. Whatever happens there comes from the shape of the
+  ground. At Great Bay, water counts as a barrier, also in mid-air.
+* **Gorman Track:** the odd one out. Here holes, drops and water do **not** stop her and she never brakes by herself. Best place to leave the map.
+* **Romani Ranch, Milk Road:** the fences that follow the story (type 3 turns into a sign once you own Epona's Song; 5 and 6 follow the aliens).
+* **Ikana Canyon and everywhere else:** she is not placed there normally, but riding through an exit takes her along, with no list of allowed areas.
+* **Falling out while riding:** the usual "you fell" floors are ignored on horseback. Only 4000 units below zero counts.
 
-**What is certain:** if she *hopped* (jump animation), the game's own rule said yes. Nothing pushed her through. So the fence was not marked
-"no horses" on the piece the line hit, and the measured height was in range.
+## 7. What is not known
+* The height, thickness, tops and marks of every real fence, and where the fence types stand.
+* The exact curve of her jump. It is in the game file, so a made-up curve was used. It does not affect whether she jumps, only whether she gets across: the
+  whole rides in sections 2, 4 and 5 assume a peak of 95 units.
+* Nothing here has been seen on a console or an emulator.
 
-**What is not certain** without the game file or the video: which of A to E made it say yes. My order:
+## 8. Code trace
+`EH` = `src/overlays/actors/ovl_En_Horse/z_en_horse.c`, `BG` = `src/code/z_bgcheck.c`, `UJ` = `src/overlays/actors/ovl_Bg_Umajump/z_bg_umajump.c`
 
-1. **C or B, the angled or uphill approach (best guess).** It fits "she is not supposed to": a designer testing head-on from the road
-   sees her refuse every time, and leaves the fence unmarked. Great Bay is a sloping beach, which is exactly what B needs.
-2. **A, the carrot bonus.** Fits "works sometimes". Less likely alone, because ordinary players would hit it by accident.
-3. **D, something legal in front.** Fits if there is a step, rock or second fence within about 300 units before it.
-4. **The top that comes back** (section 6). Fits only if something solid appeared or broke just before the hop.
-
-### Steps to try on a console
-Same fence, same save. Do these in order and stop at the first that works; which one works *is* the explanation.
-
-1. **Control.** Straight on, flat ground if possible, one carrot very early (3 seconds or more before). She should refuse.
-2. **A.** Straight on, press A for a carrot **about 1 to 2 seconds before the fence**, so the burst peaks just before it. Hold the stick
-   fully forward (letting go cancels the burst). Works now but not in step 1: it is the height bonus.
-3. **C.** No carrot timing needed beyond having one. Come in **about 45 to 55 degrees off straight-on**, both from the left and the right. If
-   she digs in and backs up, you were too close when you turned: start the angled line from further away.
-4. **B.** Come from the **downhill side** so she climbs towards the fence, straight on, carrot as in step 2.
-5. **D.** Look for anything she jumps normally within three horse-lengths-of-flight (300 units, under a second of galloping) in front.
-
-### What would settle it
-* **The old video:** was she climbing or on the flat, how far off straight-on, how long since the last carrot, long or short jump, did
-  anything stand in front, does she ever brake and back up at that fence?
-* **The game file:** the collision shape of Great Bay Coast (`SCENE_30GYOSON`): height and thickness of the fence, whether it has a top,
-  whether its walls carry the "no horses" bit, slope of the ground. The harness is ready to answer this from those numbers.
-
-## 6. New: found in the code, not in our catalogue
-(see the JSON file for the ranked list)
-
-* **The top that comes back.** Some fences are built to look jumpable but have their top switched off (`Bg_Umajump` types 4, 5, 6;
-  `z_bg_umajump.c` 164, 167). With no top, rule 8 fails and she refuses. But whenever *any* solid object in the area is created,
-  removed or switched, the game rebuilds its list, and the rebuild **forgets the switch** (`z_bgcheck.c` 3029-3032; the normal path at 2911-2912
-  remembers it). For 1/20 s the fence has a top again. She has 3 or 4 checks in the window, so one hit is enough.
-* **The fence that arrives late.** Types 5 and 6 can appear while you are already in the area. That code path **never switches the top off**
-  (`z_bg_umajump.c` 189-200). A type 6 fence appears at 5:30 in the morning of the second night if the aliens were beaten (198-200) and stays
-  jumpable until you leave.
-
-## 7. Status
-First full version, written from reading. The harness that runs the real code is being built; numbers will be corrected here.
+| What | Where |
+|---|---|
+| Whole decision, every update | EH 3736-4012, called at 4353 |
+| Not while jumping, stopping, rearing, backing up | EH 3802-3805 |
+| Speed over 8.0; under 12.8 line 160, else 230 | EH 3807-3818 |
+| Line from feet + 19, tilted by her pitch | EH 3820-3835 |
+| "No horses" bit, or more than 60 degrees off (cos 0.5) | EH 3844; bit 31 of the surface word, BG 4230-4232 |
+| Too close: 80 / 150; brakes if cos under 0.9 | EH 3848-3858 |
+| Probe 5 past the wall, from feet + 120 | EH 3875-3889 |
+| Top too steep (0.819), marked, or floor type 7 | EH 3911-3920 |
+| Top lower than where the line hit | EH 3930 |
+| Landing at 276 / 390; lower than 70 refused | EH 3950-3988 |
+| Heights 19, 40, 72, 112 times 0.648 | EH 3989-4003 |
+| **No lower limit over 13.8** (the heart of trick 1) | EH 4000; compare 3993 and 3998 |
+| Tilt is set after the jump check, so it lags one update behind | EH 4353-4354, 3652 |
+| Full-stick gallop goes past 8.0 | EH 1105-1119 |
+| Carrot: 16 updates up to 15, then 0.06 less per update | EH 1084-1099, 4014-4040 |
+| Half-slope bug: ground sampled 30 apart, divided by 60 | EH 3576, 3595, 3611 |
+| Jumps: speed at least 12 / 13, free fall after frame 17 / 23 | EH 1737-1796, 1836-1894 |
+| Jump cancelled, put back one step | EH 3509-3546; ground checks 3548-3646 |
+| Wall bump at feet + 40, radius 35; on the ground 11.25 lower because gravity is applied first | EH 3761, `z_actor.c` 1689-1720 |
+| Gorman Track exceptions | EH 3521, 3849, 3903, 3915, 3978, 3984 |
+| Fence types, top switched off | UJ 124-173 (164, 167) |
+| Bug A: rebuild ignores the switch | BG 3029-3032; the normal path respects it at 2911-2912; triggers at 2713, 2733, 2740, 3110, 3122 |
+| Bug B: late fence, no switch-off | UJ 189-206 (191, 200) |
+| Crates and barrels vanish | `z_obj_kibako2.c` 213, `z_obj_taru.c` 281 |
+| Climbing on, no wall check | EH 4422-4448 |
+| Song spot | EH 607-676 |
+| Stored spot, riding into any area | `src/code/z_horse.c` 119-158; saved in `z_player.c` 16799-16805 |
+| Falling out while riding | `z_player.c` 6493, 12555-12568 |

@@ -1,0 +1,89 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Boss_06/z_boss_06.c",
+   "line": 182,
+   "function": "Boss06_UpdateDamage",
+   "bug_class": "stale-pointer",
+   "summary": "`sIgosInstance` is set once in `Boss06_Init` (line 153) and never cleared. `EnKnight_Dead` (z_en_knight.c:1662) deletes Igos and both knights but not the curtains, and an unburnt curtain keeps its collider on (line 414), so line 182 reads `sIgosInstance->subCamId` (+0x68A) from freed heap. If that still reads 0, `Boss06_CurtainBurningCutscene` writes 1 to +0x151 (line 223), increments the byte at +0x154 (line 257) and writes 0 to +0x151 (line 351) in whatever now occupies the block.",
+   "trigger": "Burn only one curtain during the fight (one beam should be enough for the Mirror Shield), beat Igos, and stay in the throne room for at least 30 frames after the Elegy cutscene so Igos is deleted. Allocate actors so a chosen one covers Igos's old block, then shoot the second curtain with a fire arrow. Computed from decomp sizes, not tested: the freed hole is the 0xE670-byte En_Knight overlay followed by Igos. Each bomb blast adds a 0x2E84-byte `EnClearTag` for 70 frames, and the first also loads its 0x5F80 overlay, so three bombs going off close together already reach over Igos's block. This assumes the Elegy cutscene does not reload the scene, which could not be checked without the ROM.",
+   "effect": "The curtain cutscene plays as normal while it changes two bytes at fixed offsets in a live actor or loaded overlay: one is 1 for about 160 frames and then 0, the other goes up by 1. This is a possible heap write for stale reference manipulation, or a crash. No useful target has been identified yet. With nothing allocated over the block it is harmless.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_05/z_boss_05.c",
+   "line": 782,
+   "function": "Boss05_LilyPadWithHead_Move",
+   "bug_class": "state-desync",
+   "summary": "The pad's `shape.rot.x` drives its DynaPoly collision and is only returned to 0 at lines 674-676, inside this function. When the stem or head is hit, the pad switches to `Boss05_LilyPad_Idle` at its current angle, and that function never touches `shape.rot.x`. A pad detached while flipped or rotating back therefore stays tilted, vertical or upside down until the room reloads.",
+   "trigger": "Stand within 40 units of the pad's centre for more than 30 frames so it flips. It stays flipped for about 30 frames, then eases back by 1/20 of the remaining angle per frame: about 88 degrees after 14 frames, 58 after 22, 39 after 30 and 23 after 40. Hit the stem or head (Zora fins or barrier, arrow, Hookshot, explosive) on the frame with the wanted angle.",
+   "effect": "A player-chosen permanent ramp, wall or raised edge in rooms with Bio Babas (Great Bay Temple), which may give height or push Link into a wall, or may leave a pad that can no longer be stood on. Which rooms benefit depends on actor placement and the pad mesh, which could not be checked without the ROM.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_06/z_boss_06.c",
+   "line": 549,
+   "function": "Boss06_Draw",
+   "bug_class": "stale-pointer",
+   "summary": "A burnt curtain reads `sIgosInstance->curtainsLightRayAngle` every frame, including after Igos is freed. It uses that value to set the `world.pos` of its MirRay2 child (lines 659-664), which is the light source for the Mirror Shield.",
+   "trigger": "Burn one curtain, beat Igos, stay in the room until he is deleted, then allocate over his old block. Computed from decomp sizes, not tested: three bombs going off within about 70 frames cover it and zero the angle field, which lands in an unused, zeroed effect slot of the third `EnClearTag`.",
+   "effect": "The beam stops following the time of day once Igos is freed. After the bombs it should snap to its midnight position and stay there, moving the light source by up to 400 units. It has little use by itself, but it is a quick visible console test for the stale pointer reported at line 182. Try it near midday, when the jump is largest.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_06/z_boss_06.c",
+   "line": 214,
+   "function": "Boss06_CurtainBurningCutscene",
+   "bug_class": "cutscene",
+   "summary": "The guard only checks `CutsceneManager_GetCurrentCsId()`, which manual cutscenes never set. If the fire arrow hit is processed on the frame Igos sets up his stand-up or Captain's Hat cutscene, while his `subCamId` is still 0, both manual cutscenes start on the next frame. The curtain's `func_80169AFC` call at line 347 then clears Igos's sub camera as well as its own.",
+   "trigger": "This is a one-frame window. Hit an unburnt curtain with a fire arrow on the frame Igos sees both knights gone (about 50 frames after the second knight starts to die), or on the frame his Captain's Hat reaction triggers (Link within 130 units and facing him).",
+   "effect": "When the curtain scene ends, Igos resumes with a `subCamId` whose `cameraPtrs[]` entry is NULL. `Play_SetCameraAtEye` and `Camera_SetViewParam` do not check for NULL, so the console should crash.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_05/z_boss_05.c",
+   "line": 972,
+   "function": "Boss05_WalkingHead_UpdateDamage",
+   "bug_class": "state-desync",
+   "summary": "The STUN (lines 971-973) and FREEZE (lines 980-983) cases switch to `Boss05_WalkingHead_Stunned` without checking health, while a kill is only finalised in `Boss05_WalkingHead_Damaged` at animation frame 22. A stun or freeze in between cancels the death.",
+   "trigger": "Land the killing hit on a walking head, then hit it with a Deku Nut, Hookshot, Deku spin or ice arrow roughly 10 to 22 frames later, once its 10-frame `damagedTimer` has run out.",
+   "effect": "The head returns to idle and keeps fighting with health at or below 0. There is no drop and no room clear until it is hit again.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_05/z_boss_05.c",
+   "line": 373,
+   "function": "Boss05_Init",
+   "bug_class": "collision",
+   "summary": "`BIO_BABA_TYPE_NO_LEAF_LILY_PAD_WITH_HEAD` registers the same solid `sBioBabaLilypadCol` collision as a normal pad, although its leaf is hidden in the draw code (lines 1440-1443).",
+   "trigger": "Reach the space under or on top of a Bio Baba of this type, one with no visible pad.",
+   "effect": "An invisible solid platform. The leaf becomes visible once the head is detached. Whether any of them can be reached is unknown without scene data.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_05/z_boss_05.c",
+   "line": 1297,
+   "function": "Boss05_Fragment_Move",
+   "bug_class": "other",
+   "summary": "Death fragments are ACTORCAT_ENEMY and stop updating when off screen. Above water they are only killed when `fragmentPos.y`, which is written only in the draw code (line 1602), falls below `floorHeight - 30`.",
+   "trigger": "Kill a walking head out of water and look away at once, or kill it over a spot with no floor.",
+   "effect": "The room does not count as clear until the fragments have been back on screen and fallen, so keeping the camera on them should clear the room sooner. With no floor below, it may never clear.",
+   "confidence": 3,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Paths are relative to /home/user/zeldaret/mm. Read in full: src/overlays/actors/ovl_Boss_05/z_boss_05.c (1-1694) and z_boss_05.h; src/overlays/actors/ovl_Boss_06/z_boss_06.c (1-753) and z_boss_06.h. Supporting code read only in part: z_en_knight.c/.h, z_mir_ray2.c, z_en_osk.c, z_arrow_fire.c, z_en_arrow.c, z_en_bom.c, z_en_clear_tag.c, z_en_mushi2.c, z_actor.c, z_bgcheck.c, z_eventmgr.c, z_demo.c, z_play.c, z_camera.c, z_skelanime.c, z_lib.c, __osMalloc.c, z_player.c. No ROM was available, so scene actor lists, cutscene scripts and the lily pad collision mesh were not checked. Nothing was tested in game. The heap figures are computed from overlay and struct sizes and assume no earlier large free block."
+}

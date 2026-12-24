@@ -71,3 +71,7 @@ src/overlays/effects/ovl_Effect_Ss_Solder_Srch_Ball/z_eff_ss_solder_srch_ball.c
 src/overlays/effects/ovl_Effect_Ss_Stick/z_eff_ss_stick.c
 src/overlays/effects/ovl_Effect_Ss_Stone1/z_eff_ss_stone1.c
 src/code/gfxalloc.c
+src/overlays/actors/ovl_Object_Kankyo/z_object_kankyo.c
+src/code/z_kankyo.c
+src/libultra/gu/perspective.c
+src/libultra/gu/lookat.c

@@ -1,0 +1,82 @@
+# room tables transcribed from Project Oceanside (https://github.com/kyleburnette/Project-Oceanside, GPL-3.0)
+# act <id> <flags> <kids> <kid id> <leaks> <leak size> <note>   flags: s singleton, h can be held, b breakable, l spawns after the rest, - none
+scene Graveyard Night 1
+trans 05 1 -1 door_room1
+trans 18 0 1 plane0
+room 0
+act 0ED b 0 0 0 0 stalchild
+act 0B1 - 0 0 0 0 orange_graveyard_flower
+act 0B1 - 0 0 0 0 orange_graveyard_flower
+act 0B1 - 0 0 0 0 orange_graveyard_flower
+act 0B1 - 0 0 0 0 orange_graveyard_flower
+act 004 - 0 0 0 0 flame
+act 265 b 0 0 0 0 en_hit_tag
+act 265 b 0 0 0 0 en_hit_tag
+act 265 b 0 0 0 0 en_hit_tag
+act 0ED b 0 0 0 0 stalchild
+act 0ED b 0 0 0 0 stalchild
+act 1E3 - 0 0 0 0 gravestone
+act 1E3 - 0 0 0 0 gravestone
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1CA s 0 0 0 0 dampe
+act 212 - 0 0 0 0 Circle_of_Stalchildren
+act 212 l 0 0 0 0 Circle_of_Stalchildren
+act 212 l 0 0 0 0 Circle_of_Stalchildren
+act 1E2 - 0 0 0 0 dampe_s_house
+act 1E3 - 0 0 0 0 gravestone
+act 1E3 - 0 0 0 0 gravestone
+act 090 hb 0 0 0 0 grass
+act 1E3 - 0 0 0 0 gravestone
+act 15A s 0 0 0 0 clock
+act 17C - 0 0 0 0 weather_thing
+act 090 hb 0 0 0 0 grass
+act 090 hb 0 0 0 0 grass
+act 090 hb 0 0 0 0 grass
+act 090 hb 0 0 0 0 grass
+act 0BC - 0 0 0 0 other_weather_thing
+room 1
+act 11B - 0 0 0 0 encount4
+act 11B - 0 0 0 0 encount4
+act 11B - 0 0 0 0 encount4
+act 11B - 0 0 0 0 encount4
+act 11B - 0 0 0 0 encount4
+act 11B - 0 0 0 0 encount4
+act 11B - 0 0 0 0 encount4
+act 11B - 0 0 0 0 encount4
+act 265 b 0 0 0 0 hit_tag
+act 1E3 - 0 0 0 0 gravestone
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1F0 - 0 0 0 0 keeta_race_post
+act 1CA s 0 0 0 0 dampe
+act 1E3 - 0 0 0 0 gravestone
+act 1E3 - 0 0 0 0 gravestone
+act 1E2 - 0 0 0 0 dampe_s_house
+act 28F - 0 0 0 0 captain_keeta
+act 0B0 hb 0 0 0 0 rock
+act 0B0 hb 0 0 0 0 rock
+act 0B0 hb 0 0 0 0 rock
+act 0B0 hb 0 0 0 0 rock
+act 0B0 hb 0 0 0 0 rock
+act 162 - 0 0 0 0 circle_of_flames
+act 1E3 - 0 0 0 0 gravestone
+act 0B3 - 8 B0 0 0 rock_spawner
+act 15A s 0 0 0 0 clock
+act 055 - 0 0 0 0 grotto_hole
+act 0B3 - 9 90 0 0 grass_spawner
+act 17C - 0 0 0 0 weather_thing
+act 0BC - 0 0 0 0 weather_thing
+act 006 - 0 0 0 0 chest

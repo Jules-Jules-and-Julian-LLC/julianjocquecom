@@ -5,8 +5,8 @@
 
 Covers: controller word reaches the game bit-exactly (every button, both stick axes, 4 ports);
 RAM read/write of every width; savestate to memory / file / stock .st; .m64 and .bk2 round trips
-and replay equivalence; crash (TLB miss) and hang (pad no longer read) detection; fleet job
-semantics including recovery from a crashed job. PLUMBING ONLY: no commercial game is involved.
+and replay equivalence; crash (TLB miss) and hang (pad no longer read) detection; the reset button, the
+power switch and resets inside movies; controller paks; fleet job semantics including recovery from a crashed job. PLUMBING ONLY: no commercial game is involved.
 """
 import os
 import struct
@@ -210,6 +210,53 @@ def main():
     h = e.health()
     check("healthy run is reported healthy", not h["crashed"] and not h["input_stalled"] and h["emulator_alive"])
     e.close()
+
+    with E.Emu(ROM) as e:                                 # the emulator above took two crashes in this process
+        e.run(100)
+        check("a new emulator does not inherit the crash of the one before", not e.health()["crashed"] and not e.health()["exceptions"])
+
+    # ---- the console's reset button and power switch
+    free = 0x80180000                                     # RAM the test ROM never touches
+    seen = {}
+    for kind in ("SoftReset", "HardReset"):
+        with E.Emu(ROM) as e:
+            e.run(100)
+            e.write_u32(free, 0xCAFEBABE)
+            e.reset(hard=kind == "HardReset")
+            e.run(80)
+            seen[kind] = (e.read_u32(free), e.read_u32(OUT), e.health()["crashed"], e.ram_hash())
+    check("reset button: program starts again, RAM survives",
+          seen["SoftReset"][0] == 0xCAFEBABE and seen["SoftReset"][1] < 80 and not seen["SoftReset"][2])
+    check("power switch: program starts again, RAM is cleared",
+          seen["HardReset"][0] == 0 and seen["HardReset"][1] < 80 and not seen["HardReset"][2])
+    presses = T.make_inputs(260, 77)
+    for kind in ("SoftReset", "HardReset"):               # a movie that contains a reset = the same done by hand
+        with E.Emu(ROM) as e:
+            e.run(120, presses[:120 * 16])
+            e.reset(hard=kind == "HardReset")
+            e.run(140, presses[120 * 16:])
+            by_hand = e.ram_hash()
+        mv = M.Movie([struct.unpack_from("=4I", presses, i * 16) for i in range(260)], controllers=(1, 0, 0, 0),
+                     events=[(120, kind)])
+        with E.Emu(ROM) as e:
+            n = M.replay(e, mv)
+            check("a %s inside a movie is replayed" % kind, n == 260 and e.ram_hash() == by_hand)
+
+    # ---- memory pak and rumble pak in the ports
+    words = []
+    for pak in (E.PAD_PLAIN, E.PAD_MEMORY_PAK, E.PAD_RUMBLE_PAK):
+        with E.Emu(ROM, controllers=(pak, 0, 0, 0)) as e:
+            e.run(5, [E.pad(E.Buttons.A, 33, -44)])
+            words.append(e.read_u32(OUT + 4))
+            st = e.save_state()
+            e.load_state(st)
+    check("pads with each kind of pak are read the same", words == [game_word(E.pad(E.Buttons.A, 33, -44))] * 3)
+    with E.Emu(ROM) as e:
+        try:
+            e.load_state(st)
+            check("a state made with another pak is refused", False)
+        except E.EmuError:
+            check("a state made with another pak is refused", True)
 
     # ---- fleet
     import fleet as F

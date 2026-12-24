@@ -1,0 +1,77 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_bgcheck.c",
+   "line": 2027,
+   "function": "BgCheck_CheckWallImpl",
+   "bug_class": "collision",
+   "summary": "After a solid actor mesh pushes Link (dyna pass, line 2006), static walls whose plane is more than 4 units in front of his new centre are skipped (lines 771/859), and the only re-check is this posPrev->posResult line test. It runs at foot height without checkHeight, and posResult.y already has gravity applied: a grounded Link has velocity.y -4 (z_actor.c:1674) plus gravity -1, times 1.5, so the line ends 7.5 units below the floor and passes under a static wall whose bottom edge is at floor level (tolerance is 1 unit). Bg_Icicle pushes only this way: it has no OC collider (z_bg_icicle.c:29, 39) and is solid only through its mesh (line 71).",
+   "trigger": "Be on the ground, wedged between a solid actor and a static wall that starts at floor level, with a gap smaller than the form's wallCheckRadius minus about 4: roughly 15 units as Goron, 14 as Zora, 10 as human or Deku, 23 as Fierce Deity (from a 1-D Python model of the four steps). At the Snowhead boss door the actor would be the icicle; the door itself must be a static scene wall, because z_door_shutter.c registers no mesh. In the model Link is blocked if his y does not drop that frame or if the wall continues below the floor.",
+   "effect": "Link ends a full radius off the actor and behind the wall, which is one-sided from there, so he can walk on. That matches the documented way past the Snowhead boss door without the boss key (as Goron, or closer in as human), and any solid actor beside a floor-level wall should allow the same. The link to the icicle clip is inferred from the code, not tested in game.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": "Icicle clip (Snowhead Temple boss key skip)"
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c",
+   "line": 332,
+   "function": "func_8088AA98",
+   "bug_class": "missing-check",
+   "summary": "The ice platform is placed where the arrow's last step, extended as an infinite line, meets the water plane: the ratio (sp50 - home.pos.y) / sp44.y is never limited to 0..1 and the result is never checked against the waterbox. Waterboxes have no bottom, so an arrow that enters a waterbox's X/Z rectangle from the side while already below its surface level still passes the test. BgIcefloe_Grow (z_bg_icefloe.c:93-111) does not check for water either; only func_80AC4C34 does, 20 frames later.",
+   "trigger": "In a room with object_icefloe loaded, shoot an ice arrow from beside a body of water and below its surface level, so that one of its per-frame positions (225 units apart) falls inside the waterbox rectangle before it hits geometry. This needs a room where the rectangle reaches past the pool's walls or over lower ground, which could not be confirmed without scene data.",
+   "effect": "The platform appears far from the arrow, ignoring walls. In a Python model of this code, a shot from 40 units under the surface level aimed 2 degrees up puts it about 700 units ahead of the arrow, and 2 degrees down puts it about 1,150 units behind the shooter. With no water there it is a solid mid-air platform for about 70 frames (20 growing, 50 melting, paused in cutscene mode); over another waterbox it snaps to that surface.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c",
+   "line": 329,
+   "function": "func_8088AA98",
+   "bug_class": "missing-check",
+   "summary": "On its first flight frame an arrow has not moved yet (func_8088A594 only sets its speed, and home.pos is copied from prevPos at line 613), so world.pos - home.pos is exactly zero. If the arrow is already below the water surface, the `sp44.y != 0.0f` test fails, sp44 is never converted from a displacement into a position, and line 348 spawns ACTOR_BG_ICEFLOE at (0, 0, 0).",
+   "trigger": "Release an ice arrow while the nocked arrow is lower than the water surface, for example human Link wading near his 32-unit swim threshold and aiming down. Whether his hand gets that low depends on animation data that is not in the repo. An exactly level arrow entering a waterbox from the side takes the same branch and spawns the platform 225 units from the origin.",
+   "effect": "The arrow and 4 magic are spent and no platform appears where Link aimed. It grows at the scene's world origin instead, then snaps to any waterbox covering X=Z=0 or melts. It still uses one of the three platform slots, so it can melt an existing platform early.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Bg_Icefloe/z_bg_icefloe.c",
+   "line": 61,
+   "function": "BgIcefloe_Init",
+   "bug_class": "state-desync",
+   "summary": "BgIcefloe_Init picks a slot with sSpawnedInstances[numberSpawned], but BgIcefloe_Destroy (lines 73-80) lowers the count and leaves a NULL hole without moving the other entries down. After the oldest platform A melts by itself the table is [NULL, B, C] with count 2, so the next platform D overwrites C's slot, and the one after that finds slot 0 NULL and melts nothing.",
+   "trigger": "Fire three ice arrows into water with the second and third well after the first, let the first platform melt by itself (about 370 frames, 18 seconds), then fire two more while the others are still up.",
+   "effect": "Four ice platforms stay up instead of the intended three. A Python model of the slot code reached five with shots at frames 0, 80, 330, 440, 455, 480 and 505; a random search of 200,000 firing sequences found no more than five. Useful for longer water crossings or for adding extra collision meshes to a room.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Bg_Haka_Bombwall/z_bg_haka_bombwall.c",
+   "line": 69,
+   "function": "func_80BD5E00",
+   "bug_class": "stale-pointer",
+   "summary": "The bombable walls only set ACTOR_FLAG_UPDATE_CULLING_DISABLED once triggered, and AC_HIT and collider.base.ac are only cleared when the wall's own update runs again. A hit that lands on the frame the wall leaves the culling volume is therefore kept, and is later read through a pointer to an explosion actor that has been freed. The same pattern is in z_bg_hakugin_bombwall.c (344-349, 361-367) and z_bg_ikana_bombwall.c (275-277, 285-287).",
+   "trigger": "Turn the camera so the wall goes out of view on the exact frame the explosion first touches it (a one-frame window), then look back at the wall later.",
+   "effect": "The wall break, its switch flag and its player-locking cutscene are stored and fire the next time the wall is on screen, provided the freed bomb's memory still holds a position within 65 to 80 units of the wall. If that memory has been reused, the hit is simply lost. The pointer is only read, so nothing is corrupted.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Bg_Hakugin_Post/z_bg_hakugin_post.c",
+   "line": 956,
+   "function": "BgHakuginPost_Update",
+   "bug_class": "cutscene",
+   "summary": "`(this->actionFunc != func_80A9D260) || (this->actionFunc != func_80A9D360)` is always true; it should be `&&`, as the matching guard on line 963 shows. csLength therefore counts down while the Snowhead pillar is still waiting for its cutscene to start, and when it runs out CutsceneManager_Stop is called for a cutscene that is not running, which does nothing.",
+   "trigger": "Punch out a pillar segment (15-frame default) or raise or lower the pillar (60 frames) while another cutscene delays the pillar's own for longer than that. It only matters if the pillar's cutscene entry has no fixed length, which is scene data. I did not find a competing cutscene that does this.",
+   "effect": "The delayed cutscene would start with nothing left to stop it, locking the player. In normal play the wait is one or two frames, so it only shortens the cutscene slightly.",
+   "confidence": 5,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: all 12 files of chunk c055 and their headers (Bg_Haka_Bombwall, Bg_Haka_Curtain, Bg_Haka_Tomb, Bg_Hakugin_Bombwall, Bg_Hakugin_Elvpole, Bg_Hakugin_Post, Bg_Hakugin_Switch, Bg_Heavy_Block (empty stub), Bg_Icefloe, Bg_Icicle, Bg_Ikana_Block, Bg_Ikana_Bombwall). Nothing worth reporting in Haka_Curtain, Haka_Tomb, Hakugin_Elvpole, Hakugin_Switch, Heavy_Block or Ikana_Block.\n\nSupporting code read in part: z_en_arrow.c 1-640; z_bgcheck.c 397-445, 641-878, 945-1046, 1884-2046, 2171-2298, 2540-3140, 3255-3603, 4360-4550; z_actor.c 1120-1242, 1614-1814, 2485-2860, 3240-3740; z_eventmgr.c 1-560; z_play.c 935-1110; z_room.c 540-667; z_bg_collect.c and z_bg_ikana_rotaryroom.c in full; sys_math3d.c 1214-1285; z_door_shutter.c 198-275 plus a grep showing it never registers a mesh; z_player.c only around the bow, water, movement and scene-collision code.\n\nWhat ran: small Python models of the C logic, not the game, in /tmp/claude-0/s/758334020455/scratchpad/c055/ (floe.py, arrow.py, wedge2.py). wedge.py there is an earlier version that wrongly treats the door as an actor mesh; ignore it. No build, ROM or emulator was used and the decomp was not modified. There is no scene data in the repo, so object lists, waterbox layouts, actor placement and cutscene lengths are unverified.\n\nTwo corrections to existing notes: (1) catalog/known-a.md says the icicle clip is an OC push, but Bg_Icicle has no OC collider, so the push must come from its mesh. (2) Lead c014-1 says the static wall always wins against an actor's push; that does not hold for a grounded Link when the wall starts at floor level (first finding).\n\nChunk c074 owns z_en_arrow.c and had not reported when I checked, so it may repeat the two arrow findings."
+}

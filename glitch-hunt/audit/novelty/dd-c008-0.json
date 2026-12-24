@@ -1,0 +1,7 @@
+{
+  "c008-0": {
+    "confirmed": true,
+    "note": "The game's own code, run natively with a made-up sand or snow floor, skipped drawing for 5 updates and ran them without waiting when three dropped bombs were set off by the Blast Mask. Real floors and the time gained on a console are untested.",
+    "title": "Three bombs plus Blast Mask on snow or sand make the game skip drawing frames"
+  }
+}

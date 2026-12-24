@@ -1,0 +1,4 @@
+{"start": "DRAFT, being refined. Any room with a Beamos (actor id 71, ACTOR_EN_VM) and about 300 to 700 units of clear line to it; Hookshot and Bombchu on C buttons.",
+ "inputs": [],
+ "watch": [{"field": "player.actor.world.pos", "expect": "y rises far above the Beamos head during the pull"}],
+ "success": "Link's y when the pull ends is at least 100 units higher than in a pull with no explosion"}

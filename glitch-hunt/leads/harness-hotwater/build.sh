@@ -30,8 +30,43 @@ $CC $BASE $DEFS $INC -c src/stubs.c -o $B/stubs.o
 $CC $BASE $DEFS $INC -include $B/pre.h -c src/hotwater.c -o $B/hotwater.o
 mips-linux-gnu-ld -EB -r $OBJS $B/stubs.o $B/hotwater.o -o $B/all.o
 mips-linux-gnu-nm -u $B/all.o | awk '{print $2}' > $B/undef.txt
-grep -vE '^(malloc|calloc|free|memset|memcpy|memmove|memcmp|printf|snprintf|exit|_gp_disp|__.*)$' $B/undef.txt | grep -vFf <(sed 's/ = .*//' $B/stubinc/assets.ld) > $B/undef_fn.txt || true
+grep -vE '^(malloc|calloc|free|memset|memcpy|memmove|memcmp|printf|snprintf|exit|strcmp|_gp_disp|__.*)$' $B/undef.txt | grep -vFf <(sed 's/ = .*//' $B/stubinc/assets.ld) > $B/undef_fn.txt || true
 python3 tools/gen_stubs.py $B/undef_fn.txt src/stubs.c $B/auto_stubs.c
 $CC -EB -mabi=32 -mno-abicalls -fno-pic -G0 -fno-builtin -w -c $B/auto_stubs.c -o $B/auto_stubs.o
 $CC -EB -mabi=32 -mno-abicalls -static -o $B/hotwater $OBJS $B/stubs.o $B/hotwater.o $B/auto_stubs.o $B/stubinc/assets.ld -lm
 echo "built $B/hotwater"
+
+# --- second program: real water actor vs real ice block through the real collision code ---
+python3 tools/extract_defs.py $MM $B/extracted_actor.c actor
+mkdir -p $B/stubinc/assets/objects/gameplay_keep  # declarations only; the draw functions that use them never run
+printf '#include "ultra64.h"\nextern Gfx gEffFire1DL[];\nextern Gfx gEffIceFragment3DL[];\n' > $B/stubinc/assets/objects/gameplay_keep/gameplay_keep.h
+A=src/overlays/actors
+OBJS2=""
+for u in src/code/z_collision_check.c src/code/sys_math3d.c src/code/z_lib.c $A/ovl_Obj_Aqua/z_obj_aqua.c $A/ovl_Obj_Ice_Poly/z_obj_ice_poly.c; do
+  o=$B/m_$(basename $u .c).o; OBJS2="$OBJS2 $o"
+  $CC $BASE $DEFS $INC -include $B/pre.h -c $MM/$u -o $o
+done
+$CC $BASE $DEFS $INC -include $B/pre.h -c $B/extracted_actor.c -o $B/extracted_actor.o; OBJS2="$OBJS2 $B/extracted_actor.o"
+$CC $BASE $DEFS $INC -include $B/pre.h -c src/melt.c -o $B/melt.o
+# sys_math3d.c is real in this program, so rename the stand-in of the one function both define
+$CC $BASE $DEFS $INC -DMath3D_Vec3fMagnitude=unused_standin -c src/stubs.c -o $B/stubs2.o
+mips-linux-gnu-ld -EB -r $OBJS2 $B/stubs2.o $B/melt.o -o $B/all2.o
+mips-linux-gnu-nm -u $B/all2.o | awk '{print $2}' | grep -vE '^(malloc|calloc|free|memset|memcpy|memmove|memcmp|printf|snprintf|exit|strcmp|_gp_disp|__.*)$' | grep -vFf <(sed 's/ = .*//' $B/stubinc/assets.ld) > $B/undef_fn2.txt || true
+python3 tools/gen_stubs.py $B/undef_fn2.txt src/stubs.c $B/auto_stubs2.c
+$CC -EB -mabi=32 -mno-abicalls -fno-pic -G0 -fno-builtin -w -c $B/auto_stubs2.c -o $B/auto_stubs2.o
+$CC -EB -mabi=32 -mno-abicalls -static -o $B/melt $OBJS2 $B/stubs2.o $B/melt.o $B/auto_stubs2.o $B/stubinc/assets.ld -lm
+echo "built $B/melt"
+
+# --- third program: the Doggy Racetrack owner's start-up with every dog-race state ---
+mkdir -p $B/stubinc/assets/objects/object_aob  # declarations only; limb count 16 follows from the struct's offsets
+printf '#include "ultra64.h"\n#include "z64animation.h"\nenum { MAMAMU_YAN_LIMB_TORSO = 9, MAMAMU_YAN_LIMB_LEFT_UPPER_ARM, MAMAMU_YAN_LIMB_RIGHT_UPPER_ARM = 13, MAMAMU_YAN_LIMB_HEAD = 15, MAMAMU_YAN_LIMB_MAX };\nextern FlexSkeletonHeader gMamamuYanSkel;\nextern AnimationHeader gMamamuYanIdleAnim, gMamamuYanLaughStartAnim, gMamamuYanLaughLoopAnim, gMamamuYanSurpriseStartAnim, gMamamuYanSurpriseLoopAnim;\nextern u64 gMamamuYanEyeOpenTex[], gMamamuYanEyeHalfTex[], gMamamuYanEyeClosedTex[];\nextern Gfx gMamamuYanHeadDL[];\n' > $B/stubinc/assets/objects/object_aob/object_aob.h
+mkdir -p $B/stubinc/assets/objects/object_dog
+printf '#include "ultra64.h"\n#define DOG_LIMB_MAX 13\n' > $B/stubinc/assets/objects/object_dog/object_dog.h
+$CC $BASE $DEFS $INC -include $B/pre.h -c $MM/$A/ovl_En_Aob_01/z_en_aob_01.c -o $B/r_aob.o
+$CC $BASE $DEFS $INC -include $B/pre.h -c src/racetrack.c -o $B/racetrack.o
+mips-linux-gnu-ld -EB -r $B/r_aob.o $B/stubs.o $B/racetrack.o -o $B/all3.o
+mips-linux-gnu-nm -u $B/all3.o | awk '{print $2}' | grep -vE '^(malloc|calloc|free|memset|memcpy|memmove|memcmp|printf|snprintf|exit|strcmp|fflush|_gp_disp|__.*)$' > $B/undef_fn3.txt || true
+python3 tools/gen_stubs.py $B/undef_fn3.txt src/stubs.c $B/auto_stubs3.c
+$CC -EB -mabi=32 -mno-abicalls -fno-pic -G0 -fno-builtin -w -c $B/auto_stubs3.c -o $B/auto_stubs3.o
+$CC -EB -mabi=32 -mno-abicalls -static -o $B/racetrack $B/r_aob.o $B/stubs.o $B/racetrack.o $B/auto_stubs3.o -lm
+echo "built $B/racetrack"

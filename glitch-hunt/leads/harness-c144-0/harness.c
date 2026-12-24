@@ -79,6 +79,7 @@ s32 DmaMgr_RequestAsync(DmaRequest* req, void* vram, uintptr_t vrom, size_t size
 }
 s16 Camera_GetInputDirYaw(Camera* camera) { return -0x8000; } /* camera behind Link, looking at the Beamos */
 u8 Item_CheckObtainability(u8 item) { return ITEM_NONE; }
+s32 Inventory_GetBtnBItem(PlayState* play) { return ITEM_NONE; } /* nothing on B */
 f32 sqrtf(f32 x) { return __builtin_sqrtf(x); }
 
 /* ---------------------------------------------------------------- synthetic Beamos skeleton and animation */
@@ -153,6 +154,8 @@ static f32 sHandUp = 30.0f, sHandFwd = 15.0f;
 static void Model_PlayerDraw(Actor* thisx, PlayState* p) {
     Player* pl = (Player*)thisx;
 
+    thisx->focus.pos = thisx->world.pos; /* Link's eyes, which lock-on looks from; 40 units up is a stand-in */
+    thisx->focus.pos.y += 40.0f;
     pl->rightHandWorld.pos.x = thisx->world.pos.x + Math_SinS(thisx->shape.rot.y) * sHandFwd;
     pl->rightHandWorld.pos.y = thisx->world.pos.y + sHandUp;
     pl->rightHandWorld.pos.z = thisx->world.pos.z + Math_CosS(thisx->shape.rot.y) * sHandFwd;
@@ -230,10 +233,13 @@ static const char* linkState(void) {
 typedef struct {
     f32 dist, headH, aimH, bombX, bombZ, blockTop, blockZ, ceilY, upperFloor, baseY;
     int shoot, kind, verbose, frames, seed, stickFwd;
+    int pad, fB, fA, fC, fC2, hold, back; /* pad=1: everything is done with buttons (see runPad) */
 } Cfg;
 typedef struct {
     int attach, die, arrive, died, detachedBySelf;
     f32 anchor0, peakHook, releaseY, releaseX, releaseZ, peakLink, restY, restZ;
+    f32 pullStep, pullUp, afterStep, relSpeedXZ, relVelY; /* units per game update */
+    int crushed; /* game set BGCHECKFLAG_CRUSHED on Link at least once */
     const char* rest;
 } Out;
 
@@ -322,7 +328,7 @@ static Out run(const Cfg* c) {
     sAim.x = 0.0f; sAim.y = c->baseY + c->aimH; sAim.z = 0.0f;
     drawAll();
     sFrame = sActorFrames = 0;
-    for (f = 0; f < 6; f++) runFrame(); /* let everything settle on the floor */
+    for (f = 0; f < 40; f++) runFrame(); /* settle: Link ignores items and Z for about 20 frames after appearing */
 
     /* Link has the hookshot out: real item code spawns the tip as a child actor and holds it */
     link->heldItemId = ITEM_HOOKSHOT;
@@ -347,13 +353,15 @@ static Out run(const Cfg* c) {
         const char* note = "";
         int hooked0 = (hook != NULL) && (hook->attachedActor != NULL);
         int flying0 = beamos && (beamos->actionFunc == func_808CCCF0);
+        Vec3f before = link->actor.world.pos;
+        f32 step;
 
         if (!fired && (sActorFrames == c->shoot)) {
             func_80831194(play, link); /* real: lets go of the hook, which then flies on its own */
             fired = 1;
             note = "hook fired";
         }
-        CONTROLLER1(&play->state)->rel.stick_y = c->stickFwd ? 60 : 0;
+        CONTROLLER1(&play->state)->rel.stick_y = CONTROLLER1(&play->state)->cur.stick_y = (c->stickFwd && wasPulled) ? 60 : 0; /* only once the pull has begun */
         runFrame();
         if (beamos && !findId(ACTORCAT_ENEMY, ACTOR_EN_VM)) beamos = NULL;
         if (hook && !findId(ACTORCAT_ITEMACTION, ACTOR_ARMS_HOOK)) hook = NULL;
@@ -363,9 +371,19 @@ static Out run(const Cfg* c) {
         if (wasPulled && (link->actionFunc != Player_Action_HookshotFly) && (o.arrive < 0)) {
             note = "LINK RELEASED";
             o.arrive = sActorFrames;
+            o.relSpeedXZ = link->speedXZ; o.relVelY = link->actor.velocity.y;
             o.releaseX = link->actor.world.pos.x; o.releaseY = link->actor.world.pos.y; o.releaseZ = link->actor.world.pos.z;
         }
-        if (link->actionFunc == Player_Action_HookshotFly) wasPulled = 1;
+        if (link->actor.bgCheckFlags & BGCHECKFLAG_CRUSHED) o.crushed = 1;
+        step = Math_Vec3f_DistXYZ(&before, &link->actor.world.pos);
+        if (link->actionFunc == Player_Action_HookshotFly) {
+            wasPulled = 1;
+            if (step > o.pullStep) o.pullStep = step;
+            if (link->actor.world.pos.y - before.y > o.pullUp) o.pullUp = link->actor.world.pos.y - before.y;
+        } else if ((o.arrive >= 0) && (sActorFrames > o.arrive) && (sActorFrames <= o.arrive + 6)) {
+            step = Math_Vec3f_DistXZ(&before, &link->actor.world.pos);
+            if (step > o.afterStep) o.afterStep = step;
+        }
         if (link->actor.world.pos.y > o.peakLink) o.peakLink = link->actor.world.pos.y;
         if (hook && wasPulled && (o.arrive < 0) && (hook->actor.world.pos.y > o.peakHook)) o.peakHook = hook->actor.world.pos.y;
         if (c->verbose && fired)
@@ -381,6 +399,84 @@ static Out run(const Cfg* c) {
     o.restY = link->actor.world.pos.y;
     o.restZ = link->actor.world.pos.z;
     return o;
+}
+
+/* Same scene, but Link does everything through controller 1, read by the game's own Player_Update:
+ *   from frame 3 Z held: the game's own targeting code locks on to the Beamos (it must be within 350 units then)
+ *   from frame 8 stick pulled back for `back` frames: Link walks backwards, still locked on
+ *   frame fB     C-right (Bombchu) tapped
+ *   frame fA     A tapped (set the Bombchu down)
+ *   frame fC     C-left (Hookshot) tapped: takes it out and aims
+ *   frame fC2    C-left pressed again and held for `hold` frames; letting go fires it
+ * GLUE that remains: the aim (Model_PlayerDraw points the held hook at the target, as lock-on would) and a plain camera
+ * 200 units behind Link looking at the Beamos, needed because lock-on only considers what is on screen. */
+static int held(const Cfg* c, int f) {
+    int b = (f >= 3) ? BTN_Z : 0;
+    if (f == c->fB) b |= BTN_CRIGHT;
+    if (f == c->fA) b |= BTN_A;
+    if (f == c->fC) b |= BTN_CLEFT;
+    if ((f >= c->fC2) && (f < c->fC2 + c->hold)) b |= BTN_CLEFT;
+    return b;
+}
+static void runPad(const Cfg* c) {
+    Input* in;
+    Actor* chu = NULL;
+    int f, prev = 0, tChu = -1, tRoll = -1, tDraw = -1, tFire = -1, tAttach = -1, tKill = -1, tEnd = -1, pulled = 0;
+    f32 relY = 0, peak = 0, zFire = 0;
+    int locked = 0;
+
+    setup(c);
+    gSaveContext.save.saveInfo.equips.buttonItems[0][EQUIP_SLOT_C_RIGHT] = ITEM_BOMBCHU;
+    gSaveContext.save.saveInfo.equips.cButtonSlots[0][EQUIP_SLOT_C_RIGHT] = SLOT_BOMBCHU;
+    gSaveContext.save.saveInfo.inventory.items[SLOT_BOMBCHU] = ITEM_BOMBCHU;
+    gSaveContext.save.saveInfo.inventory.ammo[SLOT_BOMBCHU] = 10;
+    in = CONTROLLER1(&play->state);
+    beamos = (EnVm*)Actor_Spawn(&play->actorCtx, play, ACTOR_EN_VM, 0.0f, c->baseY, 0.0f, 0, 0, 0, 0);
+    link = (Player*)Actor_Spawn(&play->actorCtx, play, ACTOR_PLAYER, 0.0f, 0.0f, c->dist, 0, -0x8000, 0,
+                                PLAYER_PARAMS(0xFF, PLAYER_START_MODE_D));
+    sAim.x = 0.0f; sAim.y = c->baseY + c->aimH; sAim.z = 0.0f;
+    drawAll();
+    for (f = 0; f < 40; f++) runFrame(); /* as in run() */
+    sActorFrames = 0;
+    for (f = 0; f < c->frames; f++) {
+        int now = held(c, sActorFrames);
+
+        MtxF* v = &play->viewProjectionMtxF;
+
+        bzero(v, sizeof(MtxF));
+        v->xx = 1.0f; v->yy = 1.0f; v->yw = -60.0f;
+        v->zz = v->wz = -1.0f; v->zw = v->ww = link->actor.world.pos.z + 200.0f;
+        in->rel.stick_y = in->cur.stick_y = ((sActorFrames >= 8) && (sActorFrames < 8 + c->back)) ? -60 : 0;
+        in->cur.button = now;
+        in->press.button = now & ~prev;
+        prev = now;
+        runFrame();
+        if (!chu && (chu = findId(ACTORCAT_EXPLOSIVES, ACTOR_EN_BOM_CHU))) tChu = sActorFrames;
+        if (chu && !findId(ACTORCAT_EXPLOSIVES, ACTOR_EN_BOM_CHU) && (tKill < 0) && (tRoll >= 0)) { /* it blew up */ }
+        if (chu && (tRoll < 0) && (chu->parent == NULL) && findId(ACTORCAT_EXPLOSIVES, ACTOR_EN_BOM_CHU)) tRoll = sActorFrames;
+        hook = (ArmsHook*)findId(ACTORCAT_ITEMACTION, ACTOR_ARMS_HOOK);
+        if (hook && (tDraw < 0)) tDraw = sActorFrames;
+        if (hook && (tFire < 0) && (hook->actionFunc == ArmsHook_Shoot)) { tFire = sActorFrames; zFire = link->actor.world.pos.z; }
+        if (beamos && (link->focusActor == &beamos->actor)) locked = 1;
+        if (hook && (tAttach < 0) && hook->attachedActor) tAttach = sActorFrames;
+        if (beamos && !findId(ACTORCAT_ENEMY, ACTOR_EN_VM)) beamos = NULL;
+        if (beamos && (tKill < 0) && (beamos->actionFunc == func_808CCCF0)) tKill = sActorFrames;
+        if (link->actor.world.pos.y > peak) peak = link->actor.world.pos.y;
+        if (link->actionFunc == Player_Action_HookshotFly) pulled = 1;
+        else if (pulled && (tEnd < 0)) { tEnd = sActorFrames; relY = link->actor.world.pos.y; }
+        if (c->verbose)
+            host_printf("%4d | Link z=%6.1f y=%6.1f %-8s itemAction=%d | chu %s z=%6.1f | hook %s z=%6.1f y=%6.1f %s\n", sActorFrames,
+                        link->actor.world.pos.z, link->actor.world.pos.y, linkState(), link->heldItemAction,
+                        tRoll >= 0 ? "rolling" : (chu ? "held" : "-"),
+                        (chu && findId(ACTORCAT_EXPLOSIVES, ACTOR_EN_BOM_CHU)) ? chu->world.pos.z : 0.0f,
+                        hook ? (hook->actor.parent ? "in hand" : "flying") : "-", hook ? hook->actor.world.pos.z : 0.0f,
+                        hook ? hook->actor.world.pos.y : 0.0f, (hook && hook->attachedActor) ? "STUCK" : "");
+        if ((tEnd >= 0) && (sActorFrames > tEnd + 2)) break;
+    }
+    host_printf("PAD dist=%g fB=%d fA=%d fC=%d fC2=%d hold=%d | Bombchu in hand f%d, rolling f%d | hookshot out f%d, fired f%d, stuck f%d | Beamos killed f%d | "
+                "pull ends f%d at y=%.1f | highest Link %.1f | %s, fired from %.0f units\n",
+                c->dist, c->fB, c->fA, c->fC, c->fC2, c->hold, tChu, tRoll, tDraw, tFire, tAttach, tKill, tEnd, relY, peak,
+                locked ? "locked on" : "NEVER locked on", zFire);
 }
 
 int main(int argc, char** argv) {
@@ -408,12 +504,26 @@ int main(int argc, char** argv) {
     sHandUp = host_arg(argc, argv, "handUp", 30);   /* synthetic: Link's right hand above his feet */
     sHandFwd = host_arg(argc, argv, "handFwd", 15); /* synthetic: and in front of him */
 
+    c.pad = host_arg(argc, argv, "pad", 0);
+    c.fB = host_arg(argc, argv, "fB", 20);
+    c.fA = host_arg(argc, argv, "fA", 40);
+    c.fC = host_arg(argc, argv, "fC", 60);
+    c.fC2 = host_arg(argc, argv, "fC2", 75);
+    c.hold = host_arg(argc, argv, "hold", 1);
+    c.back = host_arg(argc, argv, "back", 0);
+    if (c.pad) {
+        runPad(&c);
+        if (host_arg(argc, argv, "stubs", 0)) host_stub_report();
+        return 0;
+    }
     o = run(&c);
     host_printf("dist=%g headH=%g aim=%g shoot=%d %s | attach f%d at y=%.1f, killed f%d, released f%d at y=%.1f z=%.1f x=%.1f | "
-                "highest hook point %.1f | highest Link %.1f | ends %s at y=%.1f z=%.1f | hearts lost %.2f\n",
+                "highest hook point %.1f | highest Link %.1f | ends %s at y=%.1f z=%.1f | hearts lost %.2f | "
+                "speed: pull %.1f per frame (up %.1f), on release speedXZ %.1f velY %.1f%s\n",
                 c.dist, c.headH, c.aimH, c.shoot, kinds[c.kind], o.attach, o.anchor0, o.die, o.arrive, o.releaseY, o.releaseZ,
                 o.releaseX, o.peakHook, o.peakLink, o.rest, o.restY, o.restZ,
-                (0x30 - gSaveContext.save.saveInfo.playerData.health) / 16.0f);
+                (0x30 - gSaveContext.save.saveInfo.playerData.health) / 16.0f, o.pullStep, o.pullUp, o.relSpeedXZ, o.relVelY,
+                o.crushed ? " | CRUSHED FLAG SET" : "");
     if (host_arg(argc, argv, "stubs", 0)) host_stub_report();
     return 0;
 }

@@ -1,0 +1,159 @@
+{
+ "when": "2026-12-24T15:21:39Z",
+ "rom": "ghtest.z64",
+ "is_the_game": false,
+ "machine": {
+  "cores": 4,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+ },
+ "one_emulator": [
+  {
+   "cpu_core": 2,
+   "frames": 1200,
+   "rounds": 5,
+   "fps_clock_best": 2166.6,
+   "fps_clock_median": 1951.0,
+   "fps_per_cpu_second": 2261.6,
+   "savestate": {
+    "save_memory": {
+     "median_ms": 2.2,
+     "best_ms": 1.96
+    },
+    "load_memory": {
+     "median_ms": 3.04,
+     "best_ms": 2.79
+    },
+    "save_file": {
+     "median_ms": 70.2,
+     "best_ms": 63.45
+    },
+    "load_file": {
+     "median_ms": 43.96,
+     "best_ms": 32.07
+    }
+   },
+   "state_bytes": 17097996,
+   "state_file_bytes": 129148,
+   "load_average_before": 7.28
+  },
+  {
+   "cpu_core": 1,
+   "frames": 1200,
+   "rounds": 5,
+   "fps_clock_best": 624.6,
+   "fps_clock_median": 536.3,
+   "fps_per_cpu_second": 764.4,
+   "savestate": {
+    "save_memory": {
+     "median_ms": 2.0,
+     "best_ms": 1.93
+    },
+    "load_memory": {
+     "median_ms": 1.39,
+     "best_ms": 1.36
+    },
+    "save_file": {
+     "median_ms": 44.8,
+     "best_ms": 43.24
+    },
+    "load_file": {
+     "median_ms": 19.76,
+     "best_ms": 18.55
+    }
+   },
+   "state_bytes": 17097996,
+   "state_file_bytes": 129153,
+   "load_average_before": 7.49
+  },
+  {
+   "cpu_core": 0,
+   "frames": 1200,
+   "rounds": 5,
+   "fps_clock_best": 340.9,
+   "fps_clock_median": 294.4,
+   "fps_per_cpu_second": 371.2,
+   "savestate": {
+    "save_memory": {
+     "median_ms": 5.11,
+     "best_ms": 1.98
+    },
+    "load_memory": {
+     "median_ms": 2.62,
+     "best_ms": 1.33
+    },
+    "save_file": {
+     "median_ms": 94.37,
+     "best_ms": 71.24
+    },
+    "load_file": {
+     "median_ms": 27.93,
+     "best_ms": 22.37
+    }
+   },
+   "state_bytes": 17097996,
+   "state_file_bytes": 129153,
+   "load_average_before": 7.3
+  }
+ ],
+ "fleet": [
+  {
+   "workers": 1,
+   "jobs": 12,
+   "frames_per_job": 600,
+   "total_frames": 7200,
+   "wall_seconds": 4.621,
+   "fleet_fps": 1558.0,
+   "per_worker_fps": 1559.7,
+   "all_ok": true,
+   "same_job_same_hash_across_workers": true,
+   "workers_used": 1,
+   "cpu": 2,
+   "rom": "ghtest.z64",
+   "cpu_seconds": 3.45,
+   "fps_per_cpu_second": 2086.4,
+   "load_average_before": 6.72
+  },
+  {
+   "workers": 2,
+   "jobs": 24,
+   "frames_per_job": 600,
+   "total_frames": 14400,
+   "wall_seconds": 6.929,
+   "fleet_fps": 2078.2,
+   "per_worker_fps": 1051.8,
+   "all_ok": true,
+   "same_job_same_hash_across_workers": true,
+   "workers_used": 2,
+   "cpu": 2,
+   "rom": "ghtest.z64",
+   "cpu_seconds": 6.85,
+   "fps_per_cpu_second": 2102.2,
+   "load_average_before": 6.9
+  },
+  {
+   "workers": 4,
+   "jobs": 48,
+   "frames_per_job": 600,
+   "total_frames": 28800,
+   "wall_seconds": 12.933,
+   "fleet_fps": 2226.9,
+   "per_worker_fps": 564.0,
+   "all_ok": true,
+   "same_job_same_hash_across_workers": true,
+   "workers_used": 4,
+   "cpu": 2,
+   "rom": "ghtest.z64",
+   "cpu_seconds": 13.91,
+   "fps_per_cpu_second": 2070.5,
+   "load_average_before": 6.83
+  }
+ ],
+ "explorer": {
+  "tries": 25,
+  "frames": 2843,
+  "fps_clock": 510.2,
+  "fps_per_cpu_second": 642.1,
+  "share_of_time_spent_emulating": 0.409,
+  "load_average_before": 6.61
+ }
+}

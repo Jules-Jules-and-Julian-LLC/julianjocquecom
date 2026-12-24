@@ -1,0 +1,13 @@
+<svg viewBox="0 0 640 320" role="img" aria-label="Side view: Link is being pulled to a Beamos by the hookshot. A bomb blows the statue up, its head flies upward, and Link is pulled up to the flying head" font-family="'Courier Prime','Courier New',monospace" font-size="15" fill="currentColor">
+<path d="M0 286H640" stroke="currentColor" stroke-width="3"/>
+<g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="70" cy="222" r="11"/><path d="M70 233v30M70 263l-9 23M70 263l9 23M70 242l22-4"/></g>
+<path d="M94 238L404 214" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 5"/>
+<path d="M412 286l8-54h32l8 54z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="436" cy="214" r="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="4 4"/>
+<circle cx="500" cy="272" r="13" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M507 260l6-9" stroke="currentColor" stroke-width="2.4"/>
+<path d="M436 192C436 140 432 110 428 84" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 7"/>
+<circle cx="426" cy="62" r="18" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="420" cy="62" r="5"/>
+<circle cx="376" cy="70" r="11" fill="var(--mark)" stroke="currentColor" stroke-width="2.4"/><path d="M376 81v28M376 109l-12 19M376 109l4 22M376 88l28-22" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<text x="12" y="190">1. Hook the statue</text>
+<text x="524" y="256">2. Bomb goes</text><text x="524" y="274">off</text>
+<text x="452" y="56">3. Its head flies up</text><text x="452" y="74">and takes you with it</text>
+</svg>

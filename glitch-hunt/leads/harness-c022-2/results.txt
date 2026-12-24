@@ -1,0 +1,220 @@
+# Output of ./build/horse, 2026-12-24, decomp c632c7a, gcc 13 -m32.
+# Menu frames in which nothing changes are left out here; run the command to see them all.
+
+$ ./build/horse base
+Epona type 2 scale 0.00648 head radius 12 body radii 16 16 mass 255 | Link cylinder radius 12 height 45 mass 50
+  45 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  8.00 | Link z    60.00 ->    59.75 (  -0.25)
+  46 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  9.00 | Link z    59.75 ->    60.50 (  +0.75)
+  47 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  8.00 | Link z    60.50 ->    60.25 (  -0.25)
+  48 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  8.00 | Link z    60.25 ->    60.00 (  -0.25)
+  49 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  8.00 | Link z    60.00 ->    59.75 (  -0.25)
+  50 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  9.00 | Link z    59.75 ->    60.50 (  +0.75)
+
+$ ./build/horse blow
+  45 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  8.00 | Link z    60.00 ->    59.75 (  -0.25)
+  46 UPDATE pause= 0 freeze=5 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  9.00 | Link z    59.75 ->    60.50 (  +0.75)
+  47 UPDATE pause= 0 freeze=4 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  8.00 | Link z    60.50 ->    60.25 (  -0.25)
+  48 frozen pause= 0 freeze=3 letterbox= 0 | head copies  1 ->  2 (list  5) | overlap  8.00 | Link z    60.25 ->    60.25 (  +0.00)
+  49 frozen pause= 0 freeze=2 letterbox= 0 | head copies  2 ->  3 (list  6) | overlap  8.00 | Link z    60.25 ->    60.25 (  +0.00)
+  50 frozen pause= 0 freeze=1 letterbox= 0 | head copies  3 ->  4 (list  7) | overlap  8.00 | Link z    60.25 ->    60.25 (  +0.00)
+  51 frozen pause= 0 freeze=0 letterbox= 0 | head copies  4 ->  5 (list  8) | overlap  8.00 | Link z    60.25 ->    60.25 (  +0.00)
+  52 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  5 ->  1 (list  4) | overlap  8.00 | Link z    60.25 ->    92.00 ( +31.75)
+  53 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    92.00 ->    83.75 (  -8.25)
+  54 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    83.75 ->    75.50 (  -8.25)
+
+$ ./build/horse pause
+  45 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  8.00 | Link z    60.00 ->    59.75 (  -0.25)
+  46 menu   pause= 2 freeze=0 letterbox= 0 | head copies  1 ->  2 (list  5) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+  64 menu   pause= 0 freeze=0 letterbox= 0 | head copies  2 ->  3 (list  6) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+  65 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  3 ->  1 (list  4) | overlap  9.00 | Link z    59.75 ->    78.50 ( +18.75)
+  66 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    78.50 ->    70.25 (  -8.25)
+  67 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    70.25 ->    62.00 (  -8.25)
+
+$ ./build/horse pause 27
+  51 UPDATE pause= 0 freeze=0 letterbox=27 | head copies  1 ->  1 (list  4) | overlap  8.00 | Link z    60.50 ->    60.25 (  -0.25)
+  52 menu   pause= 1 freeze=0 letterbox=12 | head copies  1 ->  2 (list  5) | overlap  8.00 | Link z    60.25 ->    60.25 (  +0.00)
+  53 menu   pause= 1 freeze=0 letterbox= 0 | head copies  2 ->  3 (list  6) | overlap  8.00 | Link z    60.25 ->    60.25 (  +0.00)
+  54 menu   pause= 2 freeze=0 letterbox= 0 | head copies  3 ->  4 (list  7) | overlap  8.00 | Link z    60.25 ->    60.25 (  +0.00)
+  72 menu   pause= 0 freeze=0 letterbox= 0 | head copies  4 ->  5 (list  8) | overlap  8.00 | Link z    60.25 ->    60.25 (  +0.00)
+  73 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  5 ->  1 (list  4) | overlap  8.00 | Link z    60.25 ->    92.00 ( +31.75)
+  74 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    92.00 ->    83.75 (  -8.25)
+  75 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    83.75 ->    75.50 (  -8.25)
+
+$ ./build/horse table
+walking into the head, no trick                                |  1 copies |    -0.25 units in one frame
+enemy dies (finishing blow), no menu                           |  5 copies |   +31.75 units in one frame
+one menu visit, black bars at 0                                |  3 copies |   +15.75 units in one frame
+one menu visit, black bars at 26                               |  5 copies |   +31.75 units in one frame
+one menu visit, black bars at 27                               |  5 copies |   +31.75 units in one frame
+one menu visit, black bars at 32                               |  6 copies |   +39.75 units in one frame
+enemy dies, START two frames later (in the freeze), bars at 27 |  9 copies |   +63.75 units in one frame
+8 menu visits, START one frame late each time (largest push)   |  3 copies |   +15.75 units in one frame
+ 8 menu visits back to back, closing with B (152 menu frames)  | 17 copies |  +127.75 units in one frame
+ 1 menu visits back to back (19 menu frames)                   |  3 copies |   +15.75 units in one frame
+ 2 menu visits back to back (38 menu frames)                   |  5 copies |   +31.75 units in one frame
+ 3 menu visits back to back (57 menu frames)                   |  7 copies |   +47.75 units in one frame
+ 4 menu visits back to back (76 menu frames)                   |  9 copies |   +63.75 units in one frame
+ 5 menu visits back to back (95 menu frames)                   | 11 copies |   +79.75 units in one frame
+ 6 menu visits back to back (114 menu frames)                  | 13 copies |   +95.75 units in one frame
+ 7 menu visits back to back (133 menu frames)                  | 15 copies |  +111.75 units in one frame
+ 8 menu visits back to back (152 menu frames)                  | 17 copies |  +127.75 units in one frame
+12 menu visits back to back (228 menu frames)                  | 25 copies |  +191.75 units in one frame
+16 menu visits back to back (304 menu frames)                  | 33 copies |  +255.75 units in one frame
+21 menu visits back to back (399 menu frames)                  | 43 copies |  +335.75 units in one frame
+26 menu visits back to back (494 menu frames)                  | 47 copies |  +367.75 units in one frame
+
+$ ./build/horse wall 8
+  45 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  8.00 | Link z    60.00 ->    59.75 (  -0.25)
+ 198 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies 17 ->  1 (list  4) | overlap  9.00 | Link z    59.75 ->    76.00 ( +16.25) WALL
+ 199 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    76.00 ->    67.75 (  -8.25)
+ 200 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  1.00 | Link z    67.75 ->    62.75 (  -5.00)
+ 201 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  6.00 | Link z    62.75 ->    65.00 (  +2.25)
+ 202 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  3.00 | Link z    65.00 ->    66.50 (  +1.50)
+
+$ ./build/horse gap 9
+  45 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  8.00 | Link z    60.00 ->    59.75 (  -0.25)
+ 217 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies 19 ->  1 (list  4) | overlap  9.00 | Link z    59.75 ->   222.50 (+162.75)
+ 218 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z   222.50 ->   214.25 (  -8.25)
+ 219 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z   214.25 ->   208.25 (  -6.00)
+ 220 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z   208.25 ->   204.50 (  -3.75)
+ 221 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z   204.50 ->   203.00 (  -1.50)
+ 222 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z   203.00 ->   203.00 (  +0.00)
+ 223 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z   203.00 ->   203.00 (  +0.00)
+
+$ ./build/horse boulder 7
+boulder: radius 120 height 151 centre z 195 mass 255 (Link must cross z=195)
+  45 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  8.00 | Link z    60.00 ->    59.75 (  -0.25)
+ 179 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies 15 ->  1 (list  5) | overlap  9.00 | Link z    59.75 ->   186.50 (+126.75)
+ 180 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   186.50 ->    55.25 (-131.25)
+ 181 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap 13.00 | Link z    55.25 ->    62.25 (  +7.00)
+ 182 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  6.00 | Link z    62.25 ->    64.50 (  +2.25)
+ 183 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  4.00 | Link z    64.50 ->    66.00 (  +1.50)
+ 184 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  2.00 | Link z    66.00 ->    65.00 (  -1.00)
+
+$ ./build/horse boulder 8
+boulder: radius 120 height 151 centre z 195 mass 255 (Link must cross z=195)
+  45 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  8.00 | Link z    60.00 ->    59.75 (  -0.25)
+ 198 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies 17 ->  1 (list  5) | overlap  9.00 | Link z    59.75 ->   204.50 (+144.75)
+ 199 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   204.50 ->   319.25 (+114.75)
+ 200 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   319.25 ->   321.25 (  +2.00)
+ 201 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   321.25 ->   323.50 (  +2.25)
+ 202 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   323.50 ->   326.00 (  +2.50)
+ 203 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   326.00 ->   327.00 (  +1.00)
+
+$ ./build/horse boulder 7 27
+boulder: radius 120 height 151 centre z 195 mass 255 (Link must cross z=195)
+  51 UPDATE pause= 0 freeze=0 letterbox=27 | head copies  1 ->  1 (list  5) | overlap  8.00 | Link z    60.50 ->    60.25 (  -0.25)
+ 187 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies 17 ->  1 (list  5) | overlap  8.00 | Link z    60.25 ->   188.00 (+127.75)
+ 188 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   188.00 ->    54.75 (-133.25)
+ 189 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap 14.00 | Link z    54.75 ->    62.75 (  +8.00)
+ 190 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  6.00 | Link z    62.75 ->    65.00 (  +2.25)
+ 191 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  3.00 | Link z    65.00 ->    64.50 (  -0.50)
+ 192 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  4.00 | Link z    64.50 ->    67.50 (  +3.00)
+
+$ ./build/horse late 20
+after 20 visits with one update in between:
+ 445 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap 13.00 | Link z    55.00 ->    59.75 (  +4.75)
+ 446 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  9.00 | Link z    59.75 ->    62.75 (  +3.00)
+ 447 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  6.00 | Link z    62.75 ->    65.00 (  +2.25)
+
+$ ./build/horse chain 23
+  45 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  8.00 | Link z    60.00 ->    59.75 (  -0.25)
+  46 menu   pause= 2 freeze=0 letterbox= 0 | head copies  1 ->  2 (list  5) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+  64 menu   pause= 0 freeze=0 letterbox= 0 | head copies  2 ->  3 (list  6) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+  65 menu   pause= 2 freeze=0 letterbox= 0 | head copies  3 ->  4 (list  7) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+  83 menu   pause= 0 freeze=0 letterbox= 0 | head copies  4 ->  5 (list  8) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+  84 menu   pause= 2 freeze=0 letterbox= 0 | head copies  5 ->  6 (list  9) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 102 menu   pause= 0 freeze=0 letterbox= 0 | head copies  6 ->  7 (list 10) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 103 menu   pause= 2 freeze=0 letterbox= 0 | head copies  7 ->  8 (list 11) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 121 menu   pause= 0 freeze=0 letterbox= 0 | head copies  8 ->  9 (list 12) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 122 menu   pause= 2 freeze=0 letterbox= 0 | head copies  9 -> 10 (list 13) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 140 menu   pause= 0 freeze=0 letterbox= 0 | head copies 10 -> 11 (list 14) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 141 menu   pause= 2 freeze=0 letterbox= 0 | head copies 11 -> 12 (list 15) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 159 menu   pause= 0 freeze=0 letterbox= 0 | head copies 12 -> 13 (list 16) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 160 menu   pause= 2 freeze=0 letterbox= 0 | head copies 13 -> 14 (list 17) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 178 menu   pause= 0 freeze=0 letterbox= 0 | head copies 14 -> 15 (list 18) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 179 menu   pause= 2 freeze=0 letterbox= 0 | head copies 15 -> 16 (list 19) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 197 menu   pause= 0 freeze=0 letterbox= 0 | head copies 16 -> 17 (list 20) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 198 menu   pause= 2 freeze=0 letterbox= 0 | head copies 17 -> 18 (list 21) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 216 menu   pause= 0 freeze=0 letterbox= 0 | head copies 18 -> 19 (list 22) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 217 menu   pause= 2 freeze=0 letterbox= 0 | head copies 19 -> 20 (list 23) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 235 menu   pause= 0 freeze=0 letterbox= 0 | head copies 20 -> 21 (list 24) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 236 menu   pause= 2 freeze=0 letterbox= 0 | head copies 21 -> 22 (list 25) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 254 menu   pause= 0 freeze=0 letterbox= 0 | head copies 22 -> 23 (list 26) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 255 menu   pause= 2 freeze=0 letterbox= 0 | head copies 23 -> 24 (list 27) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 273 menu   pause= 0 freeze=0 letterbox= 0 | head copies 24 -> 25 (list 28) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 274 menu   pause= 2 freeze=0 letterbox= 0 | head copies 25 -> 26 (list 29) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 292 menu   pause= 0 freeze=0 letterbox= 0 | head copies 26 -> 27 (list 30) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 293 menu   pause= 2 freeze=0 letterbox= 0 | head copies 27 -> 28 (list 31) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 311 menu   pause= 0 freeze=0 letterbox= 0 | head copies 28 -> 29 (list 32) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 312 menu   pause= 2 freeze=0 letterbox= 0 | head copies 29 -> 30 (list 33) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 330 menu   pause= 0 freeze=0 letterbox= 0 | head copies 30 -> 31 (list 34) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 331 menu   pause= 2 freeze=0 letterbox= 0 | head copies 31 -> 32 (list 35) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 349 menu   pause= 0 freeze=0 letterbox= 0 | head copies 32 -> 33 (list 36) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 350 menu   pause= 2 freeze=0 letterbox= 0 | head copies 33 -> 34 (list 37) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 368 menu   pause= 0 freeze=0 letterbox= 0 | head copies 34 -> 35 (list 38) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 369 menu   pause= 2 freeze=0 letterbox= 0 | head copies 35 -> 36 (list 39) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 387 menu   pause= 0 freeze=0 letterbox= 0 | head copies 36 -> 37 (list 40) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 388 menu   pause= 2 freeze=0 letterbox= 0 | head copies 37 -> 38 (list 41) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 406 menu   pause= 0 freeze=0 letterbox= 0 | head copies 38 -> 39 (list 42) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 407 menu   pause= 2 freeze=0 letterbox= 0 | head copies 39 -> 40 (list 43) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 425 menu   pause= 0 freeze=0 letterbox= 0 | head copies 40 -> 41 (list 44) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 426 menu   pause= 2 freeze=0 letterbox= 0 | head copies 41 -> 42 (list 45) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 444 menu   pause= 0 freeze=0 letterbox= 0 | head copies 42 -> 43 (list 46) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 445 menu   pause= 2 freeze=0 letterbox= 0 | head copies 43 -> 44 (list 47) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 463 menu   pause= 0 freeze=0 letterbox= 0 | head copies 44 -> 45 (list 48) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 464 menu   pause= 2 freeze=0 letterbox= 0 | head copies 45 -> 46 (list 49) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+ 482 menu   pause= 0 freeze=0 letterbox= 0 | head copies 46 -> 47 (list 50) | overlap  9.00 | Link z    59.75 ->    59.75 (  +0.00)
+---- 437 menu frames ----
+ 483 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies 47 ->  1 (list  4) | overlap  9.00 | Link z    59.75 ->   474.50 (+414.75)
+ 484 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z   474.50 ->   466.25 (  -8.25)
+ 485 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z   466.25 ->   458.00 (  -8.25)
+
+$ ./build/horse plan
+visit 1: menu state 0, head copies stored  3, Link z 60.00
+visit 2: menu state 0, head copies stored  5, Link z 60.00
+visit 3: menu state 0, head copies stored  7, Link z 60.00
+visit 4: menu state 0, head copies stored  9, Link z 60.00
+visit 5: menu state 0, head copies stored 11, Link z 60.00
+visit 6: menu state 0, head copies stored 13, Link z 60.00
+visit 7: menu state 0, head copies stored 15, Link z 60.00
+visit 8: menu state 0, head copies stored 17, Link z 60.00
+visit 9: menu state 0, head copies stored 19, Link z 60.00
+171 frames from the first START to the last closing frame
+ 216 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies 19 ->  1 (list  5) | overlap  8.00 | Link z    60.00 ->   203.75 (+143.75)
+ 217 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   203.75 ->   321.75 (+118.00)
+ 218 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   321.75 ->   324.00 (  +2.25)
+ 219 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   324.00 ->   325.50 (  +1.50)
+ 220 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   325.50 ->   327.50 (  +2.00)
+ 221 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   327.50 ->   327.50 (  +0.00)
+ 222 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   327.50 ->   327.50 (  +0.00)
+ 223 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   327.50 ->   327.50 (  +0.00)
+ 224 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   327.50 ->   327.50 (  +0.00)
+ 225 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  5) | overlap  0.00 | Link z   327.50 ->   327.50 (  +0.00)
+
+$ ./build/horse deep
+running : deepest overlap  9.00 (start z 100, frame 8)
+rolling : deepest overlap 13.00 (start z 100, A on frame 0, START on frame 9)
+one menu visit at the deepest running frame                    |  3 copies |   +18.75 units in one frame
+one menu visit at the deepest rolling frame                    |  3 copies |   +26.62 units in one frame
+
+$ ./build/horse nod
+  25 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    47.00 ->    47.00 (  +0.00)
+  26 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    47.00 ->    47.00 (  +0.00)
+  27 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap 21.00 | Link z    47.00 ->    68.00 ( +21.00)
+  28 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    68.00 ->    68.00 (  +0.00)
+  29 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    68.00 ->    68.00 (  +0.00)
+
+$ ./build/horse nod 1
+  25 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    47.00 ->    47.00 (  +0.00)
+  26 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    47.00 ->    47.00 (  +0.00)
+  46 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  3 ->  1 (list  4) | overlap 21.00 | Link z    47.00 ->   110.00 ( +63.00)
+  47 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z   110.00 ->   110.00 (  +0.00)
+  48 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z   110.00 ->   110.00 (  +0.00)
+
+$ ./build/horse nod 3
+  25 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    47.00 ->    47.00 (  +0.00)
+  26 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z    47.00 ->    47.00 (  +0.00)
+  84 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  7 ->  1 (list  4) | overlap 21.00 | Link z    47.00 ->   194.00 (+147.00)
+  85 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z   194.00 ->   194.00 (  +0.00)
+  86 UPDATE pause= 0 freeze=0 letterbox= 0 | head copies  1 ->  1 (list  4) | overlap  0.00 | Link z   194.00 ->   194.00 (  +0.00)

@@ -35,7 +35,7 @@ python3 $HERE/tools/autostub.py $MM $B/stubs.c $OBJS $B/o/assets.o $B/o/glue.o $
 gcc -m32 -w -O1 -fno-pic -fno-pie -c $B/stubs.c -o $B/o/stubs.o
 for t in $HERE/harness/{validate,lead,search}.c; do [ -f $t ] || continue
   n=$(basename $t .c); $CC $DEF $INC -c $t -o $B/o/$n.o
-  W=; [ $n = search ] && W="-Wl,--wrap=Actor_UpdateBgCheckInfo"   # observe the collision step from outside
+  W=; [ $n != validate ] && W="-Wl,--wrap=Actor_UpdateBgCheckInfo"   # observe the collision step from outside
   gcc -m32 -no-pie -rdynamic $W -o $B/$n $B/o/$n.o $OBJS $B/o/assets.o $B/o/glue.o $B/o/sim.o $B/o/stubs.o $B/stubinc/assets.ld -lm -ldl
   echo "built build/$n"
 done

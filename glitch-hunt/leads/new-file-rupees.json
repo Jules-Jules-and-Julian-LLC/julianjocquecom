@@ -1,0 +1,27 @@
+[
+ {
+  "name": "File 2's uncounted rupees are paid into file 1 (new files included)",
+  "mechanism": "An owl save stores gSaveContext.rupeeAccumulator (0x1018). The file-select scan func_801457CC leaves file 2's owl save in the live gSaveContext, and creating (Sram_InitSave) or loading (Sram_OpenSave) a file without an owl save only rewrites the first 0x100C bytes, so Interface_Update pays file 2's remainder into file 1.",
+  "code_refs": [
+   "src/code/z_sram_NES.c:1386-1660 func_801457CC",
+   "src/code/z_sram_NES.c:1783 Sram_InitSave",
+   "src/code/z_sram_NES.c:1228 Sram_OpenSave",
+   "src/code/z_sram_NES.c:650",
+   "src/code/z_parameter.c:3431 Rupees_ChangeBy",
+   "src/code/z_parameter.c:6954-6981 Interface_Update",
+   "src/code/z_message.c:6046-6058",
+   "src/overlays/gamestates/ovl_file_choose/z_file_choose_NES.c:2156-2203 FileSelect_LoadGame"
+  ],
+  "steps": [
+   "File 2 (second slot): 200+ rupees in the bank, Adult's or Giant's Wallet, empty wallet",
+   "Withdraw as much as the wallet holds",
+   "Go straight to the South Clock Town owl statue and save (second answer) while the rupee counter is still climbing",
+   "At file select do not open file 2; create a new file in slot 1, or open a slot 1 file whose last save was the Song of Time"
+  ],
+  "confirm": "File 1's rupees climb by themselves: a new file ends with the uncounted amount, at most 99. Watch gSaveContext.rupeeAccumulator (0x1018) after loading file 1.",
+  "ran_natively": true,
+  "documented": "not in the catalogue (about 300 entries); web not searched",
+  "value": 3,
+  "confidence": 5
+ }
+]

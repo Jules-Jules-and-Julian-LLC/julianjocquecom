@@ -1,0 +1,7 @@
+{
+  "c144-0": {
+    "confirmed": true,
+    "note": "The game's own code, run natively with a made-up room and an assumed Beamos head height, let Link go at about 189 units above the statue instead of 29 when the Beamos was blown up during the pull. Not yet tried on a ROM or console.",
+    "title": "Bomb a Beamos mid-hookshot-pull and its flying head carries Link far above it"
+  }
+}

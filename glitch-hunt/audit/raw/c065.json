@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_Boss_Hakugin/z_boss_hakugin.c",
+   "line": 1620,
+   "function": "BossHakugin_FrozenBeforeFight",
+   "bug_class": "stale-pointer",
+   "summary": "The thaw check tests AC_HIT and then reads iceCollider.elem.acHitElem->atDmgInfo.dmgFlags, but the flag and pointer are only cleared by this function's own CollisionCheck_SetAC call (line 1637). Actor_UpdateActor skips the whole BOSS category while the player is talking, using a bottle, transforming, receiving an item or dying (sCategoryFreezeMasks), and resets only colChkInfo, so the recorded hit survives the freeze. The attacker is not frozen (arrows are ITEMACTION; an exploding EnBom sets ACTOR_FLAG_FREEZE_EXCEPTION), so it deletes itself, and Goht then compares a word of freed or reused heap with DMG_FIRE_ARROW (0x800).",
+   "trigger": "Drop a bomb against the ice. Its blast registers a hit on about 9 consecutive frames; during one of them start using a bottle, which sets PLAYER_STATE1_10000000. Goht freezes with the hit recorded while the bomb finishes and is freed. An arrow also works, but it hits only once, so the freeze must start on that exact frame. For the check to pass, the word at old EnBom+0x1B0 (or old EnArrow+0x1C0) must be exactly 0x00000800 when Goht resumes, for example a new actor whose world.rot is x=0, y=0x0800 landing at the right address. I did not find a concrete heap arrangement that does this; if the bomb's memory is left alone, the word still reads 8.",
+   "effect": "If the word matches, the ice thaws and the Goht fight starts without Fire Arrows. If it does not match, the hit is discarded and nothing visible happens.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_Boss_Hakugin/z_boss_hakugin.c",
+   "line": 2727,
+   "function": "BossHakugin_UpdateDamage",
+   "bug_class": "missing-check",
+   "summary": "While Goht is upright, the code decides whether a hit counts from colChkInfo.damageEffect, which CollisionCheck_ApplyDamageJntSph overwrites for each hit body part, so the highest-numbered part wins. It then reads the damage from the lowest-numbered hit part's acHitElem. Nothing checks that both came from the same attack, so an attack Goht should ignore while upright can supply the damage number.",
+   "trigger": "In one frame, hit a low-numbered part (head 0, thorax 1, pelvis 2) with a strong melee hit such as a Great Fairy's Sword jump slash (raw damage 8), and only a higher-numbered part such as a hoof with an attack that counts, such as a bomb, arrow or sword beam. Both must be the first contact, because any hit makes Goht immune for 15 to 20 frames. If the parts are the other way round, the whole hit is thrown away as sparks.",
+   "effect": "Goht loses 8 of its 30 health while upright, instead of 2 from a bomb or 3 from a sword beam. If the second attack is a bomb, Goht is also knocked down, because line 2734 lets explosives floor it from any body part, even mid-charge. This is a damage optimisation, not a skip.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_Boss_Hakugin/z_boss_hakugin.c",
+   "line": 3004,
+   "function": "BossHakugin_UpdateElectricBalls",
+   "bug_class": "state-desync",
+   "summary": "When the homing ball strikes a floor or wall, the state becomes GOHT_ELECTRIC_BALL_STATE_FADE_OUT (line 2985), but the collider is still registered as an attack at the end of that frame. If that last registration hits something, AT_HIT is never consumed: the check at line 2958 is skipped while fading, and the only other thing that clears it is CollisionCheck_SetAT, which is not called again until the next ball.",
+   "trigger": "Stand within roughly 55 to 60 units of the spot where the ball hits the ground, without having been touched by it on the previous frame. The ball homes on the player's feet, so this can happen in normal play. Taking the hit or blocking it both set the flag.",
+   "effect": "Goht's next electric ball sees the old AT_HIT on its first frame, turns its own attack flag off and fades out at Goht's head, so that attack cannot hurt the player. The ball after that behaves normally.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_Boss_Hakugin/z_boss_hakugin.c",
+   "line": 2507,
+   "function": "BossHakugin_SetupDeathCutsceneCrushedByRocks",
+   "bug_class": "state-desync",
+   "summary": "rockEffects[180] and crushingRocks[36] share one union. From this call on, the memory holds the rocks that later become solid (line 3793), but EnHakurock_AddRockEffect still writes position, scale and speed into the first rockEffects entry whose timer is negative. BossHakugin_SpawnCrushingRocks never resets that timer, because it falls in the rock struct's padding, so any entry that was idle at the crash can still be overwritten.",
+   "trigger": "Have a stalactite stuck in the ground (they start dropping once Goht is below 20 health) beside the spot where Goht crashes, but not touched by Goht. When the pile turns solid, its spheres touch the stalactite, which shatters and calls EnHakurock_AddRockEffect 25 times.",
+   "effect": "Some rocks from the pile jump to where the stalactite broke. The even-numbered ones carry an immovable collider that pushes the player. Running gravel usually keeps the first entries busy, so expect only a rock or two to move. I found no clip or skip from it.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: src/overlays/actors/ovl_Boss_Hakugin/z_boss_hakugin.c lines 1-3851 (the whole assignment) and its header, plus z_en_hakurock.c and .h. Read in part to trace the findings: z_en_bom.c 1-760, z_en_arrow.c 1-520 and its header, z_obj_aqua.c, z_item_b_heart.c, and the relevant sections of z_player.c, z_actor.c, z_collision_check.c, z_parameter.c, z_sram_NES.c, z_game_over.c and z_play.c. z_door_warp1.c was only searched with grep. Everything here comes from reading the code; nothing was tested in game or in an emulator. Checked and rejected: one attack hitting several body parts does not stack damage (the maximum is kept); the Goron spike jump boost does not stack across jumps; the grab and throw state always clears the player's parent pointer; the heart container cannot be collected again; the intro-watched flags do not carry over after Song of Time or a reload; malfunction-effect, electric-ball and shadow-texture indices stay in range."
+}

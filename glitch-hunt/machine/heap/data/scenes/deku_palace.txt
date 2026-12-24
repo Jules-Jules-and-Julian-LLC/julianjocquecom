@@ -1,0 +1,117 @@
+# room tables transcribed from Project Oceanside (https://github.com/kyleburnette/Project-Oceanside, GPL-3.0)
+# act <id> <flags> <kids> <kid id> <leaks> <leak size> <note>   flags: s singleton, h can be held, b breakable, l spawns after the rest, - none
+scene Deku Palace (English)
+trans 18 0 1 plane0
+trans 18 0 2 plane1
+trans 18 0 1 plane2
+trans 18 0 2 plane3
+trans 18 0 1 plane4
+room 0
+act 2AE - 0 0 0 0 Obj_Swprize
+act 1A0 - 0 0 0 0 Deku_Scrub_Guard_Palace_En
+act 1A0 - 0 0 0 0 Deku_Scrub_Guard_Palace_En
+act 186 - 0 0 0 0 Poisoned_Purified_Water_El
+act 186 - 0 0 0 0 Poisoned_Purified_Water_El
+act 186 - 0 0 0 0 Poisoned_Purified_Water_El
+act 183 - 0 0 0 0 Deku_Flower
+act 183 - 0 0 0 0 Deku_Flower
+act 183 - 0 0 0 0 Deku_Flower
+act 23B - 0 0 0 0 Mushroom_Scent_Cloud
+act 066 - 0 0 0 0 Wilted_Deku_Baba_Mini_Baba
+act 19E - 0 0 0 0 Monkey
+act 1A8 - 0 0 0 0 Big_Octo
+act 0A8 - 0 0 0 0 Square_Sign
+act 0A8 - 0 0 0 0 Square_Sign
+act 0A8 - 0 0 0 0 Square_Sign
+act 091 - 0 0 0 0 Magic_Bean_Plant
+act 091 - 0 0 0 0 Magic_Bean_Plant
+act 15A s 0 0 0 0 Clock
+act 092 b 0 0 0 0 Bombable_Rock
+act 092 b 0 0 0 0 Bombable_Rock
+act 026 - 0 0 0 0 Directional_Sign
+act 026 - 0 0 0 0 Directional_Sign
+act 026 - 0 0 0 0 Directional_Sign
+act 026 - 0 0 0 0 Directional_Sign
+act 17C - 0 0 0 0 moon
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+act 1B9 - 0 0 0 0 Lilypad
+room 1
+act 00E b 0 0 0 0 rubin_0
+act 00E b 0 0 0 0 rubin_1
+act 00E b 0 0 0 0 rubin_2
+act 00E b 0 0 0 0 rubin_3
+act 00E b 0 0 0 0 rubin_4
+act 00E b 0 0 0 0 rubin_5
+act 055 - 0 0 0 0 grotto_HOLE
+act 186 - 0 0 0 0 Poisoned_Purified_Water_El
+act 13C - 0 0 0 0 Elevator
+act 183 - 0 0 0 0 Deku_Flower
+act 13C - 0 0 0 0 Elevator
+act 183 - 0 0 0 0 Deku_Flower
+act 183 - 0 0 0 0 Deku_Flower
+act 183 - 0 0 0 0 Deku_Flower
+act 0FC b 0 0 0 0 Bronze_Boulder
+act 0FC b 0 0 0 0 Bronze_Boulder
+act 0FC b 0 0 0 0 Bronze_Boulder
+act 082 hb 0 0 0 0 Pot
+act 082 hb 0 0 0 0 Pot
+act 0E8 - 7 E 0 0 Rupee_Cluster
+act 17A - 0 0 0 0 Deku_Guard
+act 17A - 0 0 0 0 Deku_Guard
+act 17A - 0 0 0 0 Deku_Guard
+act 17A - 0 0 0 0 Deku_Guard
+act 17A - 0 0 0 0 Deku_Guard
+act 03B b 0 0 0 0 Mad_Scrub_Field_Enemy
+act 03B b 0 0 0 0 Mad_Scrub_Field_Enemy
+act 039 - 0 0 0 0 Torch_Stand_Generic
+act 039 - 0 0 0 0 Torch_Stand_Generic
+act 15A s 0 0 0 0 Clock
+act 17C - 0 0 0 0 weather_thingy
+room 2
+act 00E b 0 0 0 0 rubin_0
+act 00E b 0 0 0 0 rubin_1
+act 00E b 0 0 0 0 rubin_2
+act 00E b 0 0 0 0 rubin_3
+act 00E b 0 0 0 0 rubin_4
+act 00E b 0 0 0 0 rubin_5
+act 00E b 0 0 0 0 rubin_6
+act 00E b 0 0 0 0 rubin_7
+act 00E b 0 0 0 0 rubin_8
+act 00E b 0 0 0 0 rubin_9
+act 00E b 0 0 0 0 rubin_10
+act 00E b 0 0 0 0 rubin_11
+act 186 - 0 0 0 0 Poisoned_Purified_Water_El
+act 13C - 0 0 0 0 Elevator
+act 183 - 0 0 0 0 Deku_Flower
+act 13C - 0 0 0 0 Elevator
+act 183 - 0 0 0 0 Deku_Flower
+act 183 - 0 0 0 0 Deku_Flower
+act 00E - 0 0 0 0 Heart_Piece
+act 17A - 0 0 0 0 Deku_Scrub_Guard_Palace_Ga
+act 17A - 0 0 0 0 Deku_Scrub_Guard_Palace_Ga
+act 17A - 0 0 0 0 Deku_Scrub_Guard_Palace_Ga
+act 17A - 0 0 0 0 Deku_Scrub_Guard_Palace_Ga
+act 17A - 0 0 0 0 Deku_Scrub_Guard_Palace_Ga
+act 17A - 0 0 0 0 Deku_Scrub_Guard_Palace_Ga
+act 03B b 0 0 0 0 Mad_Scrub_Field_Enemy
+act 03B b 0 0 0 0 Mad_Scrub_Field_Enemy
+act 039 - 0 0 0 0 Torch_Stand_Generic
+act 15A s 0 0 0 0 Clock
+act 17C - 0 0 0 0 moon
+act 039 - 0 0 0 0 Torch_Stand_Generic
+act 039 - 0 0 0 0 Torch_Stand_Generic
+act 039 - 0 0 0 0 Torch_Stand_Generic

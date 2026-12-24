@@ -30,8 +30,11 @@ export -f comp
 printf '%s\n' $REAL | xargs -P2 -I{} bash -c 'comp {} "$SAN"'
 comp $B/stubinc/player_anims.c ""
 # z_inventory.c needs icon textures; only its lookup tables matter here, so take those lines as they are
-{ echo '#include "global.h"'; awk '/^(const )?(u32|u16|u8) (gBitFlags|gEquipMasks|gEquipShifts|gItemSlots)\[/{f=1} f{print} /^};/{f=0}' src/code/z_inventory.c; } > $B/inventory_tables.c
+{ echo '#include "global.h"'; awk '/^(const )?(u32|u16|u8) (gBitFlags|gEquipMasks|gEquipShifts|gItemSlots|gPlayerFormItemRestrictions)\[/{f=1} f{print} /^};/{f=0}' src/code/z_inventory.c; } > $B/inventory_tables.c
 comp $B/inventory_tables.c ""
+# same for the one function of z_parameter.c that takes hearts away
+{ echo '#include "global.h"'; awk '/^s32 Health_ChangeBy\(/{f=1} f{print} /^}/{f=0}' src/code/z_parameter.c; } > $B/health.c
+comp $B/health.c ""
 [ "$3" = real-only ] && exit 0
 $CC $SAN $DEF $INC -c $HERE/harness.c -o $B/obj/harness.o
 gcc -m32 -g -O1 -fno-pic -fno-pie -c $HERE/host.c -o $B/obj/host.o

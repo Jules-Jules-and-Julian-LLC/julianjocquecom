@@ -1,0 +1,41 @@
+# room tables transcribed from Project Oceanside (https://github.com/kyleburnette/Project-Oceanside, GPL-3.0)
+# act <id> <flags> <kids> <kid id> <leaks> <leak size> <note>   flags: s singleton, h can be held, b breakable, l spawns after the rest, - none
+scene Observatory (English)
+trans 05 1 -1 door_room1
+trans 18 0 1 plane0
+room 0
+act 05F b 0 0 0 0 Majora_balloon
+act 024 - 0 0 0 0 Skulltula
+act 024 - 0 0 0 0 Skulltula
+act 04F - 0 0 0 0 Fish_spawner
+act 170 - 0 0 0 0 dripping_water
+act 170 - 0 0 0 0 dripping_water
+act 170 - 0 0 0 0 dripping_water
+act 170 - 0 0 0 0 dripping_water
+act 170 - 0 0 0 0 dripping_water
+act 004 - 0 0 0 0 flame
+act 039 - 0 0 0 0 torch_stand
+act 039 - 0 0 0 0 torch_stand
+act 039 - 0 0 0 0 torch_stand
+act 039 - 0 0 0 0 torch_stand
+act 039 - 0 0 0 0 torch_stand
+act 039 - 0 0 0 0 torch_stand
+act 082 hb 0 0 0 0 pot
+act 082 hb 0 0 0 0 pot
+act 082 hb 0 0 0 0 pot
+act 082 hb 0 0 0 0 pot
+act 15A s 0 0 0 0 clock
+act 28D b 0 0 0 0 bombable_wall
+act 19C - 0 0 0 0 beam
+act 006 - 0 0 0 0 chest
+room 1
+act 124 - 0 0 0 0 astronomer
+act 0CA - 0 0 2 B0 scarecrow
+act 011 - 0 0 0 0 cucco
+act 283 - 0 0 0 0 moon_s_tear
+act 082 hb 0 0 0 0 pot
+act 082 hb 0 0 0 0 pot
+act 082 hb 0 0 0 0 pot
+act 15A s 0 0 0 0 clock
+act 19C - 0 0 0 0 beam
+act 0F0 - 0 0 0 0 sound_effect

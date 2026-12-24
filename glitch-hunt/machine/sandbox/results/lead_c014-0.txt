@@ -1,0 +1,266 @@
+0. FALL TABLE, plain roll, 23.4 units forward per frame: total drop after each frame past the edge
+    2.1 4.2 8.4 14.7 23.1 33.6 46.2 60.9 77.7 96.6 117.6 140.7 165.9 193.2 222.6 252.6 282.6 312.6 342.6 372.6 402.6 432.6 462.6 492.6 522.6 552.6 582.6 612.6 642.6 672.6
+0. FALL TABLE, spiked roll, 27.0 units forward per frame: total drop after each frame past the edge
+    2.1 3.6 6.6 11.1 17.1 24.6 33.6 44.1 56.1 69.6 84.6 101.1 119.1 138.6 159.6 182.1 206.1 231.6 258.6 287.1 317.1 347.1 377.1 407.1 437.1 467.1 497.1 527.1 557.1 587.1
+
+1. DROP ONTO A FLAT FLOOR IN FRONT OF A VERTICAL WALL, straight approach, plain roll
+   drop   works for walls at      best wall  alignments  mean over   wall ahead before   fall per       height above floor
+          (from the ledge edge)   distance   that pass   that range  the skipped frame   frame          before that frame
+    100   never (6534 attempts)
+    105   never (6534 attempts)
+    110   never (6534 attempts)
+    115   never (6534 attempts)
+    116   never (6534 attempts)
+    117   never (6534 attempts)
+    118     255 to 281              259       17%        14.5%       19.52 to 23.38       -23.1 to -23.1    0.4 to  0.4
+    119     255 to 281              259       17%        14.5%       19.52 to 23.38       -23.1 to -23.1    1.4 to  1.4
+    120     255 to 281              259       17%        14.5%       19.52 to 23.38       -23.1 to -23.1    2.4 to  2.4
+    125     255 to 281              259       17%        14.5%       19.52 to 23.38       -23.1 to -23.1    7.4 to  7.4
+    130     255 to 281              259       17%        14.5%       19.52 to 23.38       -23.1 to -23.1   12.4 to 12.4
+    135     255 to 281              259       17%        14.5%       19.52 to 23.38       -23.1 to -23.1   17.4 to 17.4
+    140     258 to 281              259        4%         2.9%       22.72 to 23.38       -23.1 to -23.1   22.4 to 22.4
+    145     279 to 305              282       17%        14.4%       19.52 to 23.38       -25.2 to -25.2    4.3 to  4.3
+    150     279 to 305              282       17%        14.4%       19.52 to 23.38       -25.2 to -25.2    9.3 to  9.3
+    155     279 to 305              282       17%        14.4%       19.52 to 23.38       -25.2 to -25.2   14.3 to 14.3
+    156     279 to 305              282       17%        14.4%       19.52 to 23.38       -25.2 to -25.2   15.3 to 15.3
+    157     279 to 305              282       17%        14.4%       19.52 to 23.38       -25.2 to -25.2   16.3 to 16.3
+    158     279 to 305              282       17%        14.4%       19.52 to 23.38       -25.2 to -25.2   17.3 to 17.3
+    159     279 to 305              282       17%        14.4%       19.52 to 23.38       -25.2 to -25.2   18.3 to 18.3
+    160     279 to 305              282       17%        14.4%       19.52 to 23.38       -25.2 to -25.2   19.3 to 19.3
+    165     282 to 305              282        4%         3.5%       22.58 to 23.38       -25.2 to -25.2   24.3 to 24.3
+    170     302 to 328              306       17%        14.4%       19.52 to 23.38       -27.3 to -27.3    4.1 to  4.1
+    175     302 to 328              306       17%        14.4%       19.52 to 23.38       -27.3 to -27.3    9.1 to  9.1
+    180     302 to 328              306       17%        14.4%       19.52 to 23.38       -27.3 to -27.3   14.1 to 14.1
+    185     302 to 328              306       17%        14.4%       19.52 to 23.38       -27.3 to -27.3   19.1 to 19.1
+    190     303 to 328              308       13%        10.5%       20.68 to 23.38       -27.3 to -27.3   24.1 to 24.1
+    195     325 to 351              329       17%        14.5%       19.52 to 23.38       -29.4 to -29.4    1.8 to  1.8
+    200     325 to 351              329       17%        14.5%       19.52 to 23.38       -29.4 to -29.4    6.8 to  6.8
+    220     327 to 351              329        9%         8.3%       21.35 to 23.38       -29.4 to -29.4   26.8 to 26.8
+    240     349 to 375              352       17%        14.5%       19.52 to 23.38       -30.0 to -30.0   17.4 to 17.4
+    260     372 to 398              376       17%        14.5%       19.52 to 23.38       -30.0 to -30.0    7.4 to  7.4
+    280     374 to 398              376        9%         8.1%       21.38 to 23.38       -30.0 to -30.0   27.4 to 27.4
+    300     396 to 422              399       17%        14.4%       19.52 to 23.38       -30.0 to -30.0   17.4 to 17.4
+    320     419 to 445              423       17%        14.4%       19.52 to 23.38       -30.0 to -30.0    7.4 to  7.4
+    340     421 to 445              424        9%         8.1%       21.38 to 23.38       -30.0 to -30.0   27.4 to 27.4
+    360     442 to 468              446       17%        14.5%       19.52 to 23.38       -30.0 to -30.0   17.4 to 17.4
+    380     466 to 492              469       17%        14.5%       19.52 to 23.38       -30.0 to -30.0    7.4 to  7.4
+    400     468 to 492              469        9%         8.1%       21.38 to 23.38       -30.0 to -30.0   27.4 to 27.4
+    420     489 to 515              493       17%        14.5%       19.52 to 23.38       -30.0 to -30.0   17.4 to 17.4
+    440     513 to 539              516       17%        14.4%       19.52 to 23.38       -30.0 to -30.0    7.4 to  7.4
+    460     515 to 539              516        9%         8.1%       21.38 to 23.38       -30.0 to -30.0   27.4 to 27.4
+    480     536 to 562              540       17%        14.4%       19.52 to 23.38       -30.0 to -30.0   17.4 to 17.4
+    500     559 to 585              563       17%        14.5%       19.52 to 23.38       -30.0 to -30.0    7.4 to  7.4
+    520     561 to 585              563        9%         8.1%       21.38 to 23.38       -30.0 to -30.0   27.4 to 27.4
+    540     583 to 609              586       17%        14.5%       19.52 to 23.38       -30.0 to -30.0   17.4 to 17.4
+    560     606 to 632              610       17%        14.5%       19.52 to 23.38       -30.0 to -30.0    7.4 to  7.4
+    580     608 to 632              610        9%         8.1%       21.38 to 23.38       -30.0 to -30.0   27.4 to 27.4
+    600     630 to 656              633       17%        14.4%       19.52 to 23.38       -30.0 to -30.0   17.4 to 17.4
+
+1. DROP ONTO A FLAT FLOOR IN FRONT OF A VERTICAL WALL, straight approach, spiked roll
+   drop   works for walls at      best wall  alignments  mean over   wall ahead before   fall per       height above floor
+          (from the ledge edge)   distance   that pass   that range  the skipped frame   frame          before that frame
+    100   never (6534 attempts)
+    105   never (6534 attempts)
+    110   never (6534 attempts)
+    115   never (6534 attempts)
+    116   never (6534 attempts)
+    117   never (6534 attempts)
+    118   never (6534 attempts)
+    119   never (6534 attempts)
+    120   never (6534 attempts)
+    125   never (6534 attempts)
+    130   never (6534 attempts)
+    135   never (6534 attempts)
+    140   never (6534 attempts)
+    145   never (6534 attempts)
+    150   never (6534 attempts)
+    155   never (6534 attempts)
+    156   never (6534 attempts)
+    157   never (6534 attempts)
+    158   never (6534 attempts)
+    159   never (6534 attempts)
+    160     399 to 432              406       28%        22.1%       19.55 to 26.55       -22.5 to -22.5    0.4 to  0.4
+    165     399 to 432              406       28%        22.1%       19.55 to 26.55       -22.5 to -22.5    5.4 to  5.4
+    170     399 to 432              406       28%        22.1%       19.55 to 26.55       -22.5 to -22.5   10.4 to 10.4
+    175     399 to 432              406       28%        22.1%       19.55 to 26.55       -22.5 to -22.5   15.4 to 15.4
+    180     404 to 432              406        9%         8.6%       24.55 to 26.55       -22.5 to -22.5   20.4 to 20.4
+    185     426 to 459              433       28%        22.1%       19.55 to 26.55       -24.0 to -24.0    2.9 to  2.9
+    190     426 to 459              433       28%        22.1%       19.55 to 26.55       -24.0 to -24.0    7.9 to  7.9
+    195     426 to 459              433       28%        22.1%       19.55 to 26.55       -24.0 to -24.0   12.9 to 12.9
+    200     427 to 459              433       24%        19.7%       20.55 to 26.55       -24.0 to -24.0   17.9 to 17.9
+    220     453 to 486              460       28%        22.1%       19.55 to 26.55       -25.5 to -25.5   13.9 to 13.9
+    240     480 to 513              487       28%        22.1%       19.55 to 26.55       -27.0 to -27.0    8.4 to  8.4
+    260     507 to 540              514       28%        22.1%       19.55 to 26.55       -28.5 to -28.5    1.4 to  1.4
+    280     508 to 540              514       24%        19.7%       20.55 to 26.55       -28.5 to -28.5   21.4 to 21.4
+    300     534 to 567              541       28%        22.1%       19.55 to 26.55       -30.0 to -30.0   12.9 to 12.9
+    320     561 to 594              568       28%        22.1%       19.55 to 26.55       -30.0 to -30.0    2.9 to  2.9
+    340     563 to 594              568       22%        18.7%       21.05 to 26.55       -30.0 to -30.0   22.9 to 22.9
+    360     588 to 621              595       28%        22.1%       19.55 to 26.55       -30.0 to -30.0   12.9 to 12.9
+    380     615 to 648              622       28%        22.1%       19.55 to 26.55       -30.0 to -30.0    2.9 to  2.9
+    400     617 to 648              622       22%        18.7%       21.05 to 26.55       -30.0 to -30.0   22.9 to 22.9
+    420     642 to 675              649       28%        22.1%       19.55 to 26.55       -30.0 to -30.0   12.9 to 12.9
+    440     669 to 702              676       28%        22.1%       19.55 to 26.55       -30.0 to -30.0    2.9 to  2.9
+    460     671 to 702              676       22%        18.7%       21.05 to 26.55       -30.0 to -30.0   22.9 to 22.9
+    480     696 to 729              703       28%        22.1%       19.55 to 26.55       -30.0 to -30.0   12.9 to 12.9
+    500     723 to 756              730       28%        22.1%       19.55 to 26.55       -30.0 to -30.0    2.9 to  2.9
+    520     725 to 756              730       22%        18.7%       21.05 to 26.55       -30.0 to -30.0   22.9 to 22.9
+    540     750 to 783              757       28%        22.1%       19.55 to 26.55       -30.0 to -30.0   12.9 to 12.9
+    560     777 to 810              784       28%        22.1%       19.55 to 26.55       -30.0 to -30.0    2.9 to  2.9
+    580     779 to 810              784       22%        18.7%       21.05 to 26.55       -30.0 to -30.0   22.9 to 22.9
+    600     804 to 837              811       28%        22.1%       19.55 to 26.55       -30.0 to -30.0   12.9 to 12.9
+
+2. APPROACH ANGLE, plain roll, drop 118 (0 = straight at the wall), wall distance re-tuned for each angle
+    0 deg: best  17% of alignments, wall 255 to 281
+    5 deg: best  17% of alignments, wall 254 to 280
+   10 deg: best  17% of alignments, wall 252 to 277
+   15 deg: best  15% of alignments, wall 247 to 272
+   20 deg: best  13% of alignments, wall 241 to 264
+   25 deg: best   9% of alignments, wall 233 to 255
+   30 deg: best   6% of alignments, wall 224 to 243
+   35 deg: never
+   40 deg: never
+   45 deg: never
+   50 deg: never
+
+2. APPROACH ANGLE, spiked roll, drop 160 (0 = straight at the wall), wall distance re-tuned for each angle
+    0 deg: best  28% of alignments, wall 399 to 432
+    5 deg: best  28% of alignments, wall 398 to 431
+   10 deg: best  28% of alignments, wall 394 to 426
+   15 deg: best  26% of alignments, wall 387 to 418
+   20 deg: best  24% of alignments, wall 377 to 406
+   25 deg: best  20% of alignments, wall 364 to 392
+   30 deg: best  17% of alignments, wall 349 to 374
+   35 deg: best  13% of alignments, wall 331 to 354
+   40 deg: best   7% of alignments, wall 311 to 331
+   45 deg: never
+   50 deg: never
+
+3. WHAT HAPPENS NEXT, plain roll, drop 118, wall 259: state up to 200 frames (10 seconds) after passing
+   same floor continues          18 of 108 pass; afterwards standing or rolling on a floor 18, fell out of the world and the game started a respawn 0, still falling 0, pushed back to the front 0; height 0 to 0, at least 4680 behind the wall
+   nothing behind the wall       18 of 108 pass; afterwards standing or rolling on a floor 0, fell out of the world and the game started a respawn 18, still falling 0, pushed back to the front 0; height -4005 to -4003, at least 3113 behind the wall
+   floor 200 lower               18 of 108 pass; afterwards standing or rolling on a floor 18, fell out of the world and the game started a respawn 0, still falling 0, pushed back to the front 0; height -200 to -200, at least 4680 behind the wall
+   floor 40 higher               18 of 108 pass; afterwards standing or rolling on a floor 18, fell out of the world and the game started a respawn 0, still falling 0, pushed back to the front 0; height 40 to 40, at least 4680 behind the wall
+   wall 60 thick, floor beyond   18 of 108 pass; afterwards standing or rolling on a floor 5, fell out of the world and the game started a respawn 13, still falling 0, pushed back to the front 0; height -4005 to 0, at least 3113 behind the wall
+   wall is a moving object       18 of 108 pass; afterwards standing or rolling on a floor 18, fell out of the world and the game started a respawn 0, still falling 0, pushed back to the front 0; height 0 to 0, at least 4344 behind the wall
+   CONTROL, same attempts with only collision flag 0x200 hidden from the game: 0 of 108 pass
+
+3. WHAT HAPPENS NEXT, spiked roll, drop 160, wall 406: state up to 200 frames (10 seconds) after passing
+   same floor continues          30 of 108 pass; afterwards standing or rolling on a floor 30, fell out of the world and the game started a respawn 0, still falling 0, pushed back to the front 0; height 0 to 0, at least 5400 behind the wall
+   nothing behind the wall       30 of 108 pass; afterwards standing or rolling on a floor 0, fell out of the world and the game started a respawn 30, still falling 0, pushed back to the front 0; height -4027 to -4007, at least 3619 behind the wall
+   floor 200 lower               30 of 108 pass; afterwards standing or rolling on a floor 30, fell out of the world and the game started a respawn 0, still falling 0, pushed back to the front 0; height -200 to -200, at least 5400 behind the wall
+   floor 40 higher               30 of 108 pass; afterwards standing or rolling on a floor 30, fell out of the world and the game started a respawn 0, still falling 0, pushed back to the front 0; height 40 to 40, at least 5400 behind the wall
+   wall 60 thick, floor beyond   30 of 108 pass; afterwards standing or rolling on a floor 14, fell out of the world and the game started a respawn 16, still falling 0, pushed back to the front 0; height -4027 to 0, at least 3619 behind the wall
+   wall is a moving object       30 of 108 pass; afterwards standing or rolling on a floor 30, fell out of the world and the game started a respawn 0, still falling 0, pushed back to the front 0; height 0 to 0, at least 1723 behind the wall
+   CONTROL, same attempts with only collision flag 0x200 hidden from the game: 0 of 108 pass
+
+3b. WALL THICKNESS (no floor inside the wall, same floor level beyond), plain roll, drop 118, wall 259: of the attempts that pass, how many come out standing on the far floor
+    10:18/18 20:18/18 30:18/18 40:18/18 50:13/18 60:5/18 70:5/18 80:5/18 90:5/18 100:5/18 110:5/18 120:5/18 130:5/18 140:5/18 150:5/18
+
+3b. WALL THICKNESS (no floor inside the wall, same floor level beyond), spiked roll, drop 160, wall 406: of the attempts that pass, how many come out standing on the far floor
+    10:30/30 20:30/30 30:30/30 40:30/30 50:30/30 60:14/30 70:4/30 80:4/30 90:4/30 100:4/30 110:4/30 120:4/30 130:4/30 140:4/30 150:4/30
+
+4. LEVEL GROUND, SLOPE THEN WALL, plain roll: rows slope angle, columns wall distance behind the foot of the slope, cell = % of 54 alignments
+          10  12  14  16  18  20  22  24  26  28  30  32  34
+   40:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+   42:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+   44:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+   46:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+   48:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+   50:     0   0   0   0   0   0   6   0   0   0   0   0   0   speed 15.60
+   52:     0   0   0   0   0  15   6   0   0   0   0   0   0   speed 15.60
+   54:     0   0   0   0  17  15   6   0   0   0   0   0   0   speed 15.60
+   56:     0   0   0   0  17  15   6   0   0   0   0   0   0   speed 15.60
+   58:     0   0   0  17  17  15   6   0   0   0   0   0   0   speed 15.60
+   60:     0   0   0   0  17   0   6   0   0   0   0   0   0   speed 15.60
+   62:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+   64:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 15.60
+
+4. LEVEL GROUND, SLOPE THEN WALL, spiked roll: rows slope angle, columns wall distance behind the foot of the slope, cell = % of 54 alignments
+          10  12  14  16  18  20  22  24  26  28  30  32  34
+   40:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 18.00
+   42:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 18.00
+   44:     0   0   0   0   0   0   0   0   4   0   0   0   0   speed 18.00
+   46:     0   0   0   0   0   0   0  11   4   0   0   0   0   speed 18.00
+   48:     0   0   0   0   0   0   0  11   4   0   0   0   0   speed 18.00
+   50:     0   0   0   0   0   0  19  11   4   0   0   0   0   speed 18.00
+   52:     0   0   0   0   0  26  19  11   4   0   0   0   0   speed 18.00
+   54:     0   0   0   0  28  26  19  11   4   0   0   0   0   speed 18.00
+   56:     0   0   0   0  28  26  19  11   4   0   0   0   0   speed 18.00
+   58:     0   0   0  28  28  26  19  11   4   0   0   0   0   speed 18.00
+   60:     0   0   0   0  28   0  19   0   4   0   0   0   0   speed 18.00
+   62:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 18.00
+   64:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 18.00
+
+4. LEVEL GROUND, SLOPE THEN WALL, plain roll, half stick: rows slope angle, columns wall distance behind the foot of the slope, cell = % of 54 alignments
+          10  12  14  16  18  20  22  24  26  28  30  32  34
+   40:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+   42:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+   44:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+   46:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+   48:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+   50:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+   52:     0   0   0   0   0   6   0   0   0   0   0   0   0   speed 13.98
+   54:     0   0   0   0   7   6   0   0   0   0   0   0   0   speed 13.98
+   56:     0   0   0   0   7   6   0   0   0   0   0   0   0   speed 13.98
+   58:     0   0   0   7   7   6   0   0   0   0   0   0   0   speed 13.98
+   60:     0   0   0   0   7   0   0   0   0   0   0   0   0   speed 13.98
+   62:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+   64:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 13.98
+
+4. LEVEL GROUND, SLOPE THEN WALL, plain roll, low stick: rows slope angle, columns wall distance behind the foot of the slope, cell = % of 54 alignments
+          10  12  14  16  18  20  22  24  26  28  30  32  34
+   40:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+   42:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+   44:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+   46:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+   48:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+   50:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+   52:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+   54:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+   56:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+   58:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+   60:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+   62:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+   64:     0   0   0   0   0   0   0   0   0   0   0   0   0   speed 11.07
+
+Spikes come out 66 frames (3.3 s) after pressing stick + A from standing, 1220 units further on; he needs magic.
+
+5. NATURAL ATTEMPTS: Link stands still, then holds the stick forward and A; nothing is moved by hand
+   plain roll   drop onto flat floor, best wall    straight  16.5% of start positions, random heading within 3 degrees  18.0% (200 attempts each)
+     example, standing start 910.76 before the edge:
+    frame  0  z   169.24 ->   192.64 (wall at 259)  y   57.10 ->   40.30  speed 15.60  air 
+    frame  1  z   192.64 ->   216.04 (wall at 259)  y   40.30 ->   21.40  speed 15.60  air 
+    frame  2  z   216.04 ->   239.44 (wall at 259)  y   21.40 ->    0.40  speed 15.60  air 
+    frame  3  z   239.44 ->   262.84 (wall at 259)  y    0.40 ->   -0.00  speed 15.60  ground line test hit a floor
+    frame  4  z   262.84 ->   286.24 (wall at 259)  y   -0.00 ->   -0.00  speed 15.60  ground 
+    frame  5  z   286.24 ->   309.64 (wall at 259)  y   -0.00 ->   -0.00  speed 15.60  ground 
+    frame  6  z   309.64 ->   333.04 (wall at 259)  y   -0.00 ->   -0.00  speed 15.60  ground 
+   spiked roll  drop onto flat floor, best wall    straight  27.5% of start positions, random heading within 3 degrees  26.5% (200 attempts each)
+     example, standing start 2615.12 before the edge:
+    frame  0  z   332.38 ->   359.38 (wall at 406)  y   40.90 ->   21.40  speed 18.00  air 
+    frame  1  z   359.38 ->   386.38 (wall at 406)  y   21.40 ->    0.40  speed 18.00  air 
+    frame  2  z   386.38 ->   413.38 (wall at 406)  y    0.40 ->   -0.00  speed 18.00  ground line test hit a floor
+    frame  3  z   413.38 ->   440.38 (wall at 406)  y   -0.00 ->   -0.00  speed 18.00  ground 
+    frame  4  z   440.38 ->   467.38 (wall at 406)  y   -0.00 ->   -0.00  speed 18.00  ground 
+    frame  5  z   467.38 ->   494.38 (wall at 406)  y   -0.00 ->   -0.00  speed 18.00  ground 
+    frame  6  z   494.38 ->   521.38 (wall at 406)  y   -0.00 ->   -0.00  speed 18.00  ground 
+   plain roll   54 degree slope, wall 18/20 behind straight  16.5% of start positions, random heading within 3 degrees  18.0% (200 attempts each)
+     example, standing start 917.78 before the edge:
+    frame  0  z   -48.38 ->   -24.98 (wall at 18)  y    0.00 ->    0.00  speed 15.60  ground 
+    frame  1  z   -24.98 ->    -1.58 (wall at 18)  y    0.00 ->    0.00  speed 15.60  ground 
+    frame  2  z    -1.58 ->    21.82 (wall at 18)  y    0.00 ->   25.00  speed 15.60  ground line test hit a floor
+    frame  3  z    21.82 ->    45.22 (wall at 18)  y   25.00 ->   25.00  speed 15.60  ground 
+    frame  4  z    45.22 ->    68.62 (wall at 18)  y   25.00 ->   25.00  speed 15.60  ground 
+    frame  5  z    68.62 ->    92.02 (wall at 18)  y   25.00 ->   25.00  speed 15.60  ground 
+    frame  6  z    92.02 ->   115.42 (wall at 18)  y   25.00 ->   25.00  speed 15.60  ground 
+   spiked roll  54 degree slope, wall 18/20 behind straight  25.5% of start positions, random heading within 3 degrees  25.5% (200 attempts each)
+     example, standing start 2600.00 before the edge:
+    frame  0  z   -57.50 ->   -30.50 (wall at 20)  y    0.00 ->    0.00  speed 18.00  ground 
+    frame  1  z   -30.50 ->    -3.50 (wall at 20)  y    0.00 ->    0.00  speed 18.00  ground 
+    frame  2  z    -3.50 ->    23.50 (wall at 20)  y    0.00 ->   28.00  speed 18.00  ground line test hit a floor
+    frame  3  z    23.50 ->    50.50 (wall at 20)  y   28.00 ->   28.00  speed 18.00  ground 
+    frame  4  z    50.50 ->    77.50 (wall at 20)  y   28.00 ->   28.00  speed 18.00  ground 
+    frame  5  z    77.50 ->   104.50 (wall at 20)  y   28.00 ->   28.00  speed 18.00  ground 
+    frame  6  z   104.50 ->   131.50 (wall at 20)  y   28.00 ->   28.00  speed 18.00  ground 
+
+frames simulated: 14934190, attempts 826940, passes 24216, in 54 s

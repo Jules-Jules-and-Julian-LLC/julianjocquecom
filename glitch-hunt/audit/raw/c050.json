@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_map.c",
+   "line": 986,
+   "function": "KaleidoScope_UpdateWorldMapCursor",
+   "bug_class": "missing-check",
+   "summary": "The owl-warp branch uses cursorPoint[PAUSE_WORLD_MAP] as an OWL_WARP_* index without checking worldMapPoints[] first. The same field holds the pause map's REGION_* index. func_800F4A10 (z_kaleido_setup.c 56-65) only overwrites it when one of owl bits 0-9 is set, but z_message.c 5778 opens the menu for any non-zero owlActivationFlags, including bit 15 (Obj_Warpstone ids are params & 0xF). z_kaleido_scope_NES.c 3520 then reads sCursorPointsToOcarinaModes[] with the stale region index.",
+   "trigger": "Have only the hidden owl statue (id 15) activated. Pause, put the world-map cursor on a visited region, unpause, play the Song of Soaring, then press A and A again without touching the stick. The hidden statue's location is community knowledge; the repo only shows that id 15 is accepted.",
+   "effect": "Warps to a statue that was never activated, chosen by region: Great Bay->Great Bay Coast, Zora Hall->Zora Cape, Romani Ranch->Snowhead, Deku Palace->Mountain Village, Woodfall->Clock Town, Clock Town->Milk Road, Snowhead->Woodfall, Ikana Graveyard->Southern Swamp, Ikana Canyon->Ikana Canyon, Goron Village->Stone Tower. The Stone Tower region (10) is past both 10-entry tables: confirming reads ocarinaMode 0 and softlocks in Player_Action_63, and idling about 180 frames crashes on a bad name-texture id. Stick left/right hard-freezes the game, because the do/while loops at 966-971 and 975-980 never find a valid point.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": "Index Warp"
+  },
+  {
+   "file": "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_mask.c",
+   "line": 547,
+   "function": "KaleidoScope_UpdateMaskCursor",
+   "bug_class": "missing-check",
+   "summary": "The guard that stops you replacing the mask you are wearing calls Player_GetCurMaskItemId(play), which reads GET_PLAYER(play)->currentMask. While Kafei is controlled in Sakon's Hideout, GET_PLAYER is Kafei (z_en_test3.c 810-812 moves Link to ACTORCAT_NPC), so Link's worn mask is not protected (same guard in z_kaleido_item.c 604-647). When Link is active again, Player_ProcessItemButtons (z_player.c 3816-3824) finds his mask missing from the C buttons and calls Player_UseItem on whatever mask replaced it. That path never checks gSaveContext.buttonStatus, which is the only place Fierce Deity's Mask and Giant's Mask are limited to boss scenes (z_parameter.c 2074-2097).",
+   "trigger": "Enter Sakon's Hideout as human Link wearing an ordinary mask from a C button (masks are allowed in SCENE_SECOM). When control passes to Kafei, pause: KaleidoSetup_Update only checks PLAYER_STATE1_20 on Kafei, and that flag is set on Link. Equip Fierce Deity's Mask over the C button holding Link's mask, then finish Kafei's room so control returns to Link.",
+   "effect": "Link immediately transforms into Fierce Deity outside a boss room. The form persists across scene loads, because Player_Init reads save.playerForm and the normal load path does not reset it. Using Giant's Mask instead softlocks: Player_Action_89 waits for PLAYER_STATE1_100 to clear, and only Boss_02 clears it. Requires already owning the mask. The glitch name, and my belief that a Kafei method is already known, are from memory and were not looked up.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "Fierce Deity Anywhere"
+  },
+  {
+   "file": "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_map.c",
+   "line": 879,
+   "function": "KaleidoScope_UpdateWorldMapCursor",
+   "bug_class": "oob-index",
+   "summary": "Pushing the world-map cursor past an edge leaves the raw value -1 (line 879) or REGION_MAX (line 864) in cursorPoint[PAUSE_WORLD_MAP]; only cursorSpecialPos marks it as off the map. Opening the Song of Soaring menu forces cursorSpecialPos to 0 (z_kaleido_scope_NES.c 3488) and cancelling restores the raw index (3567). The next pause then treats it as a real point, reads worldMapPoints[] out of bounds (893-896, 953), and another push moves it one step further out.",
+   "trigger": "Repeat: pause on the Map page, push the stick past the left or right edge, unpause, play the Song of Soaring, cancel with B. Each cycle moves the stored index one step (-1, -2, ... or 11, 12, ...). If any normal statue is active, func_800F4A10 overwrites the index for the warp menu itself, so using it there also needs the hidden-statue-only setup of Index Warp.",
+   "effect": "With a normal statue active, only a wrong or stale area name on the map page. With only the hidden statue, the owl menu reads its tables out of bounds. From the source layout, nearby values give ocarinaMode 0-10, which softlocks. Index 12 with the confirm text allowed to open should crash on an invalid font DMA, and index 16 should crash as the menu opens. I found no useful warp value within a practical number of steps.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full, line by line: src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_map.c (995 lines), z_kaleido_mask.c (816 lines) and z_kaleido_prompt.c (51 lines, an unused OoT remnant with nothing reachable). Supporting code was read only in the ranges needed to trace the findings: z_kaleido_scope_NES.c, z_kaleido_item.c, z_kaleido_setup.c, z_message.c, z_message_nes.c, z_parameter.c, z_player_lib.c, z_player.c, z_en_test3.c, z_obj_nozoki.c, z_en_test7.c, z_boss_02.c, z_eventmgr.c, sys_cmpdma.c, z_std_dma.c, z_sram_NES.c. Everything is static reading: nothing was built or run on an emulator or console. Out-of-bounds table contents were worked out from source order and the disassembly file addresses, not from a memory dump. Also checked and left out because they have no gameplay effect: the dungeon-map floor-visited bit using the shared dungeon index, the oversized floor loop bound at z_kaleido_map.c 410, the missing itemDescriptionOn check at 317, the world-map face icon lookup, and the masks-given-on-moon mapping."
+}

@@ -2,8 +2,8 @@
  * Lead c014-0: a rolling Goron that lands from a fast fall ignores the wall in front of it for that frame.
  *
  * REAL game code, compiled unmodified from the decomp (build.sh):
- *   z_player.c (whole player overlay), z_player_lib.c, z_actor.c, z_bgcheck.c, z_bg_collect.c, sys_math3d.c,
- *   sys_math_atan.c, z_lib.c, sins.c, coss.c
+ *   z_player.c (whole player overlay), z_player_lib.c, z_actor.c, z_bgcheck.c, z_bg_collect.c, z_lib.c,
+ *   z_skin_matrix.c, sys_math.c, sys_math3d.c, sys_math_atan.c, math64.c, qrand.c, sins.c, coss.c, sinf.c, cosf.c
  * Each frame of a trial is one call of the real Player_UpdateCommon with a controller state (stick, A button).
  *
  * NOT game code (this file + generated stand-ins):
@@ -20,6 +20,8 @@ extern int sscanf(const char*, const char*, ...);
 extern void* calloc(unsigned int, unsigned int);
 extern void* memset(void*, int, unsigned int);
 extern int strcmp(const char*, const char*);
+extern void* stdout;
+extern void setbuf(void*, char*);
 
 /* from the real z_player.c */
 void Player_UpdateCommon(Player* this, PlayState* play, Input* input);
@@ -35,14 +37,24 @@ void func_80123140(PlayState* play, Player* player);
 /* ---- hand-written stand-ins ---- */
 SaveContext gSaveContext;
 RegEditor* gRegEditor;
+f32 gFramerateDivisorHalf = 1.5f; /* game.c GameState_UpdateFramerateDivisors(3): 20 fps. Used by every "turn towards" step */
 s16 gCamYaw;
 static Camera sCam;
 s16 Camera_GetInputDirYaw(Camera* c) { return gCamYaw; }
 Camera* Play_GetCamera(PlayState* p, s16 id) { return &sCam; }
 s32 PlayerAnimation_Update(PlayState* p, SkelAnime* s) { return true; }
 s16 CutsceneManager_GetCurrentCsId(void) { return -1; }
-void* THA_AllocTailAlign(TwoHeadArena* t, size_t n, uintptr_t m) { return calloc(1, n + 16); }
-void* THA_AllocTailAlign16(TwoHeadArena* t, size_t n) { return calloc(1, n + 16); }
+/* the game's per-room arena: one block, handed out from the start and wiped whenever a new test room is built */
+static u8 sArena[0x100000] __attribute__((aligned(16)));
+static unsigned int sArenaUsed;
+extern void abort(void);
+void* THA_AllocTailAlign(TwoHeadArena* t, size_t n, uintptr_t m) {
+    void* p = &sArena[sArenaUsed];
+    sArenaUsed += (n + 15) & ~15;
+    if (sArenaUsed > sizeof(sArena)) { printf("HARNESS ERROR: arena full\n"); abort(); }
+    return p;
+}
+void* THA_AllocTailAlign16(TwoHeadArena* t, size_t n) { return THA_AllocTailAlign(t, n, ~15); }
 void bzero(void* p, unsigned int n) { memset(p, 0, n); }
 f32 __libm_qnan_f = __builtin_nanf(""); /* libm_vals.s; only returned for a NaN input */
 static u8 sEffect[0x400];
@@ -132,6 +144,8 @@ static void build(const Geo* g) {
     sHeader.numPolygons = pp = sNumP; sHeader.polyList = sPoly;
     sHeader.surfaceTypeList = sSurf;
     memset(&play->colCtx, 0, sizeof(play->colCtx));
+    memset(sArena, 0, sArenaUsed);
+    sArenaUsed = 0;
     BgCheck_Allocate(&play->colCtx, play, &sHeader); /* real */
 
     sUseDyna = g->dyna;
@@ -360,7 +374,7 @@ static void dropRow(int drop, int spikes) {
     }
 }
 
-typedef struct { int tried, through, bestW, wmin, wmax; f32 best, z0; Out o; } Scan;
+typedef struct { int tried, through, wall, bestW, wmin, wmax; f32 best, z0; Out o; } Scan;
 
 /* all wall distances from..to, all alignments (0.5 apart) for one shape */
 static Scan scan(Geo g, int spikes, f32 deg, int from, int to) {
@@ -380,6 +394,8 @@ static Scan scan(Geo g, int spikes, f32 deg, int from, int to) {
             if (o.res == R_THROUGH) {
                 if (!th) { z0 = -2000.0f * c + s; if (r.best == 0.0f) { r.o = o; } }
                 th++;
+            } else if (o.res == R_WALL) {
+                r.wall++;
             }
         }
         r.tried += n;
@@ -395,11 +411,107 @@ static Scan scan(Geo g, int spikes, f32 deg, int from, int to) {
 
 static void show(const char* label, Scan r) {
     if (r.through) {
-        printf("  %-46s THROUGH for walls %d-%d; best %d: %2.0f%% of alignments; ends %.0f behind the wall, y=%.0f, %s\n", label, r.wmin,
-               r.wmax, r.bestW, r.best * 100.0f, r.o.z - r.bestW, r.o.y, r.o.ground ? "on a floor" : "falling");
+        printf("  %-46s THROUGH for walls %d-%d; best %d: %2.0f%% of alignments; ends %.0f behind the wall, y=%.0f, %s; misses: %d of %d bonked normally\n", label, r.wmin,
+               r.wmax, r.bestW, r.best * 100.0f, r.o.z - r.bestW, r.o.y, r.o.ground ? "on a floor" : "falling", r.wall, r.tried - r.through);
     } else {
         printf("  %-46s never (%d attempts)%s\n", label, r.tried, r.tried ? "" : "  <-- HARNESS ERROR, nothing was run");
     }
+}
+
+/* ---- how forgiving is it? ---- */
+static u32 sSeed = 12345;
+static f32 rnd(void) { sSeed = sSeed * 1103515245u + 12345u; return ((sSeed >> 8) & 0xFFFF) / 65536.0f; } /* harness only */
+
+/* free flight (no wall): where is the Goron at the start of the frame on which he lands? */
+static int flight(int drop, int spikes, f32 start, f32* zPrev, f32* yPrev, f32* firstAir) {
+    int f, air = 0;
+
+    sPrevBtn = 0;
+    spawnGoron(drop, start, 0);
+    gSaveContext.save.saveInfo.playerData.magic = spikes ? 0x30 : 0;
+    for (f = 1; f < 900; f++) {
+        f32 z = pl->actor.world.pos.z, y = pl->actor.world.pos.y;
+
+        step((f >= 3) ? BTN_A : 0, 0, 60);
+        if (!(pl->actor.bgCheckFlags & BGCHECKFLAG_GROUND)) {
+            if (!air++) *firstAir = pl->actor.world.pos.z;
+        } else if (air) {
+            *zPrev = z; *yPrev = y;
+            return air;
+        }
+    }
+    return -1;
+}
+
+static void table(int spikes, int from, int to, int by) {
+    f32 run = spikes ? -2000.0f : -400.0f, len = spikes ? 27.0f : 23.4f;
+    int H;
+
+    printf("  height | wall distance from the ledge that can work | best distance: share of tries | frames in the air\n");
+    for (H = from; H <= to; H += by) {
+        Geo g = { H, 3000, 400, 0, 0, 0, 0, 0, 0, 0 };
+        f32 z, y, x0, s, zmin = 1.0e9f, zmax = -1.0e9f;
+        int air = 0, wmin = 0, wmax = 0, bw = 0, bn = 0, n = 0;
+
+        build(&g);
+        for (s = 0.0f; s < len; s += 0.5f) {
+            air = flight(H, spikes, run + s, &z, &y, &x0);
+            if (z < zmin) zmin = z;
+            if (z > zmax) zmax = z;
+        }
+        for (g.wallDist = (int)zmin + 18; g.wallDist <= (int)zmax + 30; g.wallDist++) {
+            int th = 0;
+
+            build(&g);
+            for (s = 0.0f, n = 0; s < len; s += 0.5f, n++) {
+                if (trial(&g, run + s, 0, spikes, 0).res == R_THROUGH) th++;
+            }
+            if (th) { if (!wmin) wmin = g.wallDist; wmax = g.wallDist; }
+            if (th > bn) { bn = th; bw = g.wallDist; }
+        }
+        if (bn) printf("  %5d  | %4d to %4d | %4d: %2.0f%% | %d\n", H, wmin, wmax, bw, 100.0f * bn / n, air);
+        else printf("  %5d  | none | - | %d\n", H, air);
+    }
+}
+
+/* "just roll at it": random standing spot and random heading, hold the stick and A, count what happens */
+static void natural(const char* label, int spikes, int H, int wFrom, int wTo, f32 maxDeg, int N) {
+    int i, th = 0, wl = 0, ot = 0;
+
+    for (i = 0; i < N; i++) {
+        Geo g = { H, 0, 400, 0, 0, 0, 0, 0, 0, 0 };
+        f32 deg = (rnd() * 2.0f - 1.0f) * maxDeg;
+        s16 yaw = (s16)(deg * 182.04444f);
+        f32 start = (spikes ? -1500.0f - rnd() * 1000.0f : -150.0f - rnd() * 500.0f) * Math_CosS(yaw);
+        Out o;
+
+        g.wallDist = wFrom + (int)(rnd() * (wTo - wFrom + 1));
+        build(&g);
+        o = trial(&g, start, yaw, spikes, 0);
+        if (o.res == R_THROUGH) th++; else if (o.res == R_WALL) wl++; else ot++;
+    }
+    printf("  %-74s %5d of %d = %4.1f%%  (bonked %d, neither %d)\n", label, th, N, 100.0f * th / N, wl, ot);
+}
+
+/* fixed standing spot, curl up on the spot first (A, stick neutral), then push the stick: how much does the take-off
+ * point move when a human pushes the stick a little differently each time? */
+static s8 sStickX; /* sideways error of a not quite straight stick */
+static f32 takeoff(int H, f32 start, const s8* ramp, int nRamp, int spikes, int wait, int* fr, f32* spikeZ, int* spikeF) {
+    int f;
+
+    sPrevBtn = 0;
+    spawnGoron(H, start, 0);
+    gSaveContext.save.saveInfo.playerData.magic = spikes ? 0x30 : 0;
+    if (spikeF != NULL) *spikeF = 0;
+    for (f = 1; f < 900; f++) {
+        int k = f - 3 - wait; /* frames since the stick first moved */
+        s8 sy = (k < 0) ? 0 : (k < nRamp) ? ramp[k] : 60;
+
+        step((f >= 3) ? BTN_A : 0, (k < 0) ? 0 : sStickX, sy);
+        if (spikeF != NULL && !*spikeF && (pl->stateFlags3 & PLAYER_STATE3_80000)) { *spikeF = k; *spikeZ = pl->actor.world.pos.z - start; }
+        if (!(pl->actor.bgCheckFlags & BGCHECKFLAG_GROUND)) { *fr = k; return pl->actor.world.pos.z; }
+    }
+    return -9999.0f;
 }
 
 static int findAny(Geo* g, int spikes, int from, int to, f32* z0) {
@@ -418,9 +530,12 @@ int main(int argc, char** argv) {
     const char* mode = (argc > 1) ? argv[1] : "demo";
     int i;
 
+    setbuf(stdout, NULL);
+
     play = calloc(1, sizeof(PlayState));
     pl = calloc(1, sizeof(Player));
     gRegEditor = calloc(1, sizeof(RegEditor));
+    R_UPDATE_RATE = 3; /* game.c GameState_SetFramerateDivisor(3) */
     play->actorCtx.actorLists[ACTORCAT_PLAYER].first = &pl->actor;
     play->actorCtx.actorLists[ACTORCAT_PLAYER].length = 1;
     play->cameraPtrs[0] = &sCam;
@@ -474,6 +589,70 @@ int main(int argc, char** argv) {
         { Geo h = g; h.behind = -9999; show("nothing at all behind the wall", scan(h, 1, 0, 420, 465)); }
         printf("[8] cliff with a floor on top (drop 300)\n");
         for (i = 0; i < ARRAY_COUNT(hi); i++) { Geo h = g; h.drop = 300; h.behind = h.wallTop = hi[i]; show(hiN[i], scan(h, 1, 0, 525, 575)); }
+    } else if (!strcmp(mode, "table")) {
+        printf("[11] plain roll, no magic: heights and wall distances that can work (head on, open run-up)\n");
+        table(0, 80, 600, 10);
+        printf("[12] spiked roll\n");
+        table(1, 130, 600, 10);
+    } else if (!strcmp(mode, "natural")) {
+        printf("[13] random standing spot, random heading, stick up + A held, no frame counting. 6000 tries per line\n");
+        natural("plain,  good spot: drop 125, wall 261 (best distance), within 5 deg", 0, 125, 261, 261, 5, 6000);
+        natural("plain,  good spot, within 15 deg", 0, 125, 261, 261, 15, 6000);
+        natural("plain,  good spot, within 30 deg", 0, 125, 261, 261, 30, 6000);
+        natural("plain,  drop 125, wall anywhere in the workable band 255-281, within 15 deg", 0, 125, 255, 281, 15, 6000);
+        natural("spiked, good spot: drop 170, wall 406 (best distance), within 5 deg", 1, 170, 406, 406, 5, 6000);
+        natural("spiked, good spot, within 15 deg", 1, 170, 406, 406, 15, 6000);
+        natural("spiked, good spot, within 30 deg", 1, 170, 406, 406, 30, 6000);
+        natural("spiked, drop 170, wall anywhere in the workable band 398-432, within 15 deg", 1, 170, 398, 432, 15, 6000);
+        natural("spiked, drop 170, wall anywhere from 100 to 600 past the ledge, within 15 deg", 1, 170, 100, 600, 15, 6000);
+        natural("plain,  drop 125, wall anywhere from 100 to 600 past the ledge, within 15 deg", 0, 125, 100, 600, 15, 6000);
+        natural("spiked, drop too low: 150, wall anywhere from 100 to 600, within 15 deg", 1, 150, 100, 600, 15, 6000);
+        natural("plain,  drop too low: 110, wall anywhere from 100 to 600, within 15 deg", 0, 110, 100, 600, 15, 6000);
+    } else if (!strcmp(mode, "setup")) {
+        static const s8 r0[] = { 60 }, r1[] = { 30, 60 }, r2[] = { 50, 60 }, r3[] = { 15, 45, 60 }, r4[] = { 20, 40, 60 }, r5[] = { 10, 30, 50, 60 }, r6[] = { 35, 55, 60 };
+        static const s8 r7[] = { 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 60 };
+        static const struct { const char* n; const s8* r; int c; } R[] = {
+            { "slammed: full in 1 frame", r0, 1 }, { "30 then full", r1, 2 }, { "50 then full", r2, 2 }, { "15, 45, full", r3, 3 },
+            { "20, 40, full", r4, 3 }, { "35, 55, full", r6, 3 }, { "slow: 10, 30, 50, full", r5, 4 },
+        };
+        static const s8 sxs[] = { -8, -5, -3, 0, 3, 5, 8 };
+        Geo g = { 300, 3000, 400, 0, 0, 0, 0, 0, 0, 0 };
+        int fr, sf, w;
+        f32 sz = 0.0f, z;
+
+        build(&g);
+        printf("[14] run-up needed (curl on the spot, then slam the stick)\n");
+        z = takeoff(300, -3500.0f, r0, 1, 1, 10, &fr, &sz, &sf);
+        printf("  spikes come out %d frames (%.1f s) after the stick push, %.0f units from the standing spot\n", sf, sf / 20.0f, sz);
+        for (w = 0; w < 3; w++) {
+            static const f32 st[] = { -300.0f, -600.0f, -1800.0f };
+            f32 lo = 1.0e9f, hi = -1.0e9f;
+
+            printf("[15] standing spot %.0f units before the ledge, %s roll: where the ball is on its first airborne frame\n", -st[w], w == 2 ? "spiked" : "plain");
+            for (i = 0; i < ARRAY_COUNT(R); i++) {
+                int wt;
+                for (wt = 5; wt <= 45; wt += 20) {
+                    z = takeoff(300, st[w], R[i].r, R[i].c, w == 2, wt, &fr, NULL, NULL);
+                    if (wt == 5) printf("  %-26s %7.2f past the ledge, frame %3d", R[i].n, z, fr); else printf(" | waited %d frames more: %7.2f", wt - 5, z);
+                    if (z < lo) lo = z;
+                    if (z > hi) hi = z;
+                }
+                printf("\n");
+            }
+            printf("  spread over all of these: %.2f units\n", hi - lo);
+            z = takeoff(300, st[w], r7, 11, w == 2, 5, &fr, NULL, NULL);
+            printf("  check that the measurement can show a difference: stick at 20 for ten frames, then full: %.2f\n", z);
+            lo = 1.0e9f; hi = -1.0e9f;
+            for (i = 0; i < ARRAY_COUNT(sxs); i++) {
+                sStickX = sxs[i];
+                z = takeoff(300, st[w], r0, 1, w == 2, 5, &fr, NULL, NULL);
+                sStickX = 0;
+                printf("%s%d: %.2f", i ? ", " : "  stick pushed slightly sideways (x=", sxs[i], z);
+                if (z < lo) lo = z;
+                if (z > hi) hi = z;
+            }
+            printf(") spread %.2f units\n", hi - lo);
+        }
     } else if (!strcmp(mode, "standins")) {
         /* which generated stand-ins does a complete run-up, fall, pass-through and one wall bounce really call? */
         extern struct { const char* n; unsigned c; } gStub[];

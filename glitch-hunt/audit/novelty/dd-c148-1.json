@@ -1,0 +1,7 @@
+{
+  "c148-1": {
+    "confirmed": true,
+    "note": "Run natively on a made-up beach, the game's own code let Link lift Mikau, ticked off one path point per frame while Link faced the sea, and moved Mikau to that point when he was dropped. Stopping short cut up to 12 seconds off his walk there, but reaching the last point left his scene running for ever with Link frozen; the real beach still needs a ROM.",
+    "title": "Lift Mikau, face the sea, drop him: he teleports up the beach, sometimes locking the game"
+  }
+}

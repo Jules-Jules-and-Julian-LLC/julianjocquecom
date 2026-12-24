@@ -7,7 +7,7 @@
 <circle cx="488" cy="248" r="19" fill="var(--mark)" stroke="currentColor" stroke-width="2"/>
 <path d="M430 243H462" stroke="currentColor" stroke-width="2"/><path d="M468 244l-9-5v10z"/>
 <path d="M176 92V264M170 92H182M170 264H182" stroke="currentColor" stroke-width="1.2" fill="none"/>
-<text x="188" y="190">@@DROP@@</text>
+<text x="188" y="190">high drop</text>
 <text x="12" y="30">1. Roll off with spikes out</text>
 <text x="262" y="296">2. Land just short of the wall</text>
 <text x="470" y="190">3. Next frame:</text><text x="470" y="208">behind it</text>

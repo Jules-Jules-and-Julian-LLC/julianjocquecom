@@ -1,0 +1,65 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Boss_07/z_boss_07.c",
+   "line": 4933,
+   "function": "Boss07_Incarnation_Update",
+   "bug_class": "collision",
+   "summary": "Body collider element 2 (`MAJORAS_INCARNATION_COLLIDER_BODYPART_ROOM_ORIGIN`) is never mapped in `sIncarnationLimbToColliderBodyParts`, so its 100000 offset (line 5054) is never applied and it stays live at world (0,0,0) with radius 0 and `ACELEM_ON`. `Math3D_SphVsSphOverlapCenterDist` has no zero-radius guard, so any sphere-shaped attack covering the origin counts as a hit. `Boss07_Incarnation_UpdateDamage` (loop at 4799) treats it like any other body hit.",
+   "trigger": "In phase 2 (Majora's Incarnation), set off an explosion whose sphere covers the exact arena centre at floor level: bomb, Bombchu or Blast Mask within 100 units, Powder Keg within 200. The boss can be anywhere in the room. Cylinder attacks (roll, Zora barrier, pots) and flat ones (sword, arrows) do not register, because of zero-radius guards or because they would need a plane distance of exactly 0.",
+   "effect": "The boss falls over stunned for 150 frames from any distance, with no aim or line of sight. A second explosion there more than 15 frames later, while he is still down, does real damage (a bomb does 2 of his 30 health). It would also explain unexplained knockdowns when bombing near the middle. The decomp header (z_boss_07.h, about line 134) notes the misplaced collider but not this use.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_07/z_boss_07.c",
+   "line": 2769,
+   "function": "Boss07_Wrath_SetupDamaged",
+   "bug_class": "timing",
+   "summary": "The guard against comboing the downed boss only covers early melee hits: a hit at `skelAnime.curFrame <= animEndFrame - 5.0f` sets `disableCollisionTimer = 30`. A hit in the last 4 frames still does damage, restarts `gMajorasWrathDamagedAnim` from frame 0 and gives no immunity, with no limit on repeats. `Boss07_Incarnation_SetupDamaged` (4345-4351) has the same logic.",
+   "trigger": "Stun the boss, hit him once to start the knock-down animation, then land each further sword slash, jump slash or Goron punch in the last 4 frames of that animation (about 0.2 s). On Wrath, Zora punch, Deku spin or launch, Deku Stick and Goron spikes also work. Arrows, bombs, spin attacks and sword beams in between do damage without causing the immunity, but need a 5-frame gap (15 after an explosion) before the timed hit.",
+   "effect": "An endless knock-down loop: the boss never gets up, so his whole health bar (Wrath 40, Incarnation 30) can go in one stun. By the damage tables, five Great Fairy's Sword jump slashes at 8 each would finish Wrath without the Fierce Deity mask. The restart is deliberate code, so whether designers meant it to loop is unknown, and runners may already know it.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_07/z_boss_07.c",
+   "line": 2848,
+   "function": "Boss07_Wrath_CheckWhipCollisions",
+   "bug_class": "state-desync",
+   "summary": "The whip grab sets `player->actor.parent`, then lines 2496, 2552 and 2589 pin Link to `whipGrabPos` every frame, but Boss_07 never tests `PLAYER_STATE2_80` to see whether he is still held (En_Rr, En_Rd, En_Wdhand and other grabbing enemies do). `Player_Action_72` lets him mash free without clearing `parent`. The later release (1259, 2529, 2618, 2972) then writes `av2.actionVar2 = 101` into whatever action he is in by then.",
+   "trigger": "In phase 3, get grabbed near the minimum range of 520 units, which gives about 33 frames before the throw lets go (only about 16 at 900). Alternate A and B and spin the stick to reach 100: +5 on each frame with a press, up to about +4 a frame from the stick.",
+   "effect": "Link can act while still being swung, and takes no damage because the player update skips `func_80834600` while `parent != NULL`. Wrath cannot dodge in this state (`canEvade` is false), so any hit that lands stuns him and drops Link with no throw and no throw damage. Side effects: a 101-frame freeze if released while idle on the ground, the hookshot-flight state if the hookshot is out, and an out-of-bounds `D_8085D200[101]` read if released during a bottle swing.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_07/z_boss_07.c",
+   "line": 4511,
+   "function": "Boss07_Incarnation_SquattingDance",
+   "bug_class": "other",
+   "summary": "The random change of direction needs `this->frameCounter == 0`, but Incarnation's `frameCounter` is only ever incremented (4872) and no setup function resets it, so that branch is effectively dead. `Boss07_Incarnation_Moonwalk` (4551) has the same test. The heading `topPrecessionVelocity` therefore changes only on wall contact, to `yawTowardsPlayer` (4521), or `yawTowardsPlayer + 0x8000` while walking backwards (4561).",
+   "trigger": "Happens in every squatting dance and moonwalk in phase 2. The player only has to choose where to stand when the boss touches a wall.",
+   "effect": "The boss travels in a straight line on an old heading, then heads for where Link stood at the wall touch, so his path can be predicted and steered instead of being random. Useful for setting up hits, nothing more.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_07/z_boss_07.c",
+   "line": 3197,
+   "function": "Boss07_Wrath_Update",
+   "bug_class": "state-desync",
+   "summary": "A curled Goron within 250 units forces `Boss07_Wrath_ChooseJump(this, play, false)` out of any action except Stunned and Damaged, including `Boss07_Wrath_ThrowTop`, without resetting `whipTopIndex` (raised to 44 at 2673-2677). `Boss07_Wrath_DrawWhip` (3461) hides that many right-whip segments, while the hit test (2831) still uses the whole whip.",
+   "trigger": "As Goron Link, late in phase 3 when Wrath throws tops (health 12 or less), curl up unspiked within 250 units while he is winding one up.",
+   "effect": "The right whip is partly or fully invisible but still hits, until he next takes a hit or throws another top. Easy to check on console, but mostly a hazard to the player rather than a benefit.",
+   "confidence": 4,
+   "interest": 1,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_boss_07.c 2616-5290 (the whole assignment), plus 1-2615, 5291-6560, 6815-7844 and z_boss_07.h for context. Not read: z_boss_07.c 6561-6814 (outside the assignment). Read only in part, to trace the findings: z_player.c, z_player_lib.c, z_arms_hook.c, z_collision_check.c, sys_math3d.c, z_skelanime.c, z_en_bom.c, z_en_bom_chu.c, z_actor.c. This is code reading only: nothing was run on an emulator or console. The arena floor being at y=0 is inferred from height checks in the boss code, because the scene geometry is not in the repo. Animation lengths are also not in the repo, so the length of the knock-down loop in finding 2 is unknown."
+}

@@ -1,12 +1,27 @@
 {
- "title": "A computer is reading all of Majora's Mask, looking for <mark>new glitches</mark>",
- "sub": "Hundreds of Claude agents are going through the game's rebuilt source, 520,000 lines of it. Each find is attacked by a second agent whose job is to prove it wrong. What survives is below.",
+ "title": "A computer read Majora's Mask and found <mark>a new way through walls</mark>",
+ "sub": "Hundreds of Claude agents are going through the game's rebuilt source, 520,000 lines of it, looking for glitches nobody has written down. A second agent tries to prove each find wrong. The best survivors are run in the game's own code, built for a PC.",
  "tiles": [
-  {"value": "{{read}}", "label": "of the game's source read"},
-  {"value": "{{raw}}", "label": "possible flaws reported"},
-  {"value": "{{survived}}", "label": "survived a sceptic so far"},
-  {"value": "{{new}}", "label": "match no documented glitch"},
-  {"value": "{{ran}}", "label": "shown by running the game's code"}
+  {
+   "value": "{{read}}",
+   "label": "of the game's source read"
+  },
+  {
+   "value": "{{raw}}",
+   "label": "possible flaws reported"
+  },
+  {
+   "value": "{{survived}}",
+   "label": "survived a sceptic so far"
+  },
+  {
+   "value": "{{new}}",
+   "label": "match no documented glitch"
+  },
+  {
+   "value": "{{ran}}",
+   "label": "shown by running the game's code"
+  }
  ],
  "need": [
   "Your own copy of the game as a file (US, N64). Attach it in the Claude Code chat. Until then, nothing here has been seen in the running game.",
@@ -14,5 +29,118 @@
   "Any lead you try on your console: say what happened, in the chat or as a comment on this page."
  ],
  "ledgerLead": "Scores are the sceptic's estimate of what a lead is worth to a glitch hunter, 1 to 10. Open one for the flaw, how to reach it, and the sceptic's reasoning.",
- "foot": "Code references point into the community's rebuilt source of the game. No game data is included or was used."
+ "foot": "Code references point into the community's rebuilt source of the game. No game data is included or was used.",
+ "findsLead": "Nothing here has been tried in the running game yet. You can be first. Distances are in game units: Link is about 45 tall.",
+ "finds": [
+  {
+   "title": "Roll off a ledge as a Goron and come out behind the wall",
+   "evidence": "Shown by running the game's own code",
+   "ran": true,
+   "doc": "c014-0",
+   "svg_file": "goron.svg",
+   "paras": [
+    [
+     "Do this.",
+     "Put on the Goron Mask and get a spiked roll going. Roll off a drop of about 160 units (three to four times Link's height) and land just short of a wall. A plain roll with no magic works too, from about 120 units."
+    ],
+    [
+     "You should see",
+     "the Goron land and keep rolling on the other side of the wall."
+    ],
+    [
+     "How often.",
+     "With the wall at the right distance, about 1 in 4 tries go through. It works on doors, gates and blocks as well as solid walls."
+    ],
+    [
+     "Why.",
+     "On the frame he lands, the game notices the floor first and then forgets to check the wall at all."
+    ]
+   ]
+  },
+  {
+   "title": "Pause eight times and Epona shoves you through a boulder",
+   "evidence": "Shown by running the game's own code",
+   "ran": true,
+   "doc": "c022-2",
+   "svg_file": "shove.svg",
+   "paras": [
+    [
+     "Do this.",
+     "On Milk Road on day 1 or 2, stand between Epona's head and the boulder. Hold the stick into her head so she pushes back. Press START, then B, then START again the moment the menu closes. Do that 8 or 9 times and let go."
+    ],
+    [
+     "You should see",
+     "Link stand still through all of it, then jump more than 130 units at once and come out of the far side."
+    ],
+    [
+     "What's new.",
+     "Players already use Epona's push here. What our list doesn't have is that every pause stores another push, so you can build one as big as you need. A kill stores five."
+    ],
+    [
+     "The hard part.",
+     "Each START has to land on the single frame when the menu closes."
+    ]
+   ]
+  },
+  {
+   "title": "Pick up Mikau, and he skips part of his walk",
+   "evidence": "Shown by running the game's own code",
+   "ran": true,
+   "doc": "c148-1",
+   "svg_file": "mikau.svg",
+   "paras": [
+    [
+     "Do this.",
+     "At Great Bay, push Mikau in until Link can stand but Mikau still floats. Go to his side, press A to lift him over your head, face the open sea for about a second, then press B."
+    ],
+    [
+     "You should see",
+     "Mikau vanish from Link's hands and appear further up the beach."
+    ],
+    [
+     "Use a spare file.",
+     "If he has skipped all the way to the end, his scene never finishes and you have to reset. Run up the beach with him instead and drop him early, and he finishes normally. That saved up to 12 seconds in the test."
+    ],
+    [
+     "Why.",
+     "Every frame he faces away from his next step, the game thinks he has already reached it."
+    ]
+   ]
+  },
+  {
+   "title": "Three bombs and the Blast Mask make the game run ahead",
+   "evidence": "Shown by running the game's own code",
+   "ran": true,
+   "doc": "c008-0",
+   "svg_file": "bombs.svg",
+   "paras": [
+    [
+     "Do this.",
+     "Stand in deep snow or loose sand, such as Mountain Village in winter. Drop three bombs close to you, then set off the Blast Mask before they blow."
+    ],
+    [
+     "You should see",
+     "the picture stop for a moment, then everything jump ahead by 5 to 8 updates."
+    ],
+    [
+     "Why.",
+     "The smoke and dust overflow the list of things to draw. The game throws that frame away, and with it the wait that keeps it at normal speed."
+    ],
+    [
+     "What it's worth.",
+     "About a third of a second each time. On the final night, with the fireworks going, twenty bombs in a row gained 4 to 7 seconds in the test."
+    ]
+   ]
+  }
+ ],
+ "blind": {
+  "head": "It also rediscovered a trick players only found in October",
+  "doc": "stale-cursor",
+  "html": "<p style=\"max-width:72ch\">In October 2026, players found that a bottle can be written over another item by moving the pause cursor at the right moment. One of the readers here found the same flaw from the source alone. The model it runs on was trained before then, and it never opened the list of known glitches. That makes it a fair test of whether this method finds real tricks.</p>"
+ },
+ "epona": {
+  "head": "Why Epona hops fences she shouldn't",
+  "doc": "epona-fences",
+  "html": "\n<p style=\"max-width:72ch\">The game has no list of fences she may jump. Twenty times a second it looks one straight line ahead. If that line hits something, it takes the ground <b>5 units behind the hit</b> as the top of the fence. If that one height fits her speed and there is ground to land on, she jumps. Once she is in the air, nothing else is checked.</p>\n<p style=\"max-width:72ch\">So there are four ways to spoil the measurement. Try them on your 2005 fence in this order. The first one that works is the explanation.</p>\n<div class=\"scroll\"><table class=\"t\"><tr><th>Do this</th><th>Why it can work</th></tr>\n<tr><td>Come in 45 to 55 degrees off straight-on, from both sides</td><td>A thin fence is missed head-on, so she refuses. At an angle the 5 units land on its top.</td></tr>\n<tr><td>Come from the downhill side, climbing toward the fence</td><td>The hill behind the fence gets measured as the fence's top, so a tall fence reads as a low one.</td></tr>\n<tr><td>Use a carrot 1 to 2 seconds before the fence, stick held forward</td><td>For about a second after a carrot peaks, she takes fences 73 units high instead of 47.</td></tr>\n<tr><td>Jump something legal just in front of the fence</td><td>She flies 216 to 360 units, and the second fence is never looked at.</td></tr></table></div>\n<p style=\"max-width:72ch\">Best guess for Great Bay: the angle or the hill. A tester riding straight at the fence would have seen her refuse every time.</p>"
+ }
 }

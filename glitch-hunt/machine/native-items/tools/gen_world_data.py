@@ -12,6 +12,9 @@ for f in ("message_data.h", "message_data_staff.h"):
 d = OUT + "/assets/overlays/ovl_En_Tru"; os.makedirs(d, exist_ok=True)
 dls = [e.get("Name") for e in ET.parse(MM + "/assets/xml/overlays/ovl_En_Tru.xml").getroot().iter() if e.tag == "DList"]
 open(d + "/ovl_En_Tru.c", "w").write("/* stand-in */\n" + "".join("Gfx %s[1];\n" % n for n in dls))
+d = OUT + "/assets/code/sub_s"; os.makedirs(d, exist_ok=True)
+dls = [e.get("Name") for e in ET.parse(MM + "/assets/xml/code/sub_s.xml").getroot().iter() if e.tag == "DList"]
+open(d + "/sub_s.c", "w").write("/* stand-in */\n" + "".join("Gfx %s[1];\n" % n for n in dls))
 fc = {e.get("Name")[:-5]: int(e.get("FrameCount")) for e in ET.parse(MM + "/assets/xml/misc/link_animetion.xml").getroot().iter("PlayerAnimationData")}
 rows, missing = [], []
 for e in ET.parse(MM + "/assets/xml/objects/gameplay_keep.xml").getroot().iter("PlayerAnimation"):

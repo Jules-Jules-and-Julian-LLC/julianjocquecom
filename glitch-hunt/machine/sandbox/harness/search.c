@@ -47,7 +47,7 @@ typedef struct Hit { int kind, frame, stay, poly, sub; float px, py, pz, x, y, z
 /* ---- harness memory that snapshots must not touch ---- */
 typedef struct Img { Player p; Input in; int f; float y; } Img;
 typedef struct Host {
-    unsigned long long rng; long frames, cases, hits, crashes, skipped; long nAct[A_MAX], nGeo[G_MAX]; long hAct[A_MAX][G_MAX][5]; int jb[64];
+    unsigned long long rng; long frames, cases, hits, crashes, skipped; long nAct[A_MAX], nGeo[G_MAX]; long hAct[A_MAX][G_MAX][5]; long att[5][A_MAX][G_MAX][12], hit[5][A_MAX][G_MAX][12]; int jb[64];
     Img img[5][A_MAX][24]; int nImg[5][A_MAX];
 } Host;
 static Host* H;
@@ -74,8 +74,10 @@ static void buildGeo(const Case* c) {
     Mesh_Clear(m); sHasBlk = 0; sPhi = g[0] * RAD; sOx = g[6]; sOz = g[7]; sFloorV0 = -900;
     switch (c->geo) {
         case G_WALL:          /* g2: 0 one-sided, else thickness+1 with a back face. g3: floor height difference behind */
-            floorQ(m, -900, -1000, 900, 0, 0); floorQ(m, -900, 0, 900, 700, g[3]); wall(m, -900, 0, 900, 0, MIN(0, g[3]), h);
-            if (g[2] > 0) wall(m, 900, g[2] - 1, -900, g[2] - 1, MIN(0, g[3]), h);
+            floorQ(m, -900, -1000, 900, 0, 0); floorQ(m, -900, 0, 900, 700, g[3]);
+            if (g[2] > 0 && g[4] > 0) wall(m, 900, g[2] - 1, -900, g[2] - 1, MIN(0, g[3]), h);   /* g4: the far face comes first in the file */
+            wall(m, -900, 0, 900, 0, MIN(0, g[3]), h);
+            if (g[2] > 0 && g[4] <= 0) wall(m, 900, g[2] - 1, -900, g[2] - 1, MIN(0, g[3]), h);
             break;
         case G_CORNER: {      /* interior angle g2; wall A along u at v=0 for u<=0, wall B from the apex back towards the player side */
             double t = g[2] * RAD; floorQ(m, -1400, -1400, 1400, 1400, 0);
@@ -98,15 +100,15 @@ static void buildGeo(const Case* c) {
         case G_LEDGE: { double st = g[2], dp = g[3]; floorQ(m, -900, -1200, 900, 0, 0); wall(m, -900, 0, 900, 0, 0, st); floorQ(m, -900, 0, 900, dp, st);
             wall(m, -900, dp, 900, dp, st, st + h); floorQ(m, -900, dp, 900, dp + 600, g[4] > 0 ? st : 0);
             if (g[5] > 0) { ceilQ(m, -900, -400, 900, dp + 300, st + g[5]); } break; }
-        case G_LOWCEIL: floorQ(m, -900, -1200, 900, 700, 0); wall(m, -900, 0, 900, 0, 0, h); ceilQ(m, -900, -g[3], 900, 0, g[2]);
+        case G_LOWCEIL: floorQ(m, -900, -1200, 900, 700, 0); wall(m, -900, 0, 900, 0, 0, MAX(h, g[2] + 60)); ceilQ(m, -900, -g[3], 900, 0, g[2]);
             wall(m, -900, -g[3], 900, -g[3], g[2], g[2] + 200); break;
         case G_STAIRS: { int n = (int)g[4]; double y = 0, v = -n * g[3]; floorQ(m, -900, -1200, 900, v, 0);
             for (i = 0; i < n; i++) { wall(m, -900, v, 900, v, y, y + g[2]); y += g[2]; floorQ(m, -900, v, 900, v + g[3], y); v += g[3]; }
             wall(m, -900, 0, 900, 0, 0, y + h); floorQ(m, -900, 0, 900, 600, y); break; }
         case G_BOX: { double w = g[2] / 2, l = g[3]; floorQ(m, -1200, -1400, 1200, 1200, 0); wall(m, -w, 0, w, 0, 0, h); wall(m, w, 0, w, -l, 0, h); wall(m, w, -l, -w, -l, 0, h);
             wall(m, -w, -l, -w, 0, 0, h); if (g[4] > 0) ceilQ(m, -w, -l, w, 0, g[4]); sFloorV0 = -l; break; }
-        case G_SLAB: { double w = g[2] / 2, d = g[3]; floorQ(m, -900, -1200, 900, 900, 0); wall(m, -w, 0, w, 0, 0, h); wall(m, w, 0, w, d, 0, h); wall(m, w, d, -w, d, 0, h);
-            wall(m, -w, d, -w, 0, 0, h); floorQ(m, -w, 0, w, d, h); break; }
+        case G_SLAB: { double w = g[2] / 2, d = g[3]; floorQ(m, -900, -1200, 900, 900, 0); if (g[4] > 0) wall(m, w, d, -w, d, 0, h); wall(m, -w, 0, w, 0, 0, h); wall(m, w, 0, w, d, 0, h);
+            if (g[4] <= 0) wall(m, w, d, -w, d, 0, h); wall(m, -w, d, -w, 0, 0, h); floorQ(m, -w, 0, w, d, h); break; }
         case G_WATER: { double D = g[2]; floorQ(m, -900, -1200, 900, 600, -D); wall(m, -900, 0, 900, 0, -D, h); if (g[3] > 0) floorQ(m, -900, 0, 900, 600, h);
             { double p[3], lo[2] = { 30000, 30000 }, hi[2] = { -30000, -30000 }; int k; for (k = 0; k < 4; k++) { TR(k & 1 ? 900 : -900, 0, k & 2 ? 0 : -1200, p); lo[0] = MIN(lo[0], p[0]); hi[0] = MAX(hi[0], p[0]); lo[1] = MIN(lo[1], p[2]); hi[1] = MAX(hi[1], p[2]); }
               Mesh_Water(m, lo[0], lo[1], hi[0] - lo[0], hi[1] - lo[1], 0); } break; }
@@ -241,6 +243,7 @@ static double planeDist(Mesh* m, int i, D3 q) { CollisionPoly* t = &m->p[i]; D3 
 static int underTri(Mesh* m, int i, D3 q) { int j, k; for (j = 0; j < 2; j++) { CollisionPoly* t; int pos = 0, neg = 0; if (j) i ^= 1; if (i >= m->np) continue; t = &m->p[i];
     for (k = 0; k < 3; k++) { D3 a = vtx(m, t->vtxData[k] & 0x1FFF), b = vtx(m, t->vtxData[(k + 1) % 3] & 0x1FFF); double c = (b.x - a.x) * (q.z - a.z) - (b.z - a.z) * (q.x - a.x); if (c > 1e-9) pos++; if (c < -1e-9) neg++; }
     if (!(pos && neg)) return 1; } return 0; }
+static double botOf(Mesh* m, int i) { double r = 1e9; int k; for (k = 0; k < 3; k++) r = MIN(r, m->v[m->p[i].vtxData[k] & 0x1FFF].y); return r; }
 static double topOf(Mesh* m, int i) { double r = -1e9; int k; for (k = 0; k < 3; k++) r = MAX(r, m->v[m->p[i].vtxData[k] & 0x1FFF].y); return r; }
 
 /* position after the collision step of this frame, seen from outside (linker wrap, the real function runs) */
@@ -259,13 +262,13 @@ enum { K_NONE, K_WALL, K_FLOOR, K_BLOCK, K_CRASH };
 
 /* returns 1 and fills h when the player goes through something and is still behind it `stay` frames later */
 static int runCase(const Case* c, const Img* im, Hit* h) {
-    double p0[3]; int f, k, i, yaw = caseYaw(c), hitF = -1; Vec3f prev, cur; Mesh* m = &sMesh; int cand = -1, candKind = 0, stay = 0; float startY; CollisionPoly* fp; s32 bg; Vec3f tp;
+    double p0[3]; int f, k, i, yaw = caseYaw(c), hitF = -1; Vec3f prev, cur; Mesh* m = &sMesh; int cand = -1, candKind = 0, stay = 0; float startY; CollisionPoly* fp; s32 bg; Vec3f tp; Vec3f blkOld = { 0, 0, 0 }, blkNow = { 0, 0, 0 };
     memset(h, 0, sizeof(*h));
     TR(c->u, 0, c->v, p0); tp.x = p0[0]; tp.y = 1200; tp.z = p0[2];
     /* floor under the start: highest one-sided floor seen from high above that is not over a ceiling */
     startY = BgCheck_EntityRaycastFloor1(&gPlay.colCtx, &fp, &tp);
     if (startY < -1000 && c->geo != G_WATER) return -1;
-    if (c->geo == G_WATER) startY = (c->act == A_SWIM || c->act == A_DOLPHIN) ? im->y : 0;
+    if (c->geo == G_WATER) startY = (c->act == A_SWIM || c->act == A_DOLPHIN) ? MAX(im->y, 12 - c->g[2]) : 0;
     else startY += im->y;
     putImage(im, yaw, p0[0], startY + c->dy, p0[2]);
     /* the start must be a position the game itself would leave him in: push out of walls, then demand it is stable */
@@ -276,10 +279,10 @@ static int runCase(const Case* c, const Img* im, Hit* h) {
         for (i = 0; i < m->np; i++) if (ABS(m->p[i].normal.y) < 0x4000 && crosses(m, i, s, e, &dq)) return -1;
         if (sHasBlk) { D3 q = e; q.x -= sBlock->actor.world.pos.x; q.y -= sBlock->actor.world.pos.y; q.z -= sBlock->actor.world.pos.z; for (i = 0, k = 1; i < sBlk.np; i++) if (planeDist(&sBlk, i, q) > (i < 8 ? rad : 0)) k = 0; if (k) return -1; } }
       gP->actor.world.pos = gP->actor.home.pos = gP->actor.prevPos = a; }
-    prev = gP->actor.world.pos; sCurCase = c; sCurYaw = yaw;
+    prev = gP->actor.world.pos; sCurCase = c; sCurYaw = yaw; if (sHasBlk) blkOld = blkNow = sBlock->actor.world.pos;
     for (f = 0; f < c->frames; f++) {
         Vec3f bp = { 0, 0, 0 }; D3 a, b; double dq; void* fn = gP->actionFunc; float vyBefore = gP->actor.velocity.y;
-        if (sHasBlk) bp = sBlock->actor.world.pos;
+        if (sHasBlk) { bp = blkOld; blkOld = blkNow = sBlock->actor.world.pos; }
         sCurF = f; sAfterBg = prev; sBeforeBg = prev; sWallAfterBg = NULL; sFlagsAfterBg = 0;
         Sim_Step(script(c, im->f + f, yaw + (int)(c->a[1] * (c->act == A_RUN || c->act == A_GROLL ? f : 0)))); H->frames++;
         cur = gP->actor.world.pos;
@@ -288,12 +291,12 @@ static int runCase(const Case* c, const Img* im, Hit* h) {
         a = waist(prev); b = waist(cur);
         if (cand < 0) for (i = 0; i < m->np; i++) {
             CollisionPoly* t = &m->p[i];
-            if (t->normal.y <= 0x4000 && t->normal.y > -0x6665) { if (crosses(m, i, a, b, &dq) && cur.y < topOf(m, i) - 30) { cand = i; candKind = K_WALL; } }
+            if (t->normal.y <= 0x4000 && t->normal.y > -0x6665) { if (crosses(m, i, a, b, &dq) && cur.y < topOf(m, i) - 30 && MAX(prev.y, sBeforeBg.y) + WAIST < topOf(m, i) - 1 && MIN(MIN(prev.y, cur.y), sBeforeBg.y) + WAIST > botOf(m, i) + 1) { cand = i; candKind = K_WALL; } }
             else if (t->normal.y > 0x4000) { D3 a2 = a, b2 = b; a2.y -= WAIST - 1; b2.y -= WAIST - 1; if (crosses(m, i, a2, b2, &dq) && dq < -3 && underTri(m, i, b2)) { cand = i; candKind = K_FLOOR; } }
             if (cand >= 0) break;
         }
-        if (cand < 0 && sHasBlk) { D3 a2 = a, b2 = b; Vec3f bq = sBlock->actor.world.pos; a2.x -= bp.x; a2.y -= bp.y; a2.z -= bp.z; b2.x -= bq.x; b2.y -= bq.y; b2.z -= bq.z;
-            for (i = 0; i < 8; i++) if (crosses(&sBlk, i, a2, b2, &dq) && cur.y - bq.y < c->g[1] - 30) { cand = i; candKind = K_BLOCK; break; } }
+        if (cand < 0 && sHasBlk) { D3 a2 = a, b2 = b; Vec3f bq = blkNow; a2.x -= bp.x; a2.y -= bp.y; a2.z -= bp.z; b2.x -= bq.x; b2.y -= bq.y; b2.z -= bq.z;
+            for (i = 0; i < 8; i++) if (crosses(&sBlk, i, a2, b2, &dq) && cur.y - bq.y < c->g[1] - 30 && MIN(cur.y, sBeforeBg.y) - MAX(bq.y, bp.y) + WAIST > 1) { cand = i; candKind = K_BLOCK; break; } }
         if (cand >= 0 && h->kind == 0) {
             h->kind = candKind; h->frame = f; h->poly = cand; h->px = prev.x; h->py = prev.y; h->pz = prev.z; h->x = cur.x; h->y = cur.y; h->z = cur.z;
             h->speed = gP->speedXZ; h->step = sqrtf(SQ(sBeforeBg.x - prev.x) + SQ(sBeforeBg.z - prev.z)); h->flags = sFlagsAfterBg; h->fn = fn; stay = 0;
@@ -305,11 +308,14 @@ static int runCase(const Case* c, const Img* im, Hit* h) {
               else if (d3 > 0 && candKind != K_BLOCK) h->sub = 3;                                 /* the step itself stayed in front; the push-out went through */
               else if (!(sBgFlags & UPDBGCHECKINFO_FLAG_1)) h->sub = 4;                           /* wall check switched off */
               else if (sFlagsAfterBg & BGCHECKFLAG_WALL) h->sub = 5;                              /* a wall was hit, another (or this one) was still passed */
-              else h->sub = 6; }                                                                  /* no wall reported at all */
+              else h->sub = 6;
+              if ((h->sub == 3 || h->sub == 5) && candKind != K_FLOOR && sWallAfterBg) { CollisionPoly* t = candKind == K_BLOCK ? &sBlk.p[cand] : &m->p[cand];
+                  double dot = ((double)t->normal.x * sWallAfterBg->normal.x + (double)t->normal.z * sWallAfterBg->normal.z) / (32767.0 * 32767.0);
+                  if (dot < -0.9 && (candKind == K_BLOCK || c->geo == G_WALL || c->geo == G_SLAB || c->geo == G_GAP)) h->sub = 7; else if (!h->wallSame) h->sub = 8; } }                                                                  /* no wall reported at all */
         } else if (cand >= 0) {
             D3 q = b; double d; int bad = 0;
-            if (candKind == K_BLOCK) { Vec3f bq = sBlock->actor.world.pos; q.x -= bq.x; q.y -= bq.y; q.z -= bq.z; d = planeDist(&sBlk, cand, q); if (cur.y - bq.y > c->g[1] - 25) bad = 1; }
-            else if (candKind == K_FLOOR) { q.y -= WAIST - 1; d = planeDist(m, cand, q); } else { d = planeDist(m, cand, q); if (cur.y > topOf(m, cand) - 25) bad = 1; }
+            if (candKind == K_BLOCK) { Vec3f bq = blkNow; q.x -= bq.x; q.y -= bq.y; q.z -= bq.z; d = planeDist(&sBlk, cand, q); if (cur.y - bq.y > c->g[1] - 25 || cur.y - bq.y + WAIST < 1) bad = 1; }
+            else if (candKind == K_FLOOR) { q.y -= WAIST - 1; d = planeDist(m, cand, q); if (!underTri(m, cand, q)) bad = 1; } else { d = planeDist(m, cand, q); if (cur.y > topOf(m, cand) - 25) bad = 1; }
             if (d < -0.5 && !bad) stay++; else { cand = -1; h->kind = 0; stay = 0; }
         }
         prev = cur;
@@ -323,7 +329,7 @@ static void randGeo(Case* c, int geo) {
     double* g = c->g; int i; for (i = 0; i < 8; i++) g[i] = 0; c->geo = geo;
     g[0] = I(3) == 0 ? 90 * I(4) : U(0, 360); g[1] = I(4) == 0 ? U(30, 80) : U(80, 400); g[6] = floor(U(-2000, 2000)); g[7] = floor(U(-2000, 2000));
     switch (geo) {
-        case G_WALL: g[2] = I(2) ? 0 : 1 + I(20); g[3] = I(2) ? 0 : U(-100, 60); break;
+        case G_WALL: g[2] = I(3) == 0 ? 0 : 1 + I(9); g[3] = I(2) ? 0 : U(-100, 60); g[4] = I(2); break;
         case G_CORNER: g[2] = U(20, 170); break;
         case G_PILLAR_CORNER: g[2] = U(10, 170) * (I(4) ? 1 : -0.2); break;
         case G_SEAM: g[2] = U(0, 6); g[3] = U(5, 200); g[4] = U(0, 6); g[5] = U(1, 30); break;
@@ -335,7 +341,7 @@ static void randGeo(Case* c, int geo) {
         case G_LOWCEIL: g[2] = U(20, 100); g[3] = U(10, 200); break;
         case G_STAIRS: g[2] = U(5, 45); g[3] = U(8, 70); g[4] = 1 + I(8); break;
         case G_BOX: g[2] = U(45, 320); g[3] = U(45, 320); g[4] = I(2) ? 0 : U(40, 120); break;
-        case G_SLAB: g[2] = U(2, 90); g[3] = U(1, 70); break;
+        case G_SLAB: g[2] = U(2, 90); g[3] = I(2) ? U(1, 8) : U(1, 70); g[4] = I(2); break;
         case G_WATER: g[2] = U(40, 400); g[1] = U(0, 130); g[3] = I(3); break;
         case G_VALLEY: g[2] = U(35, 78); g[3] = U(60, 89); g[4] = U(0, 60); break;
         case G_GAP: g[1] = U(4, 80); g[2] = I(2) ? 0 : U(1, 70); g[3] = I(2) ? 0 : U(2, 40); break;
@@ -354,13 +360,14 @@ static void randAct(Case* c, int form, int act) {
     if (act == A_HOPRUN) c->dy = U(40, 500);
     c->frames = c->dy > 0 ? 40 : 24;
 }
+static int moveOff(int act) { return act == A_BACKFLIP || act == A_RECOIL ? 0x8000 : act == A_SIDEHOP ? 0x4000 : 0; }
 static void randStart(Case* c) {
     double lim = c->geo == G_BOX ? c->g[3] : 160;
     c->u = c->geo == G_CORNER ? -U(2, 200) : c->geo == G_SLAB || c->geo == G_BOX ? U(-0.6, 0.6) * c->g[2] : c->geo == G_BLOCK || c->geo == G_DOOR ? U(-0.7, 0.7) * c->g[2] : c->geo == G_PILLAR_CORNER ? U(-60, 60) : U(-200, 200);
     c->v = -U(1, lim); if (c->geo == G_RAMPWALL && I(2)) c->v = -c->g[3] - U(0, 45); if (c->geo == G_LEDGE || c->geo == G_STAIRS) c->v = c->geo == G_LEDGE ? U(-150, c->g[3]) : U(-150 - c->g[4] * c->g[3], 0);
     if (c->geo == G_BLOCK) c->v = U(-260, 0) - c->g[4]; if (c->geo == G_CORNER) c->v = -U(1, 300) * rnd();
     if (c->geo == G_CORNER) { double r = U(3, 260), t = U(0, c->g[2]) * RAD; c->u = -r * cos(t); c->v = -r * sin(t); }
-    c->yaw = I(3) ? (int)U(-14000, 14000) : I(4) ? I(65536) - 32768 : 0;
+    c->yaw = (s16)(moveOff(c->act) + (I(3) ? (int)U(-14000, 14000) : I(4) ? I(65536) - 32768 : 0));
 }
 static int caseYaw(const Case* c) { return (int)(c->g[0] / 180.0 * 32768.0) + c->yaw; }
 
@@ -370,11 +377,14 @@ static void refPoint(const Case* c, double* u, double* v) {
     if (c->geo == G_CORNER) { *u = -cos(c->g[2] * RAD / 2) * 500; *v = -sin(c->g[2] * RAD / 2) * 500; }
     if (c->geo == G_BLOCK || c->geo == G_DOOR) *v = -900;
 }
+static int bucket(const Case* c) { const double* g = c->g; int b = 0;
+    if (c->geo == G_CORNER) b = g[2] / 15; if (c->geo == G_WALL) b = g[2] <= 0 ? 11 : (int)(g[2] - 0.5); if (c->geo == G_DOOR || c->geo == G_SLAB) b = (int)(g[3] + 0.5);
+    if (c->geo == G_DOWNWALL) b = g[2] / 6; return b < 0 ? 0 : b > 11 ? 11 : b; }
 static void crash(int s) { siglongjmp(H->jb, s); }
 static void caseStr(const Case* c, char* o) { o += sprintf(o, "%d %d %d %d", c->form, c->act, c->geo, c->frames); { int i; for (i = 0; i < 8; i++) o += sprintf(o, " %.6g", c->g[i]); for (i = 0; i < 4; i++) o += sprintf(o, " %.6g", c->a[i]); sprintf(o, " %.6g %.6g %.6g %d", c->u, c->v, c->dy, c->yaw); } }
 static int readCase(const char* s, Case* c, int* img) { char* e; double x[25]; int i; for (i = 0; i < 21; i++) { x[i] = strtod(s, &e); if (e == s) return 0; s = e; }
     c->form = x[0]; c->act = x[1]; c->geo = x[2]; c->frames = x[3]; for (i = 0; i < 8; i++) c->g[i] = x[4 + i]; for (i = 0; i < 4; i++) c->a[i] = x[12 + i]; c->u = x[16]; c->v = x[17]; c->dy = x[18]; c->yaw = x[19]; *img = x[20]; return 1; }
-static const char* sSubN[] = { "?", "moved by action code after the collision step", "goron: wall result discarded (floor-line flag)", "push-out moved him through", "wall check disabled by the action", "hit a wall and still passed", "no wall reported" };
+static const char* sSubN[] = { "?", "moved by action code after the collision step", "goron: wall result discarded (floor-line flag)", "push-out moved him through", "wall check disabled by the action", "hit a wall and still passed", "no wall reported", "thin wall: its far face pushed him out on the far side", "squeezed: another wall pushed him through this one" };
 static const char* sKindN[] = { "none", "wall", "floor", "block", "crash" };
 static void emit(void* out, const Case* c, int img, const Hit* h) {
     char s[600]; double ny = h->kind == K_BLOCK ? 0 : sMesh.p[h->poly].normal.y / 32767.0; caseStr(c, s);
@@ -384,13 +394,54 @@ static void emit(void* out, const Case* c, int img, const Hit* h) {
 static void sceneFor(const Case* c) { buildGeo(c); Sim_LoadScene(&sMesh); if (c->geo == G_BLOCK || c->geo == G_DOOR) addBlock(c); Sim_Spawn(c->form, 0, 0, -3000, 0); { Pad q = { 0, 0, 0 }; Sim_Step(q); } Sim_Save(0); }
 
 int main(int argc, char** argv) {
-    int i; void* out; Hit h; Case c;
+    int i, form_, act_, geo_; void* out; Hit h; Case c;
     H = mmap(0, sizeof(Host), 3, 0x22, -1, 0);
     gSimPreUpdate = preUpdate;
     makeImages();
     if (argc > 2 && strcmp(argv[1], "replay") == 0) {
         int img; if (!readCase(argv[2], &c, &img)) return 2; sceneFor(&c); Sim_Load(0); sTrace = 1; i = runCase(&c, &H->img[c.form][c.act][img], &h);
         printf("result %d kind %s frame %d stay %d sub %s\n", i, sKindN[h.kind], h.frame, h.stay, sSubN[h.sub]); emit(stdout, &c, img, &h); return 0;
+    }
+    if (argc > 2 && strcmp(argv[1], "map") == 0) {   /* success rates on a fixed grid for the three wall groups */
+        int form, act, p, q, k, first = 1; static const char* mn[3] = { "thin wall", "sharp corner", "v notch" }; int kind;
+        out = fopen(argv[2], "w"); H->rng = 0x2545F4914F6CDD1DULL; signal(11, crash); signal(8, crash); signal(14, crash);
+        for (kind = 0; kind < 3; kind++) for (form = 0; form < 5; form++) for (act = 0; act < A_MAX; act++) {
+            if (!formAllows(form, act) || H->nImg[form][act] == 0 || act == A_SWIM || act == A_DOLPHIN || act == A_HOPRUN || act == A_DLAUNCH || act == A_PUSHOC) continue;
+            for (p = 0; p < (kind == 0 ? 7 : 8); p++) for (q = 0; q < 2; q++) {
+                long n = 0, ok = 0; float smin = 1e9f, smax = 0; if (kind == 2 && q) continue;
+                memset(&c, 0, sizeof(c)); c.form = form; c.act = act; c.g[1] = 300;
+                if (kind == 0) { c.geo = G_WALL; c.g[2] = 1 + p; c.g[4] = q; } if (kind == 1) { c.geo = G_CORNER; c.g[2] = 20 + 10 * p; } if (kind == 2) { c.geo = G_DOWNWALL; c.g[2] = 55 + 3 * p; c.g[3] = 60; }
+                if (__sigsetjmp(H->jb, 1)) { H->crashes++; continue; }
+                alarm(30); sceneFor(&c);
+                for (k = 0; k < 300; k++) { int r, img = I(H->nImg[form][act]); double R = gP->ageProperties->wallCheckRadius;
+                    c.frames = 24; c.a[1] = c.a[2] = c.a[3] = 0; if (act == A_KNOCK) { static const double sp[] = { 5, 8, 10, 12, 20 }; c.a[1] = sp[k % 5]; }
+                    c.u = U(-100, 100); c.v = -(R + U(0, 36)); c.yaw = (s16)(moveOff(act) + (kind == 0 && q == 1 && k % 2 ? U(-8192, 8192) : kind == 1 ? U(-16384, 16384) : U(-546, 546)));
+                    if (kind == 1) { double a = U(0.2, 0.8) * c.g[2] * RAD, rr = U(1.05, 1.6) * R / sin(MIN(a, c.g[2] * RAD - a)); c.u = -rr * cos(a); c.v = -rr * sin(a); if (q == 0) c.yaw = (s16)(moveOff(act) + (90 - c.g[2] / 2 - U(-25, 25)) * 32768 / 180); }
+                    if (kind == 2) { c.v = -c.g[3] - U(0, 40); if (act == A_KNOCK || act == A_BIGHIT || act == A_RECOIL) c.v = -c.g[3] * U(0.3, 1.1); c.frames = 40; }
+                    Sim_Load(0); r = runCase(&c, &H->img[form][act][img], &h); if (r < 0) continue; n++; if (r && h.kind == K_WALL) { ok++; smin = MIN(smin, h.step); smax = MAX(smax, h.step); } }
+                fprintf(out, "%s{\"map\":\"%s\",\"form\":\"%s\",\"action\":\"%s\",\"%s\":%g,\"%s\":%d,\"attempts\":%ld,\"pass\":%ld,\"step_min\":%.2f,\"step_max\":%.2f}", first ? "[" : ",\n", mn[kind], sFormN[form], sActN[act],
+                    kind == 0 ? "thickness" : kind == 1 ? "corner_deg" : "slope_deg", kind == 0 ? c.g[2] - 1 : c.g[2], kind == 0 ? "far_face_first" : kind == 1 ? "random_heading" : "-", q, n, ok, ok ? smin : 0, smax); first = 0;
+            }
+            fflush(out);
+        }
+        fprintf(out, "]\n"); fclose(out); printf("map frames %ld crashes %ld\n", H->frames, H->crashes); return 0;
+    }
+    if (argc > 3 && strcmp(argv[1], "min") == 0) {
+        static char line[2000]; void* in = fopen(argv[2], "r"); out = fopen(argv[3], "w"); H->rng = 88172645463325252ULL; signal(11, crash); signal(8, crash); signal(14, crash);
+        while (fgets(line, sizeof(line), in)) {
+            char* q = strstr(line, "\"case\":\""); int img, k, n = 0, ok = 0, sub, kind; Case b; Hit hb; if (q == NULL || !readCase(q + 8, &c, &img)) continue;
+            if (__sigsetjmp(H->jb, 1)) { H->crashes++; continue; }
+            alarm(20); sceneFor(&c); Sim_Load(0); if (runCase(&c, &H->img[c.form][c.act][img], &h) != 1) { fprintf(out, "{\"lost\":1}\n"); continue; } sub = h.sub; kind = h.kind; b = c; hb = h;
+            for (k = 0; k < 40; k++) {   /* one simplification at a time, kept only if the same kind of hit with the same cause remains */
+                int j = k % 20; c = b; if (j == 0) c.g[0] = 0; else if (j == 1) c.g[6] = c.g[7] = 0; else if (j == 2) c.dy = 0; else if (j == 3) c.yaw = 0; else if (j == 4) c.yaw = c.yaw / 1820 * 1820;
+                else if (j == 5) c.u = 0; else if (j == 6) c.u = floor(c.u + 0.5); else if (j == 7) c.v = floor(c.v + 0.5); else if (j < 13) c.g[j - 7] = floor(c.g[j - 7] / 10 + 0.5) * 10; else if (j < 18) c.g[j - 12] = floor(c.g[j - 12] + 0.5); else if (j == 18) c.g[1] = 300; else c.a[0] = 0;
+                if (c.geo == G_WALL || c.geo == G_SLAB || c.geo == G_DOOR) { if (j >= 8 && j < 13) continue; }
+                sceneFor(&c); Sim_Load(0); if (runCase(&c, &H->img[c.form][c.act][img], &h) == 1 && h.sub == sub && h.kind == kind) { b = c; hb = h; }
+            }
+            sceneFor(&b); for (k = 0; k < 300; k++) { int r; c = b; c.u += U(-6, 6); c.v += U(-14, 14); c.yaw += (int)U(-546, 546); Sim_Load(0); r = runCase(&c, &H->img[c.form][c.act][img], &h); if (r >= 0) { n++; ok += r; } }
+            sceneFor(&b); Sim_Load(0); runCase(&b, &H->img[b.form][b.act][img], &hb); { char s[600]; caseStr(&b, s); fprintf(out, "{\"repeat_pct\":%.1f,\"repeat_n\":%d,\"g\":[%.6g,%.6g,%.6g,%.6g,%.6g,%.6g],\"yaw_deg\":%.1f,\"hit\":", n ? ok * 100.0 / n : 0.0, n, b.g[1], b.g[2], b.g[3], b.g[4], b.g[5], b.a[2], b.yaw / 182.04); emit(out, &b, img, &hb); fprintf(out, "}\n"); }
+        }
+        fclose(out); return 0;
     }
     if (argc < 5) { printf("see the header of search.c for usage\n"); return 2; }
     {
@@ -410,9 +461,12 @@ int main(int argc, char** argv) {
                 Sim_Load(0); H->cases++; H->nAct[act]++; H->nGeo[geo]++;
                 r = runCase(&c, &H->img[form][act][img], &h);
                 if (r < 0) { H->skipped++; continue; }
+                H->att[form][act][geo][bucket(&c)]++; H->hit[form][act][geo][bucket(&c)] += r;
                 if (r) { H->hits++; if (H->hAct[act][geo][form]++ < 400) emit(out, &c, img, &h); }
             }
         }
+        { int b; for (form_ = 0; form_ < 5; form_++) for (act_ = 0; act_ < A_MAX; act_++) for (geo_ = 0; geo_ < G_MAX; geo_++) for (b = 0; b < 12; b++) if (H->att[form_][act_][geo_][b])
+            fprintf(out, "{\"rate\":1,\"form\":\"%s\",\"action\":\"%s\",\"room\":\"%s\",\"bucket\":%d,\"attempts\":%ld,\"hits\":%ld}\n", sFormN[form_], sActN[act_], sGeoN[geo_], b, H->att[form_][act_][geo_][b], H->hit[form_][act_][geo_][b]); }
         fprintf(out, "{\"summary\":1,\"seed\":%d,\"seconds\":%ld,\"cases\":%ld,\"skipped\":%ld,\"frames\":%ld,\"hits\":%ld,\"crashes\":%ld}\n", atoi(argv[2]), dur, H->cases, H->skipped, H->frames, H->hits, H->crashes);
         fclose(out);
         printf("cases %ld skipped %ld frames %ld hits %ld crashes %ld\n", H->cases, H->skipped, H->frames, H->hits, H->crashes);

@@ -14,10 +14,11 @@ for p in sorted(glob.glob(R("audit/novelty/*.json")), key=lambda p: (os.path.bas
     try:
         for k, v in json.load(open(p)).items(): nov.setdefault(k, {}).update({a: b for a, b in v.items() if b not in ("", None)})
     except Exception as e: print("bad novelty file", p, e)
-docs = {}
+docs, drafts = {}, set()
 for p in sorted(glob.glob(R("leads/*.md"))):
     n = os.path.basename(p)[:-3]
     t = open(p).read()
+    if re.search(r"early draft|being refined|working draft|first draft|in progress|being filled in", t[:700], re.I): drafts.add(n); continue
     h = markdown.markdown(re.sub(r"<(?=/?(script|iframe|style|img|link|object|embed)\b)", "&lt;", t, flags=re.I), extensions=["tables", "fenced_code", "sane_lists"])
     m = re.search(r"^#\s+(.+)$", t, re.M)
     docs[n] = dict(title=(m.group(1).strip() if m else n), html=h)
@@ -34,7 +35,7 @@ for r in load("audit/leads.json", []):
 flat = lambda v: " ".join(f"{i + 1}. {x}" for i, x in enumerate(v)) if isinstance(v, list) else ("; ".join(f"{a}: {b}" for a, b in v.items()) if isinstance(v, dict) else str(v or ""))
 for p in sorted(glob.glob(R("leads/*.json"))):
     n = os.path.basename(p)[:-5]
-    if n.endswith(".plan"): continue
+    if n.endswith(".plan") or n in drafts: continue
     try: d = json.load(open(p))
     except Exception as e: print("bad lead file", p, e); continue
     if not isinstance(d, list): d = d.get("leads") or d.get("variants") or []
@@ -70,4 +71,4 @@ for tag, val in (("/*STATUS*/{}", status), ("/*LEADS*/[]", out), ("/*DOCS*/{}", 
     t = t.replace(tag, safe(val))
 os.makedirs(R("page/dist"), exist_ok=True)
 open(R("page/dist/index.html"), "w").write(t)
-print("page:", auto, "| docs", len(docs), "|", os.path.getsize(R("page/dist/index.html")) // 1024, "KB")
+print("drafts left out:", sorted(drafts)); print("page:", auto, "| docs", len(docs), "|", os.path.getsize(R("page/dist/index.html")) // 1024, "KB")

@@ -1,0 +1,157 @@
+sizes: EnMThunder 0x1C4, ObjAqua 0x19C, EnElf 0x274; dmgFlags offset 0x15C / 0x15C; big-endian: yes
+
+A. giant boulder, spin then spring water, wave allocated in a 0x300-byte hole
+  frame   0  spin wave spawned at heap+0x3760; its hit data (+0x15C) = 0x01000000, damage byte (+0x161) = 2
+  frame  14  bottle action starts, victim frozen; hit latched = yes, stored pointer = heap+0x38BC (wave+0x15C)
+  frame  15  spin wave deleted, its block is free
+  frame  90  bottle content spawned at heap+0x3760 (EXACTLY the wave's block); word the victim will read = 0xF7CFFFFF, damage byte = 0
+  frame 134  bottle action over, victim runs again; it read 0xF7CFFFFF
+  frame 135  VICTIM BROKEN: update gone or switch flag set, with no explosive anywhere
+
+B. control: same spin, no bottle
+  frame   0  spin wave spawned at heap+0x3760; its hit data (+0x15C) = 0x01000000, damage byte (+0x161) = 2
+  frame  16  spin wave deleted, its block is free
+  victim never broke
+
+C. control: same spin and bottle freeze, but nothing is poured
+  frame   0  spin wave spawned at heap+0x3760; its hit data (+0x15C) = 0x01000000, damage byte (+0x161) = 2
+  frame  14  bottle action starts, victim frozen; hit latched = yes, stored pointer = heap+0x38BC (wave+0x15C)
+  frame  15  spin wave deleted, its block is free
+  frame 134  bottle action over, victim runs again; it read 0x01000000
+  victim never broke
+
+D. control: pour with no spin first (water next to the boulder)
+  frame  14  bottle action starts, victim frozen; hit latched = no
+  victim never broke
+
+E. first bottle frame, counted from the quick spin's wave (frame 0): which frames work
+  1:no 2:BREAKS 3:BREAKS 4:BREAKS 5:BREAKS 6:BREAKS 7:BREAKS 8:BREAKS 9:BREAKS 10:BREAKS 11:BREAKS 12:BREAKS 13:BREAKS 14:BREAKS 15:BREAKS 16:no 17:no 18:no 19:no 20:no 
+
+F. size of the free block the wave sat in -> where the water lands -> result
+  hole         0x1D0   same block               victim read 0xF7CFFFFF  giant: BREAKS  bronze: BREAKS  ordinary: BREAKS
+  hole         0x1E0   same block               victim read 0xF7CFFFFF  giant: BREAKS  bronze: BREAKS  ordinary: BREAKS
+  hole         0x210   same block               victim read 0xF7CFFFFF  giant: BREAKS  bronze: BREAKS  ordinary: BREAKS
+  hole         0x280   same block               victim read 0xF7CFFFFF  giant: BREAKS  bronze: BREAKS  ordinary: BREAKS
+  hole         0x300   same block               victim read 0xF7CFFFFF  giant: BREAKS  bronze: BREAKS  ordinary: BREAKS
+  hole         0x400   same block               victim read 0xF7CFFFFF  giant: BREAKS  bronze: BREAKS  ordinary: BREAKS
+  hole         0x600   same block               victim read 0xF7CFFFFF  giant: BREAKS  bronze: BREAKS  ordinary: BREAKS
+  hole         0x800   same block               victim read 0xF7CFFFFF  giant: BREAKS  bronze: BREAKS  ordinary: BREAKS
+  hole         0xA00   same block               victim read 0xF7CFFFFF  giant: BREAKS  bronze: BREAKS  ordinary: BREAKS
+  hole         0xC00   same block               victim read 0xF7CFFFFF  giant: BREAKS  bronze: BREAKS  ordinary: BREAKS
+  hole         0xDC0   same block               victim read 0xF7CFFFFF  giant: BREAKS  bronze: BREAKS  ordinary: BREAKS
+  hole         0xDD0   its CODE took the block  victim read 0xAFB20034  giant: no      bronze: BREAKS  ordinary: no
+  hole         0xDE0   its CODE took the block  victim read 0xAFB20034  giant: no      bronze: BREAKS  ordinary: no
+  hole         0xE00   its CODE took the block  victim read 0xAFB20034  giant: no      bronze: BREAKS  ordinary: no
+  hole         0xF80   its CODE took the block  victim read 0xAFB20034  giant: no      bronze: BREAKS  ordinary: no
+  hole         0xF90   its CODE took the block  victim read 0xAFB20034  giant: no      bronze: BREAKS  ordinary: no
+  hole         0x1000  its CODE took the block  victim read 0xAFB20034  giant: no      bronze: BREAKS  ordinary: no
+  hole         0x2000  its CODE took the block  victim read 0xAFB20034  giant: no      bronze: BREAKS  ordinary: no
+  end of heap  0x0     its CODE took the block  victim read 0xAFB20034  giant: no      bronze: BREAKS  ordinary: no
+
+G. other victims, spin + water, 0x300 hole
+  giant boulder (racetrack / ranch road)     BREAKS   (nothing poured: no)
+  giant snowball version                     BREAKS   (nothing poured: no)
+  bronze boulder                             BREAKS   (nothing poured: no)
+  ordinary boulder, type 0                   BREAKS   (nothing poured: no)
+  ordinary boulder, type 1                   BREAKS   (nothing poured: no)
+
+H. giant boulder, spin + released fairy (frame 37), end of heap / 0x300 hole
+  frame   0  spin wave spawned at heap+0x3760; its hit data (+0x15C) = 0x01000000, damage byte (+0x161) = 2
+  frame  14  bottle action starts, victim frozen; hit latched = yes, stored pointer = heap+0x38BC (wave+0x15C)
+  frame  15  spin wave deleted, its block is free
+  frame  51  bottle content spawned at heap+0x3760 (EXACTLY the wave's block); word the victim will read = 0x3F800000, damage byte = 128
+  frame 145  bottle action over, victim runs again; it read 0x41700000
+  victim never broke
+  frame   0  spin wave spawned at heap+0x3760; its hit data (+0x15C) = 0x01000000, damage byte (+0x161) = 2
+  frame  14  bottle action starts, victim frozen; hit latched = yes, stored pointer = heap+0x38BC (wave+0x15C)
+  frame  15  spin wave deleted, its block is free
+  frame  51  bottle content spawned at heap+0x3760 (EXACTLY the wave's block); word the victim will read = 0x3F800000, damage byte = 128
+  frame 145  bottle action over, victim runs again; it read 0x41700000
+  victim never broke
+
+J. fallen Igos knight, the real spin wave + water, end of heap: distance -> bottle frames 14/15 that kill it (sword hits not modelled)
+  60:-- 62:-- 64:-- 66:-- 68:-- 70:-- 72:-- 74:-- 76:-- 78:-- 80:-- 82:-- 84:-- 86:-- 88:-- 90:-- 92:-- 94:-- 96:14- 98:-15 100:-- 102:-- 104:-- 
+  any bottle frame 1-15 at distance 70: 2 12 
+
+I. one projectile hit, bottle action on the hit frame, then each bottle content
+
+  attacker: arrow, old block is a snug hole (content ITSELF lands on it)
+    content                     nothing   water     fairy     bugs      fish      egg       princess  seahorse  
+    victim reads (hex)          00000020  00000020  00000000  0000DEAD  3F800000  00000000  00000000  00000000  
+    damage byte                 2         2         0         57005     87        0         0         0         
+    bronze boulder              .         .         .         n/a       .         .         .         .         
+    large snowball              .         .         .         n/a       .         .         .         .         
+    fallen Igos knight dies     .         .         .         n/a       .         .         .         .         
+    stunned Gyorg dies (hp 10)  .         .         .         n/a       YES       .         .         .         
+    running Goht dies (hp 30)   .         .         .         n/a       .         .         .         .         
+    Great Bay waterfall freezes .         .         .         n/a       .         .         .         .         
+    Great Bay waterfall thaws   .         .         .         n/a       .         .         .         .         
+
+  attacker: arrow, old block is at the end of the heap (content's CODE lands on it)
+    content                     nothing   water     fairy     bugs      fish      egg       princess  seahorse  
+    victim reads (hex)          00000020  00000000  00000000  AE20034C  0C000000  8FA4005C  AFA60020  0C000000  
+    damage byte                 2         240       0         1         6         64        64        164       
+    bronze boulder              .         .         .         YES       .         YES       YES       .         
+    large snowball              .         .         .         YES       .         YES       YES       .         
+    fallen Igos knight dies     .         .         .         YES       .         YES       YES       .         
+    stunned Gyorg dies (hp 10)  .         .         .         .         .         YES       YES       .         
+    running Goht dies (hp 30)   .         .         .         .         .         .         .         .         
+    Great Bay waterfall freezes .         .         .         .         .         .         .         .         
+    Great Bay waterfall thaws   .         .         .         .         .         .         .         .         
+
+  attacker: Zora fin, old block is a snug hole (content ITSELF lands on it)
+    content                     nothing   water     fairy     bugs      fish      egg       princess  seahorse  
+    victim reads (hex)          00000010  F7CFFFFF  41600000  0000DEAD  00000001  00000000  00000000  00000000  
+    damage byte                 2         0         128       57005     87        128       0         0         
+    bronze boulder              .         YES       .         n/a       .         .         .         .         
+    large snowball              .         YES       .         n/a       .         .         .         .         
+    fallen Igos knight dies     .         .         YES       n/a       .         .         .         .         
+    stunned Gyorg dies (hp 10)  .         .         YES       n/a       .         .         .         .         
+    running Goht dies (hp 30)   .         .         .         n/a       .         .         .         .         
+    Great Bay waterfall freezes .         YES       .         n/a       .         .         .         .         
+    Great Bay waterfall thaws   .         YES       .         n/a       .         .         .         .         
+
+  attacker: Zora fin, old block is at the end of the heap (content's CODE lands on it)
+    content                     nothing   water     fairy     bugs      fish      egg       princess  seahorse  
+    victim reads (hex)          00000010  AFB20034  41600000  8FBF0024  44814000  44803000  24010011  2401FFF6  
+    damage byte                 2         128       128       176       1         11        65        15        
+    bronze boulder              .         YES       .         YES       .         .         .         .         
+    large snowball              .         YES       .         YES       YES       .         .         YES       
+    fallen Igos knight dies     .         YES       YES       YES       .         .         .         .         
+    stunned Gyorg dies (hp 10)  .         YES       YES       .         .         YES       .         YES       
+    running Goht dies (hp 30)   .         .         .         .         .         .         .         .         
+    Great Bay waterfall freezes .         .         .         .         .         YES       .         YES       
+    Great Bay waterfall thaws   .         .         .         .         .         .         .         YES       
+
+  attacker: sword beam, old block is a snug hole (content ITSELF lands on it)
+    content                     nothing   water     fairy     bugs      fish      egg       princess  seahorse  
+    victim reads (hex)          02000000  F7CFFFFF  41600000  0000DEAD  00000001  00000000  00000000  00000000  
+    damage byte                 2         0         128       57005     87        128       0         0         
+    bronze boulder              .         .         .         n/a       .         .         .         .         
+    large snowball              .         .         .         n/a       .         .         .         .         
+    fallen Igos knight dies     .         .         YES       n/a       .         .         .         .         
+    stunned Gyorg dies (hp 10)  .         .         YES       n/a       .         .         .         .         
+    running Goht dies (hp 30)   .         .         .         n/a       .         .         .         .         
+    Great Bay waterfall freezes .         .         .         n/a       .         .         .         .         
+    Great Bay waterfall thaws   .         .         .         n/a       .         .         .         .         
+
+  attacker: sword beam, old block is at the end of the heap (content's CODE lands on it)
+    content                     nothing   water     fairy     bugs      fish      egg       princess  seahorse  
+    victim reads (hex)          02000000  AFB20034  41600000  8FBF0024  44814000  44803000  24010011  2401FFF6  
+    damage byte                 2         128       128       176       1         11        65        15        
+    bronze boulder              .         .         .         .         .         .         .         .         
+    large snowball              .         .         .         .         .         .         .         .         
+    fallen Igos knight dies     .         YES       YES       YES       .         .         .         .         
+    stunned Gyorg dies (hp 10)  .         YES       YES       .         .         YES       .         YES       
+    running Goht dies (hp 30)   .         .         .         .         .         .         .         .         
+    Great Bay waterfall freezes .         .         .         .         .         .         .         .         
+    Great Bay waterfall thaws   .         .         .         .         .         .         .         .         
+
+K. which categories keep a hit through the bottle action (single hit on frame 14)
+  SWITCH       hit 1 frame BEFORE the action starts: used at once  hit on the SAME frame: used at once  hit 1 frame AFTER: KEPT until the action ends
+  BG           hit 1 frame BEFORE the action starts: used at once  hit on the SAME frame: used at once  hit 1 frame AFTER: KEPT until the action ends
+  NPC          hit 1 frame BEFORE the action starts: used at once  hit on the SAME frame: used at once  hit 1 frame AFTER: used at once
+  ENEMY        hit 1 frame BEFORE the action starts: used at once  hit on the SAME frame: KEPT until the action ends  hit 1 frame AFTER: never hit
+  PROP         hit 1 frame BEFORE the action starts: used at once  hit on the SAME frame: KEPT until the action ends  hit 1 frame AFTER: never hit
+  ITEMACTION   hit 1 frame BEFORE the action starts: used at once  hit on the SAME frame: used at once  hit 1 frame AFTER: used at once
+  BOSS         hit 1 frame BEFORE the action starts: used at once  hit on the SAME frame: KEPT until the action ends  hit 1 frame AFTER: never hit

@@ -1,0 +1,16 @@
+build/MADEUP_30GYOSON: 84 vertices, 42 polygons, 2 surface types, 0 water boxes
+11635 standing spots 40 apart, 24 headings, 3 speeds. Walls she would jump: 12
+TALL = taller than she could ever take from the level (trick 1), NOTOP = she measured something else than its top (trick 4), OVER = a "no horses" wall lies in the flight path (trick 5)
+  wall at x,y,z            | its height | she read   | times at speed 9/13/14.5 | flags
+    -600      0  -1800     |  90 to  90 | -10 to  60 |     0     0   300        | TALL NOTOP  try: stand -600 30 -2000, heading 0 degrees, speed 14.5
+     120      0  -1800     |  90 to  90 | -10 to  60 |     0     0   215        | TALL NOTOP  try: stand 120 30 -2000, heading 0 degrees, speed 14.5
+    -600      0      0     |  30 to  30 |  30 to  30 |     0   211   211        | OVER  try: stand -600 0 -200, heading 0 degrees, speed 13.0
+     120      0      0     |  30 to  30 |  30 to  30 |     0   151   151        | OVER  try: stand 120 0 -200, heading 0 degrees, speed 13.0
+    -587    126   2000     |  61 to  61 |  44 to  44 |     0    54    54        | NOTOP  try: stand -600 85 1800, heading 0 degrees, speed 13.0
+     133    126   2000     |  61 to  61 |  44 to  44 |     0    37    37        | NOTOP  try: stand 120 85 1800, heading 0 degrees, speed 13.0
+    -580      0   -900     |  40 to  40 |  40 to  40 |     0   218   218        |  try: stand -600 0 -1120, heading 0 degrees, speed 13.0
+    -590      0   -890     |  40 to  40 |  40 to  40 |     0   214   214        |  try: stand -600 0 -720, heading 180 degrees, speed 13.0
+    -570      0     10     |  30 to  30 |  30 to  30 |     0     6     6        |  try: stand -640 0 160, heading 165 degrees, speed 13.0
+     140      0   -900     |  40 to  40 |  40 to  40 |     0   144   144        |  try: stand 160 0 -1120, heading 0 degrees, speed 13.0
+     130      0   -890     |  40 to  40 |  40 to  40 |     0   148   148        |  try: stand 120 0 -720, heading 180 degrees, speed 13.0
+     600     -0     10     |  30 to  30 |  30 to  30 |     0     6     6        |  try: stand 640 -0 160, heading 195 degrees, speed 13.0

@@ -1,0 +1,137 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_sram_NES.c",
+   "line": 1978,
+   "function": "Sram_UpdateWriteToFlashOwlSave",
+   "bug_class": "state-desync",
+   "summary": "Play_Update picks the flash updater from save.isOwlSave (z_play.c:1054-1060), not from which kind of write was started. With that flag stuck on, a Song of Time write (status 2) is serviced by the owl updater, which after 2 s reads the image just written back from curPage and copies 0x3CA0 bytes over the live gSaveContext. The image was made right after Sram_SaveEndOfCycle, so it holds day 0, 5:59 and undoes the day/time restore done in MSGMODE_NEW_CYCLE_0 (z_message.c:6021-6023).",
+   "trigger": "Get Owl Save Storage (isOwlSave stuck on), then a stored Song of Time prompt, and answer it with the first option while Link is not in the ocarina action, so no trip to Day 1 replaces the state.",
+   "effect": "About 2 s later the live state rolls back to the saved image: it is Day 0, 5:59 AM in the current scene. Day-indexed tables are read at -1, the Milk Road boulder is gone, item restrictions go stale, and taking a loading zone or void around the copy-back gives the 0th Day Warp.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": "0th Day"
+  },
+  {
+   "file": "src/code/z_sram_NES.c",
+   "line": 1298,
+   "function": "Sram_OpenSave",
+   "bug_class": "oob-index",
+   "summary": "save.entrance is set to sOwlWarpEntrances[save.owlWarpId] with no range check. The table (line 1215) has 10 entries, but Obj_Warpstone stores params & 0xF, i.e. 0-15 (z_obj_warpstone.c:143-147).",
+   "trigger": "Owl-save at the hidden West Clock Town statue (id 15), or use SRM to change a statue's params so the low nibble is 10-15 and save there. Then reset and load.",
+   "effect": "The entrance is read from memory after the table: id 15 gives 0x0000 (Mayor's Residence), id 14 gives the Moon / Majora's Lair. Link does not spawn in owl mode there, so isOwlSave stays set, which also arms the 0th Day.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": "Owl Statue SRM (moon warp); Mayor's Warp"
+  },
+  {
+   "file": "src/code/z_sram_NES.c",
+   "line": 1331,
+   "function": "func_8014546C",
+   "bug_class": "state-desync",
+   "summary": "save.isOwlSave is turned on when an owl save starts (z_message.c:6048) and again after an owl save is loaded (func_80147314, line 2010). In gameplay only Player_StartMode_Owl (z_player.c:10971-10977) turns it off. Scene changes, voids, death and Song of Time leave it on, and every later save takes its format (here) and its flash updater (z_play.c:1055) from it.",
+   "trigger": "Void out, die or cross a loading zone during the 2+ seconds an owl save is being written, or load an owl save with an out-of-table id so Link never spawns at a statue.",
+   "effect": "The flag stays on for the rest of the session, so the next Song of Time save uses the wrong format and the wrong updater. This is the first half of the 0th Day setup.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": "Owl Save Storage"
+  },
+  {
+   "file": "src/code/z_sram_NES.c",
+   "line": 1343,
+   "function": "func_8014546C",
+   "bug_class": "state-desync",
+   "summary": "With isOwlSave stuck on, Song of Time writes the 0x3CA0-byte owl image into the file's MAIN slot, checksummed over 0x3CA0 bytes (line 1341), while the boot check covers only sizeof(Save) = 0x100C (line 1436). The two agree whenever bytes 0x100C-0x3C9F sum to 0 mod 65536. Boot then accepts the file, copies it over the backup (1526-1532), and an ordinary save permanently carries isOwlSave = 1.",
+   "trigger": "Simplest recipe: save at the hidden statue (id 15), reset and load it (flag now stuck). Then play Song of Time normally and reset, with that extra region all zero: 0 rupees, bombs, nuts, sticks and arrows, no photo and no Hot Spring Water timer in that power-on or in the loaded save, and no Blast Mask cooldown. It also works with Owl Save Storage at a normal statue; if file select then offers the half-finished owl save, load it once and reset again.",
+   "effect": "The file looks normal, but Sram_OpenSave takes the owl branch from the main slot. Every load opens at that statue (or Mayor's Residence for id 15, the Moon for id 14) on Day 0, 5:59, instead of South Clock Town. func_80147314 erases only the owl pages, so it repeats on every reset until an ordinary Song of Time save replaces it, and a moon crash turns the flag back on from the file (line 1179). It also predicts that the extra statue's known save erasure should not happen with empty pockets. Predicted from the code, NOT tested; the native-warps harness could check it.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_sram_NES.c",
+   "line": 541,
+   "function": "Sram_SaveEndOfCycle",
+   "bug_class": "item-logic",
+   "summary": "The end-of-cycle ammo wipe zeroes AMMO() of whatever item id is sitting in each ammo slot, not of the item that slot belongs to (gAmmoItems[i]). If a bottle id sits in an ammo slot, the real ammo counter is untouched. The loop that empties bottles (546-559) covers only SLOT_BOTTLE_1-6, so that bottle also keeps its contents.",
+   "trigger": "Dupe a bottle over an ammo item's slot (bombs, sticks, nuts, arrows and so on), play Song of Time, then collect that item again.",
+   "effect": "Ammo and a filled bottle carry over into the new cycle.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "Item Crap / Stick Crap"
+  },
+  {
+   "file": "src/code/z_sram_NES.c",
+   "line": 437,
+   "function": "Sram_SaveEndOfCycle",
+   "bug_class": "state-desync",
+   "summary": "The whole cycle wipe and the permanent save happen the moment Yes is chosen (MSGMODE_NEW_CYCLE_0, z_message.c:6011), with no check that Link is still in the ocarina action. The trip to Day 1 is a separate step that only Player_Action_63 performs (z_player.c:17432-17530) when it sees OCARINA_MODE_APPLY_SOT, and NEW_CYCLE_0 restores the old day and time.",
+   "trigger": "Play the Song of Time while falling into a void so the prompt stays pending, then pick the first answer of any later two-choice text box.",
+   "effect": "Event and scene flags are reset and the game is saved on the current day, with no time travel and no cutscene.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "Song of Time Storage"
+  },
+  {
+   "file": "src/code/z_sram_NES.c",
+   "line": 1256,
+   "function": "Sram_OpenSave",
+   "bug_class": "uninitialized",
+   "summary": "Loading an ordinary save copies only 0x100C bytes, but file select used gSaveContext as scratch space and leaves File 2's 0x3CA0-byte owl save in it (1534-1648). rupeeAccumulator, jinxTimer, bottle timers and the photo are never cleared, and Sram_InitSave does not clear them for a new file either. Copying an owl save also loads those bytes (func_80147414), and Erase leaves them in place.",
+   "trigger": "Owl-save on File 2 while the rupee counter is still counting up, reset, then open File 1's ordinary save or create a new File 1. By code reading, File 1 can also be the donor: Copy it to slot 2, Erase slot 2, then start a new file there in the same file-select visit.",
+   "effect": "The uncollected rupees (up to the wallet limit) or a jinx move to the other file, and even a brand-new game can start with up to 99 rupees. It repeats because the donor owl save is not used up. The slot 2 to slot 1 case was reproduced natively (machine/native-warps, B2) and is also reported by c046, c047 and c048; the Copy and Erase route is untested.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_sram_NES.c",
+   "line": 1464,
+   "function": "func_801457CC",
+   "bug_class": "state-desync",
+   "summary": "Same wrong-format main write as at line 1343, but with bytes 0x100C-0x3C9F not summing to 0. The main copy then fails its 0x100C checksum, and the backup pages hold image bytes 0x2000-0x3FFF, so the backup fails its newf check. sp6E = 999 blanks the file, and its owl slots are then zeroed (1649-1653).",
+   "trigger": "Save at the hidden statue (id 15), reset and load it so isOwlSave never clears, later play Song of Time while holding rupees or ammo (this sets the LOST_* bits in eventInf) or with a photo or used Hot Spring Water in memory, then reset.",
+   "effect": "The file shows as empty at the next boot. Nothing is lost until the reset: spawning at any normal owl statue and then making a normal Song of Time save repairs it.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": "Extra Clock Town owl statue erases the save"
+  },
+  {
+   "file": "src/code/z_sram_NES.c",
+   "line": 1906,
+   "function": "Sram_SaveSpecialNewDay",
+   "bug_class": "missing-check",
+   "summary": "The save made after the credits also goes through func_8014546C without clearing isOwlSave. With the flag stuck it writes the first 0x2000 bytes of an owl-format image, and only to the main pages (0x40 pages, line 1911), leaving the older backup in place.",
+   "trigger": "Beat Majora with isOwlSave still on, for example after warping straight to the Moon with an id-14 owl save, where nothing clears the flag.",
+   "effect": "At the next boot the main copy fails its checksum and the older backup is restored, so the finished-game save (including the kept Fierce Deity's Mask) is silently lost. If bytes 0x100C-0x3C9F sum to 0 it instead becomes the owl-type main save described at line 1343. From code reading, not tested.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_sram_NES.c",
+   "line": 1953,
+   "function": "Sram_StartWriteToFlashOwlSave",
+   "bug_class": "stale-pointer",
+   "summary": "The background flash write is given a pointer into sramCtx->saveBuf, which is allocated from the PlayState's own memory (Sram_Alloc, line 1865). Nothing waits for the write when the PlayState is destroyed. The second owl copy (status 7 to 8, line 1963) then never starts, because the new PlayState's sramCtx.status is 0.",
+   "trigger": "Void out or leave the scene right after confirming an owl save, as in the Owl Save Storage setup.",
+   "effect": "The owl slot can end up holding a mix of save data and reused memory, with no fresh backup. The checksum would normally reject it, so the owl save just disappears. Whether the first copy is still being written when the scene ends depends on flash timing, which was not measured.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_sub_s.c",
+   "line": 853,
+   "function": "SubS_Offer",
+   "bug_class": "missing-check",
+   "summary": "The on-screen tests join their limits with || instead of && (lines 853, 871, 881), so they are always true. SUBS_OFFER_MODE_AUTO also sets ACTOR_FLAG_TALK_OFFER_AUTO_ACCEPTED (line 864) before the talk offer is made and never clears it if the offer is refused.",
+   "trigger": "Stand in talk range of one of these NPCs while it is off camera. For the auto case, be in a state that refuses the offer on that frame near En_Tru, En_Dnh, En_Dns, Dm_Tag, En_Shn, En_Nb or En_Go.",
+   "effect": "Dialogue can start with an off-screen NPC, and a refused auto offer can be accepted later without pressing A. The flag also lets that NPC start talking while Link is carrying something (z_player.c:8017-8024). No sequence break found.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Both files read in full, line by line: src/code/z_sram_NES.c 1-2043 and src/code/z_sub_s.c 1-1632. Callers were read only where relevant: z_message.c, z_play.c, z_player.c, z_demo.c, z_parameter.c, z_scene_table.c, the file select overlays, daytelop, Obj_Warpstone, Obj_Tokei_Tobira, En_Test3/4/6, En_Mm, En_Bom and the path/schedule actors. Everything is from reading the source; nothing was built or run by this agent. The only native evidence cited is the existing native-warps B2 result.\n\nChecked and not reported:\n- Sram_SaveSpecialEnterClockTown (1882) has no first-visit check of its own, but its likely starter is the Obj_Tokei_Tobira cutscene behind the persistent flag WEEKEVENTREG_59_04. The scene cutscene scripts are not in the checkout, so that link is unconfirmed.\n- The leaked unk_1014 (Rock Sirloin in hand) byte: no way found to owl-save with it set.\n- The weekEventReg persistence table: no repeatable permanent reward found.\n- The Hot Spring Water bottle-timer negative index (z_parameter.c:3232) is real but already reported by c049."
+}

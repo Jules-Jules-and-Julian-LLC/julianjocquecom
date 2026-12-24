@@ -1,0 +1,149 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_room.c",
+   "line": 577,
+   "function": "Room_RequestNewRoom",
+   "bug_class": "missing-check",
+   "summary": "The function only tests `status == 0` and never checks that `index` differs from `curRoom.num`; the decompilers' comment above it warns that a same-room request duplicates actors. `EnHoll_VisibleIdle` (z_en_holl.c:199) requests the far side's room whenever `prevRoom.num < 0`. If `curRoom` is already that room, it loads a second time and its whole actor list spawns again. `Room_FinishRoomChange` removes neither copy, because both have `room == curRoom.num`.",
+   "trigger": "Walk up to a visible hall (En_Holl types 0/4) while `curRoom` is already the room on its far side. In-bounds recipe from the code: (1) enter the hall from room A so room B loads, (2) sidestep out past its half-width (150, or 280 in Ikana Canyon) while still within 150 units of the plane, (3) drop into a grotto in room A, (4) leave the grotto, (5) walk back to the same hall. Getting past a hall without touching its box should also work. Stepping in and out at the 150-unit plane adds another set each time.",
+   "effect": "Two or more copies of every enemy and freestanding item in room B. `EnItem00_Init` and `EnElforg_Init` test their flag only at spawn, so both copies should be collectable: two heart pieces or small keys, and in a temple each stray fairy copy adds to `strayFairies[]` (z_en_elforg.c:499). Chests do not pay twice, because they re-check the treasure flag. Repeating it fills actor memory. The two room copies can also overlap in the room buffer, which is sized only for connected pairs (z_room.c:512-528), so a crash is possible. Not tested in game.",
+   "confidence": 4,
+   "interest": 5,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Holl/z_en_holl.c",
+   "line": 182,
+   "function": "EnHoll_VisibleIdle",
+   "bug_class": "state-desync",
+   "summary": "While Link is within 150 units of a visible hall, `curRoom` is the room on the OPPOSITE side (`sides[this->playerSide ^ 1].room`, lines 197-208). The only code that restores it is the 150-200 unit band at line 182, which also requires Link to be inside the half-width and between the hall's bottom and top. Leaving by the side, top or bottom skips that, so `curRoom` stays the neighbour and `prevRoom` stays Link's real room.",
+   "trigger": "Walk into a visible hall from the front, then sidestep past its half-width (150, or 280 in Ikana Canyon) or get more than 200 units above it while still within 150 units of the plane, then walk away without crossing the band in front of it. Needs open floor beside the hall opening. No frame precision.",
+   "effect": "`BgCheck_GetWaterSurface` (z_bgcheck.c:4386) ignores any waterbox tied to a room other than `curRoom`, so room-specific water in Link's own room stops existing and he can walk along the bed. The safe position also stops updating (`func_80841A50` needs `prevRoom.num < 0`), so dawn, Deku drowning and Song of Double Time send him back to an older spot. Killing the last enemy in his room no longer sets its clear flag. It also sets up the grotto and duplicate-room findings. Which rooms have room-specific water is not in the repo.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_play.c",
+   "line": 1903,
+   "function": "Play_SetupRespawnPoint",
+   "bug_class": "entrance-math",
+   "summary": "The respawn point stores `this->roomCtx.curRoom.num` next to Link's position, without checking whether `prevRoom` is still loaded. If `curRoom` was left on the neighbour by a visible hall, `DoorAna_WaitOpen` (z_door_ana.c:142) saves the neighbour's room index with a position in Link's real room. On return, `respawnFlag` 4 makes `Room_SetupFirstRoom` load only the neighbour.",
+   "trigger": "Enter a visible hall from room A, sidestep out of its box so `curRoom` stays room B, then drop into a grotto in room A and leave it. The En_Holl code special-cases Ikana Canyon and Woods of Mystery in its visible-hall path. From general game knowledge both scenes have a grotto, but scene data is not in the repo, so the layout is unconfirmed.",
+   "effect": "Link returns standing in room A with only room B loaded. Room A's enemies, NPCs, blocks and other obstacles are missing, and so is its room-specific water, while the scene's floors and walls still work. The safe position then also records room B, so dawn or Song of Double Time keeps the wrong room. This lasts until room A is loaded again from another room. Not tested in game.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_scene.c",
+   "line": 287,
+   "function": "Scene_CommandObjectList",
+   "bug_class": "state-desync",
+   "summary": "When a neighbouring room loads, every object slot from the first mismatch onward is invalidated and `Actor_KillAllWithMissingObject` kills the current room's actors that used those slots. If Link backs out, `EnHoll_ChangeRooms` plus `Room_FinishRoomChange` make the old room current again without respawning them, because only a real room load arms `numSetupActors`.",
+   "trigger": "Step within 150 units of a visible hall, wait for the neighbour to load, then step back into the 150-200 unit band. No frame precision. Works only where the two rooms' object lists differ. A sliding door has the same swap-back if it closes with Link still on the original side (`func_808A1884`, z_door_shutter.c), but I did not confirm a way to stay there.",
+   "effect": "Enemies, guards, NPCs or blocks in the room Link never left disappear until it is reloaded. The same step runs `func_800BA798`, which also clears the room-temporary switch flags (0x60-0x7F), so a temporary switch or puzzle state can be reset while its actors stay.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_actor.c",
+   "line": 3420,
+   "function": "Actor_RemoveFromCategory",
+   "bug_class": "state-desync",
+   "summary": "The room is marked cleared whenever the last ENEMY actor is unlinked while its `room` equals `curRoom.num`, whatever removed it. Enemies killed by the missing-object check that were drawn on the previous frame are only unlinked one frame later. If a hall has already swapped the old room back by then, the test passes, and it runs after `func_800BA798` has zeroed `clearedRoomTemp`.",
+   "trigger": "Dip inside 150 units of a visible hall and be back in the 150-200 unit band on the frame the neighbour finishes loading (I estimate 1-4 frames later). At least one of the room's enemies must have been drawn on the previous frame, and every enemy must use an object that the neighbour's list drops.",
+   "effect": "`Flags_SetClearTemp` fires without a fight. `Door_Shutter`, `En_Box`, `Bg_Ikana_Shutter` and `Obj_Roomtimer` turn that into the permanent clear flag, so barred doors open or clear-the-room chests appear. Which clear-locked rooms have a visible hall is not known from source.",
+   "confidence": 3,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 14205,
+   "function": "Player_Action_1",
+   "bug_class": "timing",
+   "summary": "The in-scene void respawn (Deku drowning, or `FLOOR_PROPERTY_13` floors) sets `curRoom.num` and `prevRoom.num` to -1 and calls `Room_FinishRoomChange` without checking `roomCtx.status`. If a hall's load is still in flight, `Room_ProcessRoomRequest` later runs that room's header with `curRoom.num == -1`, so its actors spawn with `room == -1`. `func_800BA798` only removes actors with `room >= 0`.",
+   "trigger": "Drown as Deku Link, or void on a type-13 floor, while drifting through a loading hall, so the hall requests its room in the last 1-4 frames of the roughly 15-frame fade-out. Link keeps his speed during the fade, and the hall still updates. It reloads no scene, so it can be retried quickly.",
+   "effect": "The neighbour's actors that use always-loaded objects (freestanding items, pots and similar) stay loaded in every room for the rest of the scene. Entering that room normally then spawns a second set, so an uncollected freestanding item should be collectable twice. Which scenes have a hall within drift range of deep water or a type-13 floor is unknown.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_room.c",
+   "line": 547,
+   "function": "Room_SetupFirstRoom",
+   "bug_class": "entrance-math",
+   "summary": "In Sakon's Hideout, `func_80169ECC` (z_play.c:1909-1914) redirects voids to Ikana Canyon with `respawnFlag = -7`, which means ignore respawn data. The void code then overwrites the flag with -5 (z_player.c:6505 and 18197). Ikana Canyon therefore loads with `respawn[RESPAWN_MODE_DOWN]`, whose `roomIndex` and position belong to the Hideout, and `roomIndex` is not range-checked.",
+   "trigger": "Void in Sakon's Hideout, for example by clipping out of bounds and falling below y = -4000, or on a void floor if the scene has one. The room and position used are the ones stored at the scene entrance or the last door.",
+   "effect": "Link appears in Ikana Canyon at the Hideout's coordinates, with a room number taken from the Hideout. That could be a part of the canyon he cannot normally reach yet, or out of bounds, where voiding again can loop. A room index beyond Ikana Canyon's room count would read past the room list and probably crash.",
+   "confidence": 5,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 11307,
+   "function": "Player_Init",
+   "bug_class": "entrance-math",
+   "summary": "`respawn[RESPAWN_MODE_TOP]`, the slot used when Link dies, is refreshed only when a scene is entered with `respawnFlag == 0`. Leaving Sakon's Hideout by dying enters Ikana Canyon with flag -7 or -2, so TOP still points at the Hideout. The redirect in `func_80169ECC` only applies while `sceneId == SCENE_SECOM`.",
+   "trigger": "Die in Sakon's Hideout and arrive in Ikana Canyon, then die again there before any other normal scene change.",
+   "effect": "The second death should continue inside Sakon's Hideout, giving another attempt at the escape within the same cycle. Whether the escape can still be completed after a failure was not checked. The same rule means that dying in any scene entered with flag -2 sends Link back to the scene before it.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Holl/z_en_holl.c",
+   "line": 230,
+   "function": "EnHoll_TransparentIdle",
+   "bug_class": "missing-check",
+   "summary": "A transparent hall only loads a room if Link is within 200 units of its centre sideways, between 50 below and 200 above it, and 50-100 units past the plane. Only `SCENE_PIRATE` gets a higher top (280), which suggests the developers found an over-the-top bypass there. Every other scene keeps 200.",
+   "trigger": "Pass more than 200 units above the hall, for example with a high Deku flower glide or the Hookshot, or cross it outside its 200-unit half-width. Depends on each scene's walls and ceilings, which are not in the repo.",
+   "effect": "Link enters the next area with the old room still loaded, so its enemies, gates and obstacles never spawn and its room-specific water does not exist. If he then reaches the far side of a visible hall leading into the still-loaded room, it triggers the duplicate-room load.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_scene.c",
+   "line": 182,
+   "function": "Scene_CommandActorList",
+   "bug_class": "state-desync",
+   "summary": "Backing out of a visible hall swaps only the `Room` structs (`EnHoll_ChangeRooms`). Everything else the neighbour's header wrote stays in force: `setupActorList` and `numSetupActors` (lines 182-183), `R_TIME_SPEED` (line 405), and `envCtx.windSpeed`, which pushes Link at 50 or more (z_player.c:12318).",
+   "trigger": "Step within 150 units of a visible hall, then back into the 150-200 unit band so the neighbour is discarded, and stay in the original room. For the actor list, be there at 18:00 in a scene with a day-transition cutscene. For time or wind, the two rooms need different header values, which can be checked by comparing `SCENE_CMD_TIME_SETTINGS` and `SCENE_CMD_WIND_SETTINGS` in extracted room files.",
+   "effect": "At 18:00 the neighbour's night actors spawn into the current room, and the current room's own night actors never appear, so night guards or enemies could be skipped. If the neighbour's time speed is 0, the clock stays stopped in the current room. Wind can likewise be carried in or switched off.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 6504,
+   "function": "Player_HandleExitsAndVoids",
+   "bug_class": "entrance-math",
+   "summary": "For `FLOOR_PROPERTY_5` voids, `func_80169FDC` takes the destination scene from the TOP respawn slot. The next lines then set `respawnFlag = -5`, which makes the game take the room and position from the DOWN slot. The two slots hold different scenes whenever the current scene was entered with a nonzero `respawnFlag`. `Player_Action_77` repeats the same override at line 18196.",
+   "trigger": "Enter a scene through a warp that sets flag -2, such as the moon children's trials, the Deku playground, a telescope exit, some dungeon warps or exits with `FLOOR_EFFECT_2`, then void there on a `FLOOR_PROPERTY_5` floor. Which of those scenes have such a floor is not known from source.",
+   "effect": "Link is sent to the previous scene, but at coordinates and a room number saved in the current one. That can place him somewhere he could not normally reach, or out of bounds.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_actor.c",
+   "line": 3287,
+   "function": "func_800BA798",
+   "bug_class": "stale-pointer",
+   "summary": "On a room change, an old-room actor that was not drawn on the last frame is freed at once by `Actor_Delete`, which never clears `update`. `Player_Update` drops a held actor only when `heldActor->update == NULL` (line 12895), so it does not notice. Every other carried actor I checked sets its `room` to -1 when picked up, but the cucco (En_Niw) and dog (En_Dg) keep theirs.",
+   "trigger": "Carry a cucco or dog through a loading hall while the animal is off-screen on the frame before the room change finishes. Needs a scene with both a hall and one of these animals, and I could not confirm that one exists.",
+   "effect": "Link keeps holding freed memory, and positions and angles are written through that pointer into whatever is allocated there next. This is the same class of bug as Ocarina of Time's Stale Reference Manipulation, so memory corruption is possible in principle.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Assigned files read in full: src/code/z_prenmi.c, z_quake.c, z_rcp.c, z_room.c, z_rumble.c and z_scene.c. I found nothing player-exploitable in prenmi, rcp, rumble or quake (quake looks visual only).\n\nRead in the relevant parts to trace callers and effects: z_en_holl.c/.h (in full), z_en_test4.c, z_door_shutter.c (about lines 200-760), z_door_ana.c, z_en_test3.c, z_en_test6.c, z_en_test7.c, z_en_horse.c init, z_horse.c, z_actor.c, z_player.c, z_play.c, z_bgcheck.c waterbox lookups, z_en_item00.c, z_en_elforg.c, z_en_box.c, z_kankyo.c, z_scene_table.c, z_game_over.c, z_kaleido_scope_NES.c, z_std_dma.c and __osMalloc.c.\n\nDropped after checking: Object_SpawnPersistent called on the fly (horses that use it spawn only at scene load), respawning at (0,0,0) before touching ground (Player_Init seeds the safe position), and duplicate chests giving their item twice.\n\nLimits: everything comes from reading source, and nothing was tested in game. Scene and room data is not in the repo, so hall positions, void floors, waterbox rooms, object lists and actor placement are unconfirmed. The note that Ikana Canyon and Woods of Mystery have grottos is general game knowledge, not from the source. Frame-window sizes are estimates. The decomp was not modified."
+}

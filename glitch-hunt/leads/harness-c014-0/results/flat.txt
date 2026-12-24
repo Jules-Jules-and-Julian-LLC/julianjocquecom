@@ -1,0 +1,12 @@
+[9] flat run into a steep ramp with a wall behind it, no fall at all (spiked, head on)
+  ramp 24 high, 24 deep: rolling    0/1458 through, control (rolling bits hidden)    0/1458 through
+  ramp 30 high, 24 deep: rolling  152/1458 through, control (rolling bits hidden)    0/1458 through
+  ramp 36 high, 24 deep: rolling  149/1458 through, control (rolling bits hidden)    0/1458 through
+  ramp 27 high, 18 deep: rolling  475/1458 through, control (rolling bits hidden)    0/1458 through
+  ramp 30 high, 18 deep: rolling  478/1458 through, control (rolling bits hidden)    0/1458 through
+  ramp 20 high, 12 deep: rolling    0/1458 through, control (rolling bits hidden)    0/1458 through
+  ramp 25 high, 15 deep: rolling  639/1458 through, control (rolling bits hidden)    0/1458 through
+  ramp 40 high, 24 deep: rolling  154/1458 through, control (rolling bits hidden)    0/1458 through
+  ramp 50 high, 30 deep: rolling    0/1458 through, control (rolling bits hidden)    0/1458 through
+  ramp 24 high, 20 deep: rolling   24/1458 through, control (rolling bits hidden)    0/1458 through
+  ramp 40 high, 30 deep: rolling    0/1458 through, control (rolling bits hidden)    0/1458 through

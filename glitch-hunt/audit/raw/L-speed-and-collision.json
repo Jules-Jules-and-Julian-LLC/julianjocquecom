@@ -1,0 +1,173 @@
+{
+ "findings": [
+  {
+   "file": "/home/user/zeldaret/mm/src/code/z_actor.c",
+   "line": 1712,
+   "function": "Actor_UpdateBgCheckInfo",
+   "bug_class": "collision",
+   "summary": "The Goron-roll exemption throws away the whole wall correction for a frame, not just the ramp part of it. When the step is longer than the wall radius, BgCheck_CheckWallImpl adds floor polys to its wall line test (z_bgcheck.c:1960). A first hit with normal.y > 0.5 sets BGCHECKFLAG_PLAYER_1000 (z_bgcheck.c:1990-1993) and stays as wallPoly even if the sphere test then finds a real wall. With UPDBGCHECKINFO_FLAG_200 (set while rolling at speedXZ >= 8, z_player.c:11686), this code clears BGCHECKFLAG_WALL and never copies the corrected pos back.",
+   "trigger": "Roll as Goron at speedXZ above about 13 (displacement is speed x 1.5, so a full spiked roll at 18 moves 27 units against a radius of 19.5) onto a ramp of roughly 45-60 degrees that has a wall on or just behind it. The horizontal test line at +26.8 must cross the ramp and then the wall within one frame. The US-only check needs actor push displacement under 10, which is the normal case.",
+   "effect": "The ball keeps its full uncorrected step and can end up to about 11 units behind the wall. Static walls only push out from up to 4 units behind the plane, so he stays clipped or out of bounds. Seen in code only; no level data is in the repo, so no specific ramp was identified.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 6102,
+   "function": "func_80834600",
+   "bug_class": "missing-check",
+   "summary": "A hit taken while invincibilityTimer is negative, or bounced on a shield, sets speedXZ = -18 and yaw = shape.rot.y. Only the climbing and hanging states are excluded; there is no ground check and no action check. With a negative timer the current action is also kept (6084 changes action only when the timer is >= 0), so an airborne action carries the speed. The roll gives a -10 timer at animation frame 8 (15296).",
+   "trigger": "Roll, then immediately backflip or sidehop so that an explosion hits Link during the remaining negative-invincibility frames. Goron and Deku shield bounces also keep their current action.",
+   "effect": "Link flies backwards at 27 units per frame (18 x 1.5) and crosses long gaps. That step is nearly twice the human wall radius of 14, so it also feeds the corner clip reported below.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "Megaflip"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 15653,
+   "function": "Player_Action_WaitForPutAway",
+   "bug_class": "missing-check",
+   "summary": "This action never touches speedXZ, and it only ends when Player_UpdateUpperBody returns false. Entry zeroes the speed, but the -18 recoil at line 6102 can be written afterwards without changing the action if invincibilityTimer is negative. The shield upper action always returns true, so holding the shield keeps the frictionless state going indefinitely.",
+   "trigger": "Human Link with sword drawn: roll at a lit bomb, press A to grab it so its explosion hits during the last few negative-invincibility frames, then keep Z and R held.",
+   "effect": "Link slides backwards at 27 units per frame with no friction for as long as Z+R is held.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "Superslide"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 14660,
+   "function": "Player_Action_TurnInPlace",
+   "bug_class": "missing-check",
+   "summary": "Turning in place never changes speedXZ, so any speed present on entry is kept (the decomp marks this @bug). Player_Action_Idle enters it whenever the stick gives an angle but zero speed (magnitude under 20) more than 0x320 from facing (14411), without checking speedXZ. Leaving water also enters it directly (9018), so swim recoil speed can carry onto land.",
+   "trigger": "Get the -18 recoil with negative invincibility (after a roll) while turning in place, or in the idle frame just before it, and hold the stick just outside the dead zone to one side.",
+   "effect": "Endless slide at up to 27 units per frame, steerable because yaw follows shape.rot.y each frame.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "HESS (hyper extended superslide) / ESS position"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/code/z_bgcheck.c",
+   "line": 1984,
+   "function": "BgCheck_CheckWallImpl",
+   "bug_class": "collision",
+   "summary": "After the wall line test hits, the player is placed at intersection + radius x wall normal. That new spot is never line-tested against other static walls; the re-check at 2023 runs only for dyna polys. The sphere test that follows ignores a wall once the centre is more than 4 units behind it.",
+   "trigger": "Cross a wall plane in one frame, close to the apex of an acute corner between two static walls. Large steps that do this: superslide, HESS or megaflip (27), full Goron roll (27), damage-5+ knockback (34.5), bunny-hood roll (18.6), or an Obj_Boyo bumper push (45). By calculation at a 60 degree corner, Fierce Deity (radius 27) must hit within about 11 units of the apex, Goron about 6.6 and human about 3.5.",
+   "effect": "The correction itself pushes the player through the second wall, leaving him clipped behind it or out of bounds.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": "Acute angle clip"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 7519,
+   "function": "func_8083827C",
+   "bug_class": "state-desync",
+   "summary": "When Link is off the ground with meleeWeaponState != 0, the code copies prevPos back into world.pos and sets GROUND_TOUCH instead of starting a fall. It assumes a sword swing always ends. Speed is only cleared when it is positive, so the -18 recoil survives.",
+   "trigger": "Get infinite sword glitch (meleeWeaponState stuck on), then leave the ground in any action other than 25, 27, 28, 82, 83 or 96. Alternate backflips with shielded explosions.",
+   "effect": "Link hovers in mid-air, moves backwards with each explosion and gains height with each backflip, reaching ledges and skipping barriers.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "ISG hover / bomb hover"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Horse/z_en_horse.c",
+   "line": 4422,
+   "function": "EnHorse_MountSideCheck",
+   "bug_class": "missing-check",
+   "summary": "Mounting only checks XZ distance <= 75, height difference <= 30, facing, and side; there is no wall or line-of-sight test. Player_ActionHandler_3 (z_player.c:9354-9357) then writes world.pos straight to the rider position after that frame's collision pass. Dismounting does test walls, so Link gets off on the horse's side.",
+   "trigger": "Human Link on one side of a thin wall or fence, Epona idle and parallel to it on the other. Horse radius 35 plus Link's 14 leaves room for a barrier up to about 26 units thick. Calling her with Epona's Song can place her there, since EnHorse_Spawn picks the nearest off-camera path point. Face her flank and press A.",
+   "effect": "Link passes through the wall or fence onto Epona, then dismounts on the far side.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 13306,
+   "function": "func_8084748C",
+   "bug_class": "missing-check",
+   "summary": "Swim speed is clamped only on the positive side. A negative speed changes only while skelAnime.curFrame is between 10 and 26, because outside that window the step is 0. Water entry (func_8083B930) keeps speedXZ, and every switch between Player_Action_54 and Player_Action_57 (func_808353DC, func_8083B73C) restarts the animation at frame 0.",
+   "trigger": "Enter water with the -18 recoil speed (megaflip or superslide off an edge). Then alternate pushing the stick within 135 degrees of facing and letting it go neutral, at most about 6 frames each, so the animation never reaches frame 10.",
+   "effect": "Link keeps moving backwards at 27 units per frame in water, against a normal maximum of about 6.6. Each stick push sets yaw, so it is steerable, and it beats fast currents.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": "Similar to the OoT superswim"
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 7198,
+   "function": "func_808373F8",
+   "bug_class": "missing-check",
+   "summary": "The Deku water hop adds the full depthInWater to world.pos.y in one frame with no ceiling test. The depth comes from a water-box lookup by room and XZ only (z_bgcheck.c:4371), which ignores solid geometry between Link and the surface.",
+   "trigger": "Deku Link with hops left who ends up more than about 24 units below a water surface with a platform or roof in between, for example sliding under a floating platform, or changing from Zora to Deku on the bottom.",
+   "effect": "He teleports straight up through the solid to the water surface. A usable location was not identified.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 18847,
+   "function": "Player_Action_HookshotFly",
+   "bug_class": "collision",
+   "summary": "Hookshot flight adds the hook's pull velocity (30 units per frame) to world.pos inside the action function. Normal movement is skipped because parent != NULL, and home.pos is copied from world.pos at the end of the frame, so the next wall line test has zero length. Only a sphere check that catches a wall within about an 18-unit band is left to cover a 30-unit step.",
+   "trigger": "Fly along a line where Link's body, offset from the hook, crosses a thin wall or corner; or hook an enemy that then moves behind a wall; or have a moving dyna wall enter the path.",
+   "effect": "By calculation roughly 40% of alignments pass straight through a perpendicular one-sided wall.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 9385,
+   "function": "Player_HandleSlopes",
+   "bug_class": "missing-check",
+   "summary": "Both the slide action and the push-back on FLOOR_EFFECT_1 slopes are skipped whenever the player's cylinder has OC1_HIT, that is, whenever he touched any other collider last frame.",
+   "trigger": "Keep touching any object with an OC collider while on the slope: a dropped bomb, pot, enemy or NPC.",
+   "effect": "Link can stand on and walk up slopes that are meant to be impassable, for as long as contact is kept.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Bigokuta/z_en_bigokuta.c",
+   "line": 314,
+   "function": "EnBigokuta_SuckInPlayer",
+   "bug_class": "missing-check",
+   "summary": "The Big Octo's grab (line 264) needs only xzDistToPlayer < 200, with no line-of-sight check and no lower height bound. During the pull it resets the player to its own saved playerPos every frame and steps up to 15 units toward itself, which discards the wall push-out the player code just computed.",
+   "trigger": "Stand within 200 XZ units of a surfaced Big Octo with a wall, ledge or corner in between, and let it grab you.",
+   "effect": "Link is dragged through the geometry to 66 units in front of the octo, turned to its fixed home direction and then thrown, which can leave him on the other side of the obstacle.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 8896,
+   "function": "func_8083B850",
+   "bug_class": "missing-check",
+   "summary": "When Zora Link enters water from a dive or dolphin jump, swim speed unk_B48 is set to sqrt(speedXZ^2 + velocity.y^2) with no clamp, so fall speed is converted into swim speed. func_80850BF8 (16916) only bleeds it off by about 0.6 per frame.",
+   "trigger": "As Zora, dolphin-jump or dive from high enough to approach terminal fall speed (-20), then keep swimming on entry.",
+   "effect": "Starts at about 24 speed, or 36 units per frame, against 24 units per frame for a normal dash, for roughly half a second or more. The step is twice the Zora wall radius of 18, which helps the corner clip.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/code/z_actor.c",
+   "line": 1642,
+   "function": "func_800B7678",
+   "bug_class": "collision",
+   "summary": "The floor raycast starts 50 units above the previous height at the new XZ, and any floor found at or above the feet is snapped to (1652-1668). Walls are only tested at +26.8, so a slab whose side does not cross that height never blocks the player.",
+   "trigger": "Walk or slide into the edge of a thin platform, table or slab whose underside is more than about 27 units, and top less than 50 units, above Link's feet. Any form, any speed.",
+   "effect": "Link is lifted onto the surface instantly with no climb, including onto moving platforms passing at that height.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Enumerated with grep. In z_player.c: 78 collision-call lines, 68 direct player position writes, 184 speed/gravity lines, and all 98 Player_Action_* functions (a script flagged 39 that never touch speedXZ; I checked entry points for those that looked reachable with speed, not all 39). Outside it: about 160 direct player position/speed assignments, about 47 math-helper references, 21 pushedSpeed/pushedYaw/wind writer lines and 51 knockback-request lines, across about 44 files.\n\nRead: about 90-95% of the z_player.c sites with their surrounding function; the core wall, floor, ceiling and water checks in z_bgcheck.c and z_actor.c; and about 30 of the external actors, including En_Horse, En_Bigokuta, Arms_Hook, Obj_Boyo, Obj_Hunsui, Boss_Hakugin, En_Gs, En_Rr, Door_Ana, Door_Warp1, En_Wallmas and En_Floormas.\n\nListed but not read: player writes in En_Tanron5, Obj_Um, Boss_01/02/03/07, En_Syateki_Man, En_Test6, En_Bigslime, En_Knight and En_Death. In z_player.c, the cutscene position writes around 20082-20931 and parts of 17560-17900 were only grepped.\n\nChecked and rejected: negative swim speed through first-person view (speed is zeroed on entry); bush and bomb-flower grab snap (unreachable, Deku is excluded earlier); En_Zog push and chest-opening snaps (adjacent range only); the En_Gs 160-unit move (still line-tested); the Deku flower state's missing wall check (speed is zeroed on entry and the player cannot be hit there); exit speed (clamped in func_8085B74C). Lunge storage (z_player.c:18353) is real but already marked @bug in the source, so it is not listed.\n\nLimits: nothing was run or built. All numbers are computed from the source for US N64 at 20 fps, where displacement is speed x 1.5. There is no level data in the repo, so no trigger was matched to a specific place in the game."
+}

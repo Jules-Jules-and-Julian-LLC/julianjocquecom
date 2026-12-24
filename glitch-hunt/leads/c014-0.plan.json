@@ -1,0 +1,16 @@
+{
+  "id": "c014-0",
+  "status": "draft: written from native runs on a synthetic room; start position must be filled in per real location",
+  "start": "Savestate in normal control as Goron (player form 1) standing on a ledge with a flat run-up, 118 or more units above a flat floor (plain roll) or 160 or more (spiked roll), with an upright wall facing the ledge at the distance listed in leads/c014-0.md for that height. 20 fps, no lock-on, camera behind Link and pointing square at the wall.",
+  "inputs": [
+    { "frames": 2, "stick": [0, 60], "buttons": [], "why": "face the wall and start walking" },
+    { "frames": 160, "stick": [0, 60], "buttons": ["A"], "why": "curl up and roll; hold until well past the landing" }
+  ],
+  "vary": "Repeat with the start position shifted along the run in steps of 1 unit over 27 units (spiked) or 24 units (plain). In the test room about 1 start in 4 (spiked) or 1 in 6 (plain) went through.",
+  "watch": [
+    { "field": "player.actor.world.pos.z", "expect": "passes the wall plane within one frame and keeps growing by 27 (spiked) or 23.4 (plain) per frame" },
+    { "field": "player.actor.bgCheckFlags", "expect": "on the landing frame 0x1000 (floor was hit first) is set and 0x8 (touching a wall) is clear" },
+    { "field": "player.speedXZ", "expect": "stays 18.0 (spiked) or 15.6 (plain) through the landing; a normal bonk flips it to about -1.8 or -1.56" }
+  ],
+  "success": "Link's centre is more than 4 units behind the wall plane one frame after landing, and never had the touching-a-wall bit set on the way."
+}
