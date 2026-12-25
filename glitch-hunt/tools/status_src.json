@@ -1,5 +1,5 @@
 {
- "title": "A computer read all of Majora's Mask and found <mark>repeatable heart pieces and doors that open from across town</mark>",
+ "title": "A computer read all of Majora's Mask and found <mark>repeatable heart pieces and doors that open from afar</mark>",
  "sub": "Claude agents read all 520,000 lines of the game's rebuilt source, looking for glitches nobody has written down. A second agent tried to prove each find wrong. The best ones then ran in the game's own code on a PC. None has been tried in the real game yet, so you can be first.",
  "tiles": [
   {
@@ -41,11 +41,11 @@
    "paras": [
     [
      "You need",
-     "full hearts, the ocarina on a C button, and the boat archery open: in this cycle, save Koume and beat Woodfall Temple."
+     "a file where she never gave you a heart piece, full hearts, and the ocarina on a C button. In this cycle, save Koume and beat Woodfall Temple."
     ],
     [
      "Do this.",
-     "Finish a ride with a new best score. Close the heart piece text with A, then press the ocarina button 4 frames later. Play the Song of Soaring to leave, walk back in and ride again."
+     "Finish a boat ride with a new best score. Close the heart piece text with A, then press the ocarina button 4 frames later. Keep the ocarina out, play the Song of Soaring, walk back in and ride again."
     ],
     [
      "You should see",
@@ -57,7 +57,7 @@
     ],
     [
      "Copy your file first.",
-     "One miss and she notes that you've been paid, for good. Each ride also has to beat your last score by a point, so start low."
+     "One miss and she notes that you've been paid, for good. Each ride also has to beat your last score by a point, so start at 20."
     ],
     [
      "What's new.",
@@ -66,7 +66,7 @@
    ]
   },
   {
-   "title": "Talk to the Milk Bar door, and the town's other doors open from anywhere",
+   "title": "Talk to the Milk Bar door and East Clock Town's doors open from anywhere",
    "evidence": "0.3 second window",
    "ran": false,
    "doc": "milk-bar-door",
@@ -78,7 +78,7 @@
     ],
     [
      "You should see",
-     "the A button say “Open” in the middle of the street once you turn the right way. Press it and you're at that door."
+     "the A button say “Open” in the middle of the street. Press it and you're at that door. If nothing happens, turn a bit and try again."
     ],
     [
      "Best use.",
@@ -86,7 +86,7 @@
     ],
     [
      "Why.",
-     "All the doors in town share one note that says you're a member. Once it's set, none of them checks how far away you are."
+     "East Clock Town's doors share one note that says you're a member. Until you leave or day breaks, none of them checks how far away you are."
     ]
    ]
   },
@@ -110,8 +110,8 @@
      "Going through any door or hole between the two, or playing the Song of Soaring."
     ],
     [
-     "Test this first.",
-     "It only works if the hideout's door is an ordinary exit, and only the real game can show that."
+     "Not certain.",
+     "If you stayed put and the second game over still leaves you in the canyon, this one is dead."
     ]
    ]
   },
@@ -132,7 +132,7 @@
     ],
     [
      "How often.",
-     "It worked in 20 of 20 test fights and lasted the ten minutes we watched. Normally he stares for one second."
+     "In 60 test fights the nut caught one guard alone 24 times. The slash landed in 20 of those, and all 20 times the other guard stared for the ten minutes we watched. Normally it's one second."
     ],
     [
      "The hard part.",
@@ -157,7 +157,11 @@
     ],
     [
      "You should see",
-     "the Goron land and keep rolling on the other side. It works on doors, gates and blocks as well as solid walls."
+     "the Goron vanish into the wall, then roll on behind it, or fall out of the map and respawn. Doors and blocks work too."
+    ],
+    [
+     "Where.",
+     "We don't know a real spot that fits yet. That takes the game's maps."
     ],
     [
      "Why.",
@@ -199,7 +203,7 @@
    "paras": [
     [
      "Do this.",
-     "On Milk Road on day 1 or 2, ride up to the boulder and get off with just enough room to stand between it and Epona's nose. Stand there with your back to the boulder and hold the stick into her head, so she pushes back. Press START, then B, then START again the moment the menu closes. Do that 8 or 9 times and let go."
+     "On Milk Road on day 1 or 2, ride up to the boulder and get off with just enough room to stand between it and Epona's nose. Stand there with your back to the boulder and hold the stick into her head, so she pushes back. Press START, then B, then START again the moment the menu closes. Open the menu 8 or 9 times and end on B."
     ],
     [
      "You should see",
@@ -207,7 +211,7 @@
     ],
     [
      "What's new.",
-     "Players already use Epona's push here. We found no mention that every pause stores another push, so you can build one as big as you need."
+     "Players already pause to build up Epona's push here. We add the count, which runners may know too: two more pushes per pause, 47 at most."
     ]
    ]
   },
@@ -220,7 +224,7 @@
    "paras": [
     [
      "Do this.",
-     "Across some water, shoot a crystal switch or anything else the arrow bounces off, aiming about 10 degrees up. Run into the next room before the arrow drops into the water, about two seconds later."
+     "Stand 225 to 300 units from the next room. Across some water, shoot a crystal switch or anything else the arrow bounces off, aiming about 10 degrees up. Run and cross into the next room 1.7 to 2.5 seconds after the hit, before the splash. Too early fails as well."
     ],
     [
      "You should see",
@@ -228,7 +232,7 @@
     ],
     [
      "Where.",
-     "Deku Palace is the best guess, from the heart piece garden into the grounds."
+     "A guess: Deku Palace, from the heart piece garden into the grounds. We don't know of a target there."
     ],
     [
      "Why.",
@@ -245,11 +249,11 @@
    "paras": [
     [
      "Do this.",
-     "Walk up to an opening filled with black until the black starts to clear. Slip sideways along the wall instead of going through. Use a grotto in the same area, come out, and walk up to the opening again."
+     "Walk up to an opening filled with black until the black starts to clear. Don't go through: run sideways along the wall for a full second, then walk away. Use a grotto in the same area, come out, and walk up to the opening again."
     ],
     [
      "You should see",
-     "the area around you missing when you leave the grotto. The one behind the opening now exists twice, with everything lying loose in it. Chests don't double."
+     "the area around you missing when you leave the grotto. The one behind the opening now exists twice, with every loose item you haven't taken yet. Chests don't double."
     ],
     [
      "What's new.",
@@ -257,24 +261,24 @@
     ],
     [
      "Where.",
-     "Try the Woods of Mystery first. There's nothing worth doubling there, but it shows whether it works. The real prize would be the loose heart piece in the Deku Palace garden."
+     "Try the Woods of Mystery first. There's nothing worth doubling there, but it shows whether it works. The prize would be the heart piece in the Deku Palace garden. It has no grotto, so fly out over the wall as a Deku instead, if the walls let you."
     ]
    ]
   },
   {
    "title": "Rupees you haven't finished counting turn up in another save file",
-   "evidence": "Easy",
+   "evidence": "25 second window",
    "ran": false,
    "doc": "new-file-rupees",
    "svg_file": "rupees.svg",
    "paras": [
     [
      "Do this.",
-     "File 2 needs an empty Adult's Wallet and 200 rupees in the bank. Withdraw them all, then save at the South Clock Town owl while the counter is still climbing: you have ten seconds. Start a new game in file 1 without opening file 2."
+     "File 2 needs an empty Giant's Wallet and 500 rupees in the bank. Withdraw them all, then save at the South Clock Town owl while the counter is still climbing: you have 25 seconds. Open file 1, either a new one or one last saved with the Song of Time. Don't open file 2."
     ],
     [
      "You should see",
-     "the new game's rupees climb by themselves, up to 99. It works after every trip to the file screen, until you open file 2."
+     "file 1's rupees climb by themselves, up to 99 in a new file. It works after every trip to the file screen, until you open file 2."
     ],
     [
      "Free money.",
@@ -288,14 +292,14 @@
   }
  ],
  "blind": {
-  "head": "It also rediscovered a trick players only found in October",
+  "head": "It also hit on a trick players found in October",
   "doc": "stale-cursor",
-  "html": "<p style=\"max-width:72ch\">In October 2026, players found that a bottle can be written over another item by moving the pause cursor at the right moment. One of the readers here found the same flaw from the source alone. The model it runs on was trained before then, and it never opened the list of known glitches. That makes it a fair test of whether this method finds real tricks.</p>"
+  "html": "<p style=\"max-width:72ch\">In October 2026, players found that a bottle can be written over another item by moving the pause cursor at the right moment. One of the readers here found the same flaw in the source, without opening the list of known glitches. It did remember that players duplicate bottles in a similar way, so this wasn't a blind test. Take it as a hint that the method finds real tricks, not as proof.</p>"
  },
  "epona": {
   "head": "Why Epona hops fences she shouldn't",
   "doc": "epona-fences",
-  "html": "\n<p style=\"max-width:72ch\">The game has no list of fences she may jump. Twenty times a second it draws a line forward from her. If the line hits something, the game measures the height <b>5 units behind the hit</b>, counted from her own feet. If that number suits her speed and there is ground to land on, she jumps. In the air, nothing is checked again.</p>\n<p style=\"max-width:72ch\"><b>Best guess for the 2005 fence: she came down a slope toward it, a second or two after a carrot.</b> Coming off the slope, the line still points down and meets the fence at its foot. Behind the fence there is only ground, so the fence counts as 0 tall. In the second after a carrot the game sets no lower limit, and she jumps. In the test rooms that worked 23 times out of 23, and never on level ground.</p>\n<div style=\"max-width:640px;margin:14px 0\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" role=\"img\" aria-labelledby=\"epona-t epona-d\" font-family=\"system-ui, sans-serif\" font-size=\"14\" fill=\"currentColor\">\n<title id=\"epona-t\">Why Epona jumps a fence she should refuse, coming down a slope just after a carrot</title>\n<desc id=\"epona-d\">Side view, to scale. Epona has just come off the foot of a slope, 150 to 230 units before the fence. 1: the game's line forward still points down with the slope and meets the fence at ground level. 2: the height is measured 5 units behind the front of the fence, where there is only ground, so the fence counts as 0 tall. 3: there is ground to land on 390 units ahead. So she jumps.</desc>\n<rect x=\"170\" y=\"224\" width=\"80\" height=\"13\" fill=\"var(--mark)\"/>\n<g stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M16 154 220 220H624\"/>\n<path d=\"M400 230V160\" stroke-width=\"5\"/>\n<path d=\"M170 224V237M250 224V237\"/>\n<g transform=\"translate(205 215) rotate(9)\"><path d=\"M-25 -24V-36q0-5 5-5H14L27 -60 43 -52 40 -46 30 -47 20 -31V-24ZM-22 -24-24 0M-15 -24-13 0M10 -24 8 0M17 -24 20 0M-25 -37-33 -23\"/></g>\n<path d=\"M236 202 388 226M407 104V210M595 104V210\" stroke-dasharray=\"7 6\"/>\n<path d=\"M382 219 391 226 381 231M402 210 407 218 412 210M590 210 595 218 600 210\"/>\n</g>\n<text x=\"16\" y=\"24\" font-weight=\"600\">Coming down a slope just after a carrot, the fence reads as 0 tall</text>\n<text x=\"407\" y=\"76\" text-anchor=\"middle\">2. Height is measured 5 units behind</text>\n<text x=\"407\" y=\"94\" text-anchor=\"middle\">the front. Only ground there: 0</text>\n<text x=\"392\" y=\"172\" text-anchor=\"end\">1. The line forward</text>\n<text x=\"392\" y=\"190\" text-anchor=\"end\">still points down</text>\n<text x=\"418\" y=\"176\">Fence</text>\n<text x=\"588\" y=\"150\" text-anchor=\"end\">3. Ground to land on</text>\n<text x=\"170\" y=\"256\">Epona has to be here: 150 to 230 units before the fence</text>\n<text x=\"170\" y=\"276\">(a third to half a second at full speed)</text>\n</svg>\n</div>\n<p style=\"max-width:72ch\"><b>Try this first.</b></p>\n<ol style=\"max-width:72ch\"><li>Find the side where the ground clearly comes down to the fence and levels out 140 to 200 units before it.</li><li>Start at the top with a run-up of 3 seconds or more, stick fully forward the whole way, aimed straight at the fence.</li><li>Use one carrot about 1.7 seconds before the fence (1.3 to 2.3 can work).</li><li>If she hops, repeat it on level ground with the same timing. If she refuses there, it was the slope.</li></ol>\n<p style=\"max-width:72ch\">If she still refuses, keep the carrot timing and change one thing at a time.</p>\n<div class=\"scroll\"><table class=\"t\"><tr><th>Change this</th><th>If she hops now, this is why</th></tr>\n<tr><td>Come in 40 to 55 degrees off straight-on, from both sides</td><td>The fence is very thin. Straight on, the 5 units overshoot its top. At an angle they land on it.</td></tr>\n<tr><td>Come from below, climbing toward the fence</td><td>The fence has no top, and the hill behind it is measured instead.</td></tr>\n<tr><td>Jump something legal up to 100 units in front of the fence</td><td>Only the first obstacle is judged. She flies over the second.</td></tr></table></div>\n"
+  "html": "\n<p style=\"max-width:72ch\">The game has no list of fences she may jump. Twenty times a second it draws a line forward from her. If the line hits something, the game measures the height <b>5 units behind the hit</b>, counted from her own feet. If that number suits her speed and there is ground to land on, she jumps. In the air, the height is never checked again.</p>\n<p style=\"max-width:72ch\"><b>Best guess for the 2005 fence: she came down a slope toward it, a second or two after a carrot.</b> Coming off the slope, the line still points down and meets the fence at its foot. Behind the fence there is only ground, so the fence counts as 0 tall. In the second after a carrot the game sets no lower limit, and she jumps. In the test rooms that worked 23 times out of 23, and never on level ground.</p>\n<div style=\"max-width:640px;margin:14px 0\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" role=\"img\" aria-labelledby=\"epona-t epona-d\" font-family=\"system-ui, sans-serif\" font-size=\"14\" fill=\"currentColor\">\n<title id=\"epona-t\">Why Epona jumps a fence she should refuse, coming down a slope just after a carrot</title>\n<desc id=\"epona-d\">Side view, to scale. Epona has just come off the foot of a slope, 150 to 230 units before the fence. 1: the game's line forward still points down with the slope and meets the fence at ground level. 2: the height is measured 5 units behind the front of the fence, where there is only ground, so the fence counts as 0 tall. 3: there is ground to land on 390 units ahead. So she jumps.</desc>\n<rect x=\"170\" y=\"224\" width=\"80\" height=\"13\" fill=\"var(--mark)\"/>\n<g stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M16 154 220 220H624\"/>\n<path d=\"M400 230V160\" stroke-width=\"5\"/>\n<path d=\"M170 224V237M250 224V237\"/>\n<g transform=\"translate(205 215) rotate(9)\"><path d=\"M-25 -24V-36q0-5 5-5H14L27 -60 43 -52 40 -46 30 -47 20 -31V-24ZM-22 -24-24 0M-15 -24-13 0M10 -24 8 0M17 -24 20 0M-25 -37-33 -23\"/></g>\n<path d=\"M236 202 388 226M407 104V210M595 104V210\" stroke-dasharray=\"7 6\"/>\n<path d=\"M382 219 391 226 381 231M402 210 407 218 412 210M590 210 595 218 600 210\"/>\n</g>\n<text x=\"16\" y=\"24\" font-weight=\"600\">Coming down a slope just after a carrot, the fence reads as 0 tall</text>\n<text x=\"407\" y=\"76\" text-anchor=\"middle\">2. Height is measured 5 units behind</text>\n<text x=\"407\" y=\"94\" text-anchor=\"middle\">the front. Only ground there: 0</text>\n<text x=\"392\" y=\"172\" text-anchor=\"end\">1. The line forward</text>\n<text x=\"392\" y=\"190\" text-anchor=\"end\">still points down</text>\n<text x=\"418\" y=\"176\">Fence</text>\n<text x=\"588\" y=\"150\" text-anchor=\"end\">3. Ground to land on</text>\n<text x=\"170\" y=\"256\">Epona has to be here: 150 to 230 units before the fence</text>\n<text x=\"170\" y=\"276\">(a third to half a second at full speed)</text>\n</svg>\n</div>\n<p style=\"max-width:72ch\"><b>Try this first.</b></p>\n<ol style=\"max-width:72ch\"><li>Find the side where the ground clearly comes down to the fence and levels out 140 to 200 units before it.</li><li>Start at the top with a run-up of 3 seconds or more, stick fully forward the whole way, aimed straight at the fence.</li><li>Use one carrot about 1.7 seconds before the fence (1.3 to 2.3 can work).</li><li>If she hops, repeat it on level ground with the same timing. If she refuses there, it was the slope.</li></ol>\n<p style=\"max-width:72ch\">If she still refuses, keep the carrot timing and change one thing at a time.</p>\n<div class=\"scroll\"><table class=\"t\"><tr><th>Change this</th><th>If she hops now, this is why</th></tr>\n<tr><td>Come in 40 to 55 degrees off straight-on, from both sides</td><td>The fence is very thin. Straight on, the 5 units overshoot its top. At an angle they land on it.</td></tr>\n<tr><td>Come from below, climbing toward the fence</td><td>The fence has no top, and the hill behind it is measured instead.</td></tr>\n<tr><td>Jump something legal up to 100 units in front of the fence</td><td>Only the first obstacle is judged. She flies over the second.</td></tr></table></div>\n"
  },
  "quick": {
   "head": "Ten smaller ones, one line each",
@@ -307,39 +311,39 @@
    ],
    [
     "Give the postman the Letter to Mama, save at the South Clock Town owl, press RESET and load the file.",
-    "His hat is ready 17 seconds after loading. Without the reset it takes a minute and a half."
+    "He stands in East Clock Town with the hat 17 seconds after loading. Without the reset it takes a minute and a half."
    ],
    [
     "Before you know Epona's Song, stand against her pen at the ranch, level with her middle, and press A if the button offers it.",
     "Link climbs on. If you can ride her out, learn the song next: he then turns up on her in the next place you enter, even indoors."
    ],
    [
-    "As a Goron in the Swamp Spider House, pound the ground 30 times, once every 8 seconds. Then walk up to the cursed man.",
-    "He throws Link clear across the room in one frame."
+    "As a Goron in the Swamp Spider House, stay 200 units from the cursed man and pound the ground 30 times, once every 8 seconds. Then walk up to him.",
+    "He throws Link clear across the room in one frame. With all 30 tokens he's gone."
    ],
    [
-    "At Great Bay, lift Mikau out of the shallow water, face the open sea for a second and press B.",
+    "Before you own the Zora Mask, lift Mikau from his left side in the shallows, face the open sea for a second and press B.",
     "He turns up further along the beach. Expect to reset: if he skips the whole way, his scene never ends."
    ],
    [
-    "In Stone Tower, send a Bombchu at a Beamos and hook it with the Hookshot just before the blast.",
+    "In Stone Tower, send a Bombchu at a Beamos from 700 units away. Fire the Hookshot at the Beamos 1.4 seconds later.",
     "Its flying head pulls Link up, onto ledges about 160 units higher than usual."
    ],
    [
-    "In Great Bay Temple, pop a Deku bubble at a running waterfall and open a bottled fish 4 frames after letting go of B.",
+    "In Great Bay Temple, hold Z 60 to 100 units from a running waterfall. Hold B for 0.8 seconds to blow a Deku bubble, and open a bottled fish 4 frames after letting go.",
     "The waterfall freezes with no Ice Arrow. Players found the glitch behind this in October. We found no mention of this use."
    ],
    [
-    "As Deku Link, spin through a spot where Tatl always stops you to talk.",
-    "She stays silent, which runners know. In some places the clock then stands still until you leave the area. We found no mention of that."
+    "As Deku Link, spin past a spot where Tatl hasn't stopped you to talk yet.",
+    "She stays silent, which runners know. At the right kind of spot the clock then stands still until you leave the area. We know of no such spot yet."
    ],
    [
     "On the first night, dance with the scarecrow in the Astral Observatory until dawn, stay in the room and play the Song of Double Time.",
     "6 PM turns straight into another dawn. If the camera shows you a view after the dance, it won't work in that room."
    ],
    [
-    "Give Madame Aroma the Letter to Mama with full hearts. Close the bottle's text with A, press the ocarina button 4 frames later and play the Song of Time.",
-    "She gives you another bottle in the next cycle. The Japanese game is known for that. The US game added a check, and this slips past it."
+    "In Kafei's Mask and with full hearts, give Madame Aroma the Letter to Mama. Close the bottle's text with A, press the ocarina button 4 frames later and play the Song of Time.",
+    "On a file that never got her bottle, she gives another one in the next cycle. One miss ends it for good. The Japanese game never checks; the US game does, and this slips past."
    ]
   ]
  }
