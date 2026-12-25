@@ -1,0 +1,21 @@
+{
+ "find": "Lift Mikau over Link's head in the shallows and put him down somewhere else",
+ "works": true,
+ "what_happened": "At the real Great Bay Coast Link pushed Mikau to the shallows, let go, walked to his left side and lifted him with one press of A. Carried up the beach and put down at the right height, Mikau walked the short rest and Link was free after 945 updates instead of 1074: 6.5 s earlier. Put down higher up while Link faced the sea, he vanished from Link's hands and ended up 90 units under the sand at the end of his path; Link stayed free. With his path used up and put down low on the beach, his scene started, he fell out of the world and Link stayed frozen for good.",
+ "control": "Normal push from the same saved state: Mikau grounds, staggers up, collapses, Link free after 1074 updates (53.7 s).",
+ "setup_by_memory": "Items without the Zora Mask, 8 hearts, warp to Great Bay Coast, Link placed in the water beside Mikau. First talk, pushing, lifting, carrying and dropping are buttons.",
+ "buttons": "play_c148-1.py (rows also in runs/c148-1.buttons.json, c148-1-sand.buttons.json, c148-1-lock.buttons.json, all from runs/c148-1.ghs)",
+ "differs_from_writeup": [
+  "His path ends 80 units above the sea, so dropping him with the path used up does not put him at the end of the walk: he is under the sand there. No scene starts and Link is free. Leaving and coming back resets him.",
+  "The lock-up looks different: he falls out of the world, he does not walk on the spot. Link is frozen and the clock stands still; no button helped in 250 s.",
+  "On day 1 his path has only 3 points. One moment of facing away from its end uses it up.",
+  "The saving is 6.5 s, not 12 s, for these inputs.",
+  "Link slides about 370 units by himself after the lift."
+ ],
+ "extra": [
+  "Lift worked with Mikau at x -775 to -747, the last 30 units before he grounds, and Link 60 to 80 degrees round from behind on his left. 85 degrees did nothing, 90 degrees talked. On the right side it failed at all six angles tried.",
+  "He can be put down where the sand is up to about 35 units above the sea, x about -535. Higher up he drops under the sand.",
+  "Day 2 and 3: lift and carry work too, 1240 instead of 1369 and 1399 instead of 1499 updates.",
+  "The Song of Healing afterwards was not played."
+ ]
+}

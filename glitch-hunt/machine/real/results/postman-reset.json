@@ -1,0 +1,16 @@
+{
+ "find": "day-three-retries, part 2: owl save and RESET make the postman's hat ready early",
+ "works": true,
+ "what_happened": "Letter to Mama handed over in the post office at 18:11. Owl save in South Clock Town at 18:28, RESET, START, file 1. The game now thinks the postman left at 18:28 and counts from an empty clock, so he skips the walk and the Milk Bar. He stood in East Clock Town with the hat at 18:51, 23 game minutes after loading. Link talked to him and had the hat at 18:53.",
+ "control": "The same with the owl save but without RESET: hat ready at 20:13. No owl save at all: also 20:13, 122 game minutes after the letter.",
+ "setup_by_memory": "Items (Letter to Mama on C-Down, no Postman's Hat), day 3 18:05, the postman's quest marks at 'letter not handed over', 'Clock Town's first scenes already seen', and Link's place inside the post office. Everything after that is buttons, including the RESET button, the title screen and opening the file.",
+ "buttons": "play_postman-reset.py. With --save DIR it writes the start state, the buttons up to the owl save in game updates (.buttons.json), and the whole trick in video frames (.videoframes.json; one row says RESET).",
+ "differs_from_writeup": [
+  "Nothing in the game disagrees. The real saving is smaller than the 75 seconds of waiting: from handing over the letter until the hat is ready it took 70 seconds with the trick and 111 without, so about 40 seconds, menus and the restart included."
+ ],
+ "extra": [
+  "He stands at the same place as always, right outside the Milk Bar.",
+  "Not tried again: loading between 0:00 and 1:39, and the latest possible hour for the letter (4:36).",
+  "Start state and buttons: runs/postman-reset.ghs with .buttons.json and .videoframes.json; both were replayed and gave the same result."
+ ]
+}

@@ -1,8 +1,29 @@
 # Two tricks anyone could try: the staring guard and the throwing spider man
 
-Status, 25 Dec 2026: both seen in the game's own code (guards, cursed man, Link, collision, Deku Nut, arrows), run on a PC in **made-up flat
-rooms**. Guard animation lengths, hit areas and Link's blade are estimates. The real rooms, the curtain scene and the Mirror Shield finish were
-**only read**. Nothing was tried on a console or emulator. Reader's finds c114-0 and c135-0.
+Status, 25 Dec 2026: **both work in the real game** (US version in an emulator, buttons only). Not tried on a console. The Mirror Shield finish was only read.
+Reader's finds c114-0 and c135-0. The tables further down are from the earlier run of the game's code on a PC in made-up rooms.
+
+## In the real game
+
+Tried on 25 Dec 2026 with `machine/real/play_boss-and-spider.py`. Results: `machine/real/results/boss-and-spider.json` and `boss-and-spider-2.json`.
+
+**The staring guard, in the real throne room.**
+
+- Nut at a guard who swings, one slash 0.6 s after he turned blue: the other guard stood and stared for the whole 60 s watched, 6 of 6. He then fell after 3.5 s of
+  slashing without fighting back. Kokiri and Gilded Sword both work.
+- Control: nut without a slash, or a slash after 1.3 s: no staring at all.
+- The window is the one below: press B 0.35 to 1.05 s after he turns blue.
+- You do not have to pull the guards apart. They come at you side by side, 105 to 120 units apart. Run at one, throw the nut as he starts his first swing from about 45 to
+  130 units away. The script caught exactly one guard in 12 of 40 tries.
+- **With the Gilded Sword a guard falls after two slashes.** Slash the first one once and then leave him alone. If he falls, the other one wakes up.
+
+**The throwing spider man, in the real entrance room.**
+
+- 25 pounds (3 min 50 s), then a walk from the middle of the room straight at him: Link moves 370 units in one frame and lands in the entrance passage. **He throws you out of the
+  front door.**
+- Control: the same walk after 0 or 5 pounds does nothing. After 20 pounds: 120 units, still inside.
+- The room is a closed box, 480 wide. From the wrong side the throw ends at a wall after 220 to 280 units. 28 walk-ups from seven directions: 13 ended outside, none went through a wall.
+- He hangs 200 units above the floor, close to the back wall, left of the inner door.
 
 ## Short version
 
@@ -10,22 +31,21 @@ rooms**. Guard animation lengths, hit areas and Link's blade are estimates. The 
   guard stops, stares at him and stops fighting. Normally that lasts one second. In the run it lasted as long as we watched, ten minutes, in 20 of
   20 fights. He does not swing, block or back off, and you can cut him down freely. The guard you hit keeps fighting, so the phase is **not safe**,
   it is a duel.
-- **The throwing spider man (Swamp Spider House): a good clip, no known use.** After about 30 Goron pounds, one every 8 seconds, he throws Link
-  about 850 units in a single frame. That is 19 times human Link's height. It went through no wall: 0 of 480 tries.
+- **The throwing spider man (Swamp Spider House): a good clip, no known use.** After 25 Goron pounds, one every 9 seconds, he throws Link
+  up to about 650 units in a single frame, in the real house out of the front door. It went through no wall: 0 of 480 tries.
 
 ## Try it: the staring guard
 
 You need a sword and Deku Nuts. Bow optional.
 
 1. Burn the curtains first if you want the light in the room. The glitch does not need it.
-2. Get the two guards apart, more than about 120 units (nearly three Link heights). The flash of a nut reaches 100 units and one flash must not
-   catch both.
+2. The flash of a nut reaches 100 units and must not catch both guards. They walk side by side 105 to 120 units apart, so aim at the outer side of one.
 3. Stand about 70 units from one guard, face him, and throw the nut **while he winds up or swings**. If he is just standing and facing you, he
    lifts his shield and the nut does nothing.
 4. He turns blue. Step up to him. Wait until **about one second** has passed since he turned blue, just before he starts to shake his head.
 5. Slash him once. Not earlier than 0.75 s, not later than 1.4 s.
 6. Look at the other guard. When his current move ends he stands still with his head turned to the one you hit.
-7. Go to the staring guard and slash him until he falls. Then finish him with the light as usual.
+7. Go to the staring guard and slash him until he falls. Then finish him with the light as usual. Do not hit the first guard again.
 
 **It worked if** the other guard is still staring after three seconds. **It did not if** he comes back after about one second: that is the normal
 pause. Try again with the next nut, there is no harm in it.
@@ -33,12 +53,12 @@ pause. Try again with the next nut, there is no harm in it.
 ## Try it: the throwing spider man
 
 1. Enter the Swamp Spider House with fewer than 30 tokens, or he is gone. Find the cursed man on his thread.
-2. Go Goron, in the same room, well over 160 units (two Goron heights) from him, so he stays up. A magic refill is not needed.
+2. Go Goron, in the same room, in the corner near the entrance passage: over 160 units (two Goron heights) from him, so he stays up. A magic refill is not needed.
 3. Hold A to curl up, press B: ground pound. He is stunned at any distance.
-4. Wait until he has **finished spinning**, then pound again. That is one pound every 8 seconds. Do it 30 times, about 4 minutes. Do not leave the room.
+4. Wait until he has **finished spinning**, then pound again. That is one pound every 9 seconds. Do it 25 times, a little under 4 minutes. Do not leave the room.
 5. Take the mask off if you like. Every form gets thrown.
-6. Walk up to him. He drops down when you are 160 units away.
-7. As he touches down, keep walking or stand still. Link is gone from the spot and far away, or flat against a wall.
+6. Stand in the middle of the room, level with the front door, and walk straight at him. He drops down when you are 160 units away.
+7. Keep walking. As he touches down, Link is gone from the spot: in the entrance passage and out of the door, or flat against a wall if you came from another side.
 
 **It worked if** Link jumps away from him by more than his own length with nothing touching him. His looks do not change.
 
@@ -48,7 +68,7 @@ Guards:
 
 - **The hit comes after 1.4 s.** The game has cleaned up by then. Too early, before 0.75 s, he cannot be hurt yet and the hit is ignored.
 - **The nut caught both guards** and you hit only one: 0 of 36. Hitting **both** in the window with one quick spin worked: 4 of 4, one of them stuck.
-- **The hit knocks him down.** Then the pause ends by itself. He has 6 health, a sword takes 1, a plain arrow 3.
+- **The hit knocks him down.** Then the pause ends by itself. He has 6 health. The Kokiri Sword takes 1, the Gilded Sword 3, a plain arrow 3.
 - **An Ice Arrow as second hit.** It freezes him anew instead of hurting him. Plain, Fire and Light Arrows work, on frames 21 to 28.
 - **It ends** when either guard falls (30 frames later), or when a later stun on either of them runs its full course.
 
@@ -125,8 +145,7 @@ Spider man, `ovl_En_Ssh/z_en_ssh.c`:
 - `:516` the touch counter goes below zero and wraps to 255, so touching him keeps restarting the spin.
 - `:690` he is gone with 30 tokens.
 
-## What needs the game file
+## Still open
 
-- Guards: real animation lengths, real position of shields and bodies. How often one nut catches only one guard in the real throne room.
-- Zora fins, a Deku spin and the Zora barrier stun too by the damage table. Fins should pick out one guard better than a nut. Not run.
-- Spider man: how high he hangs, how big his room is, and whether it has a gap, a low rail or a sharp corner in reach. Without one the throw is only a show.
+- Guards: Zora fins, a Deku spin and the Zora barrier stun too by the damage table. Fins should pick out one guard better than a nut. Not run. The finish with light was not played.
+- Spider man: his room has no gap, low rail or sharp corner, so the throw has no known use beyond leaving the house.

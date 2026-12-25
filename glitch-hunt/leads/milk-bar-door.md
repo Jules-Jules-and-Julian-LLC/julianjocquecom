@@ -1,10 +1,19 @@
 # Use the town's doors from anywhere, after the Milk Bar talk (c086-0)
 
-Status: seen in the game's own code run on a PC, in a made-up town. Not yet tried on a console or emulator.
+Status: **works in the real game** (US version, emulator, 25 Dec 2026, buttons only, with control runs). Not yet tried on a console.
 
 At night, talk to the Milk Bar door in East Clock Town with Romani's Mask on, but do not let the door pull Link in. From then on every wooden
-door in East Clock Town works from any distance and any height. Turn to face one, press A, and Link is at that door. The Stock Pot
-Inn's upper door is open all night, so it can be entered straight from the street without the Room Key.
+door in East Clock Town works from any distance and any height. Turn to face one, press A, and Link is at that door. On night 3
+that takes him straight into the Mayor's Residence from half the town away.
+
+## In the real game
+Run it: `python3 machine/real/play_milk_bar_door.py`. What it showed:
+- **Night 3, anywhere north of the Milk Bar's wall, facing north: A puts Link inside the Mayor's Residence.** Tried from 1,061 units away; any facing within about 67 degrees of north works.
+- **Any night, Romani's Mask back on, facing north from the south of town: the Milk Bar pulls Link in with no button.** Tried from 1,077 units away.
+- Any night, north of the Milk Bar's wall, facing south: A puts Link on the Milk Bar's doorstep. From across town, closed shops answer with their text.
+- Without the trick, the same walk and the same buttons do nothing.
+- **Wrong before: the Stock Pot Inn's upper door cannot be picked.** Doors that face the same way compete and the last in the town's list wins. The real order is Inn front, Inn
+  upper, Treasure Chest Shop, Shooting Gallery, Honey & Darling, Mayor's Residence, Milk Bar, so the Inn always loses. Read what is said about the Inn below with that in mind.
 
 Commands: `cd leads/harness-milk-bar-door && ./build.sh && ./build/door all` (or one part: `demo`, `spots`, `window`, `order`, `height` ...). Saved output: `harness-milk-bar-door/results.txt`.
 
@@ -28,8 +37,7 @@ appear, and how far Link walks through a door. **Not run:** a console, an emulat
 4. Push the stick away from the door, press the Deku Stick button, and let go of R right after it (within a fifth of a second). Link runs off with the stick in his hand.
 5. Take the mask off with its C button before you face the bar again.
 6. Walk anywhere in East Clock Town and turn slowly on the spot until the A button says "Open" although no door is near.
-7. Press A. If you get a shop's "closed" text, or nothing, turn a little and try again. For the Inn, face the way you would if you were walking up to its upper door.
-
+7. Press A. If you get a shop's "closed" text, or nothing, turn a little and try again. On night 3, stand north of the Milk Bar and face north.
 ## What you should see
 - **It worked:** the A button says "Open" in the middle of the street. A closed shop answers from across town, or Link is suddenly at a door and the screen changes to the place behind it.
 - **It did not:** Link walks into the Milk Bar. R came up too early or too late. Go back out and start again; leaving the town clears everything.
@@ -51,8 +59,8 @@ What each door answers while the trick can be active (the game's own timetable c
 
 | Door | From its front, 22:00 to 06:00 | What it gives |
 |---|---|---|
-| Stock Pot Inn, upper door | open every night | into the Inn from the street, no key, no climb. Useful for the midnight meeting with Anju and the hand in the toilet (00:00 to 06:00) |
-| Stock Pot Inn, front door | nights 1 and 2: closed without the Room Key. Night 3, or with the key: open | same, ground floor |
+| Stock Pot Inn, upper door (**never picked in the real town**) | open every night | into the Inn from the street, no key, no climb. Useful for the midnight meeting with Anju and the hand in the toilet (00:00 to 06:00) |
+| Stock Pot Inn, front door (**never picked in the real town**) | nights 1 and 2: closed without the Room Key. Night 3, or with the key: open | same, ground floor |
 | Mayor's Residence | nights 1 and 2: closed. Night 3: open | saves the walk |
 | Milk Bar | mask on: pulls Link in until 05:00. Mask off: text only | quick way back |
 | Treasure Chest Shop, Honey & Darling, Town Shooting Gallery | closed every night | nothing |

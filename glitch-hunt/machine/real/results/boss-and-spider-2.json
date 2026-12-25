@@ -1,0 +1,18 @@
+{
+ "find": "Swamp Spider House: after many Goron pounds the cursed man throws Link across the room",
+ "works": true,
+ "what_happened": "25 Goron pounds in the entrance room (3 min 50 s), Goron Mask off, then a normal walk from the middle of the room straight at the cursed man. As he dropped down Link moved 370 units in one frame, into the entrance passage, and was outside in the Southern Swamp. He throws Link out of the front door.",
+ "control": "The same walk with no pounds or with 5 pounds: no move bigger than a normal step (8 units). 20 pounds: 120 units, he stays in the room.",
+ "setup_by_memory": "Goron form at the start, items, warp to the house. Everything after that is buttons.",
+ "buttons": "play_boss-and-spider.py spider (rows also in runs/boss-and-spider-2.buttons.json; runs/boss-and-spider-2-end is only the walk after the pounds)",
+ "differs_from_writeup": [
+  "In the real room 25 pounds are enough for a clear result, 30 are not needed.",
+  "One pound takes 9.2 s with the wait, so 25 pounds are 3 min 50 s.",
+  "The room is a closed box, 480 wide and 360 deep. The only way far out is the entrance passage in the south. From the wrong side the throw ends at a wall after 220 to 280 units.",
+  "The push areas grow in width but shrink to no height at all. They still work, because they pass through Link's body as the man lands."
+ ],
+ "extra": [
+  "28 walk-ups from seven directions with 25, 30 and 40 pounds: 13 ended outside, none went through a wall.",
+  "Best line: from the middle of the room (level with the front door) straight at him."
+ ]
+}

@@ -1,0 +1,8 @@
+{"find": "After the Milk Bar talk, the doors of East Clock Town work from any distance",
+ "works": true,
+ "what_happened": "Night 3, 22:10, no Room Key. After the trick Link walked to a spot 1,061 units from the Mayor's Residence, on the slope past the Milk Bar. Facing north there, or up to about 67 degrees to either side, A put him inside the Mayor's Residence. Facing south, A put him on the Milk Bar's doorstep. With Romani's Mask back on, 1,077 units from the bar in the south of town, facing north pulled him into the Milk Bar with no button pressed. Closed shops answered with their text from across town.",
+ "control": "Same walk without the trick (just running off): A did nothing in all 16 directions, and the bar did not pull Link in.",
+ "setup_by_memory": "Day, time, items (Romani's Mask, Deku Sticks), standing in East Clock Town. Everything after that is buttons.",
+ "buttons": "machine/real/play_milk_bar_door.py",
+ "differs_from_writeup": "The Stock Pot Inn's upper door can never be picked. Doors facing the same way compete and the last in the town's list wins: the Mayor's Residence, then the Milk Bar, both after the Inn's two doors. So nights 1 and 2 give only the Milk Bar (and closed-shop texts); night 3 adds the Mayor's Residence, from north of the Milk Bar's wall (z below -931).",
+ "extra": "List order in the game file: Stock Pot Inn front, Inn upper, Treasure Chest Shop, Shooting Gallery, Honey & Darling, Mayor's Residence, Milk Bar. No spot was found where coming out of a door puts Link out of bounds."}

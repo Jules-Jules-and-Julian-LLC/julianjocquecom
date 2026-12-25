@@ -1,7 +1,22 @@
 # Some rewards are noted too late and can be collected twice
 
-Status, 25 Dec 2026: seen in the game's own player, talk, item, ocarina and save code, run natively on a PC. Not tried on a ROM or a console.
+Status, 25 Dec 2026: **all three work in the real game** (US version, in an emulator, played with buttons only). Not tried on a console.
 Reader's finds c071-0 (Koume) and c071-1 (Madame Aroma). The bank's wallet turned up while looking for more of the same.
+
+## In the real game
+
+| Reward | With the trick | Without it |
+|---|---|---|
+| Koume | three rides, **three heart pieces** (20, 21 and 22 points) | heart piece, then 50 rupees |
+| Madame Aroma | two cycles, **two bottles** | bottle, then 50 rupees |
+| The bank | Adult's Wallet, next cycle the **Giant's Wallet** | Adult's Wallet, then a few rupees |
+
+- **Koume and Aroma:** the ocarina works on frame 4 and on no other frame from 1 to 14, just as below.
+- **The bank:** the postman really does it. On day 1 at **11:49** he runs right past the bank's window.
+- **Played for real:** the boat rides with their shooting, the songs, the flight and the walk back into the hut. A small aiming routine scored 44 in one ride,
+  so from the starting record of 19 there is room for about 25 heart pieces.
+- **Written into memory:** items, starting place and clock, and the walk to the bar or the bank at the start of the second cycle.
+- **Rerun:** `machine/real/play_reward-before-record.py`; details in `machine/real/results/reward-before-record.json`.
 
 ## Short version
 
@@ -12,10 +27,9 @@ the note is never made and he can win the reward again.
 |---|---|---|
 | Heart piece from Koume's boat archery | **Yes.** Take out the ocarina on the one frame Link is free, then soar away | every ride, same cycle. Nine in a row in the test; hearts have no limit |
 | Madame Aroma's bottle of Chateau Romani | **Yes**, the same way, then the Song of Time. Known on the Japanese version, which never checks; this gets past the check in the US version | once per cycle |
-| The bank's wallet for 200 rupees | **Only if** somebody else you can talk to is nearer to Link than the banker. No timing needed | once more, in the next cycle, as the **Giant's Wallet** |
+| The bank's wallet for 200 rupees | **Yes**, with the postman beside you at 11:49 on day 1. The A press has about 0.3 seconds | once more, in the next cycle, as the **Giant's Wallet** |
 
-Koume is the surest place to try it. The bank is worth the most to a runner, because it is open from the first cycle.
-But the person standing nearer was made up in my test, and I do not know whether anybody really comes close enough.
+The bank is worth the most to a runner, because it is open from the first cycle.
 
 ## What to try
 
@@ -39,30 +53,32 @@ Taps that come too early do no harm.
 ### Bottles from Madame Aroma
 
 1. Give her the letter as usual, wearing Kafei's Mask, with full hearts. She gives you the bottle.
-2. Close its text with A and press the ocarina button 4 frames later, as above.
-3. Play the Song of Time. The bottle stays with you.
+2. Close its text with A. If you have the Bombers' Notebook, one more text follows ("noted in the notebook"). Press the ocarina button 4 frames
+   after the A press that closes the **last** text.
+3. Play the Song of Time. The bottle stays with you, but it is empty now.
 4. Bring her a new letter in the next cycle.
 
 **What you should see:** another bottle instead of 50 rupees.
 
-### The bank's wallet, with the postman (a guess, please test)
+### The bank's wallet, with the postman
 
-On day 1 the postman is in West Clock Town from 9:00 to 9:17, 11:43 to 12:00, 13:01 to 13:21 and 14:48 to 15:00.
+On day 1 the postman passes the bank only once, at **11:49**. He comes up the slope from the south. His other rounds that day stay far away.
+Days 2 and 3 have the same pass at 11:49, and day 3 has one more at 14:49.
 
-1. Have just under 200 rupees in the bank. Stand straight in front of the banker, hold Z on him and step back a little.
-2. When the postman is nearer to you than the banker, press A. The banker should answer, and the postman stops where he is.
-3. Deposit past 200. You get the Adult's Wallet. Close the text.
-4. If it worked, the banker says nothing more and Link can walk away. Play the Song of Time.
-5. Withdraw until less than 200 is left, then deposit past 200 again.
+1. Have just under 200 rupees in the bank and a few in your wallet. By 11:45, stand right at the bank's window.
+2. Look at the banker and hold Z on him. Wait for the postman.
+3. When the postman is about to touch you (one to two Link heights away), press A. The banker should answer, and the postman stops where he is.
+4. Deposit past 200. You get the Adult's Wallet. Close the text.
+5. If it worked, the banker says nothing more and Link can walk away. Play the Song of Time.
+6. In the next cycle, withdraw until less than 200 is left, then deposit past 200 again.
 
 **What you should see:** the Giant's Wallet, without the Oceanside Spider House.
-If the postman answers, Z was not holding the banker. If Link hops instead of talking, the postman comes after the banker in the game's
-list and cannot be used this way.
+If the postman answers, or nobody, you were too late. Nothing is lost: try again the next day.
 
 ## What makes it fail
 
 - **Wrong frame** (Koume, Aroma). One frame early or late and she talks as usual.
-- **You put the ocarina away.** The talk is still waiting and caught Link every time.
+- **You put the ocarina away.** The talk is still waiting and caught Link every time. The Goron Mask on frame 4 has the same problem: Link changes, then she talks.
 - **Hearts are missing.** The game refills them first. With one heart missing the frame is 7 instead of 4.
 - **Your score was not higher.** The best score stays in the save, also after the Song of Time. So start low: 20, then 21, then 22.
 - **Another button.** START opens the menu, but nothing more. A bottle, the Bunny Hood, A and B did nothing. Z-targeting somebody else on
@@ -128,13 +144,8 @@ I went through every talk script and every character that hands something over. 
 - **Known already?** Koume and the bank: not in our catalogue of about 300 glitches, and nothing turned up in web searches on 25 December 2026. Madame Aroma: players know
   a "Madame Aroma glitch" on the **Japanese** version, which never checks whether she already gave the bottle (The Cutting Room Floor, read as a search extract). The US version
   added the check; this way around it was not found. Endless heart pieces are also known from **chests**, with the Time Stop bottle trick (GameFAQs thread, 2009).
-- **Made up in the test:** the room, the positions, one-line texts, the boat ride itself (I set the score, the real record check ran), Aroma's timetable
+- **Made up in the native run** (not in the real game above): the room, the positions, one-line texts, the boat ride itself, Aroma's timetable
   and her letter, the amount typed at the bank, and the second person there.
-- **Open without the game file:**
-  - whether the real texts and room camera shift the frame. In the test the item camera made no difference;
-  - how high the boat archery score can go. That is the real limit on Koume's heart pieces;
-  - whether the postman comes near enough to the bank, and whether he comes before the banker in the game's list;
-  - the Goron Mask on frame 4. It stopped the talk, but my room cannot show the change of form.
 - **By reading only:** after you soar away, Koume may still be flying over the swamp. Hitting her there should not give a prize.
 - **For runners:** each extra heart piece costs a whole ride, so it only helps where hearts count. The Giant's Wallet is needed for anything above
   200 rupees, such as the All-Night Mask. I did not check any category's rules.

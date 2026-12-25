@@ -1,0 +1,20 @@
+{
+ "find": "Sakon's Hideout: after failing, two game overs put you back inside and Kafei can still get his mask",
+ "works": true,
+ "what_happened": "Link followed Kafei in at 19:12 on the final day, let the Sun's Mask fall down the hole, and stayed in the room. A game over inside put him outside the shut door with 3 hearts. A second game over right there put him back inside the hideout at the entrance. Kafei was there, the belt and all blocks were back at the start. The whole hideout was then played to the end, both Link's and Kafei's rooms, and won: Kafei had his mask at 1:16 at night, well before 4:30.",
+ "control": "Same place, same bombs, but never been in the hideout: the game over leaves Link in the canyon. Going in, then walking out by the door, then a game over: also the canyon.",
+ "setup_by_memory": "Final day 18:50, outside the hideout, Kafei's quest as far as his meeting with Link, Gilded Sword, bombs, Stone Mask, Blast Mask, 3 hearts, no fairy in a bottle. Everything after that is buttons.",
+ "buttons": "play_day-three-retries.py (rows also in runs/day-three-retries.buttons.json, 8822 game updates)",
+ "differs_from_writeup": [
+  "Losing the mask does not throw Link out. He stays in the room and can move. So you may fail completely, then get the game over inside.",
+  "Walking out by the hideout's door spoils it: that counts as entering the canyon the normal way.",
+  "Held bombs are 3 to 4 times faster than the Blast Mask: 3 hearts in 26 s (6 bombs) instead of 78 s.",
+  "You wake up 25 units in front of the exit. A bomb blast can push you out, so walk forward first."
+ ],
+ "extra": [
+  "Without losing the mask it works too (game over inside right after entering, then one in the canyon).",
+  "The clock stands still while the hideout is being played. If the mask is lost, the clock jumps to midnight when you leave.",
+  "The belt does not start by itself: Kafei starts it after his talk, as the first time.",
+  "The wedding at the inn afterwards was not played."
+ ]
+}

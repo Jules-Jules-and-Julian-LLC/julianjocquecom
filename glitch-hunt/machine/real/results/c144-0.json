@@ -1,0 +1,21 @@
+{
+ "find": "Blow up a Beamos while the hookshot pulls Link to it: the flying head carries him up",
+ "works": true,
+ "what_happened": "In the real corridor in front of the boss door of Inverted Stone Tower Temple. Bombchu from 520 units, hookshot fired 1.25 s after sending it off: Link's feet rose to 170 units above the floor, then he fell. With a bomb set down in front of the Beamos, the Stone Mask on and the hookshot aimed about 10 degrees up from 216 units: 212 units.",
+ "control": "Same Bombchu inputs without the Bombchu: 6 units. Hookshot fired 0.45 s too late: no pull at all. Bomb inputs without the bomb: 43 units.",
+ "setup_by_memory": "Items, three unlocked doors, Link's place at two doors and in the corridor below. Bombchu, bomb, running, aiming and hookshot are buttons. For the bomb version the Stone Mask is put on a C button by memory and put on by button. Not shown: getting down into the corridor on foot.",
+ "buttons": "play_c144-0.py (rows also in runs/c144-0.buttons.json and runs/c144-0-bomb.buttons.json, each with its own .ghs)",
+ "differs_from_writeup": [
+  "From 520 units the firing press must come 24 to 28 updates after A (5 updates, 0.25 s), not 24 to 37.",
+  "From 435 units or closer the tested Bombchu rhythm did not work.",
+  "The best height came from a normal bomb, not from the Bombchu: 212 units, press 58 to 63 updates after the bomb comes out.",
+  "Without the Stone Mask Link was hit while setting up the bomb and lost 3 hearts.",
+  "Aiming at the head in first person does not fit into the Bombchu rhythm: the stick only moves the aim about 17 updates after the hookshot comes out."
+ ],
+ "extra": [
+  "Real map: only 5 Beamos exist, 2 in Stone Tower, 2 in Stone Tower Temple, 1 in Inverted Stone Tower Temple.",
+  "None has a room above that this reaches. In the corridor a thin floor hangs 235 units up, but it ends before Link lets go.",
+  "The only ledges in reach (120 units, Stone Tower Temple) are beside the statues, not behind them. Not tried.",
+  "The two in Stone Tower have no ledge within 90 units."
+ ]
+}

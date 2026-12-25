@@ -1,0 +1,19 @@
+{
+ "find": "Igos du Ikana's guards: hit a nut-stunned guard one second later and the other guard only stands and stares",
+ "works": true,
+ "what_happened": "In the real throne room, right after the intro scene: Link ran at the nearest guard, threw a Deku Nut as he swung, stepped up and slashed him once 0.6 s after he turned blue. The other guard finished his move, then stood still with his head turned and did nothing for the full 60 s watched, 6 of 6 fights. He then fell after 3.5 s of slashing without fighting back.",
+ "control": "Nut without the slash: 0 s of staring. Slash after 1.3 s instead of 0.6 s: no hit, 0 s of staring. The same guard then needed 18.9 s and 8.3 s of slashing because he blocked and fought.",
+ "setup_by_memory": "Items (Gilded Sword, Mirror Shield, Deku Nuts), 16 hearts, warp to the entrance of the throne room. The intro scene is played by buttons before the saved start.",
+ "buttons": "play_boss-and-spider.py guards (rows also in runs/boss-and-spider.buttons.json)",
+ "differs_from_writeup": [
+  "The timing is exactly as written: the hit counts on frames 15 to 28 after the stun, B pressed on frames 7 to 21.",
+  "No need to pull the guards apart: they walk in side by side 105 to 120 units apart, and a nut thrown at the first one who swings caught only him in 12 of 40 tries by script, often within 1.5 s of the start.",
+  "With the Gilded Sword a guard falls after two slashes, not six. So hit the first guard once only and leave him alone: if he falls, the other one wakes up."
+ ],
+ "extra": [
+  "Kokiri Sword works too.",
+  "Once the flash caught the second guard a moment later: then he did not stare.",
+  "The guard who was hit keeps attacking: 60 s of standing there cost 12.5 to 16 hearts.",
+  "The finish with reflected light was not played."
+ ]
+}

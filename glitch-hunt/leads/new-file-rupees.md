@@ -1,7 +1,23 @@
 # File 2's uncounted rupees are paid into file 1
 
-Status, 24 Dec 2026: seen in the game's own save, file-select, load and rupee code, run natively on a PC. Not tried on a ROM or a console.
+Status, 25 Dec 2026: **works in the real game** (US version, in an emulator, played with buttons only). Not tried on a console.
 Reader's find c048-2; the same leak turned up separately in `machine/native-warps` (finding B-1).
+
+## In the real game
+
+| Run | File 2 at the owl save | Brand-new file 1 |
+|---|---|---|
+| Save while counting | 389 shown, 111 still to count | **99 rupees** |
+| Save while counting, then RESET | the same | **99 rupees** |
+| Control: wait until the counter stops, then save | 500 shown | 0 rupees |
+
+- File 2 took out 500 rupees at the bank, ran to South Clock Town and saved. File 1 was made in the menu right after.
+- **File 2 loses nothing.** Opened afterwards, it still counts up to its own 500.
+- **The Adult's Wallet is too small for this route.** Of its 200 rupees only 13 were left to count at the gate of West Clock Town, with the way to the
+  statue and the save still ahead (8 seconds in this run; 13 rupees last under 1). Use the Giant's Wallet.
+- A file 1 with a Song of Time save got 114, and 114 again after another reset. The wrong way round (slot 1 to slot 2) gave 0.
+- **Written into memory:** file 2's items, wallet, bank balance, time of day and the walk to the bank. All the rest is buttons, the menus included.
+- **Rerun:** `machine/real/play_new-file-rupees.py`; details in `machine/real/results/new-file-rupees.json`.
 
 ## Short version
 
@@ -13,11 +29,11 @@ It works again after every trip to file select, console reset included, until yo
 
 You need a US or European copy (the code only offers owl saves from the US version on) and these two files:
 
-- **File 2**, in the second slot: 200 or more rupees in the bank, the Adult's or Giant's Wallet, and an empty wallet.
+- **File 2**, in the second slot: 500 or more rupees in the bank, the **Giant's Wallet**, and an empty wallet.
 - **File 1**, in the first slot: either empty, or a file whose last save was the Song of Time.
 - **The owl statue** in South Clock Town already awake in file 2 (struck once with the sword, in any earlier cycle).
 
-1. In file 2, withdraw everything your wallet can hold. 200 rupees take 10 seconds to count, 500 take 25.
+1. In file 2, withdraw 500 rupees. They take 25 seconds to count. (200 take 10 seconds, which is too short for this way.)
 2. Go straight to the owl statue in South Clock Town. The counter keeps climbing in text boxes, in menus and through doors.
 3. Save while it is still climbing. Saving is the second answer, so move the cursor down first. The moment you confirm is what counts.
 4. You are back at the title. Press Start. **Do not open file 2.**
@@ -90,7 +106,7 @@ The one with a clear effect is `masksGivenOnMoon`: see `moon-masks-carry-over.md
 
 - **Known already?** Not in our catalogue of about 300 glitches. Two web searches on 25 December 2026 found nothing
   about rupees. The closest is a player's report of a new file that began with a full magic meter, which may be a cousin of the same flaw.
-- **Not run:** the title demo, the file-select screens themselves, and the walk from the bank to the statue. Check that it fits in 10 seconds with
-  the Adult's Wallet; the Giant's Wallet leaves plenty.
+- **Seen in the real game:** the title demo, the file menu and the run from the bank to the statue. About 19 seconds from the first rupee to the save, some of it
+  lost to Tatl's text.
 - **Speedruns:** 99 rupees at the start of a new file could save time, but it needs a prepared second file. Whether the rules allow that is not checked.
 - **Rerun:** `machine/native-warps/build/b_cross` after `build.sh`; output in `machine/native-warps/results/cross_file_run.txt`.

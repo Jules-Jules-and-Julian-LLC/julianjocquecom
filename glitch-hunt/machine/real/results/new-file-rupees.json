@@ -1,0 +1,17 @@
+{
+ "find": "new-file-rupees: rupees that file 2 has not finished counting are paid into file 1",
+ "works": true,
+ "what_happened": "File 2 took 500 rupees out of the bank in West Clock Town, ran to the owl statue in South Clock Town and saved while the counter still had 111 to go (389 shown). Back at the title screen: START, new file in the empty first slot, name, open. The brand-new file's counter climbed by itself during the opening scenes and stopped at 99, the most its small wallet holds. Same result with and without the console's RESET button. File 2, opened afterwards, still counted up to its own 500, so nothing was taken from it.",
+ "control": "Same run, but waiting at the statue until the counter stopped before saving: the new file has 0 rupees.",
+ "setup_by_memory": "The save memory starts empty and file 2 is made in the game's own menu. Then file 2's items, the Giant's Wallet, 600 rupees in the bank, day 1 13:30, 'Clock Town's first scenes already seen' and the entrance to West Clock Town were written. Withdrawing, the run, the owl save, title screen, menu, name entry and opening the file are all buttons.",
+ "buttons": "play_new-file-rupees.py. With --save DIR it writes the start state, the buttons up to the owl save counted in game updates (.buttons.json), and everything up to the climbing rupees counted in video frames (.videoframes.json), because the menus have no such updates to count.",
+ "differs_from_writeup": [
+  "The Adult's Wallet is not enough with this route: of 200 rupees only 13 were left to count at the gate of West Clock Town, with the way to the statue and the save still ahead. That run was stopped at the gate. With the Giant's Wallet (500) 111 were left at the save, although about 4 seconds were lost to Tatl's text and to careful menu presses.",
+  "While the title demo runs, the rupees on its hidden counter also go up. That does no harm: the file menu reads the owl save again and the full rest is back."
+ ],
+ "extra": [
+  "File 1 with a Song of Time save and a big wallet: 114 rupees, and again 114 after another reset, as written.",
+  "The other way round, owl save in slot 1 and a new file in slot 2: 0 rupees, as written.",
+  "Start state and buttons: runs/new-file-rupees.ghs with .buttons.json and .videoframes.json; both were replayed and gave the same result."
+ ]
+}

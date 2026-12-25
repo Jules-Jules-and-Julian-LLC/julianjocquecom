@@ -1,9 +1,34 @@
 # Day three: a second try at Sakon's Hideout, and a faster postman
 
-Status, 25 Dec 2026: both effects seen in the game's own code, run natively on a PC. The rooms were **made up**. Not tried on a ROM or a console.
+Status, 25 Dec 2026: **the hideout retry works in the real game** (US version in an emulator, buttons only). Not tried on a console.
+The postman part **works in the real game** too (same version, buttons only).
 Reader's finds c005-1 (`audit/raw/c005.json`) and c126-0 (`audit/raw/c126.json`). Neither is in our list of about 300 known glitches; web searches on 25 December 2026 turned up neither;
 the guides we found say a failed hideout means starting the whole quest again.
 An old FAQ glitch, "Sakon's Hideout at any time", also gets Link in outside opening hours. We only have its name. If it works after 19:30, it does the same job.
+
+## In the real game
+
+Tried on 25 Dec 2026 with `machine/real/play_day-three-retries.py`. Result: `machine/real/results/day-three-retries.json`.
+
+- Link followed Kafei in, let the Sun's Mask fall down the hole and stayed in the room. Game over inside: he wakes up outside the shut door. Game over there: he wakes up
+  **inside**, with Kafei, belt and blocks back at the start. The hideout was then played to the end and won. Kafei had his mask at 1:16 at night.
+- Control: the same game over without having been inside leaves Link in the canyon. So does walking out by the hideout's door before the game over.
+- **Losing the mask does not throw you out.** You can fail completely, then get the game over inside. Just do not leave by the door.
+- **Hold bombs** until they go off: half a heart every 4.3 s. 3 hearts cost 6 bombs, 26 s and 35 game minutes. The Blast Mask needs 78 s and 1 h 48.
+- You wake up right in front of the exit, about half a Link height away. Walk forward before anything else, or a blast can push you out, and then the way back in is gone.
+- Setup by memory: the day, the quest up to the hideout, items and 3 hearts. The wedding afterwards was not played.
+
+**The postman** (`machine/real/play_postman-reset.py`, result in `machine/real/results/postman-reset.json`)
+
+| Run | Letter handed over | Hat ready |
+|---|---|---|
+| Owl save at 18:28, then RESET | 18:11 | **18:51** |
+| Owl save, back to the title by itself | 18:11 | 20:13 |
+| No owl save | 18:11 | 20:13 |
+
+- 23 game minutes after loading he stands outside the Milk Bar, as written. Link had the hat at 18:53.
+- The real gain is about 40 seconds: 70 s from letter to hat instead of 111 s, with saving, the restart and the menus counted.
+- Setup by memory: items, the time, the quest marks and Link's place in the post office. Not tried again: loading between 0:00 and 1:39, and the 4:36 deadline.
 
 ## Short version
 
@@ -11,26 +36,26 @@ An old FAQ glitch, "Sakon's Hideout at any time", also gets Link in outside open
 cycle. But the game forgot to update where the *next* game over sends him. Get a second game over in Ikana Canyon, before going anywhere else, and he wakes up
 **inside the hideout again**, with Kafei there and the belt back at its start. In the run this worked four times in a row, and Kafei got his mask on the
 second visit, even after it had been lost down the hole on the first.
-*Worth:* nothing in a clean run. After a failure it saves the rest of the quest: about 1 to 2 minutes (estimate) instead of a whole new three-day cycle.
+*Worth:* nothing in a clean run. After a failure it saves the rest of the quest: a little over 1 minute with 3 hearts, plus 9 s and 2 bombs per extra heart, instead of a whole new three-day cycle.
 
 **2. Fast postman (c126-0).** The time at which the postman set out with the Letter to Mama is not stored in the save. Owl save, press RESET and load, and the game thinks
 he left hours ago. His hat is ready **23 game minutes after loading instead of 122 after the letter**.
-*Worth:* 17.5 s of waiting instead of 92.5 s, so 75 s minus the time for the owl save and reset. With the slowed clock: 52 s instead of 277 s.
+*Worth:* 17.5 s of waiting instead of 92.5 s, about 40 s in the real game once the owl save and reset are counted. With the slowed clock: 52 s instead of 277 s.
 **Nothing at all if you do the hideout the same night**, because the clock then jumps to midnight and he is done anyway.
 
 ## Try it: the hideout
 
 1. Final Day, 19:00: follow Kafei into Sakon's Hideout as usual. **No fairy in a bottle.** Bring bombs or the Blast Mask.
-2. When it is going wrong, get a game over inside, **before the Sun's Mask drops into the hole**: the scene that follows may move Link outside by itself, and that would
-   reset the point (its script is only in the game file). Do **not** play the Song of Soaring to leave.
+2. When it is going wrong, get a game over inside. It does not matter if the Sun's Mask has already dropped into the hole. Pull out a bomb, keep it in your hands until it
+   goes off, and repeat. Do **not** walk out of the door and do **not** play the Song of Soaring to leave.
 3. You wake up outside the shut door with 3 hearts. Stay in the canyon: no door, no cave, no hole, no Song of Soaring, no owl save and reset.
-4. Lose the 3 hearts. A Blast Mask blast costs half a heart (6 blasts; it recharges for 310 frames, 15.5 s). Put bombs around you and use both.
-5. You should wake up just inside the hideout's entrance, with Kafei. Play the hideout from the start.
+4. Lose the 3 hearts the same way: 6 bombs held in your hands, 26 s. With the Blast Mask it is 6 blasts, one every 15.5 s.
+5. You wake up just inside the hideout's entrance. Walk forward, not back. Kafei is behind the inner door. Play the hideout from the start.
 6. Failed again? Repeat from step 2, there is no limit.
 7. Won: go to the inn. By Kafei's own timetable he needs you there between 4:30 and 6:00.
 
-**If you see the canyon again after step 4**, something in step 3 reset the point, or the hideout's door is not a plain exit (see the end).
-No timing or aim is needed. By hand it should work every time if it works at all.
+**If you see the canyon again after step 4**, something in step 3 reset the point.
+No timing or aim is needed. It should work every time by hand.
 
 ## Try it: the postman
 
@@ -52,7 +77,7 @@ Where to use it: a cycle in which you want the hat but do not go to the hideout.
 | walked to another area and back | in the canyon |
 | Song of Soaring, even to the canyon's own owl | in the canyon |
 | fairy in a bottle at the second death | no game over, he is revived. Without the fairy the next one still counts |
-| left the hideout with the Song of Soaring, not by a game over | in the canyon |
+| left the hideout with the Song of Soaring or by its door, not by a game over | in the canyon |
 
 A fall or a time-out inside the hideout works like the first game over, so then one game over is enough.
 
@@ -103,11 +128,8 @@ Postman: start time `D_801F4E78` is a plain variable (`z_kankyo.c:39`), set at `
 
 ## What needs the game file
 
-- **The hideout's door.** The lead needs a plain exit. If its floor were "effect 2", the second game over leads to the canyon (run: `otherdoor`). This is the point to test first.
-- **The hideout's switch numbers.** Below 64 the game remembers them. Then the belt starts by itself about 4 s after Link wakes up inside, with nothing pressed (run: `kept`),
-  and doors Kafei opened may stand open. That could make the second try easier or impossible.
-- Whether the scene after losing the mask lets Link stay and die, or throws him out. If it throws him out, die **before** the mask falls.
-- Whether anything in the canyon is quicker than bombs. A fall of 400 units (9 Link heights) costs half a heart, 800 (18 heights) a whole one (read, not run).
+- Answered: the hideout's door is a plain exit. Its switches are not remembered, so the second try starts fresh. The scene after losing the mask lets Link stay.
+- Whether anything in the canyon is quicker than held bombs. A fall of 400 units (9 Link heights) costs half a heart, 800 (18 heights) a whole one (read, not run).
 - Everything around the wedding, and the time an owl save plus reset takes on a console.
 
 Rig: `leads/harness-day-three-retries/` (`run.sh`, `results/hideout.txt`, `results/postman.txt`).

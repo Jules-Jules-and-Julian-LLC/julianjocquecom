@@ -1,8 +1,23 @@
 # Load a room twice and pick up its heart piece twice
 
-Status, 25 Dec 2026: seen in the game's own room, passage, item and player code, run natively on a PC in a **made-up scene**. Not tried
-on a ROM or a console. **No real place is confirmed**: which passages can be stepped around is only in the game file.
-Reader's find c040-0 (`audit/raw/c040.json`). The core glitch is known to players as **actor cloning**; the way in on foot is what we add.
+Status, 25 Dec 2026: **partly works in the real game (N64 US, emulator).** The doubling is real and pays: 5 heart pieces instead of 1 in Ikana
+Canyon. But the way in on foot described here does not exist in the real maps, so the start of the trick had to be written into memory.
+Not tried on a console. Reader's find c040-0 (`audit/raw/c040.json`). The core glitch is known to players as **actor cloning**.
+
+## In the real game
+
+- **Place:** Ikana Canyon, the area with Sakon's hideout and the loose heart piece on the ledge (room 4), at the dry opening to the canyon (room 0).
+- **Written to memory:** Link was put on the canyon side while only the hideout side was loaded. This is the part nobody can do on foot yet.
+  Everything after it was buttons only.
+- **Done with buttons:** walk up to the opening and back off, four times. Each walk up added one heart piece: 5 lay on the ledge. Then through the
+  opening, onto the scrub's flower, hold A for 45 updates (about 2 seconds), let go, fly to the ledge. All 5 were handed over one after the other: one new heart and one piece.
+- **Control:** the same trip, but walking back through the opening: 1 heart piece.
+- **Sideways out of the box: no.** All 32 black openings in the game stand in tunnels narrower than the box. At 23 of them Link was put in the box
+  and pushed against both walls: at most 95 units from the middle (150 needed), in Ikana 136 (280 needed). The other 9 were only checked on the map.
+- **Deku Palace: no.** All its openings are clear ones, and those compare the room first. It cannot double its heart piece this way.
+- **What is still open:** a known hard trick (hover, clip, out of bounds) that gets Link past a black opening without touching its box. Not tried.
+  Loose heart pieces also lie behind black openings in Southern Swamp, Goron Village and Pirates' Fortress.
+- **Rerun:** `python3 machine/real/play_room-loads-twice.py`, result in `machine/real/results/room-loads-twice.json`.
 
 ## Short version
 
@@ -17,6 +32,8 @@ count. Every further step out and in adds one more copy.
 In the run a normal walk gave 1 heart piece, the trick gave 2, and three more steps out and in gave 5: a whole heart and one piece over.
 
 ## What to try
+
+**Steps 1 to 3 do not work in any real place** (see above). They are kept because they describe what the native run did.
 
 **You can spot the right kind of opening on the screen.** It is filled with flat black that clears as Link walks up to it (from 100 units
 away, gone at 50). If the game fades to another place instead, it was an exit, not a room opening. You need such an opening in a flat wall
@@ -40,14 +57,8 @@ doors are gone, but you can walk on it, and the area behind the opening is there
   area you **stand in** is loaded twice on the spot. If it is a black one, slip into it from its side along the wall, go through, turn
   round and come back. The area behind that second one is empty the first time.
 
-**To see that it works at all:** the Woods of Mystery. It is the one place where the source itself shows black openings between rooms, and
-from memory it has a grotto. Steps 1 to 3 show on the screen at once. We know of nothing worth doubling there.
-
-**Best prize we know of: Deku Palace, the garden with the loose heart piece.** By the community's room list it is a room of its own, with
-the heart piece and 12 rupees lying loose and Deku flowers in it, and unseen planes are its only links to the outside. Go in, leave the
-heart piece, and fly out over the wall as a Deku, more than 200 units above every opening or 150 beside it. If the outside is missing when
-you land, it worked: do steps 4 and 5 at a black opening of that garden. We could not check what kind its openings are or whether the walls
-let you out. The other garden has the grotto, but from there you only double the outside, where nothing worth having lies loose.
+**Best prize: Ikana Canyon, the heart piece near Sakon's hideout**, if someone finds a way from there back to the canyon without touching the opening.
+Deku Palace was named here before; the real map ruled it out.
 
 ## What makes it fail
 
@@ -97,7 +108,7 @@ Romani Ranch and Great Bay Coast are single rooms, so it is impossible there.
 
 | Place | What we know | Source |
 |---|---|---|
-| Deku Palace (3 rooms) | five planes: three from outside to the grotto garden, two to the heart piece garden | Project Oceanside's room list |
+| Deku Palace (3 rooms) | five planes, all clear (real map), so no doubling | Project Oceanside's room list |
 | Ikana Graveyard (2) | one plane; the grotto is on Captain Keeta's side, nothing loose of value on the other. Good for steps 1 to 3 if its opening is black | the same list |
 | Beneath the Graveyard (5), Observatory (2) | one plane each, no grotto, nothing loose of value | the same list |
 | Woods of Mystery (9) | black openings between its rooms; the code can switch each one off by day | `z_en_holl.c:150-162`, `:210-212` |
@@ -107,7 +118,7 @@ Romani Ranch and Great Bay Coast are single rooms, so it is impossible there.
 
 With the game file, `python3 machine/romdata/halls.py YOUR_FILE.z64` lists every opening, its kind, whether Link can walk out of the box
 sideways or past it, which ways above start there, what lies loose in the doubled room, and whether two copies fit in memory. It passed
-on five made-up scenes and three stand-in images; it has never seen a real one.
+on five made-up scenes and three stand-in images. On the real file it lists 32 black openings and says "sideways no" for every one.
 
 What it is worth, best first:
 
@@ -128,5 +139,4 @@ What it is worth, best first:
   The scene, the load time (2 frames) and the text box are made up; the inside of the grotto was skipped and its exit called directly.
 - **Only read:** a sliding door that is still closing when Link reaches a black opening, and falling into a void while a room is loading,
   both look able to give the same result. Dawn, the Song of Double Time and ordinary doors do not.
-- **Open without the game file:** the kind of every opening, the walls beside it, what lies where, and the room sizes.
 - **Rerun:** `leads/harness-room-loads-twice/run.sh` (gcc with 32-bit support, about 2 minutes), output in `results/run.txt`.
