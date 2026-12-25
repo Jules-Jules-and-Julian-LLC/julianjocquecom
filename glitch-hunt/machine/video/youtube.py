@@ -7,7 +7,7 @@ Only clip and title are needed. The cut comes from web_cuts.json unless the entr
 description when it should differ from the title, "section" a small line above the number. {"card": "...", "text": "...", "seconds": 4, "chapter": "..."} between clips is a card of its own.
 "reword" changes captions of web_cuts.json for this film. A held picture carries a "paused" mark: the first one
 lasts "lead" seconds, later ones appear where a caption would go by too fast to read.
-Output: $GH_YOUTUBE/mm-glitches.mp4 (1920x1080, 60 fps, h264, no sound), thumb.jpg, description.txt."""
+Output: $GH_YOUTUBE/mm-glitches.mp4 (1920x1080, 60 fps, h264, no sound; sound.py adds it), thumb.jpg, description.txt."""
 import concurrent.futures, hashlib, json, math, os, subprocess, sys, tempfile
 
 from PIL import Image, ImageDraw, ImageFont
