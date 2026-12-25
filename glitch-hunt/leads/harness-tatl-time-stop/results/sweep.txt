@@ -1,0 +1,90 @@
+
+== CROSSINGS. Link moves straight at the zone. Each letter is one starting distance (1 to 60 units from the zone's rim): F = clock frozen and Link free, T = text opened, - = nothing
+scene cutscene ids found for Link (ocarina, get item, bottle, show, moon warp, mask, death, revive, song warp, entrance): 0 1 2 3 4 5 6 7 8 9
+  run                            Elf_Msg (round)                32 units wide,  40 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  roll (A)                       Elf_Msg (round)                32 units wide,  40 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  sidehop (Z + left + A)         Elf_Msg (round)                 8 units wide,  40 high:  0 of 60 frozen,  0 text | ------------------------------------------------------------
+  sidehop (Z + left + A)         Elf_Msg (round)                16 units wide,  40 high: 16 of 60 frozen,  4 text | --------FFFF--------FFFF--------FFFF--------FFFF--------TTTT
+  sidehop (Z + left + A)         Elf_Msg (round)                24 units wide,  40 high: 48 of 60 frozen, 12 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTT
+  sidehop (Z + left + A)         Elf_Msg (round)                32 units wide,  40 high: 40 of 60 frozen, 20 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTT
+  sidehop (Z + left + A)         Elf_Msg3 (square)              32 units wide,  40 high: 39 of 60 frozen, 21 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTT
+  sidehop (Z + left + A)         Elf_Msg4 (round, second spot)  32 units wide,  40 high: 40 of 60 frozen, 20 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTT
+  sidehop (Z + left + A)         Elf_Msg (round)                32 units wide,  40 high CONTROL:  0 of 60 frozen, 20 text | ----------------------------------------TTTTTTTTTTTTTTTTTTTT
+  sidehop (Z + left + A)         Elf_Msg (round)                40 units wide,  40 high: 32 of 60 frozen, 28 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  sidehop (Z + left + A)         Elf_Msg (round)                48 units wide,  40 high: 24 of 60 frozen, 36 text | FFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  sidehop (Z + left + A)         Elf_Msg (round)                56 units wide,  40 high: 16 of 60 frozen, 44 text | FFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  sidehop (Z + left + A)         Elf_Msg (round)                64 units wide,  40 high:  8 of 60 frozen, 52 text | FFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  sidehop (Z + left + A)         Elf_Msg (round)                72 units wide,  40 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  backflip (Z + back + A)        Elf_Msg (round)                 8 units wide,  40 high:  6 of 60 frozen,  8 text | -----------------------FF--FFFFTTTTTTTT---------------------
+  backflip (Z + back + A)        Elf_Msg (round)                16 units wide,  40 high: 21 of 60 frozen, 16 text | -FFFFFFF-FFFFFFFFFFFFFFTTTTTTTTTTTTTTTT---------------------
+  backflip (Z + back + A)        Elf_Msg (round)                24 units wide,  40 high: 15 of 60 frozen, 24 text | FFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTT---------------------
+  backflip (Z + back + A)        Elf_Msg (round)                32 units wide,  40 high:  7 of 60 frozen, 32 text | FFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT---------------------
+  backflip (Z + back + A)        Elf_Msg (round)                40 units wide,  40 high:  0 of 60 frozen, 39 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT---------------------
+  backflip (Z + back + A)        Elf_Msg (round)                48 units wide,  40 high:  0 of 60 frozen, 39 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT---------------------
+  backflip (Z + back + A)        Elf_Msg (round)                56 units wide,  40 high:  0 of 60 frozen, 39 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT---------------------
+  backflip (Z + back + A)        Elf_Msg (round)                64 units wide,  40 high:  0 of 60 frozen, 39 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT---------------------
+  backflip (Z + back + A)        Elf_Msg (round)                72 units wide,  40 high:  0 of 60 frozen, 39 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT---------------------
+  jump attack (Z + forward + A)  Elf_Msg (round)                 8 units wide,  40 high:  5 of 60 frozen,  8 text | --------------F------F------F------F------F------TTTTTTTT---
+  jump attack (Z + forward + A)  Elf_Msg (round)                16 units wide,  40 high: 41 of 60 frozen, 16 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTT---
+  jump attack (Z + forward + A)  Elf_Msg (round)                24 units wide,  40 high: 33 of 60 frozen, 24 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTT---
+  jump attack (Z + forward + A)  Elf_Msg (round)                32 units wide,  40 high: 25 of 60 frozen, 32 text | FFFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT---
+  jump attack (Z + forward + A)  Elf_Msg (round)                40 units wide,  40 high: 17 of 60 frozen, 40 text | FFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT---
+  jump attack (Z + forward + A)  Elf_Msg (round)                48 units wide,  40 high:  9 of 60 frozen, 48 text | FFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT---
+  jump attack (Z + forward + A)  Elf_Msg (round)                56 units wide,  40 high:  1 of 60 frozen, 56 text | FTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT---
+  jump attack (Z + forward + A)  Elf_Msg (round)                64 units wide,  40 high:  0 of 60 frozen, 57 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT---
+  jump attack (Z + forward + A)  Elf_Msg (round)                72 units wide,  40 high:  0 of 60 frozen, 57 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT---
+  Deku spin (run, A)             Elf_Msg (round)                32 units wide,  40 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  Deku spin (run, A)             Elf_Msg (round)                64 units wide,  40 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  Deku spin (run, A)             Elf_Msg (round)                96 units wide,  40 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+ -- off a ledge, zone on the lower ground, distance counted from the edge
+  ledge 40:
+  run off a ledge                Elf_Msg (round)                32 units wide, 100 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  run off a ledge                Elf_Msg (round)                64 units wide, 100 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  run off a ledge                Elf_Msg (round)                96 units wide, 100 high: 51 of 60 frozen,  9 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTTT
+  run off a ledge                Elf_Msg (round)               128 units wide, 100 high: 19 of 60 frozen, 41 text | FFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  run off a ledge                Elf_Msg (round)               160 units wide, 100 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  run off a ledge                Elf_Msg (round)               192 units wide, 100 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  run off a ledge                Elf_Msg (round)                64 units wide,  40 high:  0 of 60 frozen,  0 text | ------------------------------------------------------------
+  run off a ledge                Elf_Msg (round)                64 units wide, 200 high CONTROL:  0 of 60 frozen,  0 text | ------------------------------------------------------------
+  ledge 60:
+  run off a ledge                Elf_Msg (round)                32 units wide, 200 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  run off a ledge                Elf_Msg (round)                64 units wide, 200 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  run off a ledge                Elf_Msg (round)                96 units wide, 200 high: 59 of 60 frozen,  1 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFT
+  run off a ledge                Elf_Msg (round)               128 units wide, 200 high: 27 of 60 frozen, 33 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  run off a ledge                Elf_Msg (round)               160 units wide, 200 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  run off a ledge                Elf_Msg (round)               192 units wide, 200 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  run off a ledge                Elf_Msg (round)                64 units wide,  40 high:  0 of 60 frozen,  0 text | ------------------------------------------------------------
+  run off a ledge                Elf_Msg (round)                64 units wide, 200 high CONTROL:  0 of 60 frozen,  0 text | ------------------------------------------------------------
+  ledge 100:
+  run off a ledge                Elf_Msg (round)                32 units wide, 200 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  run off a ledge                Elf_Msg (round)                64 units wide, 200 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  run off a ledge                Elf_Msg (round)                96 units wide, 200 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  run off a ledge                Elf_Msg (round)               128 units wide, 200 high: 52 of 60 frozen,  8 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTT
+  run off a ledge                Elf_Msg (round)               160 units wide, 200 high: 20 of 60 frozen, 40 text | FFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  run off a ledge                Elf_Msg (round)               192 units wide, 200 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  run off a ledge                Elf_Msg (round)                64 units wide,  40 high:  0 of 60 frozen,  0 text | ------------------------------------------------------------
+  run off a ledge                Elf_Msg (round)                64 units wide, 200 high CONTROL:  0 of 60 frozen,  0 text | ------------------------------------------------------------
+  ledge 160:
+  run off a ledge                Elf_Msg (round)                32 units wide, 200 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  run off a ledge                Elf_Msg (round)                64 units wide, 200 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  run off a ledge                Elf_Msg (round)                96 units wide, 200 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  run off a ledge                Elf_Msg (round)               128 units wide, 200 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  run off a ledge                Elf_Msg (round)               160 units wide, 200 high: 35 of 60 frozen, 25 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTT
+  run off a ledge                Elf_Msg (round)               192 units wide, 200 high:  3 of 60 frozen, 57 text | FFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  run off a ledge                Elf_Msg (round)                64 units wide,  40 high:  0 of 60 frozen,  0 text | ------------------------------------------------------------
+  run off a ledge                Elf_Msg (round)                64 units wide, 200 high CONTROL:  0 of 60 frozen,  0 text | ------------------------------------------------------------
+ -- cutting across the rim of a big round zone (200 units across) instead of its middle; 'side' = how far off centre Link passes
+  side 80, 120 units of zone on his line:
+  sidehop (Z + left + A)         Elf_Msg (round)               200 units wide,  40 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  side 88, 95 units of zone on his line:
+  sidehop (Z + left + A)         Elf_Msg (round)               200 units wide,  40 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  side 92, 78 units of zone on his line:
+  sidehop (Z + left + A)         Elf_Msg (round)               200 units wide,  40 high:  2 of 60 frozen, 58 text | FFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  side 95, 62 units of zone on his line:
+  sidehop (Z + left + A)         Elf_Msg (round)               200 units wide,  40 high: 22 of 60 frozen, 38 text | FFFFFFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  side 97, 49 units of zone on his line:
+  sidehop (Z + left + A)         Elf_Msg (round)               200 units wide,  40 high: 44 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF----------------
+  side 98, 40 units of zone on his line:
+  sidehop (Z + left + A)         Elf_Msg (round)               200 units wide,  40 high: 35 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF-------------------------
+  side 99, 28 units of zone on his line:
+  sidehop (Z + left + A)         Elf_Msg (round)               200 units wide,  40 high: 24 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFF------------------------------------

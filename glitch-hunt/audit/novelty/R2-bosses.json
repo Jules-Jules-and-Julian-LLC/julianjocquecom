@@ -14,10 +14,10 @@
   "test": "In the first phase, stun one guard with a Deku Nut on the body, wait about one second, then slash him once. The other guard should stand still staring at him for much longer than a normal stun, until a guard falls or a later stun runs out."
  },
  "c094-0": {
-  "novelty": "new",
-  "known_as": "",
+  "novelty": "known",
+  "known_as": "Deku entry to Honey & Darling (day 3)",
   "title": "Enter Honey and Darling's shop as Deku Link on day 3, unmask, and face fewer targets.",
-  "note": "The known Honey and Darling glitches concern the item on B, not the target count. The smaller target set for Deku Link is intended; keeping it for the human round, which counts for the Piece of Heart, is what I believe is undocumented. It only works for the first round after entering. Test first by counting the targets on entering as human and then as Deku, because their number is not in the source.",
+  "note": "Known: speedrun guides already tell runners to enter the shop as Deku Link, because it leaves fewer targets on the walls even after changing back (Glitchless Beginner Route by atz, found in a web search on 25 December 2026). The reader found it from the source alone, including the reason: the shop counts the targets once, from the form Link has when the room loads.",
   "test": "On day 3 walk in as Deku Link, take the mask off inside and play the first round with the bow. Compare the number of targets with a visit where you walk in as human."
  },
  "c122-0": {

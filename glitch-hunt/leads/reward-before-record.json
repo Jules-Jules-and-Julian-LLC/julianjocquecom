@@ -25,9 +25,10 @@
   ],
   "confirm": "The next record-beating ride gives a heart piece instead of 50 rupees; WEEKEVENTREG_26_40 stays clear.",
   "ran_natively": true,
-  "documented": "not in the catalogue (about 300 entries); nothing found in web searches on 25 December 2026",
-  "value": 3,
-  "confidence": 4
+  "documented": "no: not in the catalogue (about 300 entries); nothing found in web searches on 25 December 2026",
+  "value": 7,
+  "confidence": 4,
+  "id": "c071-0"
  },
  {
   "name": "Madame Aroma's bottle of Chateau Romani can be collected once in every cycle",
@@ -48,9 +49,11 @@
   ],
   "confirm": "She gives another bottle instead of 50 rupees; WEEKEVENTREG_57_08 stays clear.",
   "ran_natively": true,
-  "documented": "not in the catalogue (about 300 entries); nothing found in web searches on 25 December 2026",
-  "value": 2,
-  "confidence": 4
+  "documented": "variant: The Cutting Room Floor names a 'Madame Aroma glitch' that fills all six bottle slots; its steps were not found, so this may be the same",
+  "value": 5,
+  "confidence": 4,
+  "id": "c071-1",
+  "known_as": "Madame Aroma glitch (named by The Cutting Room Floor)"
  },
  {
   "name": "The bank's 200-rupee wallet can be paid out again, as the Giant's Wallet, if somebody else stands nearer to Link than the banker",
@@ -70,8 +73,8 @@
   ],
   "confirm": "The banker stays silent after the wallet text. In the next cycle he gives the Giant's Wallet instead of a blue rupee.",
   "ran_natively": true,
-  "documented": "not in the catalogue (about 300 entries); nothing found in web searches on 25 December 2026",
-  "value": 4,
+  "documented": "no: not in the catalogue; players know that the bank pays the Giant's Wallet after the Ocean Spider House, but not this way (web searches on 25 December 2026)",
+  "value": 5,
   "confidence": 2
  }
 ]

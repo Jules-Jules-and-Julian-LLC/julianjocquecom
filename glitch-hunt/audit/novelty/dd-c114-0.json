@@ -1,0 +1,14 @@
+{
+ "c114-0": {
+  "confirmed": true,
+  "title": "Stun one Igos guard, hit him a second later, and the other just stares",
+  "note": "The game's own guard, Link and Deku Nut code, run on a PC in a made-up room, left the other guard staring and harmless for ten minutes in 20 of 20 fights when the hit landed 0.75 to 1.4 seconds after the stun. Real animation lengths, the real room and a console are untested, and the guard that was hit keeps fighting.",
+  "novelty": "new"
+ },
+ "c135-0": {
+  "confirmed": true,
+  "title": "Thirty slow Goron pounds make the cursed spider man throw Link across the room",
+  "note": "The game's own code, run on a PC in a made-up room, threw Link about 850 units in one frame after 30 pounds and over 3000 after 40, in every form. It carried him through no straight wall in 480 tries, and the real room, its size and any use for the throw are unproven.",
+  "novelty": "new"
+ }
+}

@@ -1,0 +1,59 @@
+NIGHT 1, 10 PM. Scene WITHOUT a dawn camera scene. CONTROL: after the dance the watcher is set to 'waits for 6 PM', as a normal dawn does.
+    text 1644
+    text 164E
+    text 1650
+    text 1652
+  danced 335 frames: scene is left: yes, clock set to 06:00
+    next screen is 'Dawn of': yes (respawnFlag -4)
+    'Dawn of' screen over after 140 steps: day 2, 06:00
+  back in the room: day 2, clock 06:00 (raw 402D), watcher waits for 6 AM
+  (control) watcher waits for 6 PM
+    +11059 frames, day 2 18:01: small caption 'Night of ...'
+    +11059 frames, day 2 18:01: watcher now waits for 6 AM
+    +22028 frames, day 3 06:00: small caption 'Dawn of ...'
+    +22028 frames, day 3 06:00: watcher now waits for 6 PM
+    +22028 frames: clock went from day 2 06:00 to day 3 06:00
+NIGHT 2, 10 PM. Scene WITHOUT a dawn camera scene. CONTROL: after the dance the watcher is set to 'waits for 6 PM', as a normal dawn does.
+    text 1644
+    text 164E
+    text 1650
+    text 1652
+  danced 335 frames: scene is left: yes, clock set to 06:00
+    next screen is 'Dawn of': yes (respawnFlag -4)
+    'Dawn of' screen over after 140 steps: day 3, 06:00
+  back in the room: day 3, clock 06:00 (raw 402D), watcher waits for 6 AM
+  (control) watcher waits for 6 PM
+    +11059 frames, day 3 18:01: small caption 'Night of ...'
+    +11059 frames, day 3 18:01: watcher now waits for 6 AM
+    +22028 frames, day 4 06:01: watcher now waits for 6 PM
+    +22028 frames: clock went from day 3 06:00 to day 4 06:01
+    +22028 frames, day 4 06:01: scene change to entrance 54C0 = MOON CRASH
+NIGHT 2, 10 PM. Scene WITHOUT a dawn camera scene. CONTROL: Link leaves and comes back once in the morning.
+    text 1644
+    text 164E
+    text 1650
+    text 1652
+  danced 335 frames: scene is left: yes, clock set to 06:00
+    next screen is 'Dawn of': yes (respawnFlag -4)
+    'Dawn of' screen over after 140 steps: day 3, 06:00
+  back in the room: day 3, clock 06:00 (raw 402D), watcher waits for 6 AM
+  back in the room: day 3, clock 06:33 (raw 4609), watcher waits for 6 PM
+    +10427 frames, day 3 18:01: small caption 'Night of ...'
+    +10427 frames, day 3 18:01: watcher now waits for 6 AM
+    +21396 frames, day 4 06:01: watcher now waits for 6 PM
+    +21396 frames: clock went from day 3 06:00 to day 4 06:01
+    +21396 frames, day 4 06:01: scene change to entrance 54C0 = MOON CRASH
+NIGHT 1, 5:50 AM, nobody dances. Scene WITHOUT a dawn camera scene.
+  back in the room: day 1, clock 05:49 (raw 3E38), watcher waits for 6 AM
+    +  171 frames, day 2 06:00: small caption 'Dawn of ...'
+    +  171 frames, day 2 06:00: watcher now waits for 6 PM
+    +  171 frames: clock went from day 1 06:00 to day 2 06:00
+NIGHT 1, 5:50 AM, nobody dances. Scene WITH a dawn camera scene.
+  back in the room: day 1, clock 05:49 (raw 3E38), watcher waits for 6 AM
+    +  171 frames, day 1 06:00: scene change to entrance 0000 with the 'Dawn of' screen
+NIGHT 3, 5:50 AM, nobody dances. Scene WITHOUT a dawn camera scene.
+  back in the room: day 3, clock 05:49 (raw 3E38), watcher waits for 6 AM
+    +  171 frames, day 4 06:01: watcher now waits for 6 PM
+    +  171 frames: clock went from day 3 06:00 to day 4 06:01
+    +  171 frames, day 4 06:01: scene change to entrance 54C0 = MOON CRASH
+stand-ins called (not game code): AudioSeq_GetActiveSeqId=22190 AudioSeq_QueueSeqCmd=11097 AudioSfx_StopById=332 Audio_PlayAmbience=2 Audio_PlayMorningSceneSequence=5 Audio_PlaySceneSequence=11095 Audio_PlaySfx=173 Audio_PlaySfx_2=3 Audio_PlaySfx_AtPos=2339 Audio_PlaySfx_AtPosForMetalEffectsWithSyncedFreqAndVolume=13001 Audio_PlaySfx_BigBells=117 Audio_PlaySfx_IfNotInCutscene=6 Audio_PlaySfx_MessageCancel=6 Audio_PlaySfx_MessageDecide=3 Audio_PlaySubBgm=3 Audio_SetAmbienceChannelIO=10 Audio_SetBaseFilter=66186 Audio_SetCodeReverb=67655 Audio_SetEnvReverb=5 Audio_SetExtraFilter=67656 Audio_SetSequenceMode=67655 Camera_ChangeActorCsCamIndex=3 Camera_ChangeMode=67655 Camera_Copy=6 Camera_Init=3 Camera_SetFinishedFlag=20 Camera_SetViewParam=2718 Camera_UnsetStateFlag=3 Camera_Update=68352 CmpDma_LoadFile=50 Cutscene_UpdateManual=67656 Cutscene_UpdateScripted=67656 Distortion_RemoveRequest=202968 Distortion_Update=67656 EffFootmark_Update=67656 EffectSs_UpdateAll=67656 Effect_Add=30 Effect_UpdateAll=67656 Entrance_Create=11 Entrance_CreateFromSpawn=4 Font_LoadChar=1440 Font_LoadCharNES=100 Font_LoadMessageBoxEndIcon=54 Font_LoadOrderedFont=10 GameState_SetFramerateDivisor=3 LightContext_InsertLight=10 Lights_PointNoGlowSetInfo=10 Lights_PointSetPosition=67655 Map_Init=10 Map_SetAreaEntrypoint=10 Map_Update=67656 Object_UpdateEntries=67656 Quake_RemoveRequest=67656 Room_Noop=135312 Room_ProcessRoomRequest=67656 Rumble_SetUpdateEnabled=67656 ShrinkWindow_Destroy=3 ShrinkWindow_Letterbox_SetSizeTarget=12 ShrinkWindow_Update=67656 Skybox_Update=67656 SoundSource_UpdateAll=67656 TransitionFade_Update=67656 View_ApplyOrthoToOverlay=895 View_Init=23 View_SetViewport=895 func_800AEF44=51 osCreateMesgQueue=137019 osRecvMesg=136982

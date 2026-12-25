@@ -128,7 +128,7 @@
    "after step 3: gSaveContext.save.saveInfo.equips.buttonItems[0][n] == 0x29 (Land; 0x2A Swamp, 0x2B Mountain, 0x2C Ocean), gSaveContext.save.saveInfo.equips.cButtonSlots[0][n] == 0x05",
    "after step 4: gSaveContext.save.saveInfo.inventory.items[5] == the next deed"
   ],
-  "ran_natively": "true for the menu half (Moon's Tear and all four deeds, with the real Inventory_DeleteItem). The toilet hand and the scrubs were read, not run. It lasts one cycle: the Song of Time wipes trade items off C (ran).",
+  "ran_natively": "partly: true for the menu half (Moon's Tear and all four deeds, with the real Inventory_DeleteItem). The toilet hand and the scrubs were read, not run. It lasts one cycle: the Song of Time wipes trade items off C (ran).",
   "documented": "no",
   "value": 7,
   "confidence": 3
@@ -198,7 +198,7 @@
    "gSaveContext.save.saveInfo.inventory.items[17] == 0xFF, gSaveContext.save.saveInfo.equips.buttonItems[0][n] == 0x2F, gSaveContext.save.saveInfo.equips.cButtonSlots[0][n] == 0x00 after step 3",
    "the postbox's 'deposited letter' flag in gSaveContext.save.saveInfo.weekEventReg after step 4"
   ],
-  "ran_natively": "true for the menu half only. The toilet hand and post box were read, not run.",
+  "ran_natively": "partly: true for the menu half only. The toilet hand and post box were read, not run.",
   "documented": "no",
   "value": 5,
   "confidence": 3
@@ -244,7 +244,7 @@
    "gSaveContext.save.saveInfo.equips.buttonItems[0][n] == the mask id again after step 3",
    "gSaveContext.masksGivenOnMoon[child * 3 + byte] gains the mask's bit for the second child while masksGivenOnMoon[0..2] does not change"
   ],
-  "ran_natively": "true for the menu half: normal equip is refused 10 of 10 times, the edge push works 10 of 10. The children were read, not run.",
+  "ran_natively": "partly: true for the menu half: normal equip is refused 10 of 10 times, the edge push works 10 of 10. The children were read, not run.",
   "documented": "no",
   "value": 4,
   "confidence": 3

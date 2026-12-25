@@ -1,0 +1,79 @@
+[
+ {
+  "name": "Far-away mount: leave the saddle with the ocarina, steer Epona away, press A to appear on her back",
+  "id": "c103-0",
+  "mechanism": "Epona obeys the pad while actor.child is set. Bottle, ocarina and transformation actions started from the riding action end in ordinary standing without clearing child, parent, rideActor or the riding flag, so Link hangs without movement, gravity or damage. The mount handler copies Epona's position to him without any distance or wall test. Exits are tested against the floor below Link, so a riderless Epona does not trigger them.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3660-3681",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:687-700",
+   "src/overlays/actors/ovl_player_actor/z_player.c:16749",
+   "src/overlays/actors/ovl_player_actor/z_player.c:7794",
+   "src/overlays/actors/ovl_player_actor/z_player.c:12517",
+   "src/overlays/actors/ovl_player_actor/z_player.c:12558-12571",
+   "src/overlays/actors/ovl_player_actor/z_player.c:12614",
+   "src/overlays/actors/ovl_player_actor/z_player.c:12725",
+   "src/overlays/actors/ovl_player_actor/z_player.c:9304-9370",
+   "src/overlays/actors/ovl_player_actor/z_player.c:16091",
+   "src/code/z_parameter.c:2239-2273"
+  ],
+  "steps": [
+   "US version: ride Epona over an area border, stay on, owl-save and load without a reset, until Link starts mounted with C buttons lit",
+   "Stop her, press the ocarina's C button, then B",
+   "Steer Epona away with the stick; left and right are hers",
+   "Press A"
+  ],
+  "confirm": "Link appears beside Epona one frame after A and climbs on. player.actor.parent and horse.actor.child stay set the whole time.",
+  "ran_natively": true,
+  "documented": "variant: steering Epona from off her back and remounting with A from afar are described by players (ZeldaChaos; a GameFAQs post on the 3DS remake); not found: that a riderless Epona crosses an exit without setting it off",
+  "value": 3,
+  "confidence": 4,
+  "known_as": "Any Item Epona: steer her while off her back, press A to remount"
+ },
+ {
+  "name": "Mount Epona through a fence or thin wall",
+  "id": "c103-3",
+  "mechanism": "EnHorse_MountSideCheck tests 75 units, 30 units of height, facing and side, never a wall. Link's wall radius 14 plus hers 35 leaves room for a barrier of up to 25 units. Dismounting tests walls from her side, so he gets off there.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:4422-4449",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:4092-4112",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3759",
+   "src/overlays/actors/ovl_player_actor/z_player.c:9304-9370",
+   "src/overlays/actors/ovl_player_actor/z_player.c:13445"
+  ],
+  "steps": [
+   "Stop Epona side-on against a thin fence",
+   "Get off, walk round to the other side as human Link",
+   "Stand opposite her middle, wait for the prompt, press A",
+   "Press A again to get off on her side"
+  ],
+  "confirm": "The mounting prompt shows through the fence; after A, A Link stands on Epona's side.",
+  "ran_natively": true,
+  "documented": "no: not in the catalogue; not found in web searches on 25 December 2026; Ocarina of Time may have the same",
+  "value": 3,
+  "confidence": 4
+ },
+ {
+  "name": "Ride Epona before her song and be put on her back later, indoors too",
+  "id": "c102-1",
+  "mechanism": "No mount check asks for Epona's Song. Riding over an exit sets gHorseIsMounted; the next scene spawns her only if the song is owned, so the flag waits with no dismount to clear it. After the song the next ordinary scene load mounts Link, with no scene list.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:805",
+   "src/code/z_horse.c:124",
+   "src/overlays/actors/ovl_player_actor/z_player.c:6453-6457",
+   "src/overlays/actors/ovl_player_actor/z_player.c:16797",
+   "src/overlays/actors/ovl_En_Ma4/z_en_ma4.c:722-764",
+   "src/overlays/actors/ovl_Bg_Umajump/z_bg_umajump.c:110"
+  ],
+  "steps": [
+   "Without the song, get within 75 units of Epona's flank at the ranch pen and press A, or start Romani's balloon game",
+   "Ride out of the ranch without getting off",
+   "Come back on foot and learn the song",
+   "Enter any other place without mounting and dismounting first"
+  ],
+  "confirm": "Link arrives on Epona, for example inside the ranch house. Watch gHorseIsMounted.",
+  "ran_natively": true,
+  "documented": "no: the later effect is like Housetrained Horse, but getting it before the song was not found in web searches on 25 December 2026",
+  "value": 3,
+  "confidence": 2
+ }
+]

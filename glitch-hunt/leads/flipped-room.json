@@ -1,0 +1,28 @@
+[
+ {
+  "name": "Leave Stone Tower Temple's rotating room between the light arrow's hit and the turning: it is upside down when you return",
+  "mechanism": "func_80B818C8 flips the room's switch flag on the frame of the hit; the rotation waits for the block (func_80B8198C) and for CutsceneManager_IsNext (func_80B819F0). A on a sliding door up to 2 frames after the hit starts CS_ID_GLOBAL_DOOR first; the room is unloaded when the door closes and the flag stays. On re-entry BgIkanaRotaryroom_Init builds the room at 180 degrees and func_80B80550 lifts the doors from -170 to +170; the door in use returns to its home height -170, and Link walks in at -170.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Bg_Ikana_Rotaryroom/z_bg_ikana_rotaryroom.c:752-801",
+   "src/overlays/actors/ovl_Bg_Ikana_Rotaryroom/z_bg_ikana_rotaryroom.c:184-237",
+   "src/overlays/actors/ovl_Bg_Ikana_Rotaryroom/z_bg_ikana_rotaryroom.c:702-740",
+   "src/overlays/actors/ovl_player_actor/z_player.c:4262",
+   "src/overlays/actors/ovl_player_actor/z_player.c:6805-6834",
+   "src/overlays/actors/ovl_Door_Shutter/z_door_shutter.c:443,503-585,604",
+   "src/code/z_eventmgr.c CutsceneManager_MarkNextCutscenes"
+  ],
+  "steps": [
+   "Block room: back to a sliding door, within 49 units of it",
+   "Hold C (light arrow), aim about 13 degrees up at the switch over the far door",
+   "Let go of C and tap R at once",
+   "Stick toward the door and A, no later than 7 frames (0.35 s) after letting go of C",
+   "Go through, let the door close, come back in"
+  ],
+  "confirm": "The door opens instead of the room shaking. On the way back the room is already upside down without a cutscene. Watch the room's switch flag and BgIkanaRotaryroom shape.rot.x (0x8000).",
+  "ran_natively": true,
+  "documented": "no: not in the catalogue; not found in web searches on 25 December 2026",
+  "value": 2,
+  "confidence": 4,
+  "id": "c056-0"
+ }
+]

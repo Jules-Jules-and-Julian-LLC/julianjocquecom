@@ -1,0 +1,14 @@
+{
+ "c005-1": {
+  "confirmed": true,
+  "title": "A second game over in Ikana Canyon puts Link back inside Sakon's Hideout for another try.",
+  "note": "In made-up rooms, the game's own death, respawn and Kafei code put Link back inside the hideout, and Kafei could get his mask even after losing it the first time; loading any other area in between prevented it. Unproven: that the real door is a plain exit, which switches the game remembers there, and anything on a console. Not in our catalogue and not found in web searches on 25 December 2026, where guides say a failed hideout means starting the quest again. An old FAQ names a glitch called 'Sakon's Hideout at any time'; we could not find its steps.",
+  "novelty": "new"
+ },
+ "c126-0": {
+  "confirmed": true,
+  "title": "Owl save and reset after giving the postman the letter: his hat is ready 99 game minutes sooner.",
+  "note": "The game's own clock and postman code had the hat ready 23 game minutes after a save, reset and reload, against 122 without; that is 75 seconds less waiting, minus the time the reset takes, and nothing if the hideout is done the same night. Unproven: a real owl save and the walk to him on a console. Not found in web searches on 25 December 2026.",
+  "novelty": "new"
+ }
+}

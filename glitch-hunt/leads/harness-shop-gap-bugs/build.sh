@@ -23,7 +23,7 @@ comp() { o=$B/obj/$(basename $1 .c).o; [ $o -nt $1 ] && return 0
 export -f comp
 printf '%s\n' $REAL | xargs -P2 -I{} bash -c 'comp {}'
 comp $B/stubinc/player_anims.c
-{ echo '#include "global.h"'; awk '/^(const )?(u32|u16|u8) (gBitFlags|gEquipMasks|gEquipShifts|gItemSlots|gPlayerFormSlotRestrictions)\[/{f=1} f{print} /^};/{f=0}' src/code/z_inventory.c; } > $B/inventory_tables.c
+{ echo '#include "global.h"'; awk '/^(const )?(u32|u16|u8|s16) (gItemPrices|gBitFlags|gEquipMasks|gEquipShifts|gItemSlots|gPlayerFormSlotRestrictions)\[/{f=1} f{print} /^};/{f=0}' src/code/z_inventory.c; awk '/^s32 Inventory_GetBtnBItem\(/{f=1} f{print} /^}/{f=0}' src/code/z_inventory.c; } > $B/inventory_tables.c
 comp $B/inventory_tables.c
 # the two inventory functions under test, copied verbatim (z_parameter.c as a whole needs icon textures)
 { echo '#include "global.h"'; awk '/^void Inventory_UpdateBottleItem\(/{f=1; printf "#line %d \"src/code/z_parameter.c\"\n", NR} f{print} /^}/{f=0}' src/code/z_parameter.c

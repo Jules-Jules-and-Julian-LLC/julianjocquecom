@@ -1,0 +1,14 @@
+== CURIOSITY SHOP, gold dust: how long is Link free before the payment? (1000 random seeds each; text boxes of 25 frames, A pressed 5 frames later)
+  control: no animal                                   free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  fish, best spot                                      free frames min 169 / middle 169 / max 169 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  bugs, best spot                                      free frames min   1 / middle   1 / max  41 | over 1 frame:  13% | 1 s or more:   4% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  control: fish poured out of reach (far end, sideways) free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  fish, poured with Link's back to the counter         free frames min  67 / middle 169 / max 169 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  fish, same but one step out                          free frames min   1 / middle 105 / max 169 | over 1 frame:  95% | 1 s or more:  82% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  (seed 5 failed: talk ok 0, paid 0)
+  fish, poured facing the counter, then step back up   free frames min 159 / middle 161 / max 162 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 322
+== KOTAKE, repeat mushroom: how long is Link free before the payment? (1000 random seeds each; text boxes of 25 frames, A pressed 5 frames later)
+  control: no animal                                   free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  fish, best spot                                      free frames min  53 / middle  53 / max  53 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  bugs, best spot                                      free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  fish, without stepping up to it                      free frames min   1 / middle  93 / max  93 | over 1 frame:  99% | 1 s or more:  99% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0

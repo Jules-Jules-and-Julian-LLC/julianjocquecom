@@ -11,7 +11,7 @@ the note is never made and he can win the reward again.
 | Reward | Does it work? | How often |
 |---|---|---|
 | Heart piece from Koume's boat archery | **Yes.** Take out the ocarina on the one frame Link is free, then soar away | every ride, same cycle. Nine in a row in the test; hearts have no limit |
-| Madame Aroma's bottle of Chateau Romani | **Yes**, the same way, then the Song of Time | once per cycle |
+| Madame Aroma's bottle of Chateau Romani | **Yes**, the same way, then the Song of Time. May be the known "Madame Aroma glitch" | once per cycle |
 | The bank's wallet for 200 rupees | **Only if** somebody else you can talk to is nearer to Link than the banker. No timing needed | once more, in the next cycle, as the **Giant's Wallet** |
 
 Koume is the surest place to try it. The bank is worth the most to a runner, because it is open from the first cycle.

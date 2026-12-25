@@ -1,0 +1,35 @@
+== CURIOSITY SHOP, gold dust: fish, by speed of the talk (200 seeds each)
+  box 10 frames, whole talk 108 frames                 free frames min 244 / middle 244 / max 244 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  box 20 frames, whole talk 158 frames                 free frames min 194 / middle 194 / max 194 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  box 30 frames, whole talk 208 frames                 free frames min 144 / middle 144 / max 144 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  box 40 frames, whole talk 258 frames                 free frames min  94 / middle  94 / max  94 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  box 50 frames, whole talk 308 frames                 free frames min  44 / middle  44 / max  44 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  box 60 frames, whole talk 358 frames                 free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  box 70 frames, whole talk 408 frames                 free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+== CURIOSITY SHOP, gold dust: bugs, by speed of the talk
+  box 5 frames, whole talk 65 frames                   free frames min   1 / middle   1 / max   9 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  box 15 frames, whole talk 133 frames                 free frames min   1 / middle   1 / max  52 | over 1 frame:   4% | 1 s or more:   2% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  box 25 frames, whole talk 183 frames                 free frames min   1 / middle   1 / max  34 | over 1 frame:  14% | 1 s or more:   4% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+== CURIOSITY SHOP, gold dust: fish, by how far in front of Link it drops (the pose is made up)
+  drops 15 units in front                              free frames min 169 / middle 169 / max 169 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  drops 25 units in front                              free frames min 169 / middle 169 / max 169 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  drops 35 units in front                              free frames min 169 / middle 169 / max 169 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  drops 45 units in front                              free frames min 169 / middle 169 / max 169 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+== KOTAKE, repeat mushroom: fish, by speed of the talk (200 seeds each)
+  box 10 frames, whole talk 185 frames                 free frames min 158 / middle 158 / max 158 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  box 20 frames, whole talk 255 frames                 free frames min  88 / middle  88 / max  88 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  box 30 frames, whole talk 325 frames                 free frames min  18 / middle  18 / max  18 | over 1 frame: 100% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  box 40 frames, whole talk 395 frames                 free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  box 50 frames, whole talk 465 frames                 free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  box 60 frames, whole talk 535 frames                 free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  box 70 frames, whole talk 605 frames                 free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+== KOTAKE, repeat mushroom: bugs, by speed of the talk
+  box 5 frames, whole talk 91 frames                   free frames min   1 / middle   1 / max  63 | over 1 frame:   3% | 1 s or more:   2% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  box 15 frames, whole talk 189 frames                 free frames min   1 / middle   1 / max  20 | over 1 frame:   4% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  box 25 frames, whole talk 259 frames                 free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+== KOTAKE, repeat mushroom: fish, by how far in front of Link it drops (the pose is made up)
+  drops 15 units in front                              free frames min  53 / middle  93 / max  93 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  drops 25 units in front                              free frames min  53 / middle  53 / max  53 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  drops 35 units in front                              free frames min  53 / middle  53 / max  53 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  (seed 1 failed: talk ok 0, paid 0)
+  drops 45 units in front                              free frames min  37 / middle  53 / max  53 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 79

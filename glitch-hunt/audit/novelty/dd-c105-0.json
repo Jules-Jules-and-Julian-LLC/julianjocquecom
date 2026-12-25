@@ -1,0 +1,16 @@
+{
+ "c105-0": {
+  "confirmed": true,
+  "novelty": "known",
+  "known_as": "Collection Delay with a dropped fish (ZeldaSpeedRuns)",
+  "title": "A fish at Link's feet holds back the shop's payment, making bottle duplication easy",
+  "note": "The game's own code, run in a made-up shop, kept Link free for 2 to 8 seconds instead of one frame in 1000 of 1000 tries with a fish, and the sold bottle stayed full. The fish trick is already known to runners; bugs, the original idea, gave more than one frame in only 13 of 100 tries, and the real shops' walls and text lengths are untested."
+ },
+ "c035-0": {
+  "confirmed": true,
+  "novelty": "known",
+  "known_as": "Bottle Duplication (Curiosity Shop) with Collection Delay",
+  "title": "Move a sold bottle to an empty button: paid, still full, nothing lost",
+  "note": "Known: the ZeldaSpeedRuns page on Collection Delay already describes the money loop, with a dropped fish, a sale, a swing of an empty bottle and 200 rupees each time (web search, 25 December 2026). Our run in a made-up shop agrees, and adds that without a fish START has one frame, or two with R held."
+ }
+}

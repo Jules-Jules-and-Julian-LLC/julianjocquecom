@@ -1,0 +1,50 @@
+# ./run.sh, 2026-12-25. Real clock, postman and schedule code; walking, pictures and text not run.
+CONTROL: letter at 18:10, no save
+    18:09  frame     0  carrying the letter to Madame Aroma    at: post office
+    18:36  frame   395  carrying the letter to Madame Aroma    at: West Clock Town
+    18:45  frame   546  carrying the letter to Madame Aroma    at: South Clock Town
+    18:56  frame   698  carrying the letter to Madame Aroma    at: East Clock Town
+    19:08  frame   895  carrying the letter to Madame Aroma    at: Milk Bar
+    19:49  frame  1502  delivered, on his way out of the bar   at: Milk Bar
+    19:59  frame  1654  delivered, on his way out of the bar   at: East Clock Town
+    20:12  frame  1851  in East Clock Town, will give his hat  at: East Clock Town
+  RESULT: hat ready at 20:12, 123 game minutes and 92.5 s after the letter/reload.
+
+CONTROL: letter at 18:10, 5 minutes later an owl save, back to the title by itself, load (nothing is cleared)
+    18:15  frame     0  carrying the letter to Madame Aroma    at: post office
+    18:36  frame   319  carrying the letter to Madame Aroma    at: West Clock Town
+    18:45  frame   470  carrying the letter to Madame Aroma    at: South Clock Town
+    18:56  frame   622  carrying the letter to Madame Aroma    at: East Clock Town
+    19:08  frame   819  carrying the letter to Madame Aroma    at: Milk Bar
+    19:49  frame  1426  delivered, on his way out of the bar   at: Milk Bar
+    19:59  frame  1578  delivered, on his way out of the bar   at: East Clock Town
+    20:12  frame  1775  in East Clock Town, will give his hat  at: East Clock Town
+  RESULT: hat ready at 20:12, 123 game minutes and 88.7 s after the letter/reload.
+
+LEAD: letter at 18:10, 5 minutes later owl save and RESET, load
+    18:15  frame     0  carrying the letter to Madame Aroma    at: nowhere
+    18:15  frame     1  delivered, on his way out of the bar   at: Milk Bar
+    18:25  frame   153  delivered, on his way out of the bar   at: East Clock Town
+    18:38  frame   350  in East Clock Town, will give his hat  at: East Clock Town
+  RESULT: hat ready at 18:38, 23 game minutes and 17.5 s after the letter/reload.
+
+THE WRONG MOMENT: letter at 23:50, reset at 00:05
+    00:05  frame     0  carrying the letter to Madame Aroma    at: post office
+    00:26  frame   319  carrying the letter to Madame Aroma    at: West Clock Town
+    00:35  frame   470  carrying the letter to Madame Aroma    at: South Clock Town
+    00:46  frame   622  carrying the letter to Madame Aroma    at: East Clock Town
+    00:58  frame   819  carrying the letter to Madame Aroma    at: Milk Bar
+    01:39  frame  1426  delivered, on his way out of the bar   at: Milk Bar
+    01:49  frame  1578  delivered, on his way out of the bar   at: East Clock Town
+    02:02  frame  1775  in East Clock Town, will give his hat  at: East Clock Town
+  RESULT: hat ready at 02:02, 117 game minutes and 88.7 s after the letter/reload.
+
+WITH THE HIDEOUT IN THE SAME NIGHT: letter at 18:10, clock jumps from 19:30 to 00:00 when the Sun's Mask is won, no save
+    00:00  frame     0  delivered, on his way out of the bar   at: Milk Bar
+    00:10  frame   152  delivered, on his way out of the bar   at: East Clock Town
+    00:23  frame   349  in East Clock Town, will give his hat  at: East Clock Town
+  RESULT: hat ready at 00:23, 23 game minutes and 17.4 s after the letter/reload.
+
+LATEST LETTER THAT STILL GIVES THE HAT, no save: 2:57
+LATEST LETTER THAT STILL GIVES THE HAT, with save and reset at once: 4:36
+SLOWED CLOCK (Inverted Song of Time), letter at 18:10: no save 277.5 s, with save and reset 52.3 s

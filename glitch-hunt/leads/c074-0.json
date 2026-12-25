@@ -1,0 +1,22 @@
+[
+ {
+  "id": "c074-0",
+  "name": "A bounced Fire or Ice Arrow that falls into water deletes whatever took its glow's place in memory",
+  "mechanism": "The arrow's glow is a separate object that frees itself 32 frames after a hit, but the arrow keeps its address. When the arrow then meets water, func_8088AA98 kills whatever actor sits at that address. In the runs that was the next loading plane, so the room behind it never loaded.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c:357 func_8088AA98",
+   "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c:598-608",
+   "src/overlays/actors/ovl_Arrow_Fire/z_arrow_fire.c:155-157,191-199"
+  ],
+  "steps": [
+   "Shoot a target the arrow bounces off, across water, aiming 8 to 13 degrees up",
+   "Run into the next room before the arrow drops into the water, 1.7 to 2.5 seconds after the hit",
+   "Or hold a second magic arrow on the string while the first one splashes, sidestep into the next room and shoot it there"
+  ],
+  "confirm": "The room after the next one stays empty. Watch the loading plane (En_Holl) disappear from the actor list on the frame of the splash.",
+  "ran_natively": true,
+  "documented": "no: nearest is Arrow SRM in Boat Archery, a different leftover pointer in the same arrow; not found in web searches on 25 December 2026",
+  "value": 8,
+  "confidence": 4
+ }
+]

@@ -32,6 +32,7 @@ for r in load("audit/leads.json", []):
         title=n.get("title", ""), summary=strip(r.get("summary")), trigger=strip(r.get("trigger")), effect=strip(r.get("effect")), why=strip(r.get("why")),
         novelty=n.get("novelty") or ("known" if kg else ""), known_as=n.get("known_as") or kg, note=n.get("note", ""), confirmed=n.get("confirmed") is True,
         doc=r["id"] if r["id"] in docs else ""))
+byid = {l["id"]: l for l in out}
 flat = lambda v: " ".join(f"{i + 1}. {x}" for i, x in enumerate(v)) if isinstance(v, list) else ("; ".join(f"{a}: {b}" for a, b in v.items()) if isinstance(v, dict) else str(v or ""))
 for p in sorted(glob.glob(R("leads/*.json"))):
     n = os.path.basename(p)[:-5]
@@ -40,16 +41,21 @@ for p in sorted(glob.glob(R("leads/*.json"))):
     except Exception as e: print("bad lead file", p, e); continue
     if not isinstance(d, list): d = d.get("leads") or d.get("variants") or []
     for i, v in enumerate(d):
-        if not isinstance(v, dict) or not v.get("name"): continue
+        if not isinstance(v, dict) or not v.get("name") or v.get("value") in (0, "0"): continue  # value 0: tried and refuted
         ref = v.get("code_refs") or [""]
         ref = ref if isinstance(ref, list) else [ref]
         f = strip(str(ref[0])); m = re.match(r"(.+?):(\d+)", f)
         docu = str(v.get("documented", "")).lower()
         ran = str(v.get("ran_natively", "")).lower()
-        out.append(dict(id=f"{n}-{i}", score=int(float(v.get("value") or 0)), file=(m.group(1) if m else f), line=(m.group(2) if m else ""), title=v["name"],
+        lid = str(v.get("id") or v.get("lead") or ""); nn = nov.get(lid, {})
+        if nn.get("novelty") == "refuted": continue
+        if lid in byid:  # a reader's find that a specialist wrote up: one row, not two
+            byid[lid]["doc"] = n if n in docs else byid[lid]["doc"]; byid[lid]["confirmed"] = byid[lid]["confirmed"] or ran.startswith("true")
+            continue
+        out.append(dict(id=lid or f"{n}-{i}", score=int(float(v.get("value") or 0)), file=(m.group(1) if m else f), line=(m.group(2) if m else ""), title=nn.get("title") or v["name"],
             summary=strip(flat(v.get("mechanism"))), trigger=strip(flat(v.get("steps"))), effect="To confirm: " + strip(flat(v.get("confirm"))),
-            why=f"Confidence {v.get('confidence', '?')} of 5.", novelty="known" if docu.startswith("yes") else ("new" if docu.startswith("no") else ""),
-            known_as="", note=strip(flat(v.get("ran_natively"))) if ran and not ran.startswith("false") else "", confirmed=ran.startswith("true"), doc=n if n in docs else ""))
+            why=f"Confidence {v.get('confidence', '?')} of 5.", novelty=nn.get("novelty") or ("known" if docu.startswith("yes") else ("variant" if docu.startswith("variant") else ("new" if docu.startswith("no") else ""))),
+            known_as=nn.get("known_as") or str(v.get("known_as") or ""), note=nn.get("note") or (strip(flat(v.get("ran_natively"))) if ran and not ran.startswith("false") else ""), confirmed=ran.startswith("true"), doc=n if n in docs else ""))
 order = {"new": 0, "variant": 0, "": 1, "known": 2}
 out.sort(key=lambda l: (-l["score"], order.get(l["novelty"], 1), -l["confirmed"]))
 total = len([c for c in load("audit/chunks.json", []) if not c.get("skip")])  # c043 is compiled only into the Japanese game

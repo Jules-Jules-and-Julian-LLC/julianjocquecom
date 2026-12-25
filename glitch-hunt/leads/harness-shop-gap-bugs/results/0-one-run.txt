@@ -1,0 +1,111 @@
+One run told frame by frame (made-up room). act 0: do nothing; act 1: press the emptied fish bottle's C button; act 2: START and move the sold bottle.
+--- who=1 act=0
+  C-right pressed: 76 frames later 1 animal(s) out, 25 units from Link
+  Link can move again 120 frames after the C press
+  last A press came 183 frames (9.2 s) after the talk began; nearest animal 16 units away
+    at the last A press                C-left=GoldDust/18 C-down=-/-1 C-right=EmptyBottle/19 | bottles: GoldDust EmptyBottle - | beans slot: Beans | rupees +0
+  +1   locked press=0000 action=ShowItem held button=1 offer=7 box=67 csAction=6
+  +2   locked press=0000 action=ShowItem held button=1 offer=7 box=67 csAction=6
+  +3   locked press=0000 action=Idle     held button=1 offer=186 box=0 csAction=6
+  +4   locked press=0000 action=CsAction held button=1 offer=186 box=0 csAction=6
+  +5   locked press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +6   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +7   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +8   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +174 FREE   press=0000 action=PutAway  held button=1 offer=7 box=0 csAction=0
+  payment started 174 frames (8.7 s) after the last A press; Link was free for 169 frames (8.4 s)
+    after the payment                  C-left=EmptyBottle/18 C-down=-/-1 C-right=EmptyBottle/19 | bottles: EmptyBottle EmptyBottle - | beans slot: Beans | rupees +200
+stand-ins called (not game code): AudioSfx_PlaySfx=5 AudioSfx_StopById=104 AudioSfx_StopByPos=1 Audio_PlayFanfare=1 Audio_PlaySfx=8 Audio_PlaySfx_AtPos=71 Audio_PlaySfx_MessageDecide=1 Audio_SetBaseFilter=183 Audio_SetCodeReverb=599 Audio_SetSequenceMode=599 Camera_ChangeActorCsCamIndex=3 Camera_ChangeMode=599 Camera_ChangeStatus=372 Camera_GetCamDirYaw=20 Camera_SetFinishedFlag=3 Camera_SetViewParam=4 Camera_UnsetStateFlag=3 Effect_Add=3 Environment_ChangeLightSetting=599 FrameAdvance_IsEnabled=1604 Interface_LoadItemIconImpl=3 Interface_SetAButtonDoAction=183 Interface_SetHudVisibility=7 Interface_SetTatlCall=182 Inventory_UpdateDeitySwordEquip=1 LifeMeter_IsCritical=2 LightContext_InsertLight=1 Lights_PointNoGlowSetInfo=1 Lights_PointSetPosition=599 Map_SetAreaEntrypoint=1 Play_AssignPlayerCsIdsFromScene=1 Play_ChangeCameraStatus=6 Play_CopyCamera=5 Play_CreateSubCamera=3 Play_GetActiveCamId=3 Play_SetupRespawnPoint=1 ShrinkWindow_Letterbox_SetSizeTarget=7 func_800AEF44=16 osCreateMesgQueue=621 osRecvMesg=616
+--- who=1 act=1
+  C-right pressed: 76 frames later 1 animal(s) out, 25 units from Link
+  Link can move again 120 frames after the C press
+  last A press came 183 frames (9.2 s) after the talk began; nearest animal 16 units away
+    at the last A press                C-left=GoldDust/18 C-down=-/-1 C-right=EmptyBottle/19 | bottles: GoldDust EmptyBottle - | beans slot: Beans | rupees +0
+  +1   locked press=0000 action=ShowItem held button=1 offer=7 box=67 csAction=6
+  +2   locked press=0000 action=ShowItem held button=1 offer=7 box=67 csAction=6
+  +3   locked press=0000 action=Idle     held button=1 offer=186 box=0 csAction=6
+  +4   locked press=0000 action=CsAction held button=1 offer=186 box=0 csAction=6
+  +5   locked press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +6   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +7   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +8   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +26  FREE   press=0001 action=Idle     held button=3 offer=186 box=0 csAction=0
+  +100 a box is up (text 62): press A
+  +105 FREE   press=0000 action=PutAway  held button=3 offer=7 box=0 csAction=0
+  payment started 105 frames (5.2 s) after the last A press; Link was free for 28 frames (1.4 s)
+    after the payment                  C-left=GoldDust/18 C-down=-/-1 C-right=EmptyBottle/19 | bottles: GoldDust EmptyBottle - | beans slot: Beans | rupees +200
+stand-ins called (not game code): AudioSfx_PlaySfx=10 AudioSfx_StopById=132 AudioSfx_StopByPos=1 Audio_PlayFanfare=2 Audio_PlaySfx=10 Audio_PlaySfx_AtPos=57 Audio_PlaySfx_MessageDecide=1 Audio_SetBaseFilter=42 Audio_SetCodeReverb=530 Audio_SetSequenceMode=530 Camera_ChangeActorCsCamIndex=3 Camera_ChangeMode=530 Camera_ChangeStatus=303 Camera_GetCamDirYaw=9 Camera_SetFinishedFlag=4 Camera_SetViewParam=4 Camera_UnsetStateFlag=3 Effect_Add=3 Environment_ChangeLightSetting=530 FrameAdvance_IsEnabled=1326 Interface_LoadItemIconImpl=4 Interface_SetAButtonDoAction=42 Interface_SetHudVisibility=7 Interface_SetTatlCall=41 Inventory_UpdateDeitySwordEquip=1 LightContext_InsertLight=1 Lights_PointNoGlowSetInfo=1 Lights_PointSetPosition=530 Map_SetAreaEntrypoint=1 Play_AssignPlayerCsIdsFromScene=1 Play_ChangeCameraStatus=6 Play_CopyCamera=5 Play_CreateSubCamera=3 Play_GetActiveCamId=3 Play_SetupRespawnPoint=1 ShrinkWindow_Letterbox_SetSizeTarget=7 func_800AEF44=18 osCreateMesgQueue=578 osRecvMesg=573
+--- who=1 act=2
+  C-right pressed: 76 frames later 1 animal(s) out, 25 units from Link
+  Link can move again 120 frames after the C press
+  last A press came 183 frames (9.2 s) after the talk began; nearest animal 16 units away
+    at the last A press                C-left=GoldDust/18 C-down=-/-1 C-right=EmptyBottle/19 | bottles: GoldDust EmptyBottle - | beans slot: Beans | rupees +0
+  +1   locked press=0000 action=ShowItem held button=1 offer=7 box=67 csAction=6
+  +2   locked press=0000 action=ShowItem held button=1 offer=7 box=67 csAction=6
+  +3   locked press=0000 action=Idle     held button=1 offer=186 box=0 csAction=6
+  +4   locked press=0000 action=CsAction held button=1 offer=186 box=0 csAction=6
+  +5   locked press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +6   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +7   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +8   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +26  FREE   press=1000 action=Idle     held button=1 offer=186 box=0 csAction=0
+    after closing the menu             C-left=-/-1 C-down=GoldDust/18 C-right=EmptyBottle/19 | bottles: GoldDust EmptyBottle - | beans slot: Beans | rupees +0
+  +175 FREE   press=0000 action=PutAway  held button=1 offer=7 box=0 csAction=0
+  payment started 175 frames (8.8 s) after the last A press; Link was free for 170 frames (8.5 s)
+    after the payment                  C-left=EmptyBottle/-1 C-down=GoldDust/18 C-right=EmptyBottle/19 | bottles: GoldDust EmptyBottle - | beans slot: Beans | rupees +200
+stand-ins called (not game code): AudioSfx_PlaySfx=5 AudioSfx_StopById=104 AudioSfx_StopByPos=1 Audio_PlayFanfare=1 Audio_PlaySfx=9 Audio_PlaySfx_AtPos=71 Audio_PlaySfx_MessageDecide=1 Audio_PlaySfx_PauseMenuOpenOrClose=1 Audio_SetBaseFilter=183 Audio_SetCodeReverb=599 Audio_SetPauseState=1 Audio_SetSequenceMode=599 Camera_ChangeActorCsCamIndex=3 Camera_ChangeMode=599 Camera_ChangeStatus=373 Camera_GetCamDirYaw=20 Camera_SetFinishedFlag=3 Camera_SetViewParam=4 Camera_UnsetStateFlag=3 Effect_Add=3 Environment_ChangeLightSetting=599 FrameAdvance_IsEnabled=1604 GameState_SetFramerateDivisor=1 Interface_LoadItemIconImpl=4 Interface_SetAButtonDoAction=183 Interface_SetHudVisibility=7 Interface_SetTatlCall=182 Inventory_UpdateDeitySwordEquip=1 LifeMeter_IsCritical=2 LightContext_InsertLight=1 Lights_PointNoGlowSetInfo=1 Lights_PointSetPosition=599 Map_SetAreaEntrypoint=1 Play_AssignPlayerCsIdsFromScene=1 Play_ChangeCameraStatus=6 Play_CopyCamera=5 Play_CreateSubCamera=3 Play_GetActiveCamId=3 Play_SetupRespawnPoint=1 Rumble_StateReset=1 ShrinkWindow_Letterbox_GetSizeTarget=1 ShrinkWindow_Letterbox_SetSizeTarget=7 func_800AEF44=16 osCreateMesgQueue=621 osRecvMesg=616
+--- who=0 act=0
+  C-right pressed: 76 frames later 1 animal(s) out, 25 units from Link
+  Link can move again 120 frames after the C press
+  last A press came 290 frames (14.5 s) after the talk began; nearest animal 38 units away
+    at the last A press                C-left=Mushroom/18 C-down=-/-1 C-right=EmptyBottle/19 | bottles: Mushroom EmptyBottle - | beans slot: Beans | rupees +0
+  +1   locked press=0000 action=ShowItem held button=1 offer=4 box=67 csAction=6
+  +2   locked press=0000 action=ShowItem held button=1 offer=4 box=67 csAction=6
+  +3   locked press=0000 action=Idle     held button=1 offer=186 box=0 csAction=6
+  +4   locked press=0000 action=CsAction held button=1 offer=186 box=0 csAction=6
+  +5   locked press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +6   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +7   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +8   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +58  FREE   press=0000 action=PutAway  held button=1 offer=4 box=0 csAction=0
+  payment started 58 frames (2.9 s) after the last A press; Link was free for 53 frames (2.6 s)
+    after the payment                  C-left=EmptyBottle/18 C-down=-/-1 C-right=EmptyBottle/19 | bottles: EmptyBottle EmptyBottle - | beans slot: Beans | rupees +20
+stand-ins called (not game code): AudioSfx_PlaySfx=5 AudioSfx_StopById=108 AudioSfx_StopByPos=1 Audio_PlayFanfare=1 Audio_PlaySfx=11 Audio_PlaySfx_AtPos=81 Audio_PlaySfx_AtPosForMetalEffectsWithSyncedFreqAndVolume=1 Audio_PlaySfx_MessageDecide=1 Audio_SetBaseFilter=77 Audio_SetCodeReverb=599 Audio_SetSequenceMode=599 Camera_ChangeActorCsCamIndex=3 Camera_ChangeMode=599 Camera_ChangeStatus=263 Camera_GetCamDirYaw=20 Camera_SetFinishedFlag=3 Camera_SetViewParam=2 Camera_UnsetStateFlag=3 Effect_Add=3 Environment_ChangeLightSetting=599 FrameAdvance_IsEnabled=1604 Interface_LoadItemIconImpl=3 Interface_SetAButtonDoAction=84 Interface_SetHudVisibility=6 Interface_SetTatlCall=75 Inventory_UpdateDeitySwordEquip=1 LightContext_InsertLight=1 Lights_PointNoGlowSetInfo=1 Lights_PointSetPosition=599 Map_SetAreaEntrypoint=1 Play_AssignPlayerCsIdsFromScene=1 Play_ChangeCameraStatus=6 Play_CopyCamera=4 Play_CreateSubCamera=3 Play_GetActiveCamId=3 Play_SetupRespawnPoint=1 ShrinkWindow_Letterbox_SetSizeTarget=6 func_800AEF44=18 osCreateMesgQueue=619 osRecvMesg=613
+--- who=0 act=1
+  C-right pressed: 76 frames later 1 animal(s) out, 25 units from Link
+  Link can move again 120 frames after the C press
+  last A press came 290 frames (14.5 s) after the talk began; nearest animal 38 units away
+    at the last A press                C-left=Mushroom/18 C-down=-/-1 C-right=EmptyBottle/19 | bottles: Mushroom EmptyBottle - | beans slot: Beans | rupees +0
+  +1   locked press=0000 action=ShowItem held button=1 offer=4 box=67 csAction=6
+  +2   locked press=0000 action=ShowItem held button=1 offer=4 box=67 csAction=6
+  +3   locked press=0000 action=Idle     held button=1 offer=186 box=0 csAction=6
+  +4   locked press=0000 action=CsAction held button=1 offer=186 box=0 csAction=6
+  +5   locked press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +6   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +7   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +8   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +26  FREE   press=0001 action=Idle     held button=3 offer=186 box=0 csAction=0
+  +100 a box is up (text 62): press A
+  +105 FREE   press=0000 action=PutAway  held button=3 offer=4 box=0 csAction=0
+  payment started 105 frames (5.2 s) after the last A press; Link was free for 28 frames (1.4 s)
+    after the payment                  C-left=Mushroom/18 C-down=-/-1 C-right=EmptyBottle/19 | bottles: Mushroom EmptyBottle - | beans slot: Beans | rupees +20
+stand-ins called (not game code): AudioSfx_PlaySfx=10 AudioSfx_StopById=136 AudioSfx_StopByPos=1 Audio_PlayFanfare=2 Audio_PlaySfx=13 Audio_PlaySfx_AtPos=81 Audio_PlaySfx_AtPosForMetalEffectsWithSyncedFreqAndVolume=1 Audio_PlaySfx_MessageDecide=1 Audio_SetBaseFilter=52 Audio_SetCodeReverb=646 Audio_SetSequenceMode=646 Camera_ChangeActorCsCamIndex=3 Camera_ChangeMode=646 Camera_ChangeStatus=310 Camera_GetCamDirYaw=9 Camera_SetFinishedFlag=4 Camera_SetViewParam=2 Camera_UnsetStateFlag=3 Effect_Add=3 Environment_ChangeLightSetting=646 FrameAdvance_IsEnabled=1674 Interface_LoadItemIconImpl=4 Interface_SetAButtonDoAction=59 Interface_SetHudVisibility=6 Interface_SetTatlCall=50 Inventory_UpdateDeitySwordEquip=1 LightContext_InsertLight=1 Lights_PointNoGlowSetInfo=1 Lights_PointSetPosition=646 Map_SetAreaEntrypoint=1 Play_AssignPlayerCsIdsFromScene=1 Play_ChangeCameraStatus=6 Play_CopyCamera=4 Play_CreateSubCamera=3 Play_GetActiveCamId=3 Play_SetupRespawnPoint=1 ShrinkWindow_Letterbox_SetSizeTarget=6 func_800AEF44=20 osCreateMesgQueue=693 osRecvMesg=687
+--- who=0 act=2
+  C-right pressed: 76 frames later 1 animal(s) out, 25 units from Link
+  Link can move again 120 frames after the C press
+  last A press came 290 frames (14.5 s) after the talk began; nearest animal 38 units away
+    at the last A press                C-left=Mushroom/18 C-down=-/-1 C-right=EmptyBottle/19 | bottles: Mushroom EmptyBottle - | beans slot: Beans | rupees +0
+  +1   locked press=0000 action=ShowItem held button=1 offer=4 box=67 csAction=6
+  +2   locked press=0000 action=ShowItem held button=1 offer=4 box=67 csAction=6
+  +3   locked press=0000 action=Idle     held button=1 offer=186 box=0 csAction=6
+  +4   locked press=0000 action=CsAction held button=1 offer=186 box=0 csAction=6
+  +5   locked press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +6   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +7   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +8   FREE   press=0000 action=Idle     held button=1 offer=186 box=0 csAction=0
+  +26  FREE   press=1000 action=Idle     held button=1 offer=186 box=0 csAction=0
+    after closing the menu             C-left=-/-1 C-down=Mushroom/18 C-right=EmptyBottle/19 | bottles: Mushroom EmptyBottle - | beans slot: Beans | rupees +0
+  +59  FREE   press=0000 action=PutAway  held button=1 offer=4 box=0 csAction=0
+  payment started 59 frames (3.0 s) after the last A press; Link was free for 54 frames (2.7 s)
+    after the payment                  C-left=EmptyBottle/-1 C-down=Mushroom/18 C-right=EmptyBottle/19 | bottles: Mushroom EmptyBottle - | beans slot: Beans | rupees +20
+stand-ins called (not game code): AudioSfx_PlaySfx=5 AudioSfx_StopById=108 AudioSfx_StopByPos=1 Audio_PlayFanfare=1 Audio_PlaySfx=12 Audio_PlaySfx_AtPos=81 Audio_PlaySfx_AtPosForMetalEffectsWithSyncedFreqAndVolume=1 Audio_PlaySfx_MessageDecide=1 Audio_PlaySfx_PauseMenuOpenOrClose=1 Audio_SetBaseFilter=77 Audio_SetCodeReverb=599 Audio_SetPauseState=1 Audio_SetSequenceMode=599 Camera_ChangeActorCsCamIndex=3 Camera_ChangeMode=599 Camera_ChangeStatus=264 Camera_GetCamDirYaw=20 Camera_SetFinishedFlag=3 Camera_SetViewParam=2 Camera_UnsetStateFlag=3 Effect_Add=3 Environment_ChangeLightSetting=599 FrameAdvance_IsEnabled=1604 GameState_SetFramerateDivisor=1 Interface_LoadItemIconImpl=4 Interface_SetAButtonDoAction=84 Interface_SetHudVisibility=6 Interface_SetTatlCall=75 Inventory_UpdateDeitySwordEquip=1 LightContext_InsertLight=1 Lights_PointNoGlowSetInfo=1 Lights_PointSetPosition=599 Map_SetAreaEntrypoint=1 Play_AssignPlayerCsIdsFromScene=1 Play_ChangeCameraStatus=6 Play_CopyCamera=4 Play_CreateSubCamera=3 Play_GetActiveCamId=3 Play_SetupRespawnPoint=1 Rumble_StateReset=1 ShrinkWindow_Letterbox_GetSizeTarget=1 ShrinkWindow_Letterbox_SetSizeTarget=6 func_800AEF44=18 osCreateMesgQueue=619 osRecvMesg=613

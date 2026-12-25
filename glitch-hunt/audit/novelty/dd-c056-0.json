@@ -1,0 +1,8 @@
+{
+ "c056-0": {
+  "confirmed": true,
+  "title": "Leave Stone Tower Temple's rotating room right after shooting its switch: upside down on return",
+  "note": "In a made-up room, the game's own code let Link open a door up to 2 frames after the light arrow hit; the room never turned and was built upside down when he walked back in at the old door height. The gain shown is a skipped 5.6 second scene; whether the real rooms lead out of bounds is unproven, and nothing was tried on a console or emulator.",
+  "novelty": "new"
+ }
+}

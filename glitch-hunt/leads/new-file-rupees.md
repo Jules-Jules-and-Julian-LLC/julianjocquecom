@@ -88,7 +88,8 @@ The one with a clear effect is `masksGivenOnMoon`: see `moon-masks-carry-over.md
 
 ## How sure this is
 
-- **Known already?** Not in our catalogue of about 300 glitches. I did not search the web for it.
+- **Known already?** Not in our catalogue of about 300 glitches. Two web searches on 25 December 2026 found nothing
+  about rupees. The closest is a player's report of a new file that began with a full magic meter, which may be a cousin of the same flaw.
 - **Not run:** the title demo, the file-select screens themselves, and the walk from the bank to the statue. Check that it fits in 10 seconds with
   the Adult's Wallet; the Giant's Wallet leaves plenty.
 - **Speedruns:** 99 rupees at the start of a new file could save time, but it needs a prepared second file. Whether the rules allow that is not checked.

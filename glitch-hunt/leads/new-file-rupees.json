@@ -20,8 +20,9 @@
   ],
   "confirm": "File 1's rupees climb by themselves: a new file ends with the uncounted amount, at most 99. Watch gSaveContext.rupeeAccumulator (0x1018) after loading file 1.",
   "ran_natively": true,
-  "documented": "not in the catalogue (about 300 entries); web not searched",
+  "documented": "no: not in the catalogue; not found in web searches on 25 December 2026; nearest is a player report of a new file that began with a full magic meter",
   "value": 3,
-  "confidence": 5
+  "confidence": 5,
+  "id": "c047-0"
  }
 ]

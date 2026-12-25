@@ -22,7 +22,8 @@
   "ran_natively": "true: with the real Link, wave, memory, water and boulder code, driven by buttons only. Quick spin works on frames 14 and 15, partly charged spin on 14 to 16, no other frame from 0 to 22. Boulder broken on frame 135. Controls that did nothing: no bottle, empty bottle, large memory gap, big spin, Great Fairy's Sword.",
   "documented": "yes (Damage Flag Corruption, October 2026)",
   "value": 9,
-  "confidence": 5
+  "confidence": 5,
+  "known_as": "Damage Flag Corruption"
  },
  {
   "name": "Great Bay waterfalls freeze and thaw without Ice or Fire Arrows: Deku bubble + bottled fish",
@@ -47,7 +48,8 @@
   "ran_natively": "true: with the real Link, bubble, memory and waterfall code the flowing waterfall froze and set its switch flag on exactly one bottle frame per distance (60 to 300 units). Control: spring water instead of a fish did nothing. Thawing was run with a simplified Link. Memory layout of the real rooms is unknown.",
   "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 7,
-  "confidence": 3
+  "confidence": 3,
+  "known_as": "Damage Flag Corruption"
  },
  {
   "name": "Igos' knights die without light: plain arrow + bottled bugs",
@@ -72,7 +74,8 @@
   "ran_natively": "true: with the real Link, arrow and memory and the knight's real damage function, he died with the bottle on frame 2 and on no other frame from 0 to 8. Control: a fish instead of bugs did nothing. The knight's body was a stand-in around his real hit data. Igos himself uses the same check (read only).",
   "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 7,
-  "confidence": 3
+  "confidence": 3,
+  "known_as": "Damage Flag Corruption"
  },
  {
   "name": "Torches light without fire: plain arrow + bottled fish",
@@ -95,7 +98,8 @@
   "ran_natively": "true: with the real Link, arrow, memory and torch code the torch lit with the bottle on frame 2 up to 220 units and frame 3 from 280 to 460. Control: spring water instead of a fish did nothing. The arrow's launch height was set by hand.",
   "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 5,
-  "confidence": 3
+  "confidence": 3,
+  "known_as": "Damage Flag Corruption"
  },
  {
   "name": "Bronze boulders without Goron punches: spin + spring water, or plain arrow + bugs",
@@ -116,7 +120,8 @@
   "ran_natively": "true: with the real wave, memory, water and boulder code and a simplified Link it broke in every gap size tried from 0x1D0 to 0x2000 and at the open end of memory. Nothing poured: did not break.",
   "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 5,
-  "confidence": 4
+  "confidence": 4,
+  "known_as": "Damage Flag Corruption"
  },
  {
   "name": "Large snowballs and ordinary boulders: spin + spring water",
@@ -137,7 +142,8 @@
   "ran_natively": "true: ordinary boulders types 0 and 1 broke with spin + water, large snowballs with arrow or bubble + the listed contents, all with a simplified Link. Nothing released: never.",
   "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 3,
-  "confidence": 4
+  "confidence": 4,
+  "known_as": "Damage Flag Corruption"
  },
  {
   "name": "Torches in the Ikana area: plain arrow + Elegy of Emptiness instead of a bottle",
@@ -161,7 +167,8 @@
   "ran_natively": "true, but only with a simplified Link: the torch lit with the second statue's effect. The waterfalls reacted too, but the song has no effect there in the game. Starting the ocarina on the right frame with the real Link was not run.",
   "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 2,
-  "confidence": 2
+  "confidence": 2,
+  "known_as": "Damage Flag Corruption"
  },
  {
   "name": "Gyorg: Fierce Deity beam + water or fairy",
@@ -181,6 +188,7 @@
   "ran_natively": "true, but only as a rough check: a hand-made beam object and a stand-in body around his real damage function. No practical gain, because the Fierce Deity already kills him quickly.",
   "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 1,
-  "confidence": 2
+  "confidence": 2,
+  "known_as": "Damage Flag Corruption"
  }
 ]

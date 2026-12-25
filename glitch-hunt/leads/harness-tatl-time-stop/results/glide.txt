@@ -1,0 +1,15 @@
+
+== DEKU GLIDE. The harness puts Deku Link 250 units up and gives one frame of the game's own updraft, which starts the real flower glide; then stick up
+scene cutscene ids found for Link (ocarina, get item, bottle, show, moon warp, mask, death, revive, song warp, entrance): 0 1 2 3 4 5 6 7 8 9
+  GLITCH  zone  80 units wide: glided 141 frames, up to 8.9 units a frame, landed at z=-685 (zone ends at -1320), text 0000, clock frozen yes
+  GLITCH  zone 160 units wide: glided 141 frames, up to 8.9 units a frame, landed at z=-685 (zone ends at -1240), text 0000, clock frozen yes
+  GLITCH  zone 240 units wide: glided 141 frames, up to 8.9 units a frame, landed at z=-685 (zone ends at -1160), text 0000, clock frozen yes
+  GLITCH  zone 320 units wide: glided 141 frames, up to 8.9 units a frame, landed at z=-685 (zone ends at -1080), text 0000, clock frozen yes
+  GLITCH  zone 400 units wide: glided 141 frames, up to 8.9 units a frame, landed at z=-685 (zone ends at -1000), text 0000, clock frozen yes
+  GLITCH  zone 480 units wide: glided 141 frames, up to 8.9 units a frame, landed at z=-685 (zone ends at -920), text 0000, clock frozen yes
+  CONTROL zone  80 units wide: glided 141 frames, up to 8.9 units a frame, landed at z=-685 (zone ends at -1320), text 0000, clock frozen no
+  CONTROL zone 160 units wide: glided 141 frames, up to 8.9 units a frame, landed at z=-685 (zone ends at -1240), text 0000, clock frozen no
+  CONTROL zone 240 units wide: glided 141 frames, up to 8.9 units a frame, landed at z=-685 (zone ends at -1160), text 0000, clock frozen no
+  CONTROL zone 320 units wide: glided 141 frames, up to 8.9 units a frame, landed at z=-685 (zone ends at -1080), text 0000, clock frozen no
+  CONTROL zone 400 units wide: glided 141 frames, up to 8.9 units a frame, landed at z=-685 (zone ends at -1000), text 0000, clock frozen no
+  CONTROL zone 480 units wide: glided 141 frames, up to 8.9 units a frame, landed at z=-685 (zone ends at -920), text 0000, clock frozen no

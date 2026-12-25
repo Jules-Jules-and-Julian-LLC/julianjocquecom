@@ -1,0 +1,196 @@
+Made-up room, real game code. Units are game units; 20 frames = 1 second. Frame 0 = C-left let go.
+
+##### normal: shoot at the door and wait
+== normal play: shoot, wait
+     3 Link (  330, -170,    0) aiming         flag 1 | room waits for block    tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1 | arrow (370,35,0)
+     4 Link (  330, -170,    0) aiming         flag 1 | room waits for cutscene tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 9 | arrow (370,35,0)
+     6 Link (  330, -170,    0) standing       flag 1 | room shaking            tilt    0 | cs   5 csAction 7 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 9 | arrow (370,35,0)
+     7 Link (  330, -170,    0) held by scene  flag 1 | room shaking            tilt    0 | cs   5 csAction 7 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 9 | arrow (370,35,0)
+    31 Link (  330, -170,    0) held by scene  flag 1 | room TURNING            tilt    0 | cs   5 csAction 7 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 9 | arrow (370,35,0)
+    33 Link (  330, -169,  -16) held by scene  flag 1 | room TURNING            tilt    5 | cs   5 csAction 7 | rooms 0/-1 | door y -169 rot 0000,4000,03D9 room 0 | block (225,-259,-236) st 9 | arrow (370,35,0)
+    60 Link (  330,  -30, -167) held by scene  flag 1 | room TURNING            tilt   79 | cs   5 csAction 7 | rooms 0/-1 | door y  -30 rot 0000,4000,38B8 room 0 | block (225,157,-313) st 9 | arrow (370,35,0)
+    97 Link (  330,  167,    6) held by scene  flag 1 | room settling           tilt  180 | cs   5 csAction 7 | rooms 0/-1 | door y  170 rot 0000,4000,8000 room 0 | block (225,280,210) st 4 | arrow (370,35,0)
+   117 Link (  330, -170,    0) held by scene  flag 1 | room ready              tilt  180 | cs  -1 csAction 6 | rooms 0/-1 | door y  170 rot 0000,4000,8000 room 0 | block (225,8,210) st 4 | arrow (370,35,0)
+   118 Link (  330, -170,    0) standing       flag 1 | room ready              tilt  180 | cs  -1 csAction 0 | rooms 0/-1 | door y  170 rot 0000,4000,8000 room 0 | block (225,-17,210) st 4 | arrow (370,35,0)
+   120 Link (  330, -170,    0) standing       flag 1 | room ready              tilt  180 | cs  -1 csAction 0 | rooms 0/-1 | door y  170 rot 0000,4000,8000 room 0 | block (225,-68,210) st 4 | arrow (370,35,0)
+   hit frame 3, turning scene starts 6
+   door at x 375: y 170 z 0, rolled 180 degrees, belongs to room 0
+   door at x -375: y 170 z 0, rolled 180 degrees, belongs to room 0
+   Link at (330, -170, 0), block at (225, -110, 210)
+
+##### the trick: R on frame 2, A on frame 4, then back in
+-- out: let go of C-left on frame 0, R on frame 2, A on frame 4
+     2 Link (  330, -170,    0) standing       flag 0 | room ready              tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1 | arrow (370,35,0)
+     3 Link (  330, -170,    0) standing       flag 1 | room waits for block    tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1 | arrow (370,35,0)
+     4 Link (  333, -170,    0) DOOR           flag 1 | room waits for cutscene tilt    0 | cs 125 csAction 0 | rooms 1/0 | door y -170 rot 0000,4000,0000 room 1 | block (225,-280,-210) st 9 | arrow (370,35,0)
+     5 Link (  333, -170,    0) DOOR           flag 1 | room waits for cutscene tilt    0 | cs 125 csAction 0 | rooms 1/0 | door y -167 rot 0000,4000,0000 room 1 | block (225,-280,-210) st 9 | arrow (370,35,0)
+    30 Link (  449, -170,   -0) DOOR           flag 1 | room room gone          tilt   -1 | cs 125 csAction 0 | rooms 1/-1 | door y -170 rot 0000,4000,0000 room 1 | arrow (370,35,0)
+    40 Link (  449, -170,   -0) standing       flag 1 | room room gone          tilt   -1 | cs  -1 csAction 0 | rooms 1/-1 | door y -170 rot 0000,4000,0000 room 1 | arrow (370,35,0)
+    60 Link (  449, -170,   -0) standing       flag 1 | room room gone          tilt   -1 | cs  -1 csAction 0 | rooms 1/-1 | door y -170 rot 0000,4000,0000 room 1 | arrow (370,35,0)
+   120 Link (  449, -170,   -0) standing       flag 1 | room room gone          tilt   -1 | cs  -1 csAction 0 | rooms 1/-1 | door y -170 rot 0000,4000,0000 room 1
+   hit frame 3, door frame 4, turning frame 0; saved flag 1; Link at (449, -170, -0), room 1
+-- back: stick toward the door, A as soon as the door offers it
+     1 Link (  449, -170,   -0) moving         flag 1 | room room gone          tilt   -1 | cs  -1 csAction 0 | rooms 1/-1 | door y -170 rot 0000,4000,0000 room 1
+   A pressed
+     9 Link (  417, -170,   -0) DOOR           flag 1 | room room gone          tilt   -1 | cs 125 csAction 0 | rooms 0/1 | door y -170 rot 0000,4000,0000 room 0
+    10 Link (  417, -170,   -0) DOOR           flag 1 | room ready              tilt  180 | cs 125 csAction 0 | rooms 0/1 | door y  167 rot 0000,4000,8000 room 0 | block (225,280,210) st 0
+    34 Link (  301, -170,   -0) DOOR           flag 1 | room ready              tilt  180 | cs 125 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,8000 room 0 | block (225,-110,210) st 1
+    45 Link (  301, -170,   -0) standing       flag 1 | room ready              tilt  180 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,8000 room 0 | block (225,-110,210) st 1
+    60 Link (  301, -170,   -0) standing       flag 1 | room ready              tilt  180 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,8000 room 0 | block (225,-110,210) st 1
+   120 Link (  301, -170,   -0) standing       flag 1 | room ready              tilt  180 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,8000 room 0 | block (225,-110,210) st 1
+   180 Link (  301, -170,   -0) standing       flag 1 | room ready              tilt  180 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,8000 room 0 | block (225,-110,210) st 1
+   240 Link (  301, -170,   -0) standing       flag 1 | room ready              tilt  180 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,8000 room 0 | block (225,-110,210) st 1
+   300 Link (  301, -170,   -0) standing       flag 1 | room ready              tilt  180 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,8000 room 0 | block (225,-110,210) st 1
+   300 Link (  301, -170,   -0) standing       flag 1 | room ready              tilt  180 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,8000 room 0 | block (225,-110,210) st 1
+
+##### control: same buttons, but the saved flag is held back until the shaking starts
+-- out: let go of C-left on frame 0, R on frame 2, A on frame 4
+     2 Link (  330, -170,    0) standing       flag 0 | room ready              tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1 | arrow (370,35,0)
+     3 Link (  330, -170,    0) standing       flag 0 | room waits for block    tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1 | arrow (370,35,0)
+     4 Link (  333, -170,    0) DOOR           flag 0 | room waits for cutscene tilt    0 | cs 125 csAction 0 | rooms 1/0 | door y -170 rot 0000,4000,0000 room 1 | block (225,-280,-210) st 9 | arrow (370,35,0)
+     5 Link (  333, -170,    0) DOOR           flag 0 | room waits for cutscene tilt    0 | cs 125 csAction 0 | rooms 1/0 | door y -167 rot 0000,4000,0000 room 1 | block (225,-280,-210) st 9 | arrow (370,35,0)
+    30 Link (  449, -170,   -0) DOOR           flag 0 | room room gone          tilt   -1 | cs 125 csAction 0 | rooms 1/-1 | door y -170 rot 0000,4000,0000 room 1 | arrow (370,35,0)
+    40 Link (  449, -170,   -0) standing       flag 0 | room room gone          tilt   -1 | cs  -1 csAction 0 | rooms 1/-1 | door y -170 rot 0000,4000,0000 room 1 | arrow (370,35,0)
+    60 Link (  449, -170,   -0) standing       flag 0 | room room gone          tilt   -1 | cs  -1 csAction 0 | rooms 1/-1 | door y -170 rot 0000,4000,0000 room 1 | arrow (370,35,0)
+   120 Link (  449, -170,   -0) standing       flag 0 | room room gone          tilt   -1 | cs  -1 csAction 0 | rooms 1/-1 | door y -170 rot 0000,4000,0000 room 1
+   hit frame -1, door frame 4, turning frame 0; saved flag 0; Link at (449, -170, -0), room 1
+-- back: stick toward the door, A as soon as the door offers it
+     1 Link (  449, -170,   -0) moving         flag 0 | room room gone          tilt   -1 | cs  -1 csAction 0 | rooms 1/-1 | door y -170 rot 0000,4000,0000 room 1
+   A pressed
+     9 Link (  417, -170,   -0) DOOR           flag 0 | room room gone          tilt   -1 | cs 125 csAction 0 | rooms 0/1 | door y -170 rot 0000,4000,0000 room 0
+    10 Link (  417, -170,   -0) DOOR           flag 0 | room ready              tilt    0 | cs 125 csAction 0 | rooms 0/1 | door y -167 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 0
+    35 Link (  301, -170,   -0) DOOR           flag 0 | room ready              tilt    0 | cs 125 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1
+    45 Link (  301, -170,   -0) standing       flag 0 | room ready              tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1
+    60 Link (  301, -170,   -0) standing       flag 0 | room ready              tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1
+   120 Link (  301, -170,   -0) standing       flag 0 | room ready              tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1
+   180 Link (  301, -170,   -0) standing       flag 0 | room ready              tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1
+   240 Link (  301, -170,   -0) standing       flag 0 | room ready              tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1
+   300 Link (  301, -170,   -0) standing       flag 0 | room ready              tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1
+   300 Link (  301, -170,   -0) standing       flag 0 | room ready              tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1
+
+##### aim: where the switch above the door can be hit from
+hit frame by distance from the door (rows) and aim above level (columns); body faces the door when the arrow leaves; '-' = missed the switch
+        50  52  54  56  58  60  62  64  66  68  70  72  74  76
+   25    -   -   -   -   -   -   -   -   -   -   3   3   3   3
+   29    -   -   -   -   -   -   -   -   -   -   3   3   3   -
+   33    -   -   -   -   -   -   -   -   -   3   3   -   -   3
+   37    -   -   -   -   -   -   -   -   3   3   -   -   3   3
+   41    -   -   -   -   -   -   -   -   3   -   -   3   3   3
+   45    -   -   -   -   -   -   -   3   -   -   3   3   3   3
+   49    -   -   -   -   -   -   3   -   -   3   3   3   3   3
+same, 45 units from the door, body turned away from the door by the angle in the row
+    0    -   -   -   -   -   -   -   3   -   -   3   3   3   3
+   11    -   -   -   -   -   -   -   3   -   -   3   3   3   3
+   22    -   -   -   -   -   -   -   -   -   3   3   3   3   3
+   33    -   -   -   -   -   -   -   -   -   3   3   3   3   3
+   44    -   -   -   -   -   -   -   -   3   3   3   3   3   3
+   55    -   -   -   -   -   -   -   -   3   3   3   3   3   3
+   66    -   -   -   -   -   -   -   -   -   3   3   3   3   3
+can the bow be drawn 45 units from the door, body turned away by:  0:no 10:no 20:no 30:no 40:no 50:no 60:no 70:yes 80:yes 90:yes 100:yes
+
+##### grid: R (row) and A (column), switch above the door. D = door opens and the flag stays flipped, d = door opens, no flip, . = no door
+hit seen on frame 3 after letting go; columns: A on frame, rows: button that leaves the aim on frame
+       1  2  3  4  5  6  7  8  9
+  b 1  .  D  D  D  D  .  .  .  .
+  b 2  .  .  D  D  D  .  .  .  .
+  b 3  .  .  .  D  D  .  .  .  .
+  b 4  .  .  .  .  D  .  .  .  .
+  b 5  .  .  .  .  .  .  .  .  .
+  b 6  .  .  .  .  .  .  .  .  .
+  b 7  .  .  .  .  .  .  .  .  .
+
+##### same with B instead of R
+hit seen on frame 3 after letting go; columns: A on frame, rows: button that leaves the aim on frame
+       1  2  3  4  5  6  7  8  9
+  b 1  .  .  .  d  .  .  .  .  .
+  b 2  .  .  .  .  D  .  .  .  .
+  b 3  .  .  .  .  .  .  .  .  .
+  b 4  .  .  .  .  .  .  .  .  .
+  b 5  .  .  .  .  .  .  .  .  .
+  b 6  .  .  .  .  .  .  .  .  .
+  b 7  .  .  .  .  .  .  .  .  .
+
+##### windows with the block at rest, moving, falling
+frame 0 = C-left let go, R on frame 2. A on the door wins on these frames (the saved flag stays flipped, the room never turns):
+  block at rest:                              hit 3, turning starts 6, A from 3 to 5
+  block pushed  0 frames before, rests on  32:  hit 3, turning starts 35, A from 3 to 34
+  block pushed 10 frames before, rests on  22:  hit 3, turning starts 25, A from 3 to 24
+  block pushed 20 frames before, rests on  12:  hit 3, turning starts 15, A from 3 to 14
+  block falls 110 units, rests on  13:         hit 3, turning starts 16, A from 3 to 15
+  block falls 200 units, rests on  17:         hit 3, turning starts 20, A from 3 to 19
+  block falls 450 units, rests on  27:         hit 3, turning starts 30, A from 3 to 29
+
+##### the easy aim: back to the door, far switch
+room type 0, door at x 375, far switch, aim 13 degrees up; A frames that win, for R on frame 1, 2, 3, 4
+  25 units from the door, hit  5:   3 to 7  4 to 7  5 to 7  6 to 7
+  33 units from the door, hit  5:   3 to 7  4 to 7  5 to 7  6 to 7
+  41 units from the door, hit  5:   3 to 7  4 to 7  5 to 7  6 to 7
+  49 units from the door, hit  5:   3 to 7  4 to 7  5 to 7  6 to 7
+room type 1, door at x 435, far switch, aim 15 degrees up; A frames that win, for R on frame 1, 2, 3, 4
+  25 units from the door, hit  6:   6 to 8  6 to 8  6 to 8  6 to 8
+  33 units from the door, hit  6:   6 to 8  6 to 8  6 to 8  6 to 8
+  41 units from the door, hit  6:   6 to 8  6 to 8  6 to 8  6 to 8
+  49 units from the door, hit  6:   6 to 8  6 to 8  6 to 8  6 to 8
+room type 1, door at x -435, switch above it; winning A frames with R on frame 1 (rows: distance and body angle away from the door; best aim)
+  33 units, body 100, aim 76: hit 3, A 3 to 5
+  33 units, body 120, aim 76: hit 3, A 3 to 5
+  41 units, body 100, aim 76: hit 3, A 3 to 5
+  41 units, body 120, aim 76: hit 3, A 3 to 5
+  49 units, body 100, aim 76: hit 3, A 3 to 5
+  49 units, body 120, aim 76: hit 3, A 3 to 5
+
+##### what the flipped room is like
+== the room Link comes back into (door height -170; all heights measured from the pivot of the room)
+  made-up ceiling at 110, so the turned room's floor is at -110: Link ends at (301, -5352, -0), room 0
+  made-up ceiling at 140, so the turned room's floor is at -140: Link ends at (301, -140, -0), room 0
+  made-up ceiling at 170, so the turned room's floor is at -170: Link ends at (301, -170, -0), room 0
+  made-up ceiling at 200, so the turned room's floor is at -200: Link ends at (301, -200, -0), room 0
+  made-up ceiling at 260, so the turned room's floor is at -260: Link ends at (301, -260, -0), room 0
+== made-up ceiling 170
+   door at x 375: y -170 z 0, rolled 180 degrees, belongs to room 0
+   door at x -375: y 170 z 0, rolled 180 degrees, belongs to room 0
+   block at (225, -110, 210)
+== out again by the same door
+   door opened: yes; Link at (449, -170), room 1
+== across the room to the other door
+   door offered itself: NO; Link at (-356, -170), room 0
+== walk to the middle and shoot the near switch, which now sits at y -45
+   aim took 50 frames, hit frame 3; saved flag 0, room ready, tilt 0; Link at (99, -170, 0)
+   door at x 375: y -170 z 0, rolled 180 degrees, belongs to room 0
+   door at x -375: y -170 z 0, rolled 0 degrees, belongs to room 0
+
+##### can it lock up?
+turning scene length -1. Columns: frames the next room takes to load
+  door camera        0       2       8      20      30      40      60
+   real (35)        ok      ok      ok      ok  LOCKED  LOCKED  LOCKED
+    1 frames        ok      ok  LOCKED  LOCKED  LOCKED  LOCKED  LOCKED
+    5 frames        ok      ok  LOCKED  LOCKED  LOCKED  LOCKED  LOCKED
+   10 frames        ok      ok  LOCKED  LOCKED  LOCKED  LOCKED  LOCKED
+   15 frames        ok      ok  LOCKED  LOCKED  LOCKED  LOCKED  LOCKED
+   20 frames        ok      ok  LOCKED  LOCKED  LOCKED  LOCKED  LOCKED
+   25 frames        ok      ok      ok      ok  LOCKED  LOCKED  LOCKED
+   30 frames        ok      ok      ok      ok  LOCKED  LOCKED  LOCKED
+turning scene length 60. Columns: frames the next room takes to load
+  door camera        0       2       8      20      30      40      60
+   real (35)        ok      ok      ok      ok  turned  turned  turned
+    1 frames        ok      ok  turned  turned  turned  turned  turned
+    5 frames        ok      ok  turned  turned  turned  turned  turned
+   10 frames        ok      ok  turned  turned  turned  turned  turned
+   15 frames        ok      ok  turned  turned  turned  turned  turned
+   20 frames        ok      ok  turned  turned  turned  turned  turned
+   25 frames        ok      ok      ok      ok  turned  turned  turned
+   30 frames        ok      ok      ok      ok  turned  turned  turned
+
+##### one locked run: the next room takes 30 frames to load
+     2 Link (  330, -170,    0) standing       flag 0 | room ready              tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1 | arrow (370,35,0)
+     3 Link (  330, -170,    0) standing       flag 1 | room waits for block    tilt    0 | cs  -1 csAction 0 | rooms 0/-1 | door y -170 rot 0000,4000,0000 room 0 | block (225,-280,-210) st 1 | arrow (370,35,0)
+     4 Link (  333, -170,    0) DOOR           flag 1 | room waits for cutscene tilt    0 | cs 125 csAction 0 | rooms 1/0 | door y -170 rot 0000,4000,0000 room 1 | block (225,-280,-210) st 9 | arrow (370,35,0)
+    32 Link (  449, -170,   -0) standing       flag 1 | room waits for cutscene tilt    0 | cs  -1 csAction 0 | rooms 1/0 | door y -170 rot 0000,4000,0000 room 1 | block (225,-280,-210) st 9 | arrow (370,35,0)
+    33 Link (  449, -170,   -0) held by scene  flag 1 | room shaking            tilt    0 | cs   5 csAction 7 | rooms 1/0 | door y -170 rot 0000,4000,0000 room 1 | block (225,-280,-210) st 9 | arrow (370,35,0)
+    35 Link (  449, -170,   -0) held by scene  flag 1 | room shaking            tilt    0 | cs   5 csAction 7 | rooms 1/0 | door y -167 rot 0000,4000,0000 room 1 | block (225,-280,-210) st 9 | arrow (370,35,0)
+    58 Link (  449, -170,   -0) held by scene  flag 1 | room TURNING            tilt    0 | cs   5 csAction 7 | rooms 1/0 | door y -130 rot 0000,4000,0000 room 1 | block (225,-280,-210) st 9 | arrow (370,35,0)
+    60 Link (  449, -169,  -16) held by scene  flag 1 | room TURNING            tilt    5 | cs   5 csAction 7 | rooms 1/0 | door y -129 rot 0000,4000,03D9 room 1 | block (225,-259,-236) st 9 | arrow (370,35,0)
+   120 Link (  449,  168,  -29) held by scene  flag 1 | room TURNING            tilt  170 | cs   5 csAction 7 | rooms 1/0 | door y   88 rot 0000,4000,7924 room 1 | block (225,311,160) st 9 | arrow (370,35,0)
+   124 Link (  449,  167,    6) held by scene  flag 1 | room settling           tilt  180 | cs   5 csAction 7 | rooms 1/0 | door y   90 rot 0000,4000,8000 room 1 | block (225,280,210) st 4 | arrow (370,35,0)
+   137 Link (  449,  -69,    0) held by scene  flag 1 | room room gone          tilt   -1 | cs   5 csAction 7 | rooms 1/-1 | door y -170 rot 0000,4000,8000 room 1 | arrow (370,35,0)
+   180 Link (  449, -170,    0) held by scene  flag 1 | room room gone          tilt   -1 | cs   5 csAction 7 | rooms 1/-1 | door y -170 rot 0000,4000,8000 room 1 | arrow (370,35,0)

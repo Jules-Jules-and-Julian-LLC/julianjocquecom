@@ -1,0 +1,9 @@
+
+== ZERO HEARTS. Link stands free, the harness makes the game's own enemy-hit call for all his hearts, then the stick is held forward
+scene cutscene ids found for Link (ocarina, get item, bottle, show, moon warp, mask, death, revive, song warp, entrance): 0 1 2 3 4 5 6 7 8 9
+  CONTROL: hearts 0.0, Link DYING, game over state 1; 200 frames of stick and A: moved 0.0 units, Link DYING, game over state 1; a minute later: Link DYING, state 1, clock stopped no
+  GLITCH : hearts 0.0, Link standing, game over state 0; 200 frames of stick and A: moved 0.0 units, Link standing, game over state 0; a minute later: Link standing, state 0, clock stopped yes
+          START: menu opens; then one heart is given back by the harness: 40 frames of stick move him 306 units
+          same, but the state is ended by the harness while he has no hearts: Link DYING, game over state 1
+  CONTROL in a scene WITHOUT a death camera entry: hearts 0.0, Link DYING, game over state 1; 200 frames of stick and A: moved 0.0 units, Link DYING, game over state 1; a minute later: Link DYING, state 1, clock stopped no
+  GLITCH  in a scene WITHOUT a death camera entry: hearts 0.0, Link DYING, game over state 1; 200 frames of stick and A: moved 0.0 units, Link DYING, game over state 1; a minute later: Link DYING, state 1, clock stopped yes

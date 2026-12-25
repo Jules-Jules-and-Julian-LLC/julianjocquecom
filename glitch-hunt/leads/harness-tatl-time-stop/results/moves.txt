@@ -1,0 +1,13 @@
+== MOVES without a zone: how far and how fast (scene is level, or a ledge of the stated height)
+scene cutscene ids found for Link (ocarina, get item, bottle, show, moon warp, mask, death, revive, song warp, entrance): 0 1 2 3 4 5 6 7 8 9
+  run                            stays on the ground, at most 8.2 units a frame
+  roll (A)                       stays on the ground, at most 12.4 units a frame
+  sidehop (Z + left + A)         ledge   0: leaves the ground on frame 1 at z=-600, lands on frame 6 at z=-528: 5 frames in the air, 72 units, at most 12.8 units a frame
+  backflip (Z + back + A)        ledge   0: leaves the ground on frame 1 at z=-600, lands on frame 11 at z=-560: 10 frames in the air, 40 units, at most 9.0 units a frame
+  jump attack (Z + forward + A)  ledge   0: leaves the ground on frame 1 at z=-600, lands on frame 8 at z=-543: 7 frames in the air, 57 units, at most 7.6 units a frame
+  run off a ledge                ledge  40: leaves the ground on frame 27 at z=-1, lands on frame 44 at z=147: 17 frames in the air, 148 units, at most 8.2 units a frame
+  run off a ledge                ledge  60: leaves the ground on frame 27 at z=-1, lands on frame 45 at z=156: 18 frames in the air, 157 units, at most 8.2 units a frame
+  run off a ledge                ledge 100: leaves the ground on frame 27 at z=-1, lands on frame 48 at z=180: 21 frames in the air, 182 units, at most 12.4 units a frame
+  run off a ledge                ledge 160: leaves the ground on frame 27 at z=-1, lands on frame 50 at z=196: 23 frames in the air, 197 units, at most 12.4 units a frame
+  run off a ledge                ledge 240: leaves the ground on frame 27 at z=-1, lands on frame 53 at z=221: 26 frames in the air, 222 units, at most 12.4 units a frame
+  Deku spin (run, A)             stays on the ground, at most 14.9 units a frame

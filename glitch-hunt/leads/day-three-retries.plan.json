@@ -1,0 +1,112 @@
+{
+ "id": "day-three-retries",
+ "status": "draft: written from native runs in made-up rooms; start positions and the hideout's switch numbers must be filled in from the game file",
+ "tests": [
+  {
+   "id": "c005-1",
+   "start": "Savestate on the Final Day about 19:15, Link just inside Sakon's Hideout having walked in, no fairy in a bottle, Blast Mask or bombs in hand, 3 hearts or fewer.",
+   "inputs": [
+    {
+     "frames": 0,
+     "do": "check gSaveContext.respawn[2].entrance is the hideout; if it is the canyon the door is not a plain exit and the lead is dead"
+    },
+    {
+     "frames": 1600,
+     "stick": [
+      0,
+      0
+     ],
+     "buttons": [
+      "B every 311 frames with the Blast Mask on"
+     ],
+     "why": "game over inside, half a heart per blast"
+    },
+    {
+     "frames": 120,
+     "stick": [
+      0,
+      0
+     ],
+     "buttons": [],
+     "why": "wake up in Ikana Canyon"
+    },
+    {
+     "frames": 1600,
+     "stick": [
+      0,
+      0
+     ],
+     "buttons": [
+      "B every 311 frames"
+     ],
+     "why": "second game over, touch no exit"
+    }
+   ],
+   "vary": [
+    "Song of Soaring to the canyon's owl between the two (must end in the canyon)",
+    "fail by letting the mask fall first",
+    "note which switches are ON after the second wake-up"
+   ],
+   "watch": [
+    {
+     "field": "gSaveContext.respawnFlag",
+     "expect": "-7 at the first scene change, -6 at the second"
+    },
+    {
+     "field": "gSaveContext.respawn[2].entrance",
+     "expect": "unchanged, scene part 0x4C (Sakon's Hideout), while play.sceneId is 0x13"
+    },
+    {
+     "field": "play.sceneId",
+     "expect": "0x4F, 0x13, 0x4F"
+    }
+   ],
+   "success": "play.sceneId is 0x4F after the second game over, En_Test3 exists with scheduleResult 7, and the hideout can be finished (weekEventReg[51] & 0x20)."
+  },
+  {
+   "id": "c126-0",
+   "start": "Savestate on the Final Day after 18:00 in the post office with the Letter to Mama.",
+   "inputs": [
+    {
+     "do": "give the letter"
+    },
+    {
+     "do": "owl save in South Clock Town"
+    },
+    {
+     "do": "console reset, not a return to the title by itself"
+    },
+    {
+     "do": "load the owl save"
+    },
+    {
+     "frames": 351,
+     "stick": [
+      0,
+      0
+     ],
+     "buttons": [],
+     "why": "23 game minutes at normal clock speed"
+    },
+    {
+     "do": "talk to the postman in East Clock Town"
+    }
+   ],
+   "vary": [
+    "no reset (control): hat only 2 h 2 min after the letter",
+    "time the owl save, reset and load on a console"
+   ],
+   "watch": [
+    {
+     "field": "D_801F4E78",
+     "expect": "0 after loading, then the time of loading"
+    },
+    {
+     "field": "weekEventReg[89]",
+     "expect": "bit 0x08 set within two updates of loading, bit 0x40 about 350 frames later"
+    }
+   ],
+   "success": "The Postman's Hat is received about 23 game minutes after loading."
+  }
+ ]
+}

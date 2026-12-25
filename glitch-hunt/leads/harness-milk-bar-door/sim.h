@@ -2,7 +2,7 @@
 #ifndef SIM_H
 #define SIM_H
 #define SIM_ARENA_SIZE 0x100000
-typedef struct Sim { short camYaw; int damage; int frame; } Sim;
+typedef struct Sim { short camYaw; int damage; int frame; float doorWalk; } Sim;
 extern Sim gSim;
 void Sim_Fatal(const char* m);
 void Sim_SyntheticRoot(unsigned off, short* d);

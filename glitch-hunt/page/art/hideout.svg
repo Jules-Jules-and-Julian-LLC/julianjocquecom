@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 310" role="img" aria-label="Two places side by side: Sakon's Hideout and the canyon outside it. A first game over inside puts Link outside a shut door. A second game over out there puts him back inside with Kafei" font-family="'Courier Prime','Courier New',monospace" font-size="15" fill="currentColor">
+<rect x="14" y="70" width="262" height="160" fill="none" stroke="currentColor" stroke-width="3"/>
+<text x="26" y="92">Sakon's Hideout</text>
+<path d="M362 230H630" stroke="currentColor" stroke-width="3"/><path d="M362 230V96L398 70L446 92L492 66L548 88L630 62" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<text x="480" y="112">canyon</text>
+<rect x="378" y="160" width="42" height="70" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M378 160L420 230M420 160L378 230" stroke="currentColor" stroke-width="1.6"/>
+<text x="376" y="252">shut</text>
+<g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="66" cy="168" r="10" fill="var(--mark)"/><path d="M66 178v26M66 204l-9 26M66 204l9 26M66 186l-13 10M66 186l13 10"/><circle cx="126" cy="176" r="9"/><path d="M126 185v22M126 207l-8 23M126 207l8 23M126 192l-11 9M126 192l11 9"/></g>
+<text x="104" y="158">Kafei</text>
+<g fill="none" stroke="currentColor" stroke-width="2.2"><path d="M516 222h52"/><circle cx="506" cy="220" r="9"/><path d="M534 222l10-14M568 222l12 6M568 222l12-6"/></g>
+<text x="502" y="252">Link</text>
+<path d="M284 206H350" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 7"/><path d="M362 206l-12-5v10z"/>
+<path d="M352 132H286" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 7"/><path d="M276 132l12-5v10z"/>
+<text x="12" y="30">1. Get a game over in here</text>
+<text x="320" y="30">2. Get another one out here</text>
+<text x="12" y="290">3. You are back inside, and the race starts over</text>
+</svg>

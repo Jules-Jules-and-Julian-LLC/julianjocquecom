@@ -1,0 +1,115 @@
+{
+ "id": "c105-0",
+ "also": [
+  "c035-0"
+ ],
+ "status": "draft: written from native runs in a made-up shop; the start state must be made in the real Curiosity Shop",
+ "start": "Savestate in the Curiosity Shop at night as human Link with a shield, nothing for sale in the shop, Link leaning on the counter about 20 units to one side of x = 1, z = -34 and facing along the counter towards it. C-left Gold Dust (slot 18), C-right fish (slot 19), C-down empty. 20 fps.",
+ "inputs": [
+  {
+   "frames": 1,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "CRIGHT"
+   ],
+   "why": "pour the fish out"
+  },
+  {
+   "frames": 125,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [],
+   "why": "wait until Link can move again"
+  },
+  {
+   "frames": 5,
+   "stick": [
+    0,
+    25
+   ],
+   "buttons": [],
+   "why": "turn to the shopkeeper (push towards the counter; adjust to the camera)"
+  },
+  {
+   "frames": 1,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "A"
+   ],
+   "why": "talk"
+  },
+  {
+   "until": "textId 0xFF is up",
+   "buttons": [
+    "A every 2nd frame"
+   ],
+   "why": "go through the talk"
+  },
+  {
+   "frames": 1,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "CLEFT"
+   ],
+   "why": "show the Gold Dust"
+  },
+  {
+   "until": "textId 0x29EF choice is up, then once",
+   "buttons": [
+    "A"
+   ],
+   "why": "accept the price"
+  },
+  {
+   "frames": 30,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [],
+   "why": "payment must not come: Link is free"
+  },
+  {
+   "frames": 1,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "CRIGHT"
+   ],
+   "why": "scoop the fish with its own bottle; then A at its text"
+  }
+ ],
+ "vary": "(a) no fish, R held, CRIGHT (an empty bottle) on frame 1 to 12 after the last A: frames 6 and 7 should work, 6 only without R. (b) no fish, START on frame 6 and move the bottle to C-down. (c) bugs instead of the fish. (d) control: fish poured but nothing pressed.",
+ "watch": [
+  {
+   "field": "player.getItemId",
+   "expect": "186 (GI_MAX) every frame while the fish is near, 7 (200 rupees) once it is gone"
+  },
+  {
+   "field": "player.heldItemButton",
+   "expect": "1 after showing the dust, 3 after pressing C-right"
+  },
+  {
+   "field": "save.saveInfo.inventory.items[18]",
+   "expect": "stays 0x22; 0x12 in the control"
+  },
+  {
+   "field": "rupees",
+   "expect": "+200"
+  }
+ ],
+ "success": "Paid 200 rupees with items[18] still 0x22."
+}

@@ -1,0 +1,21 @@
+{
+ "c103-0": {
+  "confirmed": true,
+  "title": "Steer Epona from afar, then press A to appear on her back at any distance",
+  "note": "Mostly known: ZeldaChaos lists steering Epona while not on her, and a GameFAQs post on the 3DS remake says A puts Link back on her from afar (web search, 25 December 2026). What we did not find written down is that a riderless Epona walks over an exit without setting it off, so A can bring Link behind it. In a native run in a made-up field that worked, as did mounting from 96 to 4,975 units away. The owl-save state was set by hand, and no real place that needs it is known.",
+  "novelty": "variant",
+  "known_as": "Any Item Epona: steer her while off her back, press A to remount"
+ },
+ "c103-3": {
+  "confirmed": true,
+  "title": "Climb onto Epona straight through a fence or wall up to 25 units thick",
+  "note": "In a native run Link mounted through a wall that spanned the whole field and got off on the far side. No real fence with something useful behind it is confirmed.",
+  "novelty": "new"
+ },
+ "c102-1": {
+  "confirmed": true,
+  "title": "Ride Epona before learning her song, and she later appears under you indoors",
+  "note": "In a native run Link mounted without the song, rode over an exit, and once the song was owned arrived on Epona in four places, two of them indoors. Unproven: whether the real pen lets him within 75 units or lets her out, and whether the balloon game's exits can be reached.",
+  "novelty": "new"
+ }
+}

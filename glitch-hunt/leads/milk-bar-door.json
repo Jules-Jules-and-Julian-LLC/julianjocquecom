@@ -1,0 +1,34 @@
+[
+ {
+  "name": "Every wooden door in East Clock Town works from any distance after the Milk Bar's member text",
+  "lead": "c086-0",
+  "mechanism": "sDoorIsMilkBarMember is one overlay-wide variable for all En_Door actors. Accepting text 0x1821 at the Milk Bar door sets it, nothing clears it, and in EnDoor_Idle it replaces the whole distance test. Player_Door_Knob checks no distance either: it writes the door's x and z into Link and takes the exit found by a floor raycast at the door's own height. The Milk Bar door normally pulls Link in right after the text; holding R (the shield handler runs before the door handler) and then changing the held item while turning away avoids that, because action handlers are skipped during an item change.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Door/z_en_door.c:430",
+   "src/overlays/actors/ovl_En_Door/z_en_door.c:458-460",
+   "src/overlays/actors/ovl_En_Door/z_en_door.c:486",
+   "src/overlays/actors/ovl_En_Door/z_en_door.c:546",
+   "src/overlays/actors/ovl_player_actor/z_player.c:5279 sActionHandlerListIdle",
+   "src/overlays/actors/ovl_player_actor/z_player.c:5397 Player_TryActionHandlerList",
+   "src/overlays/actors/ovl_player_actor/z_player.c:6717 Player_Door_Knob",
+   "src/overlays/actors/ovl_player_actor/z_player.c:6802 Player_ActionHandler_1",
+   "src/overlays/actors/ovl_player_actor/z_player.c:8395 Player_ActionHandler_11",
+   "src/code/z_actor.c:2500 Actor_InitContext",
+   "src/boot/libu64/loadfragment2.c:180-186"
+  ],
+  "steps": [
+   "East Clock Town, 22:00 to about 04:45, normal Link with a shield, wearing Romani's Mask, Deku Sticks on a C button; save first",
+   "Press A at the Milk Bar door; hold R while the text is up",
+   "Close the text with A, still holding R, and wait a second behind the shield",
+   "Stick away from the door, press the Deku Stick button, let go of R within a fifth of a second",
+   "Take the mask off before facing the bar again",
+   "Anywhere in town, turn on the spot until the A button says Open with no door near, then press A; the Inn's upper door is open all night"
+  ],
+  "confirm": "The A button says Open far from any door. A closed shop's text appears from across town, or Link is suddenly at a door and the next area loads. Watch sDoorIsMilkBarMember in the En_Door overlay and player.doorActor.",
+  "ran_natively": true,
+  "documented": "no: not in the catalogue; not found in web searches on 25 December 2026",
+  "value": 7,
+  "confidence": 4,
+  "id": "c086-0"
+ }
+]

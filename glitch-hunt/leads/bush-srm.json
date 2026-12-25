@@ -1,0 +1,38 @@
+[
+ {
+  "id": "c152-0",
+  "name": "Lift a pack bush while its room is unloaded: SRM start without a superslide or camera trick",
+  "mechanism": "The liftable stand-in Obj_Grass_Carry has no draw function until it is lifted, so isDrawn is false and func_800BA798 deletes it at once with its update pointer intact. The A press latches Player.interactRangeActor; 4 frames later Player_Action_37 adopts the freed pointer. A transparent En_Holl drops the old room by itself once the new one has loaded.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Obj_Grass_Carry/z_obj_grass_carry.c:31-41, 206-233",
+   "src/overlays/actors/ovl_Obj_Grass_Unit/z_obj_grass_unit.c:71-88",
+   "src/code/z_actor.c:3277-3295 func_800BA798",
+   "src/overlays/actors/ovl_En_Holl/z_en_holl.c:212-240, 297-305",
+   "src/overlays/actors/ovl_player_actor/z_player.c:9547-9552, 12721, 12891-12897, 15906-15925",
+   "src/code/z_player_lib.c:3751, 3884"
+  ],
+  "steps": [
+   "Find a pack bush of the old area that stands on or past a clear plane between two areas",
+   "Stand between the bush and the line 50 units past the plane, facing the bush",
+   "Hold Z, pull the stick back, press A as Link crosses the line (window 3 to 4 frames)",
+   "Or, if the bush stands 60 to 100 past the plane, run at it and press A on reaching it (window 3 to 5 frames)",
+   "Link stands with raised, empty hands: SRM is active",
+   "Press A to throw nothing and end it"
+  ],
+  "confirm": "Raised hands with nothing in them while the bushes are gone. Player.heldActor points to an address that is in no actor list.",
+  "ran_natively": true,
+  "documented": "variant of Stale Reference Manipulation; the ZeldaSpeedRuns primer calls a superslide the only known way to carry something unloaded over a loading plane (web searches on 25 December 2026)",
+  "variants": {
+   "clear plane, step back": "works in the run, 3 to 4 frames",
+   "clear plane, run forward": "works in the run, 3 to 5 frames",
+   "bow in hand, with or without R": "works in the run, helps only with slow loads or a moving floor",
+   "moving floor": "works in the run, 11 to 26 frames with bow and R, even for a bush on the near side; no real place known",
+   "black opening": "works in the run, 2 frames, bush must be 160 to 200 past",
+   "sunrise or sunset": "refuted in the run",
+   "hole, doors, stream": "only read"
+  },
+  "value": 3,
+  "confidence": 3,
+  "known_as": "Stale Reference Manipulation (SRM)"
+ }
+]

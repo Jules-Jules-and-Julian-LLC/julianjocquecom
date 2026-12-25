@@ -22,7 +22,7 @@
 :root[data-theme="dark"] { color-scheme: dark; --bg: #141414; --card: #0d0d0d; --line: #333333; --rule: #e8e8e8; --dim: #9a9a9a; --text: #cccccc; --max: #ffffff; --mark: #f2d544; --mark-ink: #141200; --good: #6fdc9c; --s1: #f0f0f0; --s2: #555555; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 16.5px; line-height: 1.55; }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 70px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 70px; }
 h1, h2, h3 { font-family: var(--display); color: var(--max); line-height: 1.15; text-wrap: balance; }
 h1 { font-size: clamp(27px, 4.3vw, 46px); margin: 34px 0 12px; }
 h1 mark { background: var(--mark); color: var(--mark-ink); padding: 0 .18em; }
@@ -37,7 +37,7 @@ section > p.lead { margin: 0 0 18px; max-width: 72ch; }
 .find { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 14px; border-top: 1px solid var(--rule); padding: 20px 0 22px; }
 .find .n { font-family: var(--display); font-weight: 700; font-size: 34px; color: var(--max); line-height: 1; }
 .find h3 { font-size: clamp(18px, 2vw, 22px); margin: 0 0 8px; }
-.find .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.find .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; align-items: start; }
 .find .cols.nopic { grid-template-columns: minmax(0, 1fr); }
 .find p { margin: 0 0 10px; max-width: 70ch; }
 .find p b { color: var(--max); }
@@ -57,6 +57,7 @@ table.t { border-collapse: collapse; width: 100%; font-size: 15px; }
 .t td, .t th { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .t th { color: var(--dim); font-weight: 400; font-family: var(--display); font-size: 14px; }
 .t td:first-child { color: var(--max); font-weight: 600; }
+.two td { width: 50%; } .two td:first-child { font-weight: 400; }
 .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 12px; }
 .bar input, .bar select { font: inherit; font-size: 15px; background: var(--card); color: var(--text); border: 1px solid var(--line); padding: 7px 10px; border-radius: 2px; min-width: 0; max-width: 100%; }
 .bar input { flex: 1 1 220px; }
@@ -86,6 +87,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .dbody table { border-collapse: collapse; font-size: 14px; display: block; overflow-x: auto; }
 .dbody td, .dbody th { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
 @media (max-width: 760px) {
+  .find figure { margin-inline: -12px; }
+  .find svg text { font-size: 18px; }
   .find { grid-template-columns: minmax(0, 1fr); } .find .n { margin-bottom: 6px; font-size: 26px; }
   .find .cols { grid-template-columns: minmax(0, 1fr); }
   .lead-row summary { grid-template-columns: 28px minmax(0, 1fr); } .lead-row summary .tag { grid-column: 2; justify-self: start; } .body { padding-left: 0; }
@@ -100,6 +103,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
     <div class="nums" id="tiles"></div>
   </header>
   <section id="findsBox" hidden><h2 id="findsHead">Try these first</h2><p class="lead" id="findsLead"></p><div id="finds"></div></section>
+  <section id="quickBox" hidden><h2 id="quickHead"></h2><p class="lead" id="quickLead"></p><div class="scroll"><table class="t two" id="quickTable"></table></div></section>
   <section id="blindBox" hidden><h2 id="blindHead"></h2><div id="blind"></div></section>
   <section id="eponaBox" hidden><h2 id="eponaHead"></h2><div id="epona" class="fig"></div></section>
   <section id="need" class="need" hidden><h2>What the hunt needs from you</h2><ul id="needList"></ul></section>
@@ -134,6 +138,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
     $('findsBox').hidden = false; $('findsLead').textContent = S.findsLead || '';
     $('finds').innerHTML = S.finds.map((f, i) => `<article class="find"><div class="n">${i + 1}</div><div><h3>${esc(f.title)}</h3><span class="ev${f.ran ? ' ran' : ''}">${esc(f.evidence)}</span><div class="cols${f.svg ? '' : ' nopic'}"><div>${f.paras.map(p => `<p><b>${esc(p[0])}</b> ${esc(p[1])}</p>`).join('')}${docBtn(f.doc)}</div>${f.svg ? `<figure>${f.svg}${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}</figure>` : ''}</div></div></article>`).join('');
   }
+  if (S.quick) { $('quickBox').hidden = false; $('quickHead').textContent = S.quick.head; $('quickLead').textContent = S.quick.lead; $('quickTable').innerHTML = '<tr><th>Do this</th><th>You should see</th></tr>' + S.quick.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join(''); }
   if (S.blind) { $('blindBox').hidden = false; $('blindHead').textContent = S.blind.head; $('blind').innerHTML = S.blind.html + docBtn(S.blind.doc); }
   if (S.epona) { $('eponaBox').hidden = false; $('eponaHead').textContent = S.epona.head; $('epona').innerHTML = S.epona.html + docBtn(S.epona.doc); }
   if ((S.need || []).length) { $('need').hidden = false; $('needList').innerHTML = S.need.map(n => `<li>${esc(n)}</li>`).join(''); }

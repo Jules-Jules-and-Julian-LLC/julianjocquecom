@@ -1,0 +1,155 @@
+# ./run.sh, 2026-12-25. Real game code in a MADE-UP scene, no game file involved.
+
+## bush basic
+      0  z  -44.0  bush  24.0 away  room 0/-1
+      1  z  -44.0  bush  24.0 away  room 0/-1
+      2  z  -44.0  bush  24.0 away  room 0/-1
+      3  z  -46.2  bush  26.2 away  room 0/-1
+      4  z  -50.8  bush  30.8 away  room 1/0 loading
+      5  z  -57.5  bush  37.5 away  room 1/0 loading  A pressed Link starts to lift
+      6  z  -57.5  bush  37.5 away  room 1/-1          OLD ROOM UNLOADED
+      7  z  -57.5  bush  37.5 away  room 1/-1
+      8  z  -57.5  bush  37.5 away  room 1/-1
+      9  z  -57.5  bush  37.5 away  room 1/-1          HANDS CLOSE ON DELETED BUSH
+     10  z  -57.5  bush  37.5 away  room 1/-1
+  RESULT RECIPE: Link holds a DELETED bush
+
+  RESULT CONTROL 1 (the stand-in counts as drawn): no lift
+
+  RESULT CONTROL 2 (the pack belongs to the other room): no lift
+
+  RESULT CONTROL 3 (the room takes 12 frames, hands close first): Link holds a normal bush
+
+
+## bush load
+LOAD TIME. Bush 20 past the plane, Link starts 44 past it, holds Z and the stick back. One letter per frame of the A press (0, 1, 2 ...):
+  X deleted bush in hand, c normal bush in hand, . no lift
+  load  1 frames: ccccXXX.........   working frames, starts 36 to 49 past: 3 to 3, mean 3.0
+  load  2 frames: ccccXXXX........   working frames, starts 36 to 49 past: 3 to 4, mean 3.4
+  load  3 frames: ccccXXXX........   working frames, starts 36 to 49 past: 3 to 4, mean 3.4
+  load  4 frames: cccccXXX........   working frames, starts 36 to 49 past: 2 to 3, mean 2.4
+  load  5 frames: ccccccXX........   working frames, starts 36 to 49 past: 1 to 2, mean 1.4
+  load  6 frames: cccccccX........   working frames, starts 36 to 49 past: 0 to 1, mean 0.4
+  load  7 frames: cccccccc........   working frames, starts 36 to 49 past: 0 to 0, mean 0.0
+  load  8 frames: cccccccc........   working frames, starts 36 to 49 past: 0 to 0, mean 0.0
+  load  9 frames: cccccccc........   working frames, starts 36 to 49 past: 0 to 0, mean 0.0
+  load 10 frames: cccccccc........   working frames, starts 36 to 49 past: 0 to 0, mean 0.0
+
+## bush bush
+WHERE THE BUSH MUST BE. Working press frames, summed over 14 starts (Link 36 to 49 past the plane), stick back only:
+  bush past plane  load 1  load 2  load 3  load 5
+       -10             0       0       0       0
+        -5             2       2       2       0
+         0            14      14      14       0
+         5            26      26      26       1
+        10            34      34      34       6
+        15            40      42      42      14
+        20            42      48      48      20
+        25            42      48      50      22
+        30            42      56      70      42
+
+## bush forward
+RUN FORWARD OVER THE PLANE, BUSH BEYOND IT, no Z, the pack's other bushes cut before. Working press frames, summed over 14 starts (Link 60 to 73 before the plane):
+  bush past plane  load 1  load 2  load 3  load 5
+        40             0       0       0       0
+        50             0       0       0       0
+        60            42      56      70      70
+        70            42      56      70      70
+        80            42      56      70      70
+        90            42      56      69      67
+       100            28      42      56      68
+       110            13      27      41      69
+       120             0       7      21      49
+       130             0       0       4      32
+  one start, bush 80 past, load 2, A on frame 0 to 33: ..............ccXXXX..............
+
+## bush bow
+BOW IN HAND, then the same step back and A, R held for n frames from the A press. Letters as above:
+  load  2, R held  0 frames: ccccXXXX............
+  load  2, R held 10 frames: ccccXXXX............
+  load  2, R held 20 frames: ccccXXXX............
+  load  7, R held  0 frames: ccccXXXX............
+  load  7, R held 10 frames: ccccXXXX............
+  load  7, R held 20 frames: ccccXXXX............
+  load 12, R held  0 frames: ccccccXX............
+  load 12, R held 10 frames: ccccXXXX............
+  load 12, R held 20 frames: ccccXXXX............
+
+## bush belt
+MOVING FLOOR carrying Link over the line, he stands still facing the bush (starts 44 past the plane, load 2):
+  floor speed 1, empty hands:  cccccccccccccccccccccccccccccccccc......
+  floor speed 1, bow + R held: XXXXXXXXXXXXXXXXXXXXXXXXXX..............
+  floor speed 2, empty hands:  ccccccccccccccccccccccccccXXXXX.........
+  floor speed 2, bow + R held: XXXXXXXXXXXXXXXXXXXXXXXXXX..............
+  floor speed 3, empty hands:  ccccccccXXXXX...........................
+  floor speed 3, bow + R held: XXXXXXXXXXXXX...........................
+The same floor, bush on the NEAR side (30 before the plane), Link starts 5 past the plane, bow in hand, Z and R held 60 frames:
+  floor speed 1: cccccccccccccccccccccccccc..............
+  floor speed 2: XXXXXXXXXXXXXXXXXXXXXXXXXX..............
+  floor speed 3: XXXXXXXXXXX.............................
+
+## bush black
+BLACK OPENING (visible plane), run forward from 160 to 173 in front, old room goes at 150 past. Working press frames summed over 14 starts:
+  bush 140 past: 0
+  bush 150 past: 0
+  bush 160 past: 28
+  bush 170 past: 28
+  bush 180 past: 28
+  bush 190 past: 28
+  bush 200 past: 14
+  bush 210 past: 0
+  bush 220 past: 0
+
+## bush return
+STEP BACK OVER THE LINE, THEN FORWARD AGAIN (forward from the frame after the load begins; faster than a person). Working press frames:
+  bush past plane  load 2   3   4   5   6   8  10  12
+        10         2   2   1   1   2   4   5   5
+         0         1   1   0   0   0   2   4   5
+       -10         0   0   0   0   0   1   3   5
+       -20         0   0   0   0   0   0   2   4
+       -30         0   0   0   0   0   0   1   3
+       -40         0   0   0   0   0   0   0   1
+       -50         0   0   0   0   0   0   0   0
+
+## bush sunset
+SUNSET. The bush is lifted at 18:00 sharp, no plane near. One run per frame of the A press (0 to 5 before the change):
+  as in the game: cccccc   half days the stand-in belongs to: 0x3FF (all of them: 0x3FF), half day now 0x40
+  CHECK of the test itself, stand-in marked by hand as day-only: XXXXX.   half days the stand-in belongs to: 0xFFFFFFFF (all of them: 0x3FF), half day now 0x40
+
+## bush after
+AFTERWARDS (throw it; pack first in its room's list)
+  lift: deleted bush, held pointer 0x8040D0B0
+  hands just closed:                 old bush at 0x8040D0B0 now lies in a free block of 0x7770 bytes, 0x61E0 from its start
+  the game still sees an actor there: id 10C, update not zero, draw IS zero
+  40 frames of carrying, turning:    bytes changed in the old bush block: 24-27 2E-2E 32-33 BE-BF
+  still held: yes
+  throwing it (A):                   bytes changed in the old bush block: 6A-6B 73-73 120-120 122-123
+  hands empty: yes, room still lists 32 actors
+  after the throw:                   old bush at 0x8040D0B0 now lies in a free block of 0x7770 bytes, 0x61E0 from its start
+AFTERWARDS (walk back into the bush's room with it; pack first in its room's list)
+  lift: deleted bush, held pointer 0x8040D0B0
+  hands just closed:                 old bush at 0x8040D0B0 now lies in a free block of 0x7770 bytes, 0x61E0 from its start
+  the game still sees an actor there: id 10C, update not zero, draw IS zero
+  40 frames of carrying, turning:    bytes changed in the old bush block: 24-27 2E-2E 32-33 BE-BF
+  still held: yes
+  a dropped rupee is put at 0x80406ED0
+  after a rupee has dropped:         old bush at 0x8040D0B0 now lies in a free block of 0x75B0 bytes, 0x6020 from its start
+  still held: yes
+  walked back: room 0, Link at z 70
+  bush room loaded again:            old bush at 0x8040D0B0 now lies in the program code of actor 10C Obj_Grass_Carry, 0x7D0 bytes into its 0xF80
+  still held: yes
+AFTERWARDS (walk back into the bush's room with it; pack last in its room's list)
+  lift: deleted bush, held pointer 0x8042A510
+  hands just closed:                 old bush at 0x8042A510 now lies in a free block of 0x6380 bytes, 0x61E0 from its start
+  the game still sees an actor there: id 10C, update not zero, draw IS zero
+  40 frames of carrying, turning:    bytes changed in the old bush block: 24-27 2E-2E 32-33 BE-BF
+  still held: yes
+  a dropped rupee is put at 0x80406720
+  after a rupee has dropped:         old bush at 0x8042A510 now lies in a free block of 0x6380 bytes, 0x61E0 from its start
+  still held: yes
+  walked back: room 0, Link at z 70
+  bush room loaded again:            old bush at 0x8042A510 now lies in actor 10C Obj_Grass_Carry, at its byte +320 (0x140)
+  still held: yes
+
+## find_bushes.py --selftest
+selftest: 3 made-up scenes judged as expected

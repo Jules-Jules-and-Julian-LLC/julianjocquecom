@@ -7,10 +7,10 @@
   "test": "Before feeding the hungry Goron, bring the trial keg to him as Goron, put it down beside him, take the mask off after he speaks, and leave by an exit or the Song of Soaring. See whether human Link arrives carrying the keg."
  },
  "c079-0": {
-  "novelty": "variant",
-  "known_as": "Stale Reference Manipulation (SRM)",
+  "novelty": "known",
+  "known_as": "Hold SRM: held explosive plus a freeze",
   "title": "A Bombchu exploding in a frozen Link's hands leaves him holding something that no longer exists.",
-  "note": "The leftover pointer is the known family behind SRM, but I know of no documented setup that uses a held Bombchu with a freeze, and it needs no superslide, room change or nightfall. The Clock Town Stray Fairy is a better freeze than a ReDead because it lasts as long as her message stays open. The weak point is getting something lasting into the freed memory: a pot's drop would probably just be collected. Test first: whether the Bombchu goes off harmlessly in Link's hands while the fairy's text is open.",
+  "note": "Known: the ZeldaSpeedRuns SRM pages describe holding an explosive, getting frozen, letting it explode, loading something into its place and getting unfrozen, and the 3DS page names the Stray Fairy as one of the freezes (web search on 25 December 2026).",
   "test": "In Laundry Pool or East Clock Town, pull out a Bombchu, walk into the Stray Fairy while holding it, and leave her message open until it explodes. Then close the message and see whether Link still acts as if he is carrying something, ideally with a pot or grass inside the blast."
  },
  "c116-0": {

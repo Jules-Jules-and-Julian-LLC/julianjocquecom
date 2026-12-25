@@ -1,0 +1,27 @@
+{
+  "id": "milk-bar-door",
+  "status": "draft: input timing taken from native runs in a made-up town; the text's length, the camera and the last turn must be fitted to the real scene",
+  "start": "Savestate in East Clock Town (scene 0x6C) at night, clock between 22:00 and 04:45, human Link (form 4) with a shield, wearing Romani's Mask (player.currentMask 7), mask on C-left, Deku Sticks (1 or more) on C-right, standing still at the Milk Bar door and facing it, camera behind him. 20 fps.",
+  "inputs": [
+    { "frames": 1, "stick": [0, 0], "buttons": ["A"], "why": "talk; text 0x1821 opens and the flag is set on this frame" },
+    { "frames": 60, "stick": [0, 0], "buttons": ["R"], "why": "hold R while the text appears; make this longer if the text is not complete" },
+    { "frames": 1, "stick": [0, 0], "buttons": ["R", "A"], "why": "close the text; repeat if it has more than one page" },
+    { "frames": 25, "stick": [0, 0], "buttons": ["R"], "why": "three frames later Link is free and raises the shield instead of being pulled in" },
+    { "frames": 1, "stick": [0, -60], "buttons": ["R", "C-right"], "why": "Deku Stick; an item change blocks the door handler. Stick away from the door" },
+    { "frames": 1, "stick": [0, -60], "buttons": ["R"], "why": "R may come up from 1 frame before to 4 frames after the C press" },
+    { "frames": 10, "stick": [0, -60], "buttons": [], "why": "R up, Link turns away and runs" },
+    { "frames": 1, "stick": [0, -60], "buttons": ["C-left"], "why": "mask off, so the bar cannot pull him in any more" },
+    { "frames": 40, "stick": [0, -60], "buttons": [], "why": "walk clear of the bar" },
+    { "frames": 10, "stick": [0, 0], "buttons": [], "why": "stand still; now turn towards the Inn's upper door (depends on the scene) until player.doorActor is that door" },
+    { "frames": 1, "stick": [0, 0], "buttons": ["A"], "why": "use the far door" }
+  ],
+  "vary": "R release from 2 frames before to 6 frames after the C press (expected to work: -1 to +4). Then the facing for the last A press in steps of 10 degrees over the full circle, from several places in town, noting which door answers. Then the same from the lowest ground behind the line of the Inn's upper door.",
+  "watch": [
+    { "field": "sDoorIsMilkBarMember: s32 at gActorOverlayTable[5].loadedRamAddr + 0x13C0 (US; 0x80867BC0 in the unloaded overlay)", "expect": "0 before the talk, 1 from the talk until the scene is left" },
+    { "field": "player.doorType", "expect": "5 (opens by itself) while shielding; later 1 (opens) or -1 (text only) far from any door" },
+    { "field": "player.doorActor", "expect": "a door far away from Link" },
+    { "field": "player.actor.world.pos", "expect": "x and z jump to 22 units in front of that door on the frame of the last A press; y stays" },
+    { "field": "play.transitionTrigger", "expect": "becomes 20 (start) on that same frame, with play.nextEntrance pointing at the Stock Pot Inn" }
+  ],
+  "success": "On the frame of the last A press Link's x and z jump by more than 100 units to a door and play.nextEntrance is the place behind that door."
+}

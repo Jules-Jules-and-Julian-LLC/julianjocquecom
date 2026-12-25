@@ -1,0 +1,9 @@
+{
+ "c152-0": {
+  "confirmed": true,
+  "title": "Lifting a pack bush as its area unloads leaves Link holding a deleted object",
+  "note": "The result is ordinary SRM. The way in may be new: the ZeldaSpeedRuns primer calls a superslide the only known way to carry something unloaded over a loading plane in this game (web search, 25 December 2026). The game's own code, run in a made-up scene, did it with a step and an A press inside 3 to 5 frames. No real bush close enough to such a plane is confirmed.",
+  "novelty": "variant",
+  "known_as": "Stale Reference Manipulation (SRM)"
+ }
+}

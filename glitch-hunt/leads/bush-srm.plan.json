@@ -1,0 +1,70 @@
+{
+  "id": "c152-0",
+  "status": "draft: written from native runs in a made-up scene; the start position must be filled in from tools/find_bushes.py and the game file",
+  "start": "Human Link, empty hands, in the bush's own room, between the bush and the line 50 units past a transparent En_Holl (type 2), 6 units short of that line and at most 40 from the bush, facing the bush. Camera behind him. First candidate: Southern Swamp, packs in rooms 0 and 2.",
+  "inputs": [
+    {
+      "frames": 4,
+      "stick": [
+        0,
+        -60
+      ],
+      "buttons": [
+        "Z"
+      ],
+      "why": "step back over the line; the new room is asked for on about the fifth frame"
+    },
+    {
+      "frames": 1,
+      "stick": [
+        0,
+        -60
+      ],
+      "buttons": [
+        "Z"
+      ],
+      "why": "crossing"
+    },
+    {
+      "frames": 1,
+      "stick": [
+        0,
+        0
+      ],
+      "buttons": [
+        "Z",
+        "A"
+      ],
+      "why": "start the lift while the old room is about to go"
+    },
+    {
+      "frames": 20,
+      "stick": [
+        0,
+        0
+      ],
+      "buttons": [],
+      "why": "hands close 4 frames after A"
+    }
+  ],
+  "vary": "Move the A press from 0 to 15 frames after the stick; shift the start in steps of 1 unit over 14 units. In the made-up scene 3 to 4 frames in a row worked at load times of 1 to 3 frames.",
+  "watch": [
+    {
+      "field": "play.roomCtx.prevRoom.num",
+      "expect": "becomes -1 after the A press and before player.heldActor is set"
+    },
+    {
+      "field": "player.interactRangeActor",
+      "expect": "set on the A press, keeps its value"
+    },
+    {
+      "field": "player.heldActor",
+      "expect": "same address, 4 frames after A, and that address is in no list of play.actorCtx.actorLists"
+    },
+    {
+      "field": "player.heldActor + 0x24, + 0x32, + 0xBE",
+      "expect": "follow Link's hands and direction every frame"
+    }
+  ],
+  "success": "player.heldActor is not zero and points to memory that is in none of the 12 actor lists."
+}

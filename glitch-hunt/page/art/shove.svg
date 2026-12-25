@@ -10,6 +10,6 @@
 <circle cx="560" cy="146" r="11" fill="var(--mark)" stroke="currentColor" stroke-width="2.4"/><path d="M560 157v30M560 187l-9 23M560 187l9 23M560 166l-15 10M560 166l15 10" fill="none" stroke="currentColor" stroke-width="2.4"/>
 <text x="12" y="30">1. Hold the stick into her head</text>
 <text x="12" y="52">2. Pause and unpause, 8 or 9 times</text>
-<text x="390" y="52">3. Let go: one big shove</text>
+<text x="634" y="30" text-anchor="end">3. Let go: one big shove</text>
 <text x="222" y="234">Link</text>
 </svg>

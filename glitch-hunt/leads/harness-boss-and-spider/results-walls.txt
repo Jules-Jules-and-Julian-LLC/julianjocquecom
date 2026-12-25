@@ -1,0 +1,32 @@
+== walls 300 high across the throw; thickness, distance from him, pounds, all five forms ==
+    0 thick:  at 340: 0 of 15 through  at 420: 0 of 15 through  at 600: 0 of 15 through  at 900: 0 of 15 through
+    1 thick:  at 340: 0 of 15 through  at 420: 0 of 15 through  at 600: 0 of 15 through  at 900: 0 of 15 through
+    5 thick:  at 340: 0 of 15 through  at 420: 0 of 15 through  at 600: 0 of 15 through  at 900: 0 of 15 through
+   10 thick:  at 340: 0 of 15 through  at 420: 0 of 15 through  at 600: 0 of 15 through  at 900: 0 of 15 through
+   20 thick:  at 340: 0 of 15 through  at 420: 0 of 15 through  at 600: 0 of 15 through  at 900: 0 of 15 through
+   40 thick:  at 340: 0 of 15 through  at 420: 0 of 15 through  at 600: 0 of 15 through  at 900: 0 of 15 through
+   80 thick:  at 340: 0 of 15 through  at 420: 0 of 15 through  at 600: 0 of 15 through  at 900: 0 of 15 through
+  160 thick:  at 340: 0 of 15 through  at 420: 0 of 15 through  at 600: 0 of 15 through  at 900: 0 of 15 through
+  in all 0 of 480
+  control, same rooms without the wall: 10 of 15 flew past 340
+
+== low walls, 20 thick, 340 away, 30 pounds: does he fly over? (human / Goron) ==
+   10 high: over/over  12 high: over/over  14 high: over/over  16 high: over/over  18 high: over/stopped  20 high: stopped/stopped  27 high: stopped/stopped  40 high: stopped/stopped  60 high: stopped/stopped
+
+== a raised floor starting 340 away, 30 pounds ==
+   10 high: lands on it (y 10)  12 high: lands on it (y 12)  14 high: lands on it (y 14)  16 high: lands on it (y 16)  18 high: lands on it (y 18)  20 high: stopped (y -0)  27 high: stopped (y -0)  40 high: stopped (y -0)  60 high: stopped (y -0)
+
+== a bottomless gap from 340 to 800 ==
+  30 pounds: across, height afterwards -0 (0 = on the far floor)
+
+== corners: two walls 300 high meeting behind Link; opening angle; thrown at 30 sideways offsets; compared with running into the same corner ==
+   30 degrees: thrown out  0 of 30, by running  0 of 30
+   40 degrees: thrown out  0 of 30, by running  0 of 30
+   45 degrees: thrown out  0 of 30, by running  0 of 30
+   50 degrees: thrown out  4 of 30, by running  0 of 30
+   55 degrees: thrown out  2 of 30, by running  0 of 30
+   60 degrees: thrown out  2 of 30, by running  0 of 30
+   65 degrees: thrown out  2 of 30, by running  0 of 30
+   70 degrees: thrown out  0 of 30, by running  0 of 30
+   90 degrees: thrown out  0 of 30, by running  0 of 30
+  120 degrees: thrown out  0 of 30, by running  0 of 30

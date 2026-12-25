@@ -1,0 +1,52 @@
+[
+ {
+  "name": "Two game overs put Link back inside Sakon's Hideout after its door has shut",
+  "mechanism": "A game over, fall or time-out in SCENE_SECOM is redirected to ENTRANCE(IKANA_CANYON, 6) with respawnFlag -7. Room_SetupFirstRoom and Player_Init ignore respawn[RESPAWN_MODE_TOP] for -7 and do not refresh it, so it still holds the hideout's entrance, room and position. The next game over in the canyon loads respawn[TOP].entrance with -6.",
+  "code_refs": [
+   "src/code/z_play.c:1908-1937",
+   "src/code/z_game_over.c:76-86",
+   "src/code/z_room.c:536-551",
+   "src/overlays/actors/ovl_player_actor/z_player.c:11262-11311",
+   "src/overlays/actors/ovl_En_Test3/scheduleScripts.schl:76-77",
+   "src/overlays/actors/ovl_En_Test3/z_en_test3.c:902-941",
+   "src/overlays/actors/ovl_Obj_Nozoki/z_obj_nozoki.c:266-365"
+  ],
+  "steps": [
+   "Final Day 19:00: enter Sakon's Hideout with Kafei, no fairy in a bottle",
+   "Get a game over inside",
+   "Stay in Ikana Canyon, load no other area, no Song of Soaring",
+   "Lose the 3 hearts there (6 Blast Mask or bomb blasts)",
+   "Play the hideout again"
+  ],
+  "confirm": "After the second game over Link stands inside the hideout's entrance with Kafei. Watch gSaveContext.respawn[2].entrance: still the hideout while Link is in the canyon.",
+  "ran_natively": true,
+  "documented": "no: not in the catalogue, not found in web searches on 25 December 2026; an old FAQ names a glitch 'Sakon's Hideout at any time', steps not found",
+  "value": 6,
+  "confidence": 4,
+  "id": "c005-1"
+ },
+ {
+  "name": "Owl save and reset makes the postman's special delivery 99 game minutes shorter",
+  "mechanism": "The delivery is timed as CURRENT_TIME - D_801F4E78, a plain variable that is not saved; the stage flags 86_01, 85_80, 89_08, 89_40 are. After a reset the elapsed time equals the clock time, so the 1:09 and 1:39 limits pass at once and only the last 0:23 is left.",
+  "code_refs": [
+   "src/code/z_kankyo.c:39",
+   "src/code/z_kankyo.c:1751-1764",
+   "src/overlays/actors/ovl_En_Pm/z_en_pm.c:386-438",
+   "src/overlays/actors/ovl_En_Pm/z_en_pm.c:1827-1862",
+   "src/overlays/actors/ovl_En_Pm/z_en_pm.c:1909",
+   "src/boot/idle.c:89"
+  ],
+  "steps": [
+   "Final Day after 18:00: give the Letter to Mama to the postman in the post office",
+   "Owl save in South Clock Town",
+   "Press RESET, load the file (not between 0:00 and 1:39)",
+   "Wait in East Clock Town until 23 game minutes after loading"
+  ],
+  "confirm": "The postman gives his hat 23 game minutes after loading. Watch D_801F4E78 = 0 after loading and gSaveContext.save.saveInfo.weekEventReg[89] & 0x08 set at once.",
+  "ran_natively": true,
+  "documented": "no: not in the catalogue, not found in web searches on 25 December 2026",
+  "value": 5,
+  "confidence": 4,
+  "id": "c126-0"
+ }
+]

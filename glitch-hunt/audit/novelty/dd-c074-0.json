@@ -1,9 +1,9 @@
 {
-  "c074-0": {
-    "confirmed": true,
-    "novelty": "new",
-    "known_as": null,
-    "title": "A Fire or Ice Arrow that falls into water deletes whatever took its glow's place in memory",
-    "note": "In a native run of the game's own code a bounced arrow deleted the next room's loading plane, so the room behind it never loaded; it also works with a second arrow held on the string for as long as you like. Test rooms were made up and nothing was run on a ROM. Checked against our own catalogue only (known-a.md, known-b.md), the web was not searched; the nearest entry is Arrow SRM in Boat Archery, a different leftover pointer in the same arrow."
-  }
+ "c074-0": {
+  "confirmed": true,
+  "novelty": "new",
+  "known_as": "",
+  "title": "A Fire or Ice Arrow that falls into water deletes whatever took its glow's place in memory",
+  "note": "In a native run of the game's own code a bounced arrow deleted the next room's loading plane, so the room behind it never loaded; it also works with a second arrow held on the string for as long as you like. Test rooms were made up and nothing was run on a ROM. Not in our catalogue and not found in web searches on 25 December 2026; the nearest entry is Arrow SRM in Boat Archery, a different leftover pointer in the same arrow."
+ }
 }

@@ -29,7 +29,7 @@ fn() { awk -v s="$2" 'index($0, s) == 1 && !p {p=1} p{print} /^}/{if(p){exit}}' 
 { echo '#include "global.h"'; echo 'u8 sEnvIsTimeStopped;'
   fn src/code/z_message.c "u8 Message_GetState("; fn src/code/z_message.c "bool Message_ShouldAdvance("; fn src/code/z_message.c "void Message_CloseTextbox("
   fn src/code/z_play.c "bool Play_InCsMode("; fn src/code/z_kankyo.c "void Environment_UpdateTime("
-  fn src/code/z_parameter.c "s32 Health_ChangeBy("
+  fn src/code/z_parameter.c "s32 Health_ChangeBy("; sed -n '/sExtraItemBases\[\] = {/,/^};/p' $MM/src/code/z_parameter.c; fn src/code/z_parameter.c "u8 Item_CheckObtainabilityImpl("; fn src/code/z_parameter.c "u8 Item_CheckObtainability("
   for f in "s16 Play_CreateSubCamera(" "s16 Play_GetActiveCamId(" "s32 Play_ChangeCameraStatus(" "void Play_ClearCamera(" "Camera* Play_GetCamera(" "void Play_CopyCamera(" \
    "void Play_SetRespawnData(" "void Play_SetupRespawnPoint(" "void func_80169ECC(" "void func_80169EFC(" "void func_80169FDC("; do fn src/code/z_play.c "$f"; done
   sed -n '/^s16 sPlayerCsIdToCsCamId/,/^};/p' $MM/src/code/z_play.c; fn src/code/z_play.c "void Play_AssignPlayerCsIdsFromScene("; } > $B/extract.c

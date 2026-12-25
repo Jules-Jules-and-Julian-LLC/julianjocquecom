@@ -1,0 +1,15 @@
+<svg viewBox="0 0 640 330" role="img" aria-label="Side view of a street at night: Link talks to the Milk Bar door, walks away without going in, then presses A far from any door and lands at the upper door of the Inn" font-family="'Courier Prime','Courier New',monospace" font-size="15" fill="currentColor">
+<path d="M0 270H640" stroke="currentColor" stroke-width="3"/>
+<path d="M14 270V150H128V270" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M52 270V204H90V270" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="82" cy="240" r="2.6"/>
+<text x="26" y="180">Milk Bar</text>
+<path d="M476 270V84H626V270" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M476 184H626" stroke="currentColor" stroke-width="1.6"/>
+<rect x="500" y="118" width="38" height="66" fill="var(--mark)" stroke="currentColor" stroke-width="2.4"/><circle cx="530" cy="152" r="2.6"/>
+<text x="552" y="112">Inn</text>
+<g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="286" cy="208" r="10"/><path d="M286 218v28M286 246l-9 24M286 246l9 24M286 227l-13 10M286 227l13 10"/></g>
+<path d="M112 238H254" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 7"/><path d="M264 238l-11-5v10z"/>
+<path d="M302 200C360 130 430 122 484 146" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 7"/><path d="M494 151l-13 0 5-10z"/>
+<g><rect x="318" y="214" width="66" height="26" rx="13" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="334" y="232">Open</text></g>
+<text x="12" y="30">1. Talk to this door, but don't go in</text>
+<text x="154" y="298">2. Press A out here</text>
+<text x="330" y="66">3. You're at that door</text>
+</svg>

@@ -1,0 +1,65 @@
+{
+  "id": "c070-0",
+  "status": "draft: written from native runs in a made-up room; the start position must be filled in per real spot",
+  "start": "Savestate in normal control as Deku Link (player form 3) on level ground, far enough before the edge that a 20-frame run-up ends 1 to 60 units short of it (measure the run-up first), facing an Elf_Msg, Elf_Msg3 or Elf_Msg4 spot with params bit 0x8000 clear, home.rot.x between -1 and -15 and csId -1. Tatl is with Link, camera behind him, facing the middle of the spot. 20 fps, no lock-on.",
+  "inputs": [
+    {
+      "frames": 20,
+      "stick": [
+        0,
+        127
+      ],
+      "buttons": [],
+      "why": "run-up"
+    },
+    {
+      "frames": 1,
+      "stick": [
+        0,
+        127
+      ],
+      "buttons": [
+        "A"
+      ],
+      "why": "start the spin 1 to 60 units before the edge"
+    },
+    {
+      "frames": 40,
+      "stick": [
+        0,
+        127
+      ],
+      "buttons": [],
+      "why": "keep the stick held; the spin crosses the spot"
+    },
+    {
+      "frames": 200,
+      "stick": [
+        0,
+        0
+      ],
+      "buttons": [],
+      "why": "ten seconds of standing still to watch the clock"
+    }
+  ],
+  "vary": "Shift the start position along the run in steps of 1 unit over 60 units. In the test room 60 of 60 worked for spots up to 96 units wide, 58 at 120, 18 at 160. Human version: stand 1 to 60 units before the edge with the side to it, hold Z, stick to the side towards it, A for one frame.",
+  "watch": [
+    {
+      "field": "CutsceneManager_GetCurrentCsId() (sCutsceneMgr.csId)",
+      "expect": "becomes 0x7C on the second frame inside the spot and stays 0x7C"
+    },
+    {
+      "field": "gSaveContext.save.time",
+      "expect": "stops rising on that frame"
+    },
+    {
+      "field": "player.actor.flags ACTOR_FLAG_TALK (0x100)",
+      "expect": "never set"
+    },
+    {
+      "field": "msgCtx.msgMode",
+      "expect": "stays 0"
+    }
+  ],
+  "success": "At least 200 frames after the crossing sCutsceneMgr.csId is 0x7C, save.time has not changed, no text box opened and Link can be moved with the stick."
+}

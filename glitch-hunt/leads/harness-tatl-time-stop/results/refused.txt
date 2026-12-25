@@ -1,0 +1,21 @@
+
+== WHAT IS REFUSED. Same crossing, then the same buttons
+  -- CONTROL
+scene cutscene ids found for Link (ocarina, get item, bottle, show, moon warp, mask, death, revive, song warp, entrance): 0 1 2 3 4 5 6 7 8 9
+  talk to a villager (A):            text 1000, Link TALKING
+  wooden door (A):                   door offered 1, Link then GOING THROUGH DOOR; after 60 frames GOING THROUGH DOOR
+  ocarina (C):                       taken out: yes, Link OCARINA OUT
+  another actor asks for its scene:  granted
+  put on the Goron Mask (C):         transformation played: yes, form afterwards 1 (1 = Goron), clock stopped after it: no
+  drink a red potion (C):            drank for 168 frames, slot now 13, Link standing, state still on: no
+  is handed a heart piece:           taken yes, held up for 31 frames, text 000C, Link standing, state still on: no
+  pause menu (START):                opens
+  -- GLITCH 
+  talk to a villager (A):            text 0000, Link standing
+  wooden door (A):                   door offered 1, Link then standing; after 60 frames standing
+  ocarina (C):                       taken out: NO, Link standing
+  another actor asks for its scene:  never granted in 60 frames
+  put on the Goron Mask (C):         transformation played: yes, form afterwards 1 (1 = Goron), clock stopped after it: yes
+  drink a red potion (C):            drank for 168 frames, slot now 13, Link standing, state still on: yes
+  is handed a heart piece:           taken yes, held up for 31 frames, text 000C, Link standing, state still on: yes
+  pause menu (START):                opens

@@ -1,0 +1,65 @@
+DANCE ON NIGHT 1, then the Song of Double Time in the same room. Scene WITHOUT a dawn camera scene.
+    text 1644
+    text 164E
+    text 1650
+    text 1652
+    next screen is 'Dawn of': yes (respawnFlag -4)
+    'Dawn of' screen over after 140 steps: day 2, 06:00
+  back in the room: day 2, clock 06:00 (raw 402D), watcher waits for 6 AM
+  06:14: ocarina out
+    +  12 frames: text 1B5A
+    +  23 frames: text 1B5B
+    +  66 frames: text 1B7F
+    +  91 frames: text 1B90
+    + 112 frames: clock is day 2 18:00
+    + 236 frames: clock is day 3 06:00
+    + 236 frames: text 1BB3
+    +1500 frames: day 3 07:20, watcher waits for 6 PM, Link idle
+DANCE ON NIGHT 2, then the Song of Double Time in the same room. Scene WITHOUT a dawn camera scene.
+    text 1644
+    text 164E
+    text 1650
+    text 1652
+    next screen is 'Dawn of': yes (respawnFlag -4)
+    'Dawn of' screen over after 140 steps: day 3, 06:00
+  back in the room: day 3, clock 06:00 (raw 402D), watcher waits for 6 AM
+  06:14: ocarina out
+    +  12 frames: text 1B5A
+    +  23 frames: text 1B5B
+    +  66 frames: text 1B7F
+    +  91 frames: text 1B8F
+    + 112 frames: clock is day 3 18:00
+    + 236 frames: clock is day 4 06:01
+    + 236 frames: scene change to entrance 54C0 = MOON CRASH
+DANCE ON NIGHT 2, then the Song of Double Time in the same room. Scene WITHOUT a dawn camera scene. CONTROL: watcher set right first.
+    text 1644
+    text 164E
+    text 1650
+    text 1652
+    next screen is 'Dawn of': yes (respawnFlag -4)
+    'Dawn of' screen over after 140 steps: day 3, 06:00
+  back in the room: day 3, clock 06:00 (raw 402D), watcher waits for 6 AM
+  06:14: ocarina out
+    +  12 frames: text 1B5A
+    +  23 frames: text 1B5B
+    +  66 frames: text 1B7F
+    +  91 frames: text 1B8F
+    + 112 frames: clock is day 3 18:00
+    + 236 frames: text 1BB6
+    +1500 frames: day 3 19:20, watcher waits for 6 AM, Link idle
+DANCE ON NIGHT 2, then the Song of Double Time in the same room. Scene WITH a dawn camera scene.
+    text 1644
+    text 164E
+    text 1650
+    text 1652
+    next screen is 'Dawn of': yes (respawnFlag -4)
+    'Dawn of' screen over after 140 steps: day 3, 06:00
+  back in the room: day 3, clock 06:00 (raw 4000), watcher waits for 6 AM, dawn camera scene running
+  06:10: ocarina out
+    +  12 frames: text 1B5A
+    +  23 frames: text 1B5B
+    +  66 frames: text 1B7F
+    +  91 frames: text 1B8F
+    + 112 frames: clock is day 3 18:00
+    + 234 frames: scene change to entrance 0000 (same place again)
+stand-ins called (not game code): AudioOcarina_SetInstrument=48 AudioOcarina_SetPlaybackSong=4 AudioOcarina_StartDefault=16 AudioSeq_QueueSeqCmd=3 AudioSfx_MuteBanks=4 AudioSfx_PlaySfx=28 AudioSfx_StopById=268 AudioSfx_StopByPos=7 Audio_PlayAmbience=3 Audio_PlayFanfare=4 Audio_PlayFanfareWithPlayerIOPort7=4 Audio_PlayMorningSceneSequence=4 Audio_PlaySfx=117 Audio_PlaySfx_2=1 Audio_PlaySfx_AtPos=128 Audio_PlaySfx_AtPosForMetalEffectsWithSyncedFreqAndVolume=24 Audio_PlaySfx_BigBells=1 Audio_PlaySfx_IfNotInCutscene=8 Audio_PlaySfx_MessageDecide=8 Audio_PlaySubBgm=4 Audio_SetAmbienceChannelIO=5 Audio_SetBaseFilter=3297 Audio_SetCodeReverb=5136 Audio_SetEnvReverb=4 Audio_SetExtraFilter=5616 Audio_SetSequenceMode=5536 Camera_ChangeActorCsCamIndex=13 Camera_ChangeMode=5536 Camera_Copy=13 Camera_Init=13 Camera_SetFinishedFlag=16 Camera_SetViewParam=3328 Camera_UnsetStateFlag=13 Camera_Update=7545 CmpDma_LoadFile=40 CutsceneCamera_Init=4 CutsceneCamera_UpdateSplines=400 Cutscene_IsCueInChannel=480 Cutscene_UpdateManual=5616 Cutscene_UpdateScripted=5616 Distortion_RemoveRequest=16860 Distortion_Request=4 Distortion_SetDuration=4 Distortion_Update=5616 EffFootmark_Update=5616 EffectSs_UpdateAll=5616 Effect_Add=24 Effect_UpdateAll=5616 Entrance_Create=9 Entrance_CreateFromSpawn=4 Font_LoadChar=1344 Font_LoadCharNES=76 Font_LoadMessageBoxEndIcon=36 Font_LoadOrderedFont=8 GameState_SetFramerateDivisor=4 LightContext_InsertLight=16 LightContext_RemoveLight=6 Lights_PointNoGlowSetInfo=16 Lights_PointSetPosition=5536 Map_Init=8 Map_SetAreaEntrypoint=8 Map_Update=5616 Object_UpdateEntries=5616 Quake_RemoveRequest=5616 Room_Noop=11232 Room_ProcessRoomRequest=5616 Rumble_SetUpdateEnabled=5616 ShrinkWindow_Destroy=4 ShrinkWindow_Letterbox_SetSizeTarget=22 ShrinkWindow_Update=5616 Skybox_Update=5616 SoundSource_UpdateAll=5616 TransitionFade_Update=5616 View_ApplyOrthoToOverlay=842 View_Init=20 View_SetViewport=842 func_800AEF44=35 osCreateMesgQueue=5643 osRecvMesg=5615

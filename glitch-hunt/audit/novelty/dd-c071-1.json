@@ -1,9 +1,9 @@
 {
-  "c071-1": {
-    "confirmed": true,
-    "novelty": "new",
-    "known_as": "",
-    "title": "Madame Aroma's bottle of Chateau Romani can be collected once in every cycle by taking out the ocarina on the single free frame after its text",
-    "note": "In a native run of the game's own player, talk, script, ocarina and Song of Time code, three cycles gave three bottles, with the 'already given' flag clear until she was allowed to talk in the third; with nothing pressed the second letter gave 50 rupees. Her timetable was replaced by 'she sits at the Milk Bar table' and the letter was put in Link's bag each cycle. The room, the texts and the poses were stand-ins and nothing was run on a ROM. Not in our catalogue, and nothing about it turned up in web searches on 25 December 2026."
-  }
+ "c071-1": {
+  "confirmed": true,
+  "novelty": "variant",
+  "known_as": "Madame Aroma glitch (named by The Cutting Room Floor)",
+  "title": "Madame Aroma's bottle of Chateau Romani can be collected once in every cycle by taking out the ocarina on the single free frame after its text",
+  "note": "The Cutting Room Floor mentions a 'Madame Aroma glitch' that makes it easy to fill all six bottle slots. We could not find its steps, so this may be the same trick (web search, 25 December 2026). In a native run of the game's own player, talk, script, ocarina and Song of Time code, three cycles gave three bottles, with the 'already given' flag clear until she was allowed to talk in the third; with nothing pressed the second letter gave 50 rupees. Her timetable was replaced by 'she sits at the Milk Bar table' and the letter was put in Link's bag each cycle. The room, the texts and the poses were stand-ins and nothing was run on a ROM."
+ }
 }

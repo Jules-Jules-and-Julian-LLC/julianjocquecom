@@ -28,12 +28,12 @@ ActorId gMaxActorId = ACTOR_ID_MAX;
 
 /* ---- arena: bump allocator inside the snapshot region ---- */
 u8 gArena[SIM_ARENA_SIZE] __attribute__((aligned(16)));
-u32 gArenaPos;
+u32 gArenaPos; u8 gArenaFill;   /* 0, or a junk byte for the overlay test */
 static void* bump(size_t n) {
     void* p = &gArena[gArenaPos];
     gArenaPos += (n + 15) & ~15;
     if (gArenaPos > SIM_ARENA_SIZE) { Sim_Fatal("arena full"); }
-    memset(p, 0, n);
+    memset(p, gArenaFill, n);
     return p;
 }
 void* ZeldaArena_Malloc(size_t n) { return bump(n); }
@@ -68,8 +68,9 @@ s32 DmaMgr_RequestAsync(DmaRequest* req, void* ram, uintptr_t vrom, size_t size,
     Sim_SyntheticRoot(off, d);
     return 0;
 }
-extern int gOvlLoads; extern s32 sDoorIsMilkBarMember;
-size_t Overlay_Load(uintptr_t a, uintptr_t b, void* c, void* d, void* e) { gOvlLoads++; sDoorIsMilkBarMember = false; return 0; }
+extern int gOvlLoads;
+/* the cartridge copy: here a plain memory copy, counted. The overlay loader that calls it (loadfragment2.c) is the real one. */
+s32 DmaMgr_RequestSync(void* ram, uintptr_t vrom, size_t size) { memcpy(ram, (void*)vrom, size); gOvlLoads++; return 0; }
 s32 Object_GetSlot(ObjectContext* c, s16 id) { return 0; }
 s32 Object_IsLoaded(ObjectContext* c, s32 slot) { return true; }
 
@@ -106,8 +107,6 @@ void Glue_MsgTick(PlayState* p) {   /* stands in for Message_Update; the closing
 }
 int gAButton;   /* what the game asks the A button icon to say */
 void Interface_SetAButtonDoAction(PlayState* p, u16 a) { gAButton = a; }
-/* overlay loader: only counts, and clears the flag as the real one does with a freshly loaded overlay's zero-initialised data
- * (loadfragment2.c: bzero of bssSize). Used by the "reload" test only. */
 int gOvlLoads;
 
 /* ---- effects ---- */

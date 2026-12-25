@@ -1,0 +1,38 @@
+control, no box: START opens the menu
+box FA, waiting for a button. One new press each:
+  A                      CLOSES it (gone after 3 frames); clock +114; Link: idle, holding 0; menu no
+  B                      CLOSES it (gone after 3 frames); clock +114; Link: idle, holding 3; menu no
+  C-up                   CLOSES it (gone after 3 frames); clock +114; Link: idle, holding 0; menu no
+  C-down (ocarina)       replaced by another box; clock +0; Link: ocarina, holding 0; menu no
+  C-left (bottle)        stays open; clock +0; Link: other, holding 0; menu no
+  C-right (Deku Stick)   stays open; clock +0; Link: idle, holding 7; menu no
+  START                  stays open; clock +0; Link: idle, holding 0; menu no
+  Z                      stays open; clock +0; Link: idle, holding 0; menu no
+  R                      stays open; clock +0; Link: idle, holding 0; menu no
+  L                      stays open; clock +0; Link: idle, holding 0; menu no
+  D-pad up               stays open; clock +0; Link: idle, holding 0; menu no
+box F7, waiting for a button. One new press each:
+  A                      CLOSES it (gone after 3 frames); clock +120; Link: idle, holding 0; menu no
+  B                      CLOSES it (gone after 3 frames); clock +120; Link: idle, holding 0; menu no
+  C-up                   CLOSES it (gone after 3 frames); clock +120; Link: idle, holding 0; menu no
+  C-down (ocarina)       replaced by another box; clock +0; Link: ocarina, holding 0; menu no
+  C-left (bottle)        stays open; clock +120; Link: idle, holding 21; menu no
+  C-right (Deku Stick)   stays open; clock +120; Link: idle, holding 7; menu no
+  START                  stays open; clock +120; Link: idle, holding 0; menu no
+  Z                      stays open; clock +120; Link: idle, holding 0; menu no
+  R                      stays open; clock +120; Link: idle, holding 0; menu no
+  L                      stays open; clock +120; Link: idle, holding 0; menu no
+  D-pad up               stays open; clock +120; Link: idle, holding 0; menu no
+box FA, waiting for a button. Button held since before the box, for 600 frames after it opened, then let go and pressed once more:
+  A     held: box up 600 of 600 frames; new press: closes it
+  B     held: box up 600 of 600 frames; new press: closes it
+  C-up  held: box up 600 of 600 frames; new press: closes it
+  Z     held: box up 600 of 600 frames; new press: stays open
+  R     held: box up 600 of 600 frames; new press: stays open
+box F7, waiting for a button. Button held since before the box, for 600 frames after it opened, then let go and pressed once more:
+  A     held: box up 600 of 600 frames; new press: closes it
+  C-up  held: box up 600 of 600 frames; new press: closes it
+  Z     held: box up 600 of 600 frames; new press: stays open
+  R     held: box up 600 of 600 frames; new press: stays open
+box FA, A pressed once, k frames after the box appears (text "Hi"): 1:open 2:open 3:open 4:open 5:open 6:open 7:open 8:open 9:open 10:open 11:open 12:open 13:open 14:closed 15:closed 16:closed
+stand-ins called (not game code): AudioOcarina_SetInstrument=4 AudioOcarina_StartDefault=2 AudioSfx_PlaySfx=46 AudioSfx_StopById=1620 Audio_PlaySfx=128 Audio_PlaySfx_AtPosForMetalEffectsWithSyncedFreqAndVolume=7413 Audio_PlaySfx_IfNotInCutscene=47 Audio_PlaySfx_PauseMenuOpenOrClose=1 Audio_SetBaseFilter=47710 Audio_SetCodeReverb=48733 Audio_SetExtraFilter=48733 Audio_SetPauseState=1 Audio_SetSequenceMode=48733 Camera_ChangeActorCsCamIndex=2 Camera_ChangeMode=48733 Camera_CheckValidMode=6 Camera_Init=2 Camera_SetFinishedFlag=96 Camera_UnsetStateFlag=2 Camera_Update=48759 CmpDma_LoadFile=304 Cutscene_UpdateManual=48733 Cutscene_UpdateScripted=48733 Distortion_RemoveRequest=146199 Distortion_Update=48733 EffFootmark_Update=48733 EffectSs_UpdateAll=48733 Effect_Add=144 Effect_UpdateAll=48733 Entrance_Create=48 Font_LoadChar=96 Font_LoadCharNES=94 Font_LoadMessageBoxEndIcon=47 Font_LoadOrderedFont=48 GameState_SetFramerateDivisor=1 KaleidoScopeCall_Update=5 LightContext_InsertLight=48 Lights_PointNoGlowSetInfo=48 Lights_PointSetPosition=48733 Map_Init=48 Map_SetAreaEntrypoint=48 Map_Update=48738 Object_UpdateEntries=48738 Quake_RemoveRequest=48733 Room_Noop=97476 Room_ProcessRoomRequest=48733 Rumble_SetUpdateEnabled=48738 Rumble_StateReset=1 ShrinkWindow_Letterbox_GetSizeTarget=1 ShrinkWindow_Letterbox_SetSizeTarget=2 ShrinkWindow_Update=48738 Skybox_Update=48738 SoundSource_UpdateAll=48738 TransitionFade_Update=48738 View_ApplyOrthoToOverlay=8362 View_Init=96 View_SetViewport=8362 func_800AEF44=286 func_800B1210=2 osCreateMesgQueue=88068 osRecvMesg=87876

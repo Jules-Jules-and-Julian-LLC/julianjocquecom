@@ -4778,5 +4778,35 @@
   "year": "2009",
   "src": "b",
   "kid": "k278"
+ },
+ {
+  "name": "Honey & Darling: fewer targets as Deku",
+  "aliases": [],
+  "also": [],
+  "do": "On day 3 walk into the shop as Deku Link, then change back to human before the game starts.",
+  "effect": "Only half of the targets are on the walls.",
+  "cause": "The targets are placed once, from the form Link has when the room loads.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Fu/z_en_fu.c:func_809616E0"
+  ],
+  "category": "minigames",
+  "year": null,
+  "src": "b",
+  "kid": "k279"
+ },
+ {
+  "name": "Hold SRM: held explosive plus a freeze",
+  "aliases": [],
+  "also": [],
+  "do": "Hold a bomb or Bombchu, get frozen (Bomber, Stray Fairy, Gibdo), let it explode in Link's hands, let something else load into its place, get unfrozen.",
+  "effect": "Link carries a stale reference.",
+  "cause": "The check that drops a dead held object does not run while Link is frozen.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c"
+  ],
+  "category": "memory",
+  "year": null,
+  "src": "b",
+  "kid": "k280"
  }
 ]

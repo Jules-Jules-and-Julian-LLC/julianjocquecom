@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stand-in animations for the knights and the cursed man. Their real lengths are in the game file. Here a length is estimated from the distance
-between two neighbouring animations in the community's address list (about 90 bytes per frame), or fixed with a second argument.
+between two neighbouring animations in the community's address list (about 90 bytes per frame). rig.c can stretch or shrink them all.
 usage: tools_assets.py MM_DIR OUT.c"""
 import re, sys
 mm, out = sys.argv[1:3]
@@ -19,4 +19,6 @@ for obj in ('object_knight', 'object_ssh'):
             o.append(f'FlexSkeletonHeader {m.group(2)} = {{ {{ ls, 1 }}, 0 }};')
         prev = off
 o.append('AnimationHeader object_st_Anim_000304 = { { 24 }, z, j, 0 };')
+names = re.findall(r'^AnimationHeader (gKnight\w+)', '\n'.join(o), re.M)
+o.append('AnimationHeader* gAllAnims[] = { ' + ', '.join('&' + n for n in names) + ', NULL };')
 open(out, 'w').write('\n'.join(o) + '\n')

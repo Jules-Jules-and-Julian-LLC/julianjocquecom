@@ -1,0 +1,27 @@
+
+== EXITS, VOIDS, WATER (Link is run there with the stick; the long way is skipped by placing him 100 units before it)
+scene cutscene ids found for Link (ocarina, get item, bottle, show, moon warp, mask, death, revive, song warp, entrance): 0 1 2 3 4 5 6 7 8 9
+  CONTROL floor exit               scene change starts (next entrance 2400, respawn flag 0), Link at y -0, hearts 20.0, cutscene id still TALK: no
+  CONTROL pit with a void floor    scene change starts (next entrance 0000, respawn flag -5), Link at y -451, hearts 20.0, cutscene id still TALK: no
+  CONTROL deep water               no scene change (next entrance 0000, respawn flag 0), Link at y -51, hearts 20.0, cutscene id still TALK: no
+  CONTROL deep water, Deku Link    no scene change (next entrance 0000, respawn flag 0), Link at y 0, hearts 20.0, cutscene id still TALK: no
+  GLITCH  floor exit               scene change starts (next entrance 2400, respawn flag 0), Link at y -0, hearts 20.0, cutscene id still TALK: yes
+  GLITCH  pit with a void floor    scene change starts (next entrance 0000, respawn flag -5), Link at y -451, hearts 20.0, cutscene id still TALK: yes
+  GLITCH  deep water               no scene change (next entrance 0000, respawn flag 0), Link at y -51, hearts 20.0, cutscene id still TALK: yes
+      frame   0: Deku Link at x -3900 y 0, running, hops left 5
+      frame  40: Deku Link at x -4189 y -14, in the air, hops left 2
+      frame  80: Deku Link at x -4335 y -56, other, hops left 0
+      frame 120: Deku Link at x -3999 y 0, standing, hops left 5
+      frame 160: Deku Link at x -3999 y 0, standing, hops left 5
+      frame 200: Deku Link at x -3999 y 0, standing, hops left 5
+      frame 240: Deku Link at x -3999 y 0, standing, hops left 5
+      frame 280: Deku Link at x -3999 y 0, standing, hops left 5
+      frame 320: Deku Link at x -3999 y 0, standing, hops left 5
+      frame 360: Deku Link at x -3999 y 0, standing, hops left 5
+      frame 400: Deku Link at x -3999 y 0, standing, hops left 5
+      frame 440: Deku Link at x -3999 y 0, standing, hops left 5
+      frame 480: Deku Link at x -3999 y 0, standing, hops left 5
+      frame 520: Deku Link at x -3999 y 0, standing, hops left 5
+      frame 560: Deku Link at x -3999 y 0, standing, hops left 5
+  GLITCH  deep water, Deku Link    no scene change (next entrance 0000, respawn flag 0), Link at y 0, hearts 20.0, cutscene id still TALK: yes
+  the game's CutsceneManager_Init, which every scene load calls (z_scene.c:485): cutscene id afterwards -1 (-1 = none)

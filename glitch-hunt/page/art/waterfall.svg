@@ -1,0 +1,11 @@
+<svg viewBox="0 0 640 236" role="img" aria-label="Deku Link stands 60 to 100 units from a waterfall. He lets a bubble go on frame 0, and it pops on the water on frame 4. On that same frame he opens a bottle with a fish. The waterfall freezes" font-family="'Courier Prime','Courier New',monospace" font-size="15" fill="currentColor">
+<path d="M16 190H640" stroke="currentColor" stroke-width="2.4"/>
+<circle cx="74" cy="132" r="17" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M58 126h32l-16-24z"/><path d="M62 150h24l8 40H54z" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<path d="M92 134h16" stroke="currentColor" stroke-width="5"/>
+<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="134" cy="134" r="10"/><circle cx="196" cy="134" r="13"/><circle cx="266" cy="134" r="16"/></g>
+<path d="M292 134H380" stroke="currentColor" stroke-width="2" stroke-dasharray="3 7"/>
+<rect x="396" y="34" width="70" height="156" fill="var(--mark)"/><g stroke="currentColor" stroke-width="2.4" fill="none"><path d="M396 34V190M466 34V190"/><path d="M412 34V186M430 34V180M449 34V188" stroke-dasharray="14 6"/></g>
+<text x="16" y="30">Let go of B: frame 0</text><text x="16" y="50">Hits the water: frame 4</text>
+<text x="482" y="78" font-weight="700">On frame 4</text><text x="482" y="100">open a bottle</text><text x="482" y="120">with a fish in</text><text x="482" y="140">it. The fall</text><text x="482" y="160">freezes.</text>
+<path d="M96 206v10M392 206v10M96 211H392" stroke="currentColor" stroke-width="1.6" fill="none"/><text x="164" y="230">60 to 100 units</text>
+</svg>

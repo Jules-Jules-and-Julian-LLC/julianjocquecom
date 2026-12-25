@@ -1,0 +1,24 @@
+== CURIOSITY SHOP, gold dust: fish out, Link acts 20 frames (1 s) into the gap (200 seeds each)
+  do nothing                                           free frames min 169 / middle 169 / max 169 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  C button of the emptied fish bottle                  free frames min  28 / middle  28 / max  28 | over 1 frame: 100% | 1 s or more: 100% | bottle kept 100% | beans became a bottle   0% | rupees 200 | failed 0
+  START, move the sold bottle to the empty C button    free frames min 170 / middle 170 / max 170 | over 1 frame: 100% | 1 s or more: 100% | bottle kept 100% | beans became a bottle   0% | rupees 200 | failed 0
+  START, put beans on the held button                  free frames min 170 / middle 170 / max 170 | over 1 frame: 100% | 1 s or more: 100% | bottle kept 100% | beans became a bottle 100% | rupees 200 | failed 0
+  walk away                                            free frames min  27 / middle  33 / max  37 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  START, move, then catch the fish                     free frames min  48 / middle  48 / max  48 | over 1 frame: 100% | 1 s or more: 100% | bottle kept 100% | beans became a bottle   0% | rupees 200 | failed 0
+  B                                                    free frames min 169 / middle 169 / max 169 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+   the same buttons without a fish, 20 frames after the gap would have begun
+  C button of the emptied fish bottle                  free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  START, move the sold bottle to the empty C button    free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+  START, put beans on the held button                  free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 200 | failed 0
+== KOTAKE, repeat mushroom: fish out, Link acts 20 frames (1 s) into the gap (200 seeds each)
+  do nothing                                           free frames min  53 / middle  53 / max  53 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  C button of the emptied fish bottle                  free frames min  28 / middle  28 / max  28 | over 1 frame: 100% | 1 s or more: 100% | bottle kept 100% | beans became a bottle   0% | rupees 20 | failed 0
+  START, move the sold bottle to the empty C button    free frames min  54 / middle  54 / max  54 | over 1 frame: 100% | 1 s or more: 100% | bottle kept 100% | beans became a bottle   0% | rupees 20 | failed 0
+  START, put beans on the held button                  free frames min  54 / middle  54 / max  54 | over 1 frame: 100% | 1 s or more: 100% | bottle kept 100% | beans became a bottle 100% | rupees 20 | failed 0
+  walk away                                            free frames min  25 / middle  29 / max  33 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  START, move, then catch the fish                     free frames min  48 / middle  48 / max  48 | over 1 frame: 100% | 1 s or more: 100% | bottle kept 100% | beans became a bottle   0% | rupees 20 | failed 0
+  B                                                    free frames min  53 / middle  53 / max  53 | over 1 frame: 100% | 1 s or more: 100% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+   the same buttons without a fish, 20 frames after the gap would have begun
+  C button of the emptied fish bottle                  free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  START, move the sold bottle to the empty C button    free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0
+  START, put beans on the held button                  free frames min   1 / middle   1 / max   1 | over 1 frame:   0% | 1 s or more:   0% | bottle kept   0% | beans became a bottle   0% | rupees 20 | failed 0

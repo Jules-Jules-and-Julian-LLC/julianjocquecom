@@ -1,0 +1,11 @@
+
+== EPONA. A beside her mounts, then the stick is held up
+scene cutscene ids found for Link (ocarina, get item, bottle, show, moon warp, mask, death, revive, song warp, entrance): 0 1 2 3 4 5 6 7 8 9
+  GLITCH  zone   40 units wide: text 0200, clock frozen no, Link TALKING at z=-2982, top speed 9.3
+  GLITCH  zone  200 units wide: text 0200, clock frozen no, Link TALKING at z=-2982, top speed 9.3
+  GLITCH  zone 1000 units wide: text 0200, clock frozen no, Link TALKING at z=-2982, top speed 9.3
+  CONTROL zone   40 units wide: text 0000, clock frozen no, Link riding at z=-2757, top speed 9.3
+  CONTROL zone  200 units wide: text 0000, clock frozen no, Link riding at z=-2598, top speed 9.3
+  CONTROL zone 1000 units wide: text 0000, clock frozen no, Link riding at z=-1789, top speed 9.3
+  CONTROL Epona with the state already on (started by the harness while mounted): 60 frames of stick move her 556 units
+  GLITCH  Epona with the state already on (started by the harness while mounted): 60 frames of stick move her 0 units

@@ -1,0 +1,80 @@
+{
+  "id": "c079-0",
+  "status": "draft: written from native runs in a made-up square; the pot's place and the start position must be filled in from the real scene",
+  "start": "Savestate in Laundry Pool (day) or East Clock Town (night), human Link in normal control about 240 units from the Clock Town Stray Fairy, Bombchus on C-left, full hearts, a pot within 80 units of where the fairy circles. 20 fps, camera behind Link, fairy straight ahead.",
+  "inputs": [
+    {
+      "frames": 2,
+      "stick": [
+        0,
+        0
+      ],
+      "buttons": [
+        "C-left"
+      ],
+      "why": "take out a Bombchu"
+    },
+    {
+      "frames": 40,
+      "stick": [
+        0,
+        60
+      ],
+      "buttons": [],
+      "why": "walk into the fairy; correct the stick towards her, stop when the text opens"
+    },
+    {
+      "frames": 90,
+      "stick": [
+        0,
+        0
+      ],
+      "buttons": [],
+      "why": "leave the text open until the Bombchu goes off (120 frames after it was taken out)"
+    },
+    {
+      "frames": 2,
+      "stick": [
+        0,
+        0
+      ],
+      "buttons": [
+        "A"
+      ],
+      "why": "close the text, 4 to 8 frames after the blast"
+    },
+    {
+      "frames": 60,
+      "stick": [
+        0,
+        60
+      ],
+      "buttons": [],
+      "why": "walk; Link should carry the drop"
+    }
+  ],
+  "vary": "Close the text 0 to 14 frames after the blast, then once 60 frames after it. Repeat with no pot in reach (control) and with the text closed before the blast (control).",
+  "watch": [
+    {
+      "field": "player.heldActor",
+      "expect": "same address before the blast and after the text closes"
+    },
+    {
+      "field": "heldActor.id",
+      "expect": "0x06A (Bombchu) turns into 0x00E (item), 0x23B (mushroom) or 0x164 (Boe) two frames after the blast"
+    },
+    {
+      "field": "player.actor.freezeTimer",
+      "expect": "99 or 100 on every frame while the text is open"
+    },
+    {
+      "field": "playerData.health",
+      "expect": "unchanged by the blast"
+    },
+    {
+      "field": "player.bodyPartsPos hands y minus player.actor.world.pos.y while carrying",
+      "expect": "decides rupees: above 50 they stay in his hands, at 50 or less they are collected"
+    }
+  ],
+  "success": "On Link's first free frame player.heldActor is not zero and points at an actor that is not a Bombchu."
+}

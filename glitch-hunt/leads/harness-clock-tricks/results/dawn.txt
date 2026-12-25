@@ -1,0 +1,74 @@
+NIGHT 1, 10 PM. Scene WITHOUT a dawn camera scene.
+    text 1644
+    text 164E
+    text 1650
+    text 1652
+  danced 335 frames: scene is left: yes, clock set to 06:00
+    next screen is 'Dawn of': yes (respawnFlag -4)
+    'Dawn of' screen over after 140 steps: day 2, 06:00
+  back in the room: day 2, clock 06:00 (raw 402D), watcher waits for 6 AM
+    +11059 frames, day 3 06:00: small caption 'Dawn of ...'
+    +11059 frames, day 3 06:00: watcher now waits for 6 PM
+    +11059 frames: clock went from day 2 18:00 to day 3 06:00
+NIGHT 2, 10 PM. Scene WITHOUT a dawn camera scene.
+    text 1644
+    text 164E
+    text 1650
+    text 1652
+  danced 335 frames: scene is left: yes, clock set to 06:00
+    next screen is 'Dawn of': yes (respawnFlag -4)
+    'Dawn of' screen over after 140 steps: day 3, 06:00
+  back in the room: day 3, clock 06:00 (raw 402D), watcher waits for 6 AM
+    +11059 frames, day 4 06:01: watcher now waits for 6 PM
+    +11059 frames: clock went from day 3 18:00 to day 4 06:01
+    +11059 frames, day 4 06:01: scene change to entrance 54C0 = MOON CRASH
+NIGHT 3, 10 PM. Scene WITHOUT a dawn camera scene.
+    text 1644
+    text 164E
+    text 1650
+    text 164F
+    text 165A
+    text 165B
+    text 165C
+    text 165E
+    text 165F
+  danced -1 frames: scene is left: no, clock set to 01:02
+NIGHT 1, 10 PM. Scene WITH a dawn camera scene.
+    text 1644
+    text 164E
+    text 1650
+    text 1652
+  danced 335 frames: scene is left: yes, clock set to 06:00
+    next screen is 'Dawn of': yes (respawnFlag -4)
+    'Dawn of' screen over after 140 steps: day 2, 06:00
+  back in the room: day 2, clock 06:00 (raw 4000), watcher waits for 6 AM, dawn camera scene running
+    +   61 frames, day 2 06:00: watcher now waits for 6 PM
+    +11121 frames, day 2 18:00: small caption 'Night of ...'
+    +11183 frames, day 2 18:01: watcher now waits for 6 AM
+    +22092 frames, day 2 06:00: scene change to entrance 0000 with the 'Dawn of' screen
+NIGHT 2, 10 PM. Scene WITH a dawn camera scene.
+    text 1644
+    text 164E
+    text 1650
+    text 1652
+  danced 335 frames: scene is left: yes, clock set to 06:00
+    next screen is 'Dawn of': yes (respawnFlag -4)
+    'Dawn of' screen over after 140 steps: day 3, 06:00
+  back in the room: day 3, clock 06:00 (raw 4000), watcher waits for 6 AM, dawn camera scene running
+    +   61 frames, day 3 06:00: watcher now waits for 6 PM
+    +11121 frames, day 3 18:00: small caption 'Night of ...'
+    +11183 frames, day 3 18:01: watcher now waits for 6 AM
+    +22092 frames: clock went from day 3 06:00 to day 4 06:00
+    +22092 frames, day 4 06:00: scene change to entrance 54C0 = MOON CRASH
+NIGHT 3, 10 PM. Scene WITH a dawn camera scene.
+    text 1644
+    text 164E
+    text 1650
+    text 164F
+    text 165A
+    text 165B
+    text 165C
+    text 165E
+    text 165F
+  danced -1 frames: scene is left: no, clock set to 01:02
+stand-ins called (not game code): AudioSeq_GetActiveSeqId=14696 AudioSeq_QueueSeqCmd=7350 AudioSfx_PlaySfx=40 AudioSfx_StopById=396 Audio_PlayMorningSceneSequence=3 Audio_PlaySceneSequence=7348 Audio_PlaySfx=313 Audio_PlaySfx_2=2 Audio_PlaySfx_AtPos=1377 Audio_PlaySfx_AtPosForMetalEffectsWithSyncedFreqAndVolume=13023 Audio_PlaySfx_BigBells=86 Audio_PlaySfx_IfNotInCutscene=10 Audio_PlaySfx_MessageCancel=8 Audio_PlaySfx_MessageDecide=8 Audio_PlaySubBgm=4 Audio_SetBaseFilter=71048 Audio_SetCodeReverb=73442 Audio_SetEnvReverb=3 Audio_SetExtraFilter=73686 Audio_SetSequenceMode=73442 Camera_ChangeActorCsCamIndex=10 Camera_ChangeMode=73442 Camera_Copy=16 Camera_Init=10 Camera_SetFinishedFlag=22 Camera_SetViewParam=4320 Camera_UnsetStateFlag=10 Camera_Update=74958 CmpDma_LoadFile=50 Cutscene_UpdateManual=73686 Cutscene_UpdateScripted=73686 Distortion_RemoveRequest=221058 Distortion_Update=73686 EffFootmark_Update=73686 EffectSs_UpdateAll=73686 Effect_Add=30 Effect_UpdateAll=73686 Entrance_Create=11 Entrance_CreateFromSpawn=5 Font_LoadChar=2688 Font_LoadCharNES=170 Font_LoadMessageBoxEndIcon=98 Font_LoadOrderedFont=10 GameState_SetFramerateDivisor=4 LightContext_InsertLight=10 Lights_PointNoGlowSetInfo=10 Lights_PointSetPosition=73442 Map_Init=10 Map_SetAreaEntrypoint=10 Map_Update=73686 Object_UpdateEntries=73686 Quake_RemoveRequest=73686 Room_Noop=147372 Room_ProcessRoomRequest=73686 Rumble_SetUpdateEnabled=73686 ShrinkWindow_Destroy=4 ShrinkWindow_Letterbox_SetSizeTarget=27 ShrinkWindow_Update=73686 Skybox_Update=73686 SoundSource_UpdateAll=73686 TransitionFade_Update=73686 View_ApplyOrthoToOverlay=1403 View_Init=24 View_SetViewport=1403 func_800AEF44=57 func_800B1210=108 osCreateMesgQueue=142879 osRecvMesg=142843

@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Made-up text boxes, because the real text needs the ROM. Usage: gen_text.py OUT_DIR
-Every box says "Hi". Only the way each box ENDS matters here, and that is chosen as follows:
-  item boxes (below 0x100)  : plain end, A closes them, as the game does for every item text
-  0xFF                      : the "show an item with C" prompt
-  yes/no questions          : two choices
-  song boxes 0x1B59-0x1BFF  : plain end (0x1B8A = Song of Time question, two choices)
-  all NPC lines             : "event" end, so the NPC's own script reads the A press"""
+Every box says "Hi". Only the way each box ENDS matters:
+  boxes below 0x100 : plain end (scenarios.inc.c rewrites the end of 0xF4-0xFA to try every version)
+  scarecrow lines   : "event" end, so the scarecrow's own script reads the A press; its three questions have two answers
+  song boxes        : plain end; the Song of Double Time questions have two answers"""
 import os, sys
 out = sys.argv[1]
 ids = [0x05, 0x0C, 0x6F, 0x91] + list(range(0xF4, 0x100)) + list(range(0x1640, 0x1668)) + list(range(0x1B59, 0x1BC0))

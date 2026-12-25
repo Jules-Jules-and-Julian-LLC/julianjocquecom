@@ -1,0 +1,9 @@
+{
+ "c070-0": {
+  "confirmed": true,
+  "title": "Hop or Deku-spin through a spot where Tatl speaks up: the clock stops",
+  "note": "Spinning or walking round one of these spots to skip Tatl's text is a known trick in the opening woods (TASVideos). What we did not find written down is what is left behind when the spot is of the kind that starts a scene: the three-day clock stands still until Link leaves the area. The game's own code did this in a made-up room. No real spot of the right kind and size is confirmed.",
+  "novelty": "variant",
+  "known_as": "Tatl text skip (spinning past the trigger)"
+ }
+}

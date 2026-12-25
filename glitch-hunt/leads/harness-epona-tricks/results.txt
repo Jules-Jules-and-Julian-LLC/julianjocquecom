@@ -1,0 +1,254 @@
+
+######## items
+item on C-left          | action, frames until he stands          | then the stick is held for 60 frames (3 s)
+red potion              | drinking, 99                            | Epona moved  554, Link moved    0, height  43 -> run
+milk                    | drinking, 99                            | Epona moved  554, Link moved    0, height  43 -> run
+Chateau Romani          | drinking, 99                            | Epona moved  554, Link moved    0, height  43 -> run
+fairy                   | fairy bottle, 132                       | Epona moved  554, Link moved    0, height  43 -> run
+fish                    | empties bottle, 121                     | Epona moved  554, Link moved    0, height  43 -> run
+spring water            | empties bottle, 121                     | Epona moved  554, Link moved    0, height  43 -> run
+empty bottle            | stays in the saddle                     | Epona moved  554, Link moved  554, height  19 -> riding
+ocarina, B to cancel    | ocarina, 24                             | Epona moved  554, Link moved    0, height  43 -> run
+Bunny Hood              | stays in the saddle                     | Epona moved  554, Link moved  554, height  19 -> riding
+Goron Mask              | transform, 129                          | Epona moved  554, Link moved    0, height  43 -> run
+pictograph box, B       | stays in the saddle                     | Epona moved  396, Link moved  396, height  19 -> riding
+Lens of Truth           | stays in the saddle                     | Epona moved  554, Link moved  554, height  19 -> riding
+Deku Nuts               | stays in the saddle                     | Epona moved  554, Link moved  554, height  19 -> riding
+Deku Stick              | stays in the saddle                     | Epona moved  554, Link moved  554, height  19 -> riding
+bomb                    | stays in the saddle                     | Epona moved  554, Link moved  554, height  19 -> riding
+hookshot                | stays in the saddle                     | Epona moved  554, Link moved  554, height  19 -> riding
+Great Fairy's Sword     | stays in the saddle                     | Epona moved  554, Link moved  554, height  19 -> riding
+ice arrows              | stays in the saddle                     | Epona moved  422, Link moved  422, height  19 -> riding
+
+######## teleport
+
+== about 100 units, ocarina
+   42 on Epona                           Link riding       (     0,   19,   196) | Epona (     0,   -0,   194) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+   63 Link stands in the air             Link standing     (     0,   43,   194) | Epona (     0,   -0,   194) speed  0.0 | apart    43 | riding flag 1, link to horse 1/1
+      Epona was steered for 37 frames (2 s)
+  100 before A                           Link standing     (     0,   43,   194) | Epona (     0,   -0,   280) speed  0.0 | apart    96 | riding flag 1, link to horse 1/1
+  101 one frame after A                  Link put away     (   -22,   43,   282) | Epona (     0,   -0,   280) speed  0.0 | apart    48 | riding flag 1, link to horse 1/1
+  142 seated (about 100 units, ocarina)  Link riding       (     0,   19,   282) | Epona (     0,   -0,   280) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+
+== about 1,000 units, ocarina
+   42 on Epona                           Link riding       (     0,   19,   196) | Epona (     0,   -0,   194) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+   63 Link stands in the air             Link standing     (     0,   43,   194) | Epona (     0,   -0,   194) speed  0.0 | apart    43 | riding flag 1, link to horse 1/1
+      Epona was steered for 122 frames (6 s)
+  185 before A                           Link standing     (     0,   43,   194) | Epona (     0,   -0,  1178) speed  0.0 | apart   984 | riding flag 1, link to horse 1/1
+  186 one frame after A                  Link put away     (   -22,   43,  1180) | Epona (     0,   -0,  1178) speed  0.0 | apart    48 | riding flag 1, link to horse 1/1
+  227 seated (about 1,000 units, ocarina) Link riding       (     0,   19,  1179) | Epona (     0,   -0,  1178) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+
+== about 5,000 units, red potion
+   42 on Epona                           Link riding       (     0,   19,   196) | Epona (     0,   -0,   194) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+  141 Link stands in the air             Link standing     (     0,   43,   194) | Epona (     0,   -0,   194) speed  0.0 | apart    43 | riding flag 1, link to horse 1/1
+      Epona was steered for 424 frames (21 s)
+  565 before A                           Link standing     (     0,   43,   194) | Epona (     0,   -0,  5170) speed  0.0 | apart  4975 | riding flag 1, link to horse 1/1
+  566 one frame after A                  Link put away     (   -22,   43,  5172) | Epona (     0,   -0,  5170) speed  0.0 | apart    48 | riding flag 1, link to horse 1/1
+  607 seated (about 5,000 units, red potion) Link riding       (     0,   19,  5171) | Epona (     0,   -0,  5170) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+
+== behind a 400 high wall (Epona went round its end)
+   42 on Epona                           Link riding       (     0,   19,   196) | Epona (     0,   -0,   194) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+   63 Link stands in the air             Link standing     (     0,   43,   194) | Epona (     0,   -0,   194) speed  0.0 | apart    43 | riding flag 1, link to horse 1/1
+      Epona was steered for 388 frames (19 s)
+  451 before A                           Link standing     (     0,   43,   194) | Epona (  -133,    0,  1040) speed  0.0 | apart   857 | riding flag 1, link to horse 1/1
+  452 one frame after A                  Link put away     (  -121,   43,  1021) | Epona (  -133,    0,  1040) speed  0.0 | apart    48 | riding flag 1, link to horse 1/1
+  493 seated (behind a 400 high wall (Epona went round its end)) Link riding       (  -135,   19,  1039) | Epona (  -133,    0,  1040) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+
+== across a 400 wide, 1,200 deep trench
+   42 on Epona                           Link riding       (     0,   19,   196) | Epona (     0,   -0,   194) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+   63 Link stands in the air             Link standing     (     0,   43,   194) | Epona (     0,   -0,   194) speed  0.0 | apart    43 | riding flag 1, link to horse 1/1
+      Epona was steered for 404 frames (20 s)
+  467 before A                           Link standing     (     0,   43,   194) | Epona (  -146,    0,  1331) speed  0.0 | apart  1146 | riding flag 1, link to horse 1/1
+  468 one frame after A                  Link put away     (  -134,   43,  1312) | Epona (  -146,    0,  1331) speed  0.0 | apart    48 | riding flag 1, link to horse 1/1
+  509 seated (across a 400 wide, 1,200 deep trench) Link riding       (  -147,   19,  1330) | Epona (  -146,    0,  1331) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+
+== on a plateau 500 units higher
+   42 on Epona                           Link riding       (     0,   19,   196) | Epona (     0,   -0,   194) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+   63 Link stands in the air             Link standing     (     0,   43,   194) | Epona (     0,   -0,   194) speed  0.0 | apart    43 | riding flag 1, link to horse 1/1
+      Epona was steered for 788 frames (39 s)
+  851 before A                           Link standing     (     0,   43,   194) | Epona (    45,  500,  1103) speed  0.0 | apart  1018 | riding flag 1, link to horse 1/1
+  852 one frame after A                  Link put away     (    62,   43,  1118) | Epona (    45,  500,  1103) speed  0.0 | apart   458 | riding flag 1, link to horse 1/1
+  893 seated (on a plateau 500 units higher) Link riding       (    47,  519,  1102) | Epona (    45,  500,  1103) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+
+######## control
+== control 1: the same presses after a normal ride (B holds the sword, so the game itself blocks C on horseback)
+C-left status 255 (255 = off)
+  143 after C-left (potion)              Link riding       (     0,   19,   196) | Epona (     0,   -0,   194) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+  184 after C-down (ocarina)             Link riding       (     0,   19,   196) | Epona (     0,   -0,   194) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+  306 after riding                       Link riding       (     0,   19,  1179) | Epona (     0,   -0,  1178) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+== control 2: a normal dismount instead of the item
+  133 off the horse                      Link standing     (     0,   -0,   196) | Epona (     0,   -0,   194) speed  0.0 | apart     2 | riding flag 0, link to horse 0/0
+  233 stick held 100 frames              Link run          (    28,   -0,   799) | Epona (     0,   -0,   194) speed  0.0 | apart   605 | riding flag 0, link to horse 0/0
+  295 A far from Epona                   Link standing     (    28,   -0,   819) | Epona (     0,   -0,   194) speed  0.0 | apart   625 | riding flag 0, link to horse 0/0
+== control 3: item trick, but the saddle link is cut by hand (horse->child, player->parent, riding flag)
+   83 20 frames later                    Link standing     (     0,   -0,   194) | Epona (     0,   -0,   194) speed  0.0 | apart     0 | riding flag 0, link to horse 0/0
+  143 60 frames of stick                 Link run          (     0,   -0,   665) | Epona (     0,   -0,   194) speed  0.0 | apart   471 | riding flag 0, link to horse 0/0
+  214 after A                            Link standing     (     0,   -0,   685) | Epona (     0,   -0,   194) speed  0.0 | apart   490 | riding flag 0, link to horse 0/0
+
+######## exits
+exit strip: z 600 to 900 of the floor
+== control: riding normally
+   91 stopped by                         Link riding       (     0,   19,   605) | Epona (     0,   -0,   603) speed  8.4 | apart    19 | riding flag 1, link to horse 1/1
+   scene change YES, stored mounted state 1
+== Link hangs, Epona walks over the strip and past it, A
+  218 Epona past the strip               Link standing     (     0,   43,   194) | Epona (     0,   -0,  1602) speed  0.0 | apart  1408 | riding flag 1, link to horse 1/1
+   scene change no
+  218 before A                           Link standing     (     0,   43,   194) | Epona (     0,   -0,  1602) speed  0.0 | apart  1408 | riding flag 1, link to horse 1/1
+  219 one frame after A                  Link put away     (   -22,   43,  1604) | Epona (     0,   -0,  1602) speed  0.0 | apart    48 | riding flag 1, link to horse 1/1
+  260 seated (beyond the exit)           Link riding       (     0,   19,  1603) | Epona (     0,   -0,  1602) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+   scene change no, stored mounted state 0
+== Link hangs, Epona stops on the strip, A
+  163 Epona on the strip                 Link standing     (     0,   43,   194) | Epona (     0,   -0,   821) speed  0.0 | apart   628 | riding flag 1, link to horse 1/1
+   scene change no
+  163 before A                           Link standing     (     0,   43,   194) | Epona (     0,   -0,   821) speed  0.0 | apart   628 | riding flag 1, link to horse 1/1
+  164 one frame after A                  Link put away     (   -22,   43,   823) | Epona (     0,   -0,   821) speed  0.0 | apart    48 | riding flag 1, link to horse 1/1
+  165 seated (on the exit)               Link riding       (   -22,   43,   823) | Epona (     0,   -0,   821) speed  0.0 | apart    48 | riding flag 1, link to horse 1/1
+   scene change YES, stored mounted state 1
+
+######## damage
+an attack of 8 (half a heart) touches Link on every one of 60 frames
+on foot            : lost  24, now standing, hit flag 0
+riding normally    : lost   0, now riding
+hanging            : lost   0, now standing
+hanging, Epona away: lost   0, now standing
+  305 before A                           Link standing     (     0,   43,   194) | Epona (     0,   -0,  1178) speed  0.0 | apart   984 | riding flag 1, link to horse 1/1
+  306 one frame after A                  Link put away     (   -22,   43,  1180) | Epona (     0,   -0,  1178) speed  0.0 | apart    48 | riding flag 1, link to horse 1/1
+  347 seated (after the hits)            Link riding       (     0,   19,  1179) | Epona (     0,   -0,  1178) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+
+######## moving
+== item pressed while Epona trots, stick held all the time
+  102 moving                             Link riding       (     0,   19,   751) | Epona (     0,   -0,   749) speed  9.2 | apart    19 | riding flag 1, link to horse 1/1
+  123 Link out of the saddle             Link standing     (     0,   43,   762) | Epona (     0,   -0,   762) speed  8.7 | apart    43 | riding flag 1, link to horse 1/1
+  223 100 frames of stick later          Link run          (     0,   43,   762) | Epona (     0,   -0,  2085) speed  8.7 | apart  1324 | riding flag 1, link to horse 1/1
+== A while she runs, stick held
+  224 one frame after A                  Link put away     (   -22,   43,  2101) | Epona (     0,   -0,  2099) speed  9.1 | apart    48 | riding flag 1, link to horse 1/1
+  264 40 frames later                    Link riding       (     0,   19,  2909) | Epona (     0,   -0,  2907) speed 13.5 | apart    19 | riding flag 1, link to horse 1/1
+  344 stick let go                       Link riding       (     0,   19,  4238) | Epona (     0,   -0,  4236) speed  8.7 | apart    19 | riding flag 1, link to horse 1/1
+  380 braked with the stick back         Link riding       (     0,   19,  4344) | Epona (     0,   -0,  4342) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+== full dismount afterwards
+  471 after A                            Link standing     (     0,   -0,  4344) | Epona (     0,   -0,  4342) speed  0.0 | apart     2 | riding flag 0, link to horse 0/0
+   walks normally: 108 units in 40 frames
+== other buttons while hanging: B, Z, R, C-item, 40 frames each with the stick
+  184 B                                  Link run          (     0,   43,   194) | Epona (     0,   -0,  1557) speed  9.1 | apart  1363 | riding flag 1, link to horse 1/1
+  305 Z                                  Link run          (     0,   43,   194) | Epona (     0,   -0,  3157) speed  9.3 | apart  2963 | riding flag 1, link to horse 1/1
+  426 R                                  Link run          (     0,   43,   194) | Epona (     0,   -0,  4757) speed  8.5 | apart  4563 | riding flag 1, link to horse 1/1
+  547 C potion                           Link run          (     0,   43,   194) | Epona (     0,   -0,  5062) speed  8.7 | apart  4867 | riding flag 1, link to horse 1/1
+  668 C mask                             Link run          (     0,   43,   194) | Epona (    10,   -0,  5990) speed  0.0 | apart  5795 | riding flag 1, link to horse 1/1
+
+######## reach
+left alone she can be mounted on 1320 of 2000 frames (the rest: rearing or walking)
+farthest from her flank, facing her: 75.0 units between centres
+where he may stand (0 = her nose, 90 = her side, 180 = her tail): from 61 to 119 degrees, the same on the other side: from 241 to 299
+he may look away from her by up to 79 degrees
+height difference up to 30 units
+side numbers: bearing 90 -> -1, bearing 270 -> 1
+
+######## fence
+== wall 10 thick, 200 high, no way round (it spans the field)
+   69 Link against the wall              Link standing     (     0,    0,   -14) | Epona (     0,   -0,    46) speed  0.0 | apart    60 | riding flag 0, link to horse 0/0
+  179 after A                            Link riding       (     2,   19,    45) | Epona (     0,   -0,    46) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+mounted: 1
+  270 A again: off the horse             Link standing     (    -0,    0,    45) | Epona (     0,   -0,    46) speed  0.0 | apart     0 | riding flag 0, link to horse 0/0
+   Link is BEHIND the wall
+== thickest wall, Link facing it squarely; her side angle to the wall
+  Epona turned  90 degrees (90 = side-on): up to 25 units thick
+  Epona turned  80 degrees (90 = side-on): up to 25 units thick
+  Epona turned  75 degrees (90 = side-on): up to 25 units thick
+  Epona turned  70 degrees (90 = side-on): up to 25 units thick
+  Epona turned  65 degrees (90 = side-on): up to 25 units thick
+  Epona turned  61 degrees (90 = side-on): up to 25 units thick
+  Epona turned  55 degrees (90 = side-on): never
+  Epona turned  45 degrees (90 = side-on): never
+  Epona turned   0 degrees (90 = side-on): never
+  Epona turned 100 degrees (90 = side-on): up to 25 units thick
+  Epona turned 110 degrees (90 = side-on): up to 25 units thick
+  Epona turned 119 degrees (90 = side-on): up to 25 units thick
+  Epona turned 125 degrees (90 = side-on): never
+  Epona turned 180 degrees (90 = side-on): never
+  Epona turned 270 degrees (90 = side-on): up to 25 units thick
+closest by their own feet: Link's centre 14.0 from his face
+
+######## park
+  steered into the wall at  5 degrees, then along it: centre 35.0 from the wall, she stands at 80 degrees to it (90 = side-on)
+  steered into the wall at 10 degrees, then along it: centre 35.0 from the wall, she stands at 79 degrees to it (90 = side-on)
+  steered into the wall at 15 degrees, then along it: centre 35.0 from the wall, she stands at 78 degrees to it (90 = side-on)
+  steered into the wall at 20 degrees, then along it: centre 35.0 from the wall, she stands at 77 degrees to it (90 = side-on)
+  steered into the wall at 25 degrees, then along it: centre 35.0 from the wall, she stands at 77 degrees to it (90 = side-on)
+  steered into the wall at 30 degrees, then along it: centre 35.0 from the wall, she stands at 77 degrees to it (90 = side-on)
+  steered into the wall at 35 degrees, then along it: centre 35.0 from the wall, she stands at 77 degrees to it (90 = side-on)
+  steered into the wall at 40 degrees, then along it: centre 35.0 from the wall, she stands at 77 degrees to it (90 = side-on)
+  steered into the wall at 45 degrees, then along it: centre 35.0 from the wall, she stands at 77 degrees to it (90 = side-on)
+  steered into the wall at 50 degrees, then along it: centre 35.0 from the wall, she stands at 76 degrees to it (90 = side-on)
+  steered into the wall at 55 degrees, then along it: centre 35.0 from the wall, she stands at 76 degrees to it (90 = side-on)
+  steered into the wall at 60 degrees, then along it: centre 35.0 from the wall, she stands at 76 degrees to it (90 = side-on)
+  steered into the wall at 65 degrees, then along it: centre 35.0 from the wall, she stands at 76 degrees to it (90 = side-on)
+  steered into the wall at 70 degrees, then along it: centre 35.0 from the wall, she stands at 76 degrees to it (90 = side-on)
+  steered into the wall at 75 degrees, then along it: centre 35.0 from the wall, she stands at 76 degrees to it (90 = side-on)
+  steered into the wall at 80 degrees, then along it: centre 35.0 from the wall, she stands at 76 degrees to it (90 = side-on)
+  steered into the wall at 85 degrees, then along it: centre 35.0 from the wall, she stands at 76 degrees to it (90 = side-on)
+closest: 35.0
+
+######## ranch
+== song not learned: Epona where the game puts her, inside a made-up square pen
+  fence face 40 from her middle: Link 63.8 from her -> A -> riding, link to horse 1, song learned 0
+  fence face 43 from her middle: Link 66.2 from her -> A -> riding, link to horse 1, song learned 0
+  fence face 46 from her middle: Link 69.5 from her -> A -> riding, link to horse 1, song learned 0
+  fence face 49 from her middle: Link 73.8 from her -> A -> riding, link to horse 1, song learned 0
+  fence face 52 from her middle: Link 76.5 from her -> A -> standing, link to horse 0, song learned 0
+  fence face 55 from her middle: Link 79.2 from her -> A -> standing, link to horse 0, song learned 0
+  fence face 58 from her middle: Link 81.6 from her -> A -> standing, link to horse 0, song learned 0
+  fence face 61 from her middle: Link 85.0 from her -> A -> standing, link to horse 0, song learned 0
+  fence face 64 from her middle: Link 88.2 from her -> A -> standing, link to horse 0, song learned 0
+   Epona's flags 08000080: may not be ridden 0, may not jump 0
+== no pen, with an exit in the field
+  135 mounted                            Link riding       ( -1418,  276, -1284) | Epona ( -1420,  257, -1285) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+  213 at the exit                        Link riding       ( -1039,  276,  -590) | Epona ( -1039,  257,  -592) speed  9.1 | apart    19 | riding flag 1, link to horse 1/1
+   scene change YES, stored mounted state 1
+
+######## stored
+== balloon game (ranch, layer 1): Link starts on Epona without the song
+   10 game starts                        Link riding       ( -1106,  279, -1183) | Epona ( -1106,  260, -1185) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+   Epona's flags 0A000000: may not jump 0
+   73 ridden to the exit                 Link riding       ( -1105,  279,  -589) | Epona ( -1105,  260,  -591) speed  8.5 | apart    19 | riding flag 1, link to horse 1/1
+   scene change YES, stored mounted state 1
+== next scene, song still missing
+   30 no Epona                           Link standing     (     0,   -0,     0) | Epona (     0,    0,     0) speed  0.0 | apart     0 | riding flag 0, link to horse 0/0
+   stored mounted state 1
+== the balloon game's own marker stays set after leaving mid-game (z_en_ma4.c:729, cleared only at :763): Link on foot in the next scene
+   marker 0: C-left on, C-down on, B holds the sword
+   marker 1: C-left off, C-down off, B holds the bow
+== song learned, then any scene
+  Milk Road             :    30                                    Link riding       (     0,   19,   313) | Epona (     0,   -0,   311) speed  6.3 | apart    19 | riding flag 1, link to horse 1/1
+  ranch house, indoors  :    30                                    Link riding       (     0,   19,   313) | Epona (     0,   -0,   311) speed  6.3 | apart    19 | riding flag 1, link to horse 1/1
+  Clock Town, south     :    30                                    Link riding       (     0,   19,   313) | Epona (     0,   -0,   311) speed  6.3 | apart    19 | riding flag 1, link to horse 1/1
+  Stock Pot Inn         :    30                                    Link riding       (     0,   19,   313) | Epona (     0,   -0,   311) speed  6.3 | apart    19 | riding flag 1, link to horse 1/1
+== control: nothing stored
+  Milk Road             :    30 Epona called to the area           Link standing     (     0,   -0,     0) | Epona (     0,    0,     0) speed  0.0 | apart     0 | riding flag 0, link to horse 0/0
+  ranch house, indoors  :    30 no Epona                           Link standing     (     0,   -0,     0) | Epona (     0,    0,     0) speed  0.0 | apart     0 | riding flag 0, link to horse 0/0
+  Clock Town, south     :    30 no Epona                           Link standing     (     0,   -0,     0) | Epona (     0,    0,     0) speed  0.0 | apart     0 | riding flag 0, link to horse 0/0
+  Stock Pot Inn         :    30 no Epona                           Link standing     (     0,   -0,     0) | Epona (     0,    0,     0) speed  0.0 | apart     0 | riding flag 0, link to horse 0/0
+== a normal dismount clears it
+  143 off                                Link standing     (     0,   -0,   196) | Epona (     0,   -0,   194) speed  0.0 | apart     2 | riding flag 0, link to horse 0/0
+   stored mounted state 0
+
+######## extra
+== scene without any camera scenes for items (all ids -1)
+ocarina: standing after 21 frames
+  185 before A                           Link standing     (     0,   43,   194) | Epona (     0,   -0,  1178) speed  0.0 | apart   984 | riding flag 1, link to horse 1/1
+  186 one frame after A                  Link put away     (   -22,   43,  1180) | Epona (     0,   -0,  1178) speed  0.0 | apart    48 | riding flag 1, link to horse 1/1
+  227 seated (no scenes)                 Link riding       (     0,   19,  1179) | Epona (     0,   -0,  1178) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1
+== he hangs with one row of the exit floor under him: item used 40 units before the strip while trotting
+  109 off the saddle                     Link standing     (     0,   43,   577) | Epona (     0,   -0,   577) speed  8.5 | apart    43 | riding flag 1, link to horse 1/1
+  229 stick held                         Link run          (     0,   43,   577) | Epona (     0,   -0,  2165) speed  9.3 | apart  1588 | riding flag 1, link to horse 1/1
+   scene change no
+== A held back: he hangs for 60 seconds
+ 1263 60 s later                         Link standing     (     0,   43,   194) | Epona (     0,   -0,   194) speed  0.0 | apart    43 | riding flag 1, link to horse 1/1
+== as Goron (Goron Mask): A at a distance
+  293 before A                           Link standing     (     0,   43,   194) | Epona (     0,   -0,  1178) speed  0.0 | apart   984 | riding flag 1, link to horse 1/1
+  354 after A                            Link talk         (     0,   43,  1178) | Epona (     0,   -0,  1178) speed  0.0 | apart    43 | riding flag 1, link to horse 1/1
+
+######## plan
+   96 in the air                         Link standing     (     0,   43,   194) | Epona (     0,   -0,   194) speed  0.0 | apart    43 | riding flag 1, link to horse 1/1
+  266 before A                           Link run          (     0,   43,   194) | Epona (     0,   -0,  1422) speed -2.0 | apart  1228 | riding flag 1, link to horse 1/1
+  267 after A                            Link put away     (   -22,   43,  1424) | Epona (     0,   -0,  1422) speed  0.0 | apart    48 | riding flag 1, link to horse 1/1
+  327 end                                Link riding       (     0,   19,  1423) | Epona (     0,   -0,  1422) speed  0.0 | apart    19 | riding flag 1, link to horse 1/1

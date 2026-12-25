@@ -1,0 +1,384 @@
+# Real game code in a MADE-UP square (see README.md). 20 frames = 1 second. No game file, no console.
+
+## 1. Text left open, pot with 10 nuts (hands 52 and 45 above his feet)
+$ fairy drop=19 tail=40
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A580, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  158  En_Item00 (type 23) now sits EXACTLY on the spot (starts 0 bytes before it), at (1,52,-43)
+  frame  179  Link is let go; his next update is his first free one
+  frame  180  FIRST FREE FRAME: Link holds En_Item00 (never picked up), spot holds En_Item00, health 48 of 48
+  frame  180  carrying: Link (2,0,-47), thing (3,52,-51), its angle 7312, Link's 7312
+  RESULT: text 69, blast 156, memory free 158, something in it 158, let go 179, held on first free frame YES, held 41 free frames, hearts lost 0/16
+$ fairy drop=19 hand=45 tail=40
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A580, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  158  En_Item00 (type 23) now sits EXACTLY on the spot (starts 0 bytes before it), at (1,45,-43)
+  frame  179  Link is let go; his next update is his first free one
+  frame  180  FIRST FREE FRAME: Link holds En_Item00 (never picked up), spot holds En_Item00, health 48 of 48
+  frame  180  carrying: Link (2,0,-47), thing (3,45,-51), its angle 7312, Link's 7312
+  RESULT: text 69, blast 156, memory free 158, something in it 158, let go 179, held on first free frame YES, held 41 free frames, hearts lost 0/16
+
+## 2. CONTROL: same, but the pot is empty / there is no pot
+$ fairy drop=0 tail=30
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A580, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  179  Link is let go; his next update is his first free one
+  frame  180  FIRST FREE FRAME: Link holds nothing, the pointer was dropped, spot holds nothing, health 48 of 48
+  RESULT: text 69, blast 156, memory free 158, something in it -1, let go 179, held on first free frame no, held 0 free frames, hearts lost 0/16
+$ fairy pot=0 tail=30
+  frame   37  C-left: Link holds En_Bom_Chu, block 80408070, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  179  Link is let go; his next update is his first free one
+  frame  180  FIRST FREE FRAME: Link holds nothing, the pointer was dropped, spot holds nothing, health 48 of 48
+  RESULT: text 69, blast 156, memory free 158, something in it -1, let go 179, held on first free frame no, held 0 free frames, hearts lost 0/16
+
+## 3. CONTROL: same, but the text is closed before the blast / there is no fairy
+$ fairy drop=19 early=30 tail=30
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A580, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 0, text 0)
+  frame  158  its memory is given back; Link still points at it: no
+  frame  158  Link is let go; his next update is his first free one
+  frame  159  FIRST FREE FRAME: Link holds nothing, the pointer was dropped, spot holds nothing, health 40 of 48
+  RESULT: text 69, blast 156, memory free 158, something in it -1, let go 158, held on first free frame no, held 0 free frames, hearts lost 8/16
+$ fairy drop=19 fairy=0 tail=30
+  frame   37  C-left: Link holds En_Bom_Chu, block 80408AD0, fuse 119
+  frame  156  the Bombchu goes off in his hands (freeze timer 0, text 0)
+  frame  158  its memory is given back; Link still points at it: no
+  frame  158  En_Item00 (type 23) now sits EXACTLY on the spot (starts 0 bytes before it), at (57,11,1)
+  frame  158  Link is let go; his next update is his first free one
+  frame  159  FIRST FREE FRAME: Link holds nothing, the pointer was dropped, spot holds En_Item00, health 40 of 48
+  frame  175  the spot is empty again
+  RESULT: text -1, blast 156, memory free 158, something in it 158, let go 158, held on first free frame no, held 0 free frames, hearts lost 8/16
+
+## 4. Every kind of pot content, text closed 1 second after the blast
+$ fairy drops=1 hand=52
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with green rupee     -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: no, for 0 frames
+  pot with blue rupee      -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with red rupee       -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with purple rupee    -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with gold rupee      -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with compass         -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: no, for 0 frames
+  pot with mushroom        -> first in the spot: Obj_Kinoko exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with heart           -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: no, for 0 frames
+  pot with 3 hearts        -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with heart piece     -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with heart container -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with small magic     -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with big magic       -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with fairy           -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with stray fairy     -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with 10 nuts         -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with bombs           -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with stick           -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with 10 arrows       -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with 30 arrows       -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: YES, for 261 frames
+$ fairy drops=1 hand=45
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with green rupee     -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: no, for 0 frames
+  pot with blue rupee      -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with red rupee       -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: no, for 0 frames
+  pot with purple rupee    -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with gold rupee      -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: no, for 0 frames
+  pot with compass         -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: no, for 0 frames
+  pot with mushroom        -> first in the spot: Obj_Kinoko exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with heart           -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: no, for 0 frames
+  pot with 3 hearts        -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: no, for 0 frames
+  pot with heart piece     -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with heart container -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with small magic     -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with big magic       -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with fairy           -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with stray fairy     -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with 10 nuts         -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with bombs           -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with stick           -> first in the spot: En_Item00  exactly  | in Link's hands on his first free frame: YES, for 261 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with none            -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with 10 arrows       -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+  pot with 30 arrows       -> first in the spot: nothing             | in Link's hands on his first free frame: no, for 0 frames
+
+## 5. Does the hand height matter? Pot with a red rupee
+$ fairy drop=4 hands=1
+  hands 40 above his feet: in his hands on the first free frame: no (0 of 260 free frames)
+  hands 42 above his feet: in his hands on the first free frame: no (0 of 260 free frames)
+  hands 44 above his feet: in his hands on the first free frame: no (0 of 260 free frames)
+  hands 46 above his feet: in his hands on the first free frame: no (0 of 260 free frames)
+  hands 48 above his feet: in his hands on the first free frame: no (0 of 260 free frames)
+  hands 50 above his feet: in his hands on the first free frame: no (0 of 260 free frames)
+  hands 52 above his feet: in his hands on the first free frame: YES (261 of 260 free frames)
+  hands 54 above his feet: in his hands on the first free frame: YES (261 of 260 free frames)
+  hands 56 above his feet: in his hands on the first free frame: YES (261 of 260 free frames)
+  hands 58 above his feet: in his hands on the first free frame: no (0 of 260 free frames)
+  hands 60 above his feet: in his hands on the first free frame: YES (261 of 260 free frames)
+
+## 6. Hands at 45: when to close the text, red rupee
+$ fairy drop=4 hand=45 timing=24 tail=60
+  A from   0 frames after the blast: let go   3 frames after it, holds something: YES (15 frames)
+  A from   1 frames after the blast: let go   5 frames after it, holds something: no (0 frames)
+  A from   2 frames after the blast: let go   5 frames after it, holds something: YES (13 frames)
+  A from   3 frames after the blast: let go   7 frames after it, holds something: no (0 frames)
+  A from   4 frames after the blast: let go   7 frames after it, holds something: YES (11 frames)
+  A from   5 frames after the blast: let go   9 frames after it, holds something: YES (8 frames)
+  A from   6 frames after the blast: let go   9 frames after it, holds something: YES (9 frames)
+  A from   7 frames after the blast: let go  11 frames after it, holds something: YES (7 frames)
+  A from   8 frames after the blast: let go  11 frames after it, holds something: YES (7 frames)
+  A from   9 frames after the blast: let go  13 frames after it, holds something: no (0 frames)
+  A from  10 frames after the blast: let go  13 frames after it, holds something: YES (5 frames)
+  A from  11 frames after the blast: let go  15 frames after it, holds something: YES (3 frames)
+  A from  12 frames after the blast: let go  15 frames after it, holds something: YES (3 frames)
+  A from  13 frames after the blast: let go  17 frames after it, holds something: YES (1 frames)
+  A from  14 frames after the blast: let go  17 frames after it, holds something: YES (1 frames)
+  A from  15 frames after the blast: let go  19 frames after it, holds something: no (0 frames)
+  A from  16 frames after the blast: let go  19 frames after it, holds something: no (0 frames)
+  A from  17 frames after the blast: let go  21 frames after it, holds something: no (0 frames)
+  A from  18 frames after the blast: let go  21 frames after it, holds something: no (0 frames)
+  A from  19 frames after the blast: let go  23 frames after it, holds something: no (0 frames)
+  A from  20 frames after the blast: let go  23 frames after it, holds something: no (0 frames)
+  A from  21 frames after the blast: let go  25 frames after it, holds something: no (0 frames)
+  A from  22 frames after the blast: let go  25 frames after it, holds something: no (0 frames)
+  A from  23 frames after the blast: let go  27 frames after it, holds something: no (0 frames)
+  A from  24 frames after the blast: let go  27 frames after it, holds something: no (0 frames)
+
+## 7. How near must the pot be?
+$ fairy drop=9 dist=1 tail=5
+  pot  40 from the fairy's home: held when free in 10 of 10
+  pot  50 from the fairy's home: held when free in 10 of 10
+  pot  60 from the fairy's home: held when free in 8 of 10
+  pot  70 from the fairy's home: held when free in 8 of 10
+  pot  80 from the fairy's home: held when free in 8 of 10
+  pot  90 from the fairy's home: held when free in 3 of 10
+  pot 100 from the fairy's home: held when free in 4 of 10
+  pot 110 from the fairy's home: held when free in 5 of 10
+  pot 120 from the fairy's home: held when free in 5 of 10
+  pot 130 from the fairy's home: held when free in 2 of 10
+  pot 140 from the fairy's home: held when free in 2 of 10
+  pot 150 from the fairy's home: held when free in 1 of 10
+  pot 160 from the fairy's home: held when free in 0 of 10
+  pot 170 from the fairy's home: held when free in 0 of 10
+  pot 180 from the fairy's home: held when free in 0 of 10
+  pot 190 from the fairy's home: held when free in 0 of 10
+  pot 200 from the fairy's home: held when free in 0 of 10
+
+## 8. Made-up neighbours in memory (200 lists)
+$ fairy drop=4 heap=200 fill=40 tail=3
+  200 made-up neighbour lists of 40 actors: landed exactly on the spot 162, across it 0, elsewhere or nothing 38; still in his hands when he is free: 138
+$ fairy drop=9 heap=200 fill=40 tail=3
+  200 made-up neighbour lists of 40 actors: landed exactly on the spot 106, across it 0, elsewhere or nothing 94; still in his hands when he is free: 106
+$ fairy drop=0 boe=1 heap=200 fill=40 tail=3
+  200 made-up neighbour lists of 40 actors: landed exactly on the spot 170, across it 0, elsewhere or nothing 30; still in his hands when he is free: 170
+
+## 9. Put it down with A
+$ fairy drop=4 after=1
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A580, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  158  En_Item00 (type 2) now sits EXACTLY on the spot (starts 0 bytes before it), at (1,52,-43)
+  frame  179  Link is let go; his next update is his first free one
+  frame  180  FIRST FREE FRAME: Link holds En_Item00 (never picked up), spot holds En_Item00, health 48 of 48
+  frame  180  carrying: Link (2,0,-47), thing (3,52,-51), its angle 7312, Link's 7312
+  frame  228  no longer held (after 48 free frames): En_Item00 speed 0.0, upward speed -0.9, angle 8000
+  frame  246  the spot is empty again
+  RESULT: text 69, blast 156, memory free 158, something in it 158, let go 179, held on first free frame YES, held 48 free frames, hearts lost 0/16
+$ fairy drop=9 after=1
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A580, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  158  Obj_Kinoko (type 0) now sits EXACTLY on the spot (starts 0 bytes before it), at (1,52,-43)
+  frame  179  Link is let go; his next update is his first free one
+  frame  180  FIRST FREE FRAME: Link holds Obj_Kinoko (never picked up), spot holds Obj_Kinoko, health 48 of 48
+  frame  180  carrying: Link (2,0,-47), thing (3,52,-51), its angle 7312, Link's 7312
+  frame  228  no longer held (after 48 free frames): Obj_Kinoko speed 0.0, upward speed 0.0, angle 8000
+  RESULT: text 69, blast 156, memory free 158, something in it 158, let go 179, held on first free frame YES, held 48 free frames, hearts lost 0/16
+$ fairy drop=0 boe=1 after=1
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A580, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  158  En_Mkk (type 0) now sits EXACTLY on the spot (starts 0 bytes before it), at (1,52,-43)
+  frame  179  Link is let go; his next update is his first free one
+  frame  180  FIRST FREE FRAME: Link holds En_Mkk (never picked up), spot holds En_Mkk, health 48 of 48
+  frame  180  carrying: Link (2,0,-47), thing (3,52,-51), its angle 7312, Link's 7312
+  frame  228  no longer held (after 48 free frames): En_Mkk speed 0.0, upward speed -0.5, angle 8000
+  RESULT: text 69, blast 156, memory free 158, something in it 158, let go 179, held on first free frame YES, held 48 free frames, hearts lost 8/16
+
+## 10. ReDead stare instead of the fairy
+$ fairy fairy=0 redead=1 pot=0 tail=40
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A110, fuse 119
+  frame   64  ReDead stare: freeze timer 60, holding En_Bom_Chu, fuse 92
+  frame  156  the Bombchu goes off in his hands (freeze timer 9, text 0)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  165  Link is let go; his next update is his first free one
+  frame  166  FIRST FREE FRAME: Link holds nothing, the pointer was dropped, spot holds nothing, health 48 of 48
+  RESULT: text -1, blast 156, memory free 158, something in it -1, let go 165, held on first free frame no, held 0 free frames, hearts lost 0/16
+$ fairy fairy=0 redead=1 drop=0 boe=1 pot=50 tail=40
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040C620, fuse 119
+  frame   64  ReDead stare: freeze timer 60, holding En_Bom_Chu, fuse 92
+  frame  156  the Bombchu goes off in his hands (freeze timer 9, text 0)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  158  En_Mkk (type 0) now sits EXACTLY on the spot (starts 0 bytes before it), at (0,52,-14)
+  frame  165  Link is let go; his next update is his first free one
+  frame  166  FIRST FREE FRAME: Link holds En_Mkk (never picked up), spot holds En_Mkk, health 48 of 48
+  frame  166  carrying: Link (0,0,-17), thing (0,52,-22), its angle 8000, Link's 8000
+  RESULT: text -1, blast 156, memory free 158, something in it 158, let go 165, held on first free frame YES, held 41 free frames, hearts lost 0/16
+
+## 11. TWO ROOMS (not Clock Town): walk through an opening with it. rupee; mushroom, not drawn as in the game; mushroom, forced to be drawn (control)
+$ fairy rooms=1 drop=4 tail=400
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A6E0, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  158  En_Item00 (type 2) now sits EXACTLY on the spot (starts 0 bytes before it), at (1,52,-43)
+  frame  179  Link is let go; his next update is his first free one
+  frame  180  FIRST FREE FRAME: Link holds En_Item00 (never picked up), spot holds En_Item00, health 48 of 48
+  frame  180  carrying: Link (2,0,-47), thing (3,52,-51), its angle 7312, Link's 7312
+  frame  230  current room 1, other room 0, Link at z -457 holds En_Item00, that thing belongs to room -1
+  frame  240  carrying: Link (2,0,-539), thing (2,52,-544), its angle 8029, Link's 8029
+  frame  248  current room 0, other room 1, Link at z -605 holds En_Item00, that thing belongs to room -1
+  frame  266  current room 1, other room -1, Link at z -753 holds En_Item00, that thing belongs to room -1
+  frame  300  carrying: Link (0,0,-1034), thing (0,52,-1039), its angle 8030, Link's 8030
+  frame  360  carrying: Link (-0,0,-1111), thing (-0,52,-1116), its angle 803D, Link's 803D
+  frame  420  carrying: Link (-0,0,-1111), thing (-0,52,-1116), its angle 803D, Link's 803D
+  frame  480  carrying: Link (-0,0,-1111), thing (-0,52,-1116), its angle 803D, Link's 803D
+  frame  540  carrying: Link (-0,0,-1111), thing (-0,52,-1116), its angle 803D, Link's 803D
+  AT THE END: Link's pointer points at a living thing
+  RESULT: text 69, blast 156, memory free 158, something in it 158, let go 179, held on first free frame YES, held 401 free frames, hearts lost 0/16
+$ fairy rooms=1 drop=9 tail=400
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A6E0, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  158  Obj_Kinoko (type 0) now sits EXACTLY on the spot (starts 0 bytes before it), at (1,52,-43)
+  frame  179  Link is let go; his next update is his first free one
+  frame  180  FIRST FREE FRAME: Link holds Obj_Kinoko (never picked up), spot holds Obj_Kinoko, health 48 of 48
+  frame  180  carrying: Link (2,0,-47), thing (3,52,-51), its angle 7312, Link's 7312
+  frame  230  current room 1, other room 0, Link at z -457 holds Obj_Kinoko, that thing belongs to room 0
+  frame  240  carrying: Link (2,0,-539), thing (2,52,-544), its angle 8029, Link's 8029
+  frame  248  current room 0, other room 1, Link at z -605 holds Obj_Kinoko, that thing belongs to room 0
+  frame  266  En_Item00 (type 6) now sits across the spot (starts -352 bytes before it), at (420,0,-1500)
+  frame  266  current room 1, other room -1, Link at z -753 holds Obj_Kinoko, that thing belongs to room 0
+  frame  300  carrying: Link (0,0,-1034), thing (0,52,-1039), its angle 8030, Link's 8030
+  frame  360  carrying: Link (-0,0,-1111), thing (-0,52,-1116), its angle 803D, Link's 803D
+  frame  420  carrying: Link (-0,0,-1111), thing (-0,52,-1116), its angle 803D, Link's 803D
+  frame  480  carrying: Link (-0,0,-1111), thing (-0,52,-1116), its angle 803D, Link's 803D
+  frame  540  carrying: Link (-0,0,-1111), thing (-0,52,-1116), its angle 803D, Link's 803D
+  AT THE END: Link's pointer points at memory that belongs to NOTHING (a true stale reference)
+  RESULT: text 69, blast 156, memory free 158, something in it 158, let go 179, held on first free frame YES, held 401 free frames, hearts lost 0/16
+$ fairy rooms=1 drop=9 seen=1 tail=400
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A6E0, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  158  Obj_Kinoko (type 0) now sits EXACTLY on the spot (starts 0 bytes before it), at (1,52,-43)
+  frame  179  Link is let go; his next update is his first free one
+  frame  180  FIRST FREE FRAME: Link holds Obj_Kinoko (never picked up), spot holds Obj_Kinoko, health 48 of 48
+  frame  180  carrying: Link (2,0,-47), thing (3,52,-51), its angle 7312, Link's 7312
+  frame  230  current room 1, other room 0, Link at z -457 holds Obj_Kinoko, that thing belongs to room 0
+  frame  240  carrying: Link (2,0,-539), thing (2,52,-544), its angle 8029, Link's 8029
+  frame  248  current room 0, other room 1, Link at z -605 holds Obj_Kinoko, that thing belongs to room 0
+  frame  266  current room 1, other room -1, Link at z -753 holds Obj_Kinoko, that thing belongs to room 0
+  frame  267  no longer held (after 87 free frames): Obj_Kinoko speed 0.0, upward speed 0.0, angle 802F
+  frame  268  En_Item00 (type 6) now sits across the spot (starts -352 bytes before it), at (420,0,-1500)
+  AT THE END: Link's pointer is empty
+  RESULT: text 69, blast 156, memory free 158, something in it 158, let go 179, held on first free frame YES, held 87 free frames, hearts lost 0/16
+
+## 12. TWO ROOMS: Boe on screen, Boe not drawn
+$ fairy rooms=1 drop=0 boe=1 tail=400
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A6E0, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  158  En_Mkk (type 0) now sits EXACTLY on the spot (starts 0 bytes before it), at (1,52,-43)
+  frame  179  Link is let go; his next update is his first free one
+  frame  180  FIRST FREE FRAME: Link holds En_Mkk (never picked up), spot holds En_Mkk, health 48 of 48
+  frame  180  carrying: Link (2,0,-47), thing (3,52,-51), its angle 7312, Link's 7312
+  frame  235  current room 1, other room 0, Link at z -455 holds En_Mkk, that thing belongs to room 0
+  frame  240  carrying: Link (-26,0,-506), thing (-26,52,-511), its angle 7E53, Link's 7E53
+  frame  252  current room 0, other room 1, Link at z -604 holds En_Mkk, that thing belongs to room 0
+  frame  276  current room 1, other room -1, Link at z -757 holds En_Mkk, that thing belongs to room 0
+  frame  277  the spot is empty again
+  frame  277  no longer held (after 97 free frames): it is gone
+  AT THE END: Link's pointer is empty
+  RESULT: text 69, blast 156, memory free 158, something in it 158, let go 179, held on first free frame YES, held 97 free frames, hearts lost 0/16
+$ fairy rooms=1 drop=0 boe=1 seen=0 tail=400
+  frame   37  C-left: Link holds En_Bom_Chu, block 8040A6E0, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  158  En_Mkk (type 0) now sits EXACTLY on the spot (starts 0 bytes before it), at (1,52,-43)
+  frame  179  Link is let go; his next update is his first free one
+  frame  180  FIRST FREE FRAME: Link holds En_Mkk (never picked up), spot holds En_Mkk, health 48 of 48
+  frame  180  carrying: Link (2,0,-47), thing (3,52,-51), its angle 7312, Link's 7312
+  frame  235  current room 1, other room 0, Link at z -455 holds En_Mkk, that thing belongs to room 0
+  frame  240  carrying: Link (-26,0,-506), thing (-26,52,-511), its angle 7E53, Link's 7E53
+  frame  252  current room 0, other room 1, Link at z -604 holds En_Mkk, that thing belongs to room 0
+  frame  276  the spot is empty again
+  frame  276  current room 1, other room -1, Link at z -757 holds En_Mkk, that thing belongs to room 0
+  frame  300  carrying: Link (-18,0,-954), thing (-17,52,-959), its angle 7B0F, Link's 7B0F
+  frame  360  carrying: Link (2,0,-1112), thing (2,52,-1117), its angle 7B04, Link's 7B04
+  frame  420  carrying: Link (2,0,-1112), thing (2,52,-1117), its angle 7B04, Link's 7B04
+  frame  480  carrying: Link (2,0,-1112), thing (2,52,-1117), its angle 7B04, Link's 7B04
+  frame  540  carrying: Link (2,0,-1112), thing (2,52,-1117), its angle 7B04, Link's 7B04
+  AT THE END: Link's pointer points at memory that belongs to NOTHING (a true stale reference)
+  RESULT: text 69, blast 156, memory free 158, something in it 158, let go 179, held on first free frame YES, held 401 free frames, hearts lost 0/16
+
+## 13. A larger thing (0x274 bytes) made 5 / 12 / 40 frames after the memory is free, while he is still frozen
+$ fairy pot=0 late=16 wait=5 close=140 tail=20
+  frame   37  C-left: Link holds En_Bom_Chu, block 80408070, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  299  Link is let go; his next update is his first free one
+  frame  300  FIRST FREE FRAME: Link holds nothing, the pointer was dropped, spot holds nothing, health 48 of 48
+  RESULT: text 69, blast 156, memory free 158, something in it -1, let go 299, held on first free frame no, held 0 free frames, hearts lost 0/16
+$ fairy pot=0 late=16 wait=12 close=140 tail=20
+  frame   37  C-left: Link holds En_Bom_Chu, block 80408070, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  170  En_Elf (type 0) now sits EXACTLY on the spot (starts 0 bytes before it), at (300,0,300)
+  frame  299  Link is let go; his next update is his first free one
+  frame  300  FIRST FREE FRAME: Link holds En_Elf (never picked up), spot holds En_Elf, health 48 of 48
+  frame  300  carrying: Link (2,0,-47), thing (3,52,-51), its angle 7312, Link's 7312
+  RESULT: text 69, blast 156, memory free 158, something in it 170, let go 299, held on first free frame YES, held 21 free frames, hearts lost 0/16
+$ fairy pot=0 late=16 wait=40 close=140 tail=20
+  frame   37  C-left: Link holds En_Bom_Chu, block 80408070, fuse 119
+  frame   69  fairy touched, text 0x579 open, freeze timer 100, still holding En_Bom_Chu, fuse 87
+  frame  156  the Bombchu goes off in his hands (freeze timer 100, text 1)
+  frame  158  its memory is given back; Link still points at it: YES
+  frame  198  En_Elf (type 0) now sits EXACTLY on the spot (starts 0 bytes before it), at (300,0,300)
+  frame  299  Link is let go; his next update is his first free one
+  frame  300  FIRST FREE FRAME: Link holds En_Elf (never picked up), spot holds En_Elf, health 48 of 48
+  frame  300  carrying: Link (2,0,-47), thing (3,52,-51), its angle 7312, Link's 7312
+  RESULT: text 69, blast 156, memory free 158, something in it 198, let go 299, held on first free frame YES, held 21 free frames, hearts lost 0/16

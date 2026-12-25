@@ -1,0 +1,7 @@
+
+== WHAT ENDS IT
+scene cutscene ids found for Link (ocarina, get item, bottle, show, moon warp, mask, death, revive, song warp, entrance): 0 1 2 3 4 5 6 7 8 9
+  f63   ran back into the zone     Link (   -4.5,   0.0, -560.2) on ground TALKING            cutscene TALK    clock 12:00:23 text 0200 hearts 20.00
+  text 0200 opened, closed with A: cutscene id -1, clock moved 300 in 100 frames, zone gone
+  walked into ANOTHER spot where Tatl speaks (text 0201): cutscene id -1, clock moved 300 in 100 frames
+  20 minutes of waiting: cutscene id 124, clock moved 0

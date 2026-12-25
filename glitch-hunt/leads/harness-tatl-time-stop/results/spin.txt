@@ -1,0 +1,11 @@
+
+== DEKU SPIN on the ground: how wide a zone can he spin through? (run-up 20 frames, A, stick held; 60 starting distances)
+scene cutscene ids found for Link (ocarina, get item, bottle, show, moon warp, mask, death, revive, song warp, entrance): 0 1 2 3 4 5 6 7 8 9
+  Deku spin (run, A)             Elf_Msg (round)                80 units wide,  40 high: 60 of 60 frozen,  0 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  Deku spin (run, A)             Elf_Msg (round)               120 units wide,  40 high: 58 of 60 frozen,  2 text | FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFTT
+  Deku spin (run, A)             Elf_Msg (round)               160 units wide,  40 high: 18 of 60 frozen, 42 text | FFFFFFFFFFFFFFFFFFTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  Deku spin (run, A)             Elf_Msg (round)               200 units wide,  40 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  Deku spin (run, A)             Elf_Msg (round)               240 units wide,  40 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  Deku spin (run, A)             Elf_Msg (round)               280 units wide,  40 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  Deku spin (run, A)             Elf_Msg (round)               320 units wide,  40 high:  0 of 60 frozen, 60 text | TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+  Deku spin (run, A)             Elf_Msg (round)                80 units wide,  40 high CONTROL:  0 of 60 frozen,  0 text | ------------------------------------------------------------

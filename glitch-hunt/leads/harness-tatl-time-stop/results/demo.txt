@@ -1,0 +1,29 @@
+
+== DEMO CONTROL: one sidehop over a zone 40 units wide (zone rim 10 units from Link). Controller only
+scene cutscene ids found for Link (ocarina, get item, bottle, show, moon warp, mask, death, revive, song warp, entrance): 0 1 2 3 4 5 6 7 8 9
+  f24   Z + stick + A              Link (    0.0,   0.0, -600.0) off grnd  in the air         cutscene none    clock 12:00:19 text 0000 hearts 20.00
+  f25   Z held                     Link (    0.0,   3.8, -587.2) off grnd  in the air         cutscene none    clock 12:00:23 text 0000 hearts 20.00
+  f26   Z held                     Link (    0.0,   6.0, -575.1) off grnd  in the air         cutscene none    clock 12:00:27 text 0000 hearts 20.00
+  f27   Z held                     Link (   -0.3,   6.8, -563.1) off grnd  in the air         cutscene none    clock 12:00:31 text 0000 hearts 20.00
+  f28   Z held                     Link (   -1.0,   6.0, -551.3) off grnd  in the air         cutscene none    clock 12:00:35 text 0000 hearts 20.00
+  f29   Z held                     Link (   -2.0,   3.8, -539.6) off grnd  in the air         cutscene none    clock 12:00:39 text 0000 hearts 20.00
+  f30   Z held                     Link (   -3.3,   0.0, -528.1) on ground other              cutscene none    clock 12:00:43 text 0000 hearts 20.00
+  f31   Z held                     Link (   -4.5,   0.0, -518.2) on ground other              cutscene none    clock 12:00:47 text 0000 hearts 20.00
+  f32   Z held                     Link (   -4.5,   0.0, -518.2) on ground other              cutscene none    clock 12:00:51 text 0000 hearts 20.00
+  f55   20 frames later            Link (   -4.5,   0.0, -518.2) on ground standing           cutscene none    clock 12:02:22 text 0000 hearts 20.00
+  f1235 one minute later           Link (   -4.5,   0.0, -518.2) on ground standing           cutscene none    clock 13:20:09 text 0000 hearts 20.00
+  f1255 ran forward 1 s            Link (   -4.5,   0.0, -377.2) on ground running            cutscene none    clock 13:21:28 text 0000 hearts 20.00
+
+== DEMO GLITCH : one sidehop over a zone 40 units wide (zone rim 10 units from Link). Controller only
+  f24   Z + stick + A              Link (    0.0,   0.0, -600.0) off grnd  in the air         cutscene none    clock 12:00:19 text 0000 hearts 20.00
+  f25   Z held                     Link (    0.0,   3.8, -587.2) off grnd  in the air         cutscene none    clock 12:00:23 text 0000 hearts 20.00
+  f26   Z held                     Link (    0.0,   6.0, -575.1) off grnd  in the air         cutscene TALK    clock 12:00:23 text 0000 hearts 20.00
+  f27   Z held                     Link (   -0.3,   6.8, -563.1) off grnd  in the air         cutscene TALK    clock 12:00:23 text 0000 hearts 20.00
+  f28   Z held                     Link (   -1.0,   6.0, -551.3) off grnd  in the air         cutscene TALK    clock 12:00:23 text 0000 hearts 20.00
+  f29   Z held                     Link (   -2.0,   3.8, -539.6) off grnd  in the air         cutscene TALK    clock 12:00:23 text 0000 hearts 20.00
+  f30   Z held                     Link (   -3.3,   0.0, -528.1) on ground other              cutscene TALK    clock 12:00:23 text 0000 hearts 20.00
+  f31   Z held                     Link (   -4.5,   0.0, -518.2) on ground other              cutscene TALK    clock 12:00:23 text 0000 hearts 20.00
+  f32   Z held                     Link (   -4.5,   0.0, -518.2) on ground other              cutscene TALK    clock 12:00:23 text 0000 hearts 20.00
+  f55   20 frames later            Link (   -4.5,   0.0, -518.2) on ground standing           cutscene TALK    clock 12:00:23 text 0000 hearts 20.00
+  f1235 one minute later           Link (   -4.5,   0.0, -518.2) on ground standing           cutscene TALK    clock 12:00:23 text 0000 hearts 20.00
+  f1255 ran forward 1 s            Link (   -4.5,   0.0, -377.2) on ground running            cutscene TALK    clock 12:00:23 text 0000 hearts 20.00

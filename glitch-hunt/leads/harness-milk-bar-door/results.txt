@@ -1,0 +1,339 @@
+
+== CONTROL (no talk; the mask is taken off with C, the flag stays clear): controller input only from start to end
+  f20   start    ..... Link(    0.0,  -0.0,   35.0) facing 180 stand  mask Romani | offer: text      Milk Bar           | flag 0 text 0000 A-icon -    23:00 goes to -
+  f21   C        .C<.. Link(    0.0,  -0.0,   35.0) facing 180 stand  mask none   | offer: text      Milk Bar           | flag 0 text 0000 A-icon OPEN 23:00 goes to -
+  f63   walk     ..... Link(  210.5,  -0.0,  110.0) facing  70 run    mask none   | offer: nothing                      | flag 0 text 0000 A-icon -    23:02 goes to -
+  f93   walk     ..... Link(  443.6,  -0.0,  193.1) facing  70 run    mask none   | offer: nothing                      | flag 0 text 0000 A-icon -    23:04 goes to -
+  f123  walk     ..... Link(  676.8,  -0.0,  276.2) facing  70 run    mask none   | offer: nothing                      | flag 0 text 0000 A-icon -    23:06 goes to -
+  f135  turned   ..... Link(  695.1,  -0.0,  282.8) facing 270 stand  mask none   | offer: nothing                      | flag 0 text 0000 A-icon -    23:07 goes to -
+  far from every door, on the ground, turned towards the side the Inn is on, A pressed:
+      Link at (695, -0, 283) facing 270. Offered: nothing . A icon: blank. Queued: none
+      frame 1: moved 0 sideways, 0.0 up; stand
+      -> nothing happens
+
+== GLITCH: controller input only from start to end
+  f20   start    ..... Link(    0.0,  -0.0,   35.0) facing 180 stand  mask Romani | offer: text      Milk Bar           | flag 0 text 0000 A-icon -    23:00 goes to -
+  f21   A+C      ACv.. Link(    0.0,   0.0,   35.0) facing 180 TALK   mask Bunny  | offer: nothing                      | flag 1 text 1821 A-icon -    23:00 goes to -
+  f29   close    A.... Link(    0.0,   0.0,   35.0) facing 180 TALK   mask Bunny  | offer: nothing                      | flag 1 text 1821 A-icon -    23:00 goes to -
+  f30   after    ..... Link(    0.0,   0.0,   35.0) facing 180 TALK   mask Bunny  | offer: nothing                      | flag 1 text 1821 A-icon -    23:00 goes to -
+  f31   after    ..... Link(    0.0,  -0.0,   35.0) facing 180 stand  mask Bunny  | offer: text      Milk Bar           | flag 1 text 0000 A-icon -    23:00 goes to -
+  f32   after    ..... Link(    0.0,  -0.0,   35.0) facing 180 stand  mask Bunny  | offer: text      Milk Bar           | flag 1 text 0000 A-icon OPEN 23:00 goes to -
+  f33   after    ..... Link(    0.0,  -0.0,   35.0) facing 180 stand  mask Bunny  | offer: text      Milk Bar           | flag 1 text 0000 A-icon OPEN 23:00 goes to -
+  f34   after    ..... Link(    0.0,  -0.0,   35.0) facing 180 stand  mask Bunny  | offer: text      Milk Bar           | flag 1 text 0000 A-icon OPEN 23:00 goes to -
+  trick worked: 1
+  f75   walk     ..... Link(  308.0,  -0.0,  144.8) facing  70 run    mask Bunny  | offer: text      Mayor's Residence  | flag 1 text 0000 A-icon OPEN 23:02 goes to -
+  f105  walk     ..... Link(  657.7,  -0.0,  269.4) facing  70 run    mask Bunny  | offer: text      Mayor's Residence  | flag 1 text 0000 A-icon OPEN 23:04 goes to -
+  f135  walk     ..... Link( 1007.4,  -0.0,  394.1) facing  70 run    mask Bunny  | offer: text      Mayor's Residence  | flag 1 text 0000 A-icon OPEN 23:06 goes to -
+  f147  turned   ..... Link( 1045.5,  -0.0,  407.7) facing 270 stand  mask Bunny  | offer: open      Inn upper door     | flag 1 text 0000 A-icon OPEN 23:07 goes to -
+  far from every door, on the ground, turned towards the side the Inn is on, A pressed:
+      Link at (1046, -0, 408) facing 270. Offered: open Inn upper door. A icon: Open. Queued: door
+      frame 1: moved 2754 sideways, 11.9 up; DOOR, now 22 in front of the door
+      -> EXIT TAKEN to Inn upper door on frame 1
+
+== GLITCH, shield version with the Deku Stick on C-right: controller input only from start to end (the mask stays on until Link has turned away)
+  f20   start    ..... Link(    0.0,  -0.0,   35.0) facing 180 stand  mask Romani | offer: text      Milk Bar           | flag 0 text 0000 A-icon -    23:00 goes to -
+  f21   talk     A.... Link(    0.0,   0.0,   35.0) facing 180 TALK   mask Romani | offer: nothing                      | flag 1 text 1821 A-icon -    23:00 goes to -
+  f29   close    A..R. Link(    0.0,   0.0,   35.0) facing 180 TALK   mask Romani | offer: nothing                      | flag 1 text 1821 A-icon -    23:00 goes to -
+  f49   shield   ...R. Link(    0.0,  -0.0,   35.0) facing 180 SHIELD mask Romani | offer: AUTO-OPEN Milk Bar           | flag 1 text 0000 A-icon OPEN 23:01 goes to -
+  f50   press C  .C>R. Link(    0.0,  -0.0,   35.0) facing 180 SHIELD mask Romani | offer: AUTO-OPEN Milk Bar           | flag 1 text 0000 A-icon OPEN 23:01 goes to -
+  f52   R up     ..... Link(    0.0,  -0.0,   35.0) facing 180 stand  mask Romani | offer: AUTO-OPEN Milk Bar           | flag 1 text 0000 A-icon OPEN 23:01 goes to -
+  f55   run      ..... Link(    0.0,  -0.0,   38.0) facing   0 run    mask Romani | offer: text      Honey & Darling    | flag 1 text 0000 A-icon OPEN 23:01 goes to -
+  f58   run      ..... Link(    0.0,  -0.0,   60.5) facing   0 run    mask Romani | offer: text      Honey & Darling    | flag 1 text 0000 A-icon OPEN 23:01 goes to -
+  f61   mask C   .C<.. Link(    0.0,  -0.0,   85.2) facing   0 run    mask none   | offer: text      Honey & Darling    | flag 1 text 0000 A-icon OPEN 23:02 goes to -
+  f73   free     ..... Link(    0.0,  -0.0,  104.8) facing   0 stand  mask none   | offer: text      Honey & Darling    | flag 1 text 0000 A-icon OPEN 23:02 goes to -
+  f145  turned   ..... Link(  462.0,  -0.0,  269.4) facing 270 stand  mask none   | offer: open      Inn upper door     | flag 1 text 0000 A-icon OPEN 23:07 goes to -
+  far from every door, on the ground, A pressed:
+      Link at (462, -0, 269) facing 270. Offered: open Inn upper door. A icon: Open. Queued: door
+      frame 1: moved 2180 sideways, 11.9 up; DOOR, now 22 in front of the door
+      -> EXIT TAKEN to Inn upper door on frame 1
+
+== GLITCH, shield version with the sword on B: controller input only from start to end (the mask stays on until Link has turned away)
+  f20   start    ..... Link(    0.0,  -0.0,   35.0) facing 180 stand  mask Romani | offer: text      Milk Bar           | flag 0 text 0000 A-icon -    23:00 goes to -
+  f21   talk     A.... Link(    0.0,   0.0,   35.0) facing 180 TALK   mask Romani | offer: nothing                      | flag 1 text 1821 A-icon -    23:00 goes to -
+  f29   close    A..R. Link(    0.0,   0.0,   35.0) facing 180 TALK   mask Romani | offer: nothing                      | flag 1 text 1821 A-icon -    23:00 goes to -
+  f49   shield   ...R. Link(    0.0,  -0.0,   35.0) facing 180 SHIELD mask Romani | offer: AUTO-OPEN Milk Bar           | flag 1 text 0000 A-icon OPEN 23:01 goes to -
+  f50   R up, B  ....B Link(    0.0,  -0.0,   35.0) facing 180 stand  mask Romani | offer: AUTO-OPEN Milk Bar           | flag 1 text 0000 A-icon OPEN 23:01 goes to -
+  f53   run      ..... Link(    0.0,   0.0,   38.0) facing   0 other  mask Romani | offer: text      Honey & Darling    | flag 1 text 0000 A-icon OPEN 23:01 goes to -
+  f56   run      ..... Link(    0.0,   0.0,   60.5) facing   0 other  mask Romani | offer: text      Honey & Darling    | flag 1 text 0000 A-icon OPEN 23:01 goes to -
+  f59   mask C   .C<.. Link(    0.0,  -0.0,   60.5) facing   0 run    mask none   | offer: text      Honey & Darling    | flag 1 text 0000 A-icon OPEN 23:01 goes to -
+  f71   free     ..... Link(    0.0,  -0.0,   60.5) facing   0 stand  mask none   | offer: text      Honey & Darling    | flag 1 text 0000 A-icon OPEN 23:02 goes to -
+  f143  turned   ..... Link(  462.0,  -0.0,  225.2) facing 270 stand  mask none   | offer: open      Inn upper door     | flag 1 text 0000 A-icon OPEN 23:07 goes to -
+  far from every door, on the ground, A pressed:
+      Link at (462, -0, 225) facing 270. Offered: open Inn upper door. A icon: Open. Queued: door
+      frame 1: moved 2157 sideways, 11.9 up; DOOR, now 22 in front of the door
+      -> EXIT TAKEN to Inn upper door on frame 1
+
+== MASK BACK ON: with the flag set the Milk Bar door pulls Link in from anywhere in front of it as soon as he faces it (no button pressed)
+  f158  mask on  ..... Link( 1045.5,  -0.0,  407.7) facing  90 stand  mask Romani | offer: text      Mayor's Residence  | flag 1 text 0000 A-icon OPEN 23:08 goes to -
+  f160  turned   ..... Link(    0.2,  11.9,   22.0) facing 180 DOOR   mask Romani | offer: nothing                      | flag 1 text 0000 A-icon -    23:08 goes to Milk Bar
+
+== TIMING of the A + mask press. Offset = frame of the C press minus frame of the A press (1 frame = 1/20 s). Text closed with A, no R.
+  Romani's Mask (takes it off)  C -3: text 1822, flag 0, mask now none   -> FREE outside
+  Romani's Mask (takes it off)  C -2: text 1822, flag 0, mask now none   -> FREE outside
+  Romani's Mask (takes it off)  C -1: text 1822, flag 0, mask now none   -> FREE outside
+  Romani's Mask (takes it off)  C +0: text 1821, flag 1, mask now none   -> FREE outside
+  Romani's Mask (takes it off)  C +1: text 1821, flag 1, mask now Romani -> pulled into the bar
+  Romani's Mask (takes it off)  C +2: text 1821, flag 1, mask now Romani -> pulled into the bar
+  Romani's Mask (takes it off)  C +3: text 1821, flag 1, mask now Romani -> pulled into the bar
+  Bunny Hood (swaps it on)      C -3: text 1822, flag 0, mask now Bunny  -> FREE outside
+  Bunny Hood (swaps it on)      C -2: text 1822, flag 0, mask now Bunny  -> FREE outside
+  Bunny Hood (swaps it on)      C -1: text 1822, flag 0, mask now Bunny  -> FREE outside
+  Bunny Hood (swaps it on)      C +0: text 1821, flag 1, mask now Bunny  -> FREE outside
+  Bunny Hood (swaps it on)      C +1: text 1821, flag 1, mask now Romani -> pulled into the bar
+  Bunny Hood (swaps it on)      C +2: text 1821, flag 1, mask now Romani -> pulled into the bar
+  Bunny Hood (swaps it on)      C +3: text 1821, flag 1, mask now Romani -> pulled into the bar
+  same frame, other things on C-right:
+  Mask of Scents                C +0: text 1821, flag 1, action TALK   -> FREE outside
+  Stone Mask                    C +0: text 1821, flag 1, action TALK   -> FREE outside
+  Hero's Bow                    C +0: text 0000, flag 0, action stand 
+  Ocarina                       C +0: text 0000, flag 0, action other 
+  Deku Mask                     C +0: text 0000, flag 0, action other 
+  Goron Mask                    C +0: text 0000, flag 0, action other 
+  Deku Stick                    C +0: text 0000, flag 0, action stand 
+
+== The same press while walking up to the door (stick held at the door until the press)
+  start 90 away: door in reach 1, text 1821, flag 1 -> FREE outside
+  start 97 away: door in reach 1, text 1821, flag 1 -> FREE outside
+  start 104 away: door in reach 1, text 1821, flag 1 -> FREE outside
+
+== CLOSING after a normal talk (mask still on, flag set). Offset = frames after the A press that closes the text
+  no R, nothing pressed: pulled into the bar
+  no R,   C (mask) at +0: mask Romani then: pulled into the bar
+  no R,   C (mask) at +1: mask Romani then: pulled into the bar
+  no R,   C (mask) at +2: mask Romani then: pulled into the bar
+  no R,   C (mask) at +3: mask none   then: pulled into the bar
+  no R,   C (mask) at +4: mask Romani then: pulled into the bar
+  no R,   C (mask) at +5: mask Romani then: pulled into the bar
+  no R,   C (mask) at +6: mask Romani then: pulled into the bar
+  no R,   C (mask) at +7: mask Romani then: pulled into the bar
+  R held, C (mask) at +0: mask Romani then R let go: pulled into the bar
+  R held, C (mask) at +1: mask Romani then R let go: pulled into the bar
+  R held, C (mask) at +2: mask Romani then R let go: pulled into the bar
+  R held, C (mask) at +3: mask none   then R let go: FREE outside
+  R held, C (mask) at +4: mask Romani then R let go: pulled into the bar
+  R held, C (mask) at +5: mask Romani then R let go: pulled into the bar
+  R held, C (mask) at +6: mask Romani then R let go: pulled into the bar
+  R held, C (mask) at +7: mask Romani then R let go: pulled into the bar
+  R pressed only after the closing A: the latest frame that still stops the door is +3
+
+== SHIELD UNTIL 05:00 (mask stays on). Talk normally with R held from the text on, let go of R after 05:00
+  talk at 04:45, R held  229 frames (11.4 s), let go: FREE outside, mask Romani, flag 1
+  talk at 04:54, R held   92 frames (4.6 s), let go: FREE outside, mask Romani, flag 1
+  talk at 04:58, R held   29 frames (1.4 s), let go: FREE outside, mask Romani, flag 1
+  control: let go of R before 05:00: pulled into the bar
+
+== SEARCH for a way out after a normal talk (mask on). Hold H1 from the text on; at frame t after the closing A change to H2 (+stick), press P k frames later;
+   all let go 20 frames after t. Columns: # = free at the end, for t = 1..30
+   22968 input sequences tried
+   H1 = nothing : 46 of the 348 recipes ever work
+   H1 = R       : 50 of the 348 recipes ever work
+   H1 = Z       : 56 of the 348 recipes ever work
+   H1 = R+Z     : 64 of the 348 recipes ever work
+  .#.########################### 28  H1 R       H2 nothing stick away from door P C Bow           k=1
+  .#.########################### 28  H1 R       H2 nothing stick sideways       P C Bow           k=1
+  .#.########################### 28  H1 R       H2 Z       stick away from door P C Bow           k=1
+  .#.########################### 28  H1 R       H2 R+Z     stick away from door P C Bow           k=1
+  ..############################ 28  H1 R       H2 nothing stick away from door P C Deku Stick    k=0
+  .#.########################### 28  H1 R       H2 nothing stick away from door P C Deku Stick    k=1
+  ..############################ 28  H1 R       H2 nothing stick sideways       P C Deku Stick    k=0
+  .#.########################### 28  H1 R       H2 nothing stick sideways       P C Deku Stick    k=1
+  ..############################ 28  H1 R       H2 Z       stick away from door P C Deku Stick    k=0
+  .#.########################### 28  H1 R       H2 Z       stick away from door P C Deku Stick    k=1
+  ..############################ 28  H1 R       H2 R+Z     stick away from door P C Deku Stick    k=0
+  .#.########################### 28  H1 R       H2 R+Z     stick away from door P C Deku Stick    k=1
+  .#.########################### 28  H1 R+Z     H2 nothing stick away from door P C Bow           k=1
+  .#.########################### 28  H1 R+Z     H2 nothing stick sideways       P C Bow           k=1
+  .#.########################### 28  H1 R+Z     H2 Z       stick away from door P C Bow           k=1
+  .#.########################### 28  H1 R+Z     H2 Z       stick sideways       P C Bow           k=1
+  ..############################ 28  H1 R+Z     H2 nothing stick away from door P C Deku Stick    k=0
+  .#.########################### 28  H1 R+Z     H2 nothing stick away from door P C Deku Stick    k=1
+  ..############################ 28  H1 R+Z     H2 nothing stick sideways       P C Deku Stick    k=0
+  .#.########################### 28  H1 R+Z     H2 nothing stick sideways       P C Deku Stick    k=1
+  ..############################ 28  H1 R+Z     H2 Z       stick away from door P C Deku Stick    k=0
+  .#.########################### 28  H1 R+Z     H2 Z       stick away from door P C Deku Stick    k=1
+  ..############################ 28  H1 R+Z     H2 Z       stick sideways       P C Deku Stick    k=0
+  .#.########################### 28  H1 R+Z     H2 Z       stick sideways       P C Deku Stick    k=1
+  ...........################### 19  H1 R       H2 nothing stick away from door P B               k=1
+  ...........################### 19  H1 R       H2 nothing stick sideways       P B               k=1
+  ...........################### 19  H1 R+Z     H2 nothing stick away from door P B               k=1
+  ...........################### 19  H1 R+Z     H2 nothing stick sideways       P B               k=1
+  ...........################### 19  H1 R+Z     H2 Z       stick away from door P B               k=1
+  ...........################### 19  H1 R+Z     H2 Z       stick sideways       P B               k=1
+  ............################## 18  H1 R       H2 nothing stick away from door P B               k=0
+  ............################## 18  H1 R       H2 nothing stick sideways       P B               k=0
+  ............################## 18  H1 R+Z     H2 nothing stick away from door P B               k=0
+  ............################## 18  H1 R+Z     H2 nothing stick sideways       P B               k=0
+  ............################## 18  H1 R+Z     H2 Z       stick away from door P B               k=0
+  ............################## 18  H1 R+Z     H2 Z       stick sideways       P B               k=0
+  ..#...........................  1  H1 nothing H2 R       stick still          P C of the mask   k=0
+  .#............................  1  H1 nothing H2 R       stick still          P C of the mask   k=1
+  ..#...........................  1  H1 nothing H2 R       stick away from door P C of the mask   k=0
+  .#............................  1  H1 nothing H2 R       stick away from door P C of the mask   k=1
+  ..#...........................  1  H1 nothing H2 R       stick sideways       P C of the mask   k=0
+  .#............................  1  H1 nothing H2 R       stick sideways       P C of the mask   k=1
+  .#............................  1  H1 nothing H2 R+Z     stick still          P C of the mask   k=1
+  .#............................  1  H1 nothing H2 R+Z     stick away from door P C of the mask   k=1
+  .#............................  1  H1 nothing H2 R+Z     stick sideways       P C of the mask   k=1
+  ..#...........................  1  H1 nothing H2 R       stick still          P C of Bunny Hood k=0
+  .#............................  1  H1 nothing H2 R       stick still          P C of Bunny Hood k=1
+  ..#...........................  1  H1 nothing H2 R       stick away from door P C of Bunny Hood k=0
+  .#............................  1  H1 nothing H2 R       stick away from door P C of Bunny Hood k=1
+  ..#...........................  1  H1 nothing H2 R       stick sideways       P C of Bunny Hood k=0
+  .#............................  1  H1 nothing H2 R       stick sideways       P C of Bunny Hood k=1
+  .#............................  1  H1 nothing H2 R+Z     stick still          P C of Bunny Hood k=1
+  .#............................  1  H1 nothing H2 R+Z     stick away from door P C of Bunny Hood k=1
+  .#............................  1  H1 nothing H2 R+Z     stick sideways       P C of Bunny Hood k=1
+  ..#...........................  1  H1 nothing H2 nothing stick away from door P C Bow           k=0
+  .#............................  1  H1 nothing H2 nothing stick away from door P C Bow           k=1
+  ..#...........................  1  H1 nothing H2 nothing stick sideways       P C Bow           k=0
+  .#............................  1  H1 nothing H2 nothing stick sideways       P C Bow           k=1
+  ..#...........................  1  H1 nothing H2 R       stick away from door P C Bow           k=0
+  .#............................  1  H1 nothing H2 R       stick away from door P C Bow           k=1
+
+== HOW EXACT THE SHIELD ESCAPE MUST BE. R let go at one frame, item pressed k frames later (minus = earlier), stick away from the door. #=free .=pulled in
+                             k:  -6 -5 -4 -3 -2 -1  0  1  2  3  4  5  6
+  B: sword                        .  .  .  .  .  #  #  #  .  .  .  .  .
+  C: Deku Stick                   .  .  #  #  #  #  #  #  .  .  .  .  .
+  C: Great Fairy's Sword          .  .  #  #  #  #  #  #  .  .  .  .  .
+  C: Hero's Bow                   .  .  .  .  .  .  .  #  .  .  .  .  .
+  C: Hookshot                     .  .  .  .  .  .  .  #  .  .  .  .  .
+  C: Bomb                         .  .  .  .  .  .  .  #  .  .  .  .  .
+  C: Deku Nut                     .  .  .  .  .  .  .  .  .  .  .  .  .
+  C: Ocarina                      .  .  .  .  .  .  .  #  .  .  .  .  .
+  C: Pictograph Box               .  .  .  .  .  .  .  .  .  .  .  .  .
+  C: empty bottle                 .  .  .  .  .  .  .  #  .  .  .  .  .
+  nothing pressed                 .  .  .  .  .  .  .  .  .  .  .  .  .
+  sword, by direction and by when the stick is pushed (s frames after R is let go; minus = already held before)
+    stick   0 deg from straight away, B at -1, s=-8..6: ##########.....
+    stick   0 deg from straight away, B at +0, s=-8..6: ###########....
+    stick   0 deg from straight away, B at +1, s=-8..6: ############...
+    stick  45 deg from straight away, B at -1, s=-8..6: ##########.....
+    stick  45 deg from straight away, B at +0, s=-8..6: ###########....
+    stick  45 deg from straight away, B at +1, s=-8..6: ############...
+    stick  90 deg from straight away, B at -1, s=-8..6: ##########.....
+    stick  90 deg from straight away, B at +0, s=-8..6: ###########....
+    stick  90 deg from straight away, B at +1, s=-8..6: ############...
+    stick 135 deg from straight away, B at -1, s=-8..6: ...............
+    stick 135 deg from straight away, B at +0, s=-8..6: ...............
+    stick 135 deg from straight away, B at +1, s=-8..6: ...............
+    stick 180 deg from straight away, B at -1, s=-8..6: ...............
+    stick 180 deg from straight away, B at +0, s=-8..6: ...............
+    stick 180 deg from straight away, B at +1, s=-8..6: ...............
+
+== FROM OTHER SPOTS: 100 standing places and facings in front of the Milk Bar door
+  door offers the member text from 100 of 100. Normal talk: pulled in 100 of 100. A + mask on the same frame: free 100 of 100
+  shield, C Deku Stick / B sword pressed k frames after R is let go (stick held away from 5 frames before):
+    k=-5: Deku Stick free   0 of 100, sword free   0 of 100
+    k=-4: Deku Stick free 100 of 100, sword free   0 of 100
+    k=-3: Deku Stick free 100 of 100, sword free   0 of 100
+    k=-2: Deku Stick free 100 of 100, sword free   0 of 100
+    k=-1: Deku Stick free 100 of 100, sword free 100 of 100
+    k=+0: Deku Stick free 100 of 100, sword free 100 of 100
+    k=+1: Deku Stick free 100 of 100, sword free 100 of 100
+    k=+2: Deku Stick free   0 of 100, sword free   0 of 100
+
+== WHICH DOOR WINS when two fit. Same spot, same facing, only the order of the scene's list changes. Link is placed by the harness; the flag comes from the real trick
+  list ends with the Inn upper door:
+      Link at (800, -0, 600) facing 225. Offered: open Inn upper door. A icon: Open. Queued: door
+      frame 1: moved 2645 sideways, 11.9 up; DOOR, now 22 in front of the door
+      -> EXIT TAKEN to Inn upper door on frame 1
+  list ends with the Treasure Chest Shop:
+      Link at (800, -0, 600) facing 225. Offered: text Treasure Chest Shop. A icon: Open. Queued: door
+      frame 1: moved 0 sideways, 0.0 up; stand
+      -> nothing happens
+  normal talk at the Milk Bar while a later door in the list also fits: FREE outside
+
+== CLOSED DOOR (23:00) FROM THE FRONT AND FROM BEHIND ITS PLANE. Link is placed by the harness; the flag comes from the real trick.
+   Walk through the door: MADE-UP 60 units (the real length is in the ROM).
+  Treasure Chest Shop, 600 in front of it, 600 to the side:
+      Link at (900, 0, -600) facing 180. Offered: text Treasure Chest Shop. A icon: Open. Queued: talk
+      frame 1: moved 0 sideways, 0.0 up; TALK
+      -> only a text (1810), Link stays outside
+  Treasure Chest Shop, 500 behind its plane, 600 to the side:
+      Link at (900, 0, -1700) facing 0. Offered: open Treasure Chest Shop. A icon: Open. Queued: door
+      frame 1: moved 767 sideways, 11.9 up; DOOR, now 22 behind the door
+      -> no exit; Link ends at (1500, 0, -1162), 38 in front of the door's plane, stand
+  same, facing 60 degrees off:
+      Link at (900, 0, -1700) facing 60. Offered: open Treasure Chest Shop. A icon: Open. Queued: door
+      frame 1: moved 767 sideways, 11.9 up; DOOR, now 22 behind the door
+      -> no exit; Link ends at (1500, 0, -1162), 38 in front of the door's plane, stand
+  same as the second, but with a walk of 0 units (only to show the rule: whoever stands on the floor behind the door takes the exit):
+      Link at (900, 0, -1700) facing 0. Offered: open Treasure Chest Shop. A icon: Open. Queued: door
+      frame 1: moved 767 sideways, 11.9 up; DOOR, now 22 behind the door
+      -> EXIT TAKEN to Treasure Chest Shop on frame 70
+  CONTROL, flag clear, same spot behind:
+      Link at (900, 0, -1700) facing 0. Offered: nothing . A icon: blank. Queued: none
+      frame 1: moved 0 sideways, 0.0 up; stand
+      -> nothing happens
+
+== HEIGHT DIFFERENCES (doors: Inn upper at 300, the others at 0). Link is placed by the harness; the flag comes from the real trick. Made-up walk of 60
+  ground at 0, Inn upper door from its front:
+      Link at (-600, 0, -900) facing 270. Offered: open Inn upper door. A icon: Open. Queued: door
+      frame 1: moved 778 sideways, 11.9 up; DOOR, now 22 in front of the door
+      -> EXIT TAKEN to Inn upper door on frame 1
+  roof at 400, Inn upper door from its front:
+      Link at (0, 400, 800) facing 270. Offered: open Inn upper door. A icon: Open. Queued: door
+      frame 1: moved 2189 sideways, 11.9 up; DOOR, now 22 in front of the door
+      -> EXIT TAKEN to Inn upper door on frame 1
+  ground at 0, Inn upper door from behind:
+      Link at (-1650, 0, -900) facing 90. Offered: open Inn upper door. A icon: Open. Queued: door
+      frame 1: moved 228 sideways, 11.9 up; DOOR, now 22 behind the door
+      -> no exit; Link ends at (-1362, 0, -900), 38 in front of the door's plane, stand
+  standing 40 lower than the door's floor, from behind:
+      Link at (-1850, 260, -900) facing 90. Offered: open Inn upper door. A icon: Open. Queued: door
+      frame 1: moved 428 sideways, 11.9 up; DOOR, now 22 behind the door
+      -> no exit; Link ends at (-1362, 300, -900), 38 in front of the door's plane, stand
+  standing 80 lower than the door's floor, from behind:
+      Link at (-2200, 220, -900) facing 90. Offered: open Inn upper door. A icon: Open. Queued: door
+      frame 1: moved 778 sideways, 11.9 up; DOOR, now 22 behind the door
+      -> no exit; Link ends at (-1362, 0, -900), 38 in front of the door's plane, stand
+  CONTROL, flag clear, ground in front of the Inn upper door:
+      Link at (-600, 0, -900) facing 270. Offered: nothing . A icon: blank. Queued: none
+      frame 1: moved 0 sideways, 0.0 up; stand
+      -> nothing happens
+  roof at 400, closed Treasure Chest Shop from behind:
+      Link at (1150, 400, -1650) facing 0. Offered: open Treasure Chest Shop. A icon: Open. Queued: door
+      frame 1: moved 553 sideways, 11.9 up; DOOR, now 22 behind the door
+      -> no exit; Link ends at (1500, 0, -1162), 38 in front of the door's plane, stand
+
+== OTHER FORMS at 23:00. First at the Milk Bar door; then with the flag written by the harness, on the ground far in front of the Inn upper door
+  Goron         Milk Bar text 1822, flag 0 | far door: EXIT TAKEN
+  Zora          Milk Bar text 1822, flag 0 | far door: EXIT TAKEN
+  Deku          Milk Bar text 1822, flag 0 | far door: EXIT TAKEN
+  human         Milk Bar text 1822, flag 0 | far door: EXIT TAKEN
+
+== WHAT EACH DOOR ANSWERS, day by day from 06:00 to 06:00 (real schedule code, Link right in front of the door, flag clear, checked every 10 minutes)
+   'open' = the door opens, 1812/180F/.. = only this text. No Room Key unless said
+  Milk Bar            Romani's Mask day 1: | 1812 06:00-10:00 | open 10:00-21:00 | 1812 21:00-22:00 | 1821 22:00-05:00 | 1812 05:00-06:00 
+  Milk Bar            Romani's Mask day 2: | 1812 06:00-10:00 | open 10:00-21:00 | 1812 21:00-22:00 | 1821 22:00-05:00 | 1812 05:00-06:00 
+  Milk Bar            Romani's Mask day 3: | 1812 06:00-10:00 | open 10:00-21:00 | 1812 21:00-22:00 | 1821 22:00-05:00 | 1812 05:00-06:00 
+  Milk Bar            mask off      day 1: | 1812 06:00-10:00 | open 10:00-21:00 | 1812 21:00-22:00 | 1822 22:00-05:00 | 1812 05:00-06:00 
+  Milk Bar            mask off      day 2: | 1812 06:00-10:00 | open 10:00-21:00 | 1812 21:00-22:00 | 1822 22:00-05:00 | 1812 05:00-06:00 
+  Milk Bar            mask off      day 3: | 1812 06:00-10:00 | open 10:00-21:00 | 1812 21:00-22:00 | 1822 22:00-05:00 | 1812 05:00-06:00 
+  Treasure Chest Shop               day 1: | open 06:00-22:00 | 1810 22:00-06:00 
+  Treasure Chest Shop               day 2: | open 06:00-22:00 | 1810 22:00-06:00 
+  Treasure Chest Shop               day 3: | open 06:00-22:00 | 1810 22:00-06:00 
+  Inn upper door                    day 1: | open 06:00-06:00 
+  Inn upper door                    day 2: | open 06:00-06:00 
+  Inn upper door                    day 3: | open 06:00-06:00 
+  Honey & Darling                   day 1: | open 06:00-22:00 | 1811 22:00-06:00 
+  Honey & Darling                   day 2: | open 06:00-22:00 | 1811 22:00-06:00 
+  Honey & Darling                   day 3: | open 06:00-22:00 | 1811 22:00-06:00 
+  Mayor's Residence                 day 1: | 1815 06:00-10:00 | open 10:00-20:00 | 1815 20:00-06:00 
+  Mayor's Residence                 day 2: | 1815 06:00-10:00 | open 10:00-20:00 | 1815 20:00-06:00 
+  Mayor's Residence                 day 3: | 1815 06:00-10:00 | open 10:00-06:00 
+  Inn front door                    day 1: | 1813 06:00-08:00 | open 08:00-20:30 | 1813 20:30-06:00 
+  Inn front door                    day 2: | 1813 06:00-08:00 | open 08:00-20:30 | 1813 20:30-06:00 
+  Inn front door                    day 3: | 1813 06:00-08:00 | open 08:00-06:00 
+  Inn front door      Room Key      day 1: | open 06:00-06:00 
+  Inn front door      Room Key      day 2: | open 06:00-06:00 
+  Inn front door      Room Key      day 3: | open 06:00-06:00 
+  Shooting Gallery                  day 1: | open 06:00-22:00 | 180F 22:00-06:00 
+  Shooting Gallery                  day 2: | open 06:00-22:00 | 180F 22:00-06:00 
+  Shooting Gallery                  day 3: | open 06:00-22:00 | 180F 22:00-06:00 
+
+== NEW SCENE: the game's own Actor_LoadOverlay, Overlay_Load and Actor_InitContext on a made-up overlay file with a flag in its zero-initialised part
+  first door: file read 1 time(s), flag 0
+  flag set, two more doors in the same scene: file read 1 time(s), flag 1
+  Actor_InitContext (runs at every scene start): remembered address cleared
+  first door of the new scene: file read 1 more time(s), flag 0

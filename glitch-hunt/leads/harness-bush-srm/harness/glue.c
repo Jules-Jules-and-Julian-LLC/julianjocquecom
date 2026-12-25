@@ -109,8 +109,12 @@ static ActorProfile* sProf[ACTOR_ID_MAX];
 static ActorProfile sDummy[ACTOR_ID_MAX];
 static u32 sInst[ACTOR_ID_MAX], sOvl[ACTOR_ID_MAX];
 static const char* sName[ACTOR_ID_MAX];
+/* Loading an actor's code from the cartridge also gives its global variables their starting values. Of the actors here only Obj_Grass_Unit keeps
+ * something that matters (which bush manager to join), so that is put back by hand. */
+extern void *sGrassManager, *sGrassCarry0, *sGrassCarry1; extern s32 sInitialized;
 size_t Overlay_Load(uintptr_t a, uintptr_t b, void* vs, void* ve, void* ram) {
     s32 id = ((u32)vs - 0x40000000u) / 0x20000u;
+    if (id == ACTOR_OBJ_GRASS_UNIT) { sGrassManager = sGrassCarry0 = sGrassCarry1 = NULL; sInitialized = 0; }
     gActorOverlayTable[id].profile = (ActorProfile*)((u32)sProf[id] + ((u32)vs - (u32)ram));
     return 0;
 }

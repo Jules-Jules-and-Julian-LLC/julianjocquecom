@@ -1,0 +1,118 @@
+{
+ "id": "c056-0",
+ "status": "draft: written from native runs in a made-up room; start position and aim must be set in the real room",
+ "start": "Savestate in Stone Tower Temple's block room (room 5 by its original name), room upright, block at rest, human Link with light arrows on C-left and magic, standing about 40 units from an unlocked sliding door, in line with its middle, back to it. 20 fps.",
+ "inputs": [
+  {
+   "frames": 30,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "CL"
+   ],
+   "why": "draw the bow; the glowing arrow must be on the string"
+  },
+  {
+   "frames": 12,
+   "stick": [
+    0,
+    -20
+   ],
+   "buttons": [
+    "CL"
+   ],
+   "why": "aim at the switch over the far door, about 13 degrees up; adjust until the crosshair sits on it"
+  },
+  {
+   "frames": 1,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "R"
+   ],
+   "why": "C let go: the arrow flies, R leaves the aiming view"
+  },
+  {
+   "frames": 2,
+   "stick": [
+    0,
+    -60
+   ],
+   "buttons": [],
+   "why": "turn round to the door"
+  },
+  {
+   "frames": 1,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "A"
+   ],
+   "why": "open the door; works up to frame 7 after C is let go"
+  },
+  {
+   "frames": 80,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [],
+   "why": "walk through, door closes, old room is unloaded"
+  },
+  {
+   "frames": 8,
+   "stick": [
+    0,
+    -50
+   ],
+   "buttons": [],
+   "why": "turn back to the door"
+  },
+  {
+   "frames": 1,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "A"
+   ],
+   "why": "go back in"
+  },
+  {
+   "frames": 80,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [],
+   "why": "watch"
+  }
+ ],
+ "vary": "A on frames 3 to 9 after C is let go; R on frames 1 to 4; the other door; the steep shot (70 to 76 degrees up) at the switch above the door.",
+ "watch": [
+  {
+   "field": "room switch flag ((params >> 1) & 0x7F of Bg_Ikana_Rotaryroom)",
+   "expect": "flips on the hit and stays flipped after the room is unloaded"
+  },
+  {
+   "field": "BgIkanaRotaryroom.dyna.actor.shape.rot.x",
+   "expect": "0 until the room is unloaded, 0x8000 on the first frame after it is loaded again"
+  },
+  {
+   "field": "player.actor.world.pos.y",
+   "expect": "door height (pivot -170) while walking in; then the turned floor, or a long fall if it is out of bounds"
+  },
+  {
+   "field": "player.csAction",
+   "expect": "0 after the door; stuck at 7 with no room object would be the lock-up"
+  }
+ ],
+ "success": "Link stands in the room (or falls out of it) with the room at 180 degrees and no turning cutscene has played."
+}

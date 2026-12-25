@@ -1,0 +1,71 @@
+[
+ {
+  "name": "Dawn at 6 PM after dancing with the scarecrow",
+  "lead": "c140-1",
+  "mechanism": "The dance reloads the scene at exactly 6:00. Without a dawn cutscene, EnTest4_HandleDayNightSwapFromInit leaves daytimeIndex = NIGHT, so the watcher still waits for 6:00. At 18:00 the s16 difference to 6:00 is -32768, the sign test fires, and the dawn branch runs: next day at 6:00, or the moon crash on day 3.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:52-64",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:364-366",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:419-449",
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:479-483",
+   "src/overlays/actors/ovl_En_Kakasi/z_en_kakasi.c:948-968",
+   "src/code/z_play.c:2082-2088"
+  ],
+  "steps": [
+   "Night 1 or 2, Astral Observatory or Trading Post: talk to the scarecrow and choose to dance",
+   "After the black 'Dawn of' screen say no to him and stay in the room",
+   "Observatory: play the Song of Double Time and say yes. Trading Post: wait about 9 min 15 s until 6 PM"
+  ],
+  "confirm": "At 6 PM the caption says 'Dawn of' instead of 'Night of' and the day goes up by one; on the final day the moon falls. A 3-second camera view right after the black screen means the place has the dawn scene and the trick cannot work there.",
+  "ran_natively": true,
+  "documented": "no: nearest are the 4th Day and a remark that the scarecrow leads to Day 0; not found in web searches on 25 December 2026",
+  "value": 1,
+  "confidence": 2,
+  "id": "c140-1"
+ },
+ {
+  "name": "Message box stops the three-day clock while Link walks",
+  "lead": "c036-1",
+  "mechanism": "Environment_UpdateTime only advances the clock with no box open or with a text on a short list. The 'water cooled' box 0xFA and the Razor Sword box 0xF9 are not listed and do not hold Link. 0xF4 (Takkuri) and 0xF6 (Like Like) have the same gap.",
+  "code_refs": [
+   "src/code/z_kankyo.c:1203-1207",
+   "src/code/z_parameter.c:6178-6181",
+   "src/overlays/actors/ovl_player_actor/z_player.c:10457-10470",
+   "src/code/z_message.c:216-245",
+   "src/code/z_play.c:2178"
+  ],
+  "steps": [
+   "Bottle hot spring water and wait 60 seconds, or wear out the Razor Sword",
+   "When the message comes, do not press A, B or C-up",
+   "Move with the stick inside the same area"
+  ],
+  "confirm": "The clock shows the same time for as long as the box is up.",
+  "ran_natively": true,
+  "documented": "no: nearest is Time Stop, which has another cause; not found in web searches on 25 December 2026",
+  "value": 2,
+  "confidence": 3,
+  "id": "c036-1"
+ },
+ {
+  "name": "Message box stops minigame and room timers",
+  "lead": "c036-0",
+  "mechanism": "Interface_DrawTimers pauses every on-screen timer while any box other than 0x1BB2-0x1BB6 is open. 0xFA, 0xF9 and the jinx box 0xF7 open without holding Link; 0xF7 can be reopened with B for as long as the jinx lasts.",
+  "code_refs": [
+   "src/code/z_parameter.c:5684-5701",
+   "src/overlays/actors/ovl_player_actor/z_player.c:3880-3884",
+   "src/overlays/actors/ovl_En_Bb/z_en_bb.c:553-555",
+   "src/code/z_message.c:216-245"
+  ],
+  "steps": [
+   "Carry hot spring water into a timed game with some seconds left, or get jinxed by a burning Blue Bubble first",
+   "Jinx: press B to open the box, and again whenever it is gone. Water: the box comes by itself",
+   "Move with the stick; do not press A, B or C-up while the box is up"
+  ],
+  "confirm": "The countdown stands still while the box is up and goes on from the same value afterwards.",
+  "ran_natively": true,
+  "documented": "no: not found in web searches on 25 December 2026",
+  "value": 3,
+  "confidence": 3,
+  "id": "c036-0"
+ }
+]

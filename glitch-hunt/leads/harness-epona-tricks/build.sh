@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds the epona-tricks harness: the frame loop, Epona, Link, C buttons, cutscene manager, horse spawning and collision code, compiled
 # natively from the read-only decomp, plus a synthetic room and a synthetic horse skeleton.
-# Usage: ./build.sh [MM_DIR]     (needs gcc-multilib, python3; about 1 minute, 2 jobs).  SAN=1 adds AddressSanitizer.
+# Usage: ./build.sh [MM_DIR]     (needs gcc-multilib, python3; about 1 minute, one job).  SAN=1 adds AddressSanitizer.
 # tools/ and harness/{glue,sim}.{c,h} started as a snapshot of ../../machine/sandbox (2026-12-24).
 set -e
 MM=${1:-/home/user/zeldaret/mm}

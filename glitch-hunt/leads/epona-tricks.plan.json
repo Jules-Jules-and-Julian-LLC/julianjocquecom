@@ -1,0 +1,112 @@
+{
+ "id": "epona-tricks",
+ "status": "draft: written from native runs in a made-up field; start positions must be filled in per real location",
+ "start": "c103-0: savestate mounted after an owl-save reload with C buttons lit, Epona standing, ocarina on C-down, 1,500 units of flat ground ahead of her. 20 fps.",
+ "units": "frames are game frames, 20 per second; stick is -127..127",
+ "inputs": [
+  {
+   "frames": 2,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "C-down"
+   ],
+   "why": "start the ocarina from the saddle"
+  },
+  {
+   "frames": 20,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [],
+   "why": "let the staff window open"
+  },
+  {
+   "frames": 2,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "B"
+   ],
+   "why": "cancel; repeat if the window is slower"
+  },
+  {
+   "frames": 30,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [],
+   "why": "Link ends standing in the air"
+  },
+  {
+   "frames": 110,
+   "stick": [
+    0,
+    127
+   ],
+   "buttons": [],
+   "why": "drive Epona about 1,000 units ahead"
+  },
+  {
+   "frames": 60,
+   "stick": [
+    0,
+    -40
+   ],
+   "buttons": [],
+   "why": "brake"
+  },
+  {
+   "frames": 1,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "A"
+   ],
+   "why": "the far-away mount"
+  },
+  {
+   "frames": 60,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [],
+   "why": "climb on"
+  }
+ ],
+ "vary": [
+  "Replace the ocarina with a potion (wait 110 frames instead of cancelling)",
+  "Let Epona cross an exit floor and go 300 units beyond before A",
+  "c103-3: Link on foot against a fence of at most 25 units, Epona side-on against the other face: tap A every 10 frames for 4 seconds",
+  "c102-1: no song, Link against the ranch pen beside her flank: the same taps"
+ ],
+ "watch": [
+  {
+   "field": "player.actor.world.pos",
+   "expect": "does not change while Epona moves; within 50 units of her (sideways) one frame after A"
+  },
+  {
+   "field": "player.actor.parent, horse.actor.child, player.stateFlags1 & 0x800000",
+   "expect": "all stay set from the ocarina to the climb"
+  },
+  {
+   "field": "play.transitionTrigger",
+   "expect": "stays 0 while the riderless Epona crosses an exit"
+  },
+  {
+   "field": "gHorseIsMounted",
+   "expect": "1 after riding over an exit, still 1 in the next scene without the song"
+  }
+ ],
+ "success": "Epona is more than 500 units from Link before A, and Link is in the riding action on her back within 60 frames after it.",
+ "basis": "leads/harness-epona-tricks/results.txt"
+}

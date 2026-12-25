@@ -1,0 +1,54 @@
+== made-up room: flat floor, he hangs 200 up. Real Goron, real ground pounds from 500 units away, one per spin ==
+before: push radius 15, height 45, shift -22, he is at 204 (EnSsh_Wait)
+pound: radius  1:16  2:18  3:20  5:24  10:40  15:70  20:121  25:212  30:378  35:678  40:1218  45:2192
+7.1 minutes in all, Link moved 0 units, height 0 shift 0
+
+== pounding faster than once per spin, 4 minutes each ==
+  a pound every  38 frames: 124 pounds, radius 97
+  a pound every  75 frames:  64 pounds, radius 477
+  a pound every 114 frames:  42 pounds, radius 135
+  a pound every 150 frames:  32 pounds, radius 477
+  a pound every 154 frames:  31 pounds, radius 425
+  a pound every 171 frames:  28 pounds, radius 300
+  a pound every 184 frames:  26 pounds, radius 238
+  a pound every 184 frames:  26 pounds, radius 238
+  a pound every 200 frames:  24 pounds, radius 189
+  a pound every 228 frames:  21 pounds, radius 135
+  A held, B tapped 3 times a second, after 1 min: 33 pounds, radius 22
+  A held, B tapped 3 times a second, after 2 min: 67 pounds, radius 22
+  A held, B tapped 3 times a second, after 3 min: 100 pounds, radius 22
+  A held, B tapped 3 times a second, after 4 min: 133 pounds, radius 22
+
+== walking up to him afterwards: largest throw in one frame, distance from him before and after ==
+  Fierce Deity  0 pounds: radius   15 | from  0 deg: no throw              | from 45 deg: no throw              | from 90 deg: no throw              
+  Fierce Deity 10 pounds: radius   40 | from  0 deg: no throw              | from 45 deg: no throw              | from 90 deg: no throw              
+  Fierce Deity 20 pounds: radius  121 | from  0 deg:   134 (  70 ->   205) | from 45 deg:   148 (  70 ->   216) | from 90 deg:   176 (  70 ->   247) 
+  Fierce Deity 30 pounds: radius  378 | from  0 deg:   824 (  70 ->   894) | from 45 deg:   850 (  70 ->   919) | from 90 deg:   947 (  70 ->  1018) 
+  Fierce Deity 40 pounds: radius 1218 | from  0 deg:  3077 (  70 ->  3147) | from 45 deg:  3150 (  70 ->  3219) | from 90 deg:  3467 (  70 ->  3538) 
+  Goron         0 pounds: radius   15 | from  0 deg: no throw              | from 45 deg: no throw              | from 90 deg: no throw              
+  Goron        10 pounds: radius   40 | from  0 deg: no throw              | from 45 deg: no throw              | from 90 deg:    14 (  79 ->    93) 
+  Goron        20 pounds: radius  121 | from  0 deg:   104 (  86 ->   190) | from 45 deg:   119 (  86 ->   203) | from 90 deg:   134 (  86 ->   220) 
+  Goron        30 pounds: radius  378 | from  0 deg:   830 (  78 ->   908) | from 45 deg:   854 (  79 ->   932) | from 90 deg:   938 (  76 ->  1014) 
+  Goron        40 pounds: radius 1218 | from  0 deg:  3145 (  86 ->  3231) | from 45 deg:  3225 (  86 ->  3311) | from 90 deg:  3425 (  86 ->  3511) 
+  Zora          0 pounds: radius   15 | from  0 deg: no throw              | from 45 deg: no throw              | from 90 deg: no throw              
+  Zora         10 pounds: radius   40 | from  0 deg: no throw              | from 45 deg: no throw              | from 90 deg:    21 (  75 ->    96) 
+  Zora         20 pounds: radius  121 | from  0 deg:   123 (  79 ->   202) | from 45 deg:   136 (  79 ->   213) | from 90 deg:   158 (  79 ->   237) 
+  Zora         30 pounds: radius  378 | from  0 deg:   832 (  75 ->   907) | from 45 deg:   860 (  75 ->   934) | from 90 deg:   949 (  73 ->  1022) 
+  Zora         40 pounds: radius 1218 | from  0 deg:  3126 (  79 ->  3205) | from 45 deg:  3205 (  79 ->  3284) | from 90 deg:  3448 (  79 ->  3528) 
+  Deku          0 pounds: radius   15 | from  0 deg: no throw              | from 45 deg: no throw              | from 90 deg: no throw              
+  Deku         10 pounds: radius   40 | from  0 deg: no throw              | from 45 deg: no throw              | from 90 deg:    25 (  72 ->    98) 
+  Deku         20 pounds: radius  121 | from  0 deg:   143 (  72 ->   215) | from 45 deg:   154 (  72 ->   225) | from 90 deg:   183 (  72 ->   256) 
+  Deku         30 pounds: radius  378 | from  0 deg:   835 (  72 ->   908) | from 45 deg:   862 (  72 ->   934) | from 90 deg:   954 (  72 ->  1026) 
+  Deku         40 pounds: radius 1218 | from  0 deg:  3100 (  72 ->  3173) | from 45 deg:  3181 (  72 ->  3253) | from 90 deg:  3474 (  72 ->  3546) 
+  human         0 pounds: radius   15 | from  0 deg: no throw              | from 45 deg: no throw              | from 90 deg: no throw              
+  human        10 pounds: radius   40 | from  0 deg: no throw              | from 45 deg: no throw              | from 90 deg:    22 (  76 ->    98) 
+  human        20 pounds: radius  121 | from  0 deg:   136 (  76 ->   212) | from 45 deg:   148 (  75 ->   222) | from 90 deg:   174 (  76 ->   250) 
+  human        30 pounds: radius  378 | from  0 deg:   834 (  76 ->   909) | from 45 deg:   861 (  75 ->   936) | from 90 deg:   945 (  76 ->  1020) 
+  human        40 pounds: radius 1218 | from  0 deg:  3114 (  76 ->  3190) | from 45 deg:  3196 (  75 ->  3271) | from 90 deg:  3465 (  76 ->  3540) 
+  control: human, 30 pounds, then his push sizes set back to their first values by hand: from  0 deg: largest throw 0; from 45 deg: largest throw 0; from 90 deg: largest throw 0;
+
+== staying in contact while he spins (one pound, then keep touching him); radius and hearts lost ==
+  human, 0 pounds first:  15s r15 -0.0h 30s r20 -1.5h 45s r20 -1.5h 60s r20 -1.5h 75s r20 -1.5h 90s r20 -1.5h 105s r20 -1.5h 120s r20 -1.5h  (touch counter 253)
+  human, 10 pounds first:  15s r40 -0.0h 30s r45 -0.0h 45s r45 -0.0h 60s r45 -0.0h 75s r45 -0.0h 90s r45 -0.0h 105s r45 -0.0h 120s r45 -0.0h  (touch counter 0)
+  Goron, 0 pounds first:  15s r15 -0.0h 30s r36 -3.0h 45s r50 -6.0h 60s r145 -9.5h 75s r253 -12.0h 90s r267 -13.5h 105s r378 -15.0h 120s r477 -16.0h  (touch counter 224)
+  Goron, 10 pounds first:  15s r40 -0.0h 30s r78 -3.0h 45s r151 -6.0h 60s r238 -8.0h 75s r337 -9.5h 90s r425 -10.5h 105s r536 -11.5h 120s r678 -12.5h  (touch counter 231)

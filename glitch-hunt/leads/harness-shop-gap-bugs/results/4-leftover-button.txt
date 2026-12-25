@@ -1,0 +1,25 @@
+== c035-0 as written: Curiosity Shop, no animal, START on the one free frame, sold bottle moved to the empty C-down
+  last A press came 183 frames (9.2 s) after the talk began; nearest animal -1 units away
+    at the last A press                C-left=GoldDust/18 C-down=-/-1 C-right=-/-1 | bottles: GoldDust - - | beans slot: Beans | rupees +0
+  +1   locked press=0000 action=ShowItem held button=1 offer=7 box=67 csAction=6
+  +2   locked press=0000 action=ShowItem held button=1 offer=7 box=67 csAction=6
+  +3   locked press=0000 action=Idle     held button=1 offer=7 box=0 csAction=6
+  +4   locked press=0000 action=CsAction held button=1 offer=7 box=0 csAction=6
+  +5   locked press=0000 action=Idle     held button=1 offer=7 box=0 csAction=0
+  +6   FREE   press=1000 action=Idle     held button=1 offer=7 box=0 csAction=0
+    after closing the menu             C-left=-/-1 C-down=GoldDust/18 C-right=-/-1 | bottles: GoldDust - - | beans slot: Beans | rupees +0
+  +7   FREE   press=0000 action=PutAway  held button=1 offer=7 box=0 csAction=0
+  payment started 7 frames (0.3 s) after the last A press; Link was free for 2 frames (0.1 s)
+    after the payment                  C-left=EmptyBottle/-1 C-down=GoldDust/18 C-right=-/-1 | bottles: GoldDust - - | beans slot: Beans | rupees +200
+  talk ended: 1
+    after leaving the talk             C-left=EmptyBottle/-1 C-down=GoldDust/18 C-right=-/-1 | bottles: GoldDust - - | beans slot: Beans | rupees +200
+  made up: a fish is put on the floor 20 units from Link. Then C-left, the leftover button, is pressed
+    after C-left next to the fish      C-left=Fish/-1 C-down=GoldDust/18 C-right=-/-1 | bottles: GoldDust - - | beans slot: Beans | rupees +200
+    fish left on the floor: 0; byte the game wrote outside the item list: 1A
+    after C-left again (pours it out)  C-left=EmptyBottle/-1 C-down=GoldDust/18 C-right=-/-1 | bottles: GoldDust - - | beans slot: Beans | rupees +200
+    fish on the floor: 1
+    after C-left again (catches it)    C-left=Fish/-1 C-down=GoldDust/18 C-right=-/-1 | bottles: GoldDust - - | beans slot: Beans | rupees +200
+  Link walks back to the counter (-4, -33) and talks again: PutAway
+  talk again, show C-left: payment reached 1
+    after selling from the leftover button C-left=EmptyBottle/-1 C-down=GoldDust/18 C-right=-/-1 | bottles: GoldDust - - | beans slot: Beans | rupees +220
+    rupees for it: 20

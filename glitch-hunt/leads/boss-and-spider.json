@@ -1,0 +1,49 @@
+[
+ {
+  "name": "Igos du Ikana's guards: hit a stunned guard about a second later and the other one only stares",
+  "mechanism": "A stunned guard sets the shared pointer sTargetKnight on frame 8 and clears it on frame 29, but only while still in EnKnight_Stunned. A damaging hit on frames 15 to 28 ends the stun early, the pointer stays set, and EnKnight_LookAtOther on the other guard never ends. That state never sets canRetreat, so he neither attacks nor blocks.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Knight/z_en_knight.c:1405-1420 EnKnight_SetupStunned, EnKnight_Stunned",
+   "src/overlays/actors/ovl_En_Knight/z_en_knight.c:3057-3150 EnKnight_UpdateDamage",
+   "src/overlays/actors/ovl_En_Knight/z_en_knight.c:3689-3693 EnKnight_Update",
+   "src/overlays/actors/ovl_En_Knight/z_en_knight.c:1824 EnKnight_LookAtOther",
+   "src/overlays/actors/ovl_En_M_Fire1/z_en_m_fire1.c:44"
+  ],
+  "steps": [
+   "First phase, guards more than about 120 units apart",
+   "Throw a Deku Nut at one guard while he winds up or swings",
+   "About one second after he turns blue, slash him once",
+   "Cut down the other guard, who stands staring"
+  ],
+  "confirm": "The other guard is still staring three seconds later (normal: about one second). Watch sTargetKnight: it stays set.",
+  "ran_natively": true,
+  "documented": "no: not in the catalogue (about 300 entries); not found in web searches on 25 December 2026",
+  "value": 3,
+  "confidence": 4,
+  "id": "c114-0"
+ },
+ {
+  "name": "Swamp Spider House: 30 Goron pounds make the cursed man throw Link hundreds of units",
+  "mechanism": "EnSsh_SetColliderScale multiplies the current push size at the start and end of every spin, a net 1.125 per spin, and nothing resets it. A Goron pound starts a spin from any distance. Three immovable push cylinders each move Link by their full overlap in one frame.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Ssh/z_en_ssh.c:285-309 EnSsh_SetColliderScale",
+   "src/overlays/actors/ovl_En_Ssh/z_en_ssh.c:583 EnSsh_CollisionCheck",
+   "src/overlays/actors/ovl_En_Ssh/z_en_ssh.c:614 EnSsh_SetCylinderOC",
+   "src/overlays/actors/ovl_En_Ssh/z_en_ssh.c:839 EnSsh_UpdateColliderScale",
+   "src/overlays/actors/ovl_player_actor/z_player.c:19437",
+   "src/code/z_collision_check.c:3076-3102",
+   "src/code/z_actor.c:1214"
+  ],
+  "steps": [
+   "Fewer than 30 tokens; Goron, same room, more than 160 units from him",
+   "Pound once every 8 seconds, after each spin has ended, 30 times",
+   "Walk up to him in any form"
+  ],
+  "confirm": "Link moves about 850 units in one frame on open floor, or slams into the nearest wall. Watch collider1[3..5].dim.radius: 378 after 30 pounds.",
+  "ran_natively": true,
+  "documented": "no: not in the catalogue (about 300 entries); not found in web searches on 25 December 2026",
+  "value": 2,
+  "confidence": 4,
+  "id": "c135-0"
+ }
+]

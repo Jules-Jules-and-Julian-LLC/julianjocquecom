@@ -1,0 +1,15 @@
+
+== HOOKSHOT across a zone to a hookable wall 500 units away (Z held; C draws it, C again fires; hand height and level aim are stand-ins)
+scene cutscene ids found for Link (ocarina, get item, bottle, show, moon warp, mask, death, revive, song warp, entrance): 0 1 2 3 4 5 6 7 8 9
+  GLITCH  zone  40 units wide: pulled for 18 frames at up to 30 units a frame, Link ends at z=486 (standing), text 0000, clock frozen no
+  GLITCH  zone  96 units wide: pulled for 18 frames at up to 30 units a frame, Link ends at z=486 (standing), text 0000, clock frozen yes
+  GLITCH  zone 152 units wide: pulled for 18 frames at up to 30 units a frame, Link ends at z=486 (standing), text 0000, clock frozen yes
+  GLITCH  zone 208 units wide: pulled for 18 frames at up to 30 units a frame, Link ends at z=486 (standing), text 0000, clock frozen yes
+  GLITCH  zone 264 units wide: pulled for 18 frames at up to 30 units a frame, Link ends at z=486 (standing), text 0000, clock frozen yes
+  GLITCH  zone 320 units wide: pulled for 18 frames at up to 30 units a frame, Link ends at z=486 (standing), text 0000, clock frozen yes
+  CONTROL zone  40 units wide: pulled for 18 frames at up to 30 units a frame, Link ends at z=486 (standing), text 0000, clock frozen no
+  CONTROL zone  96 units wide: pulled for 18 frames at up to 30 units a frame, Link ends at z=486 (standing), text 0000, clock frozen no
+  CONTROL zone 152 units wide: pulled for 18 frames at up to 30 units a frame, Link ends at z=486 (standing), text 0000, clock frozen no
+  CONTROL zone 208 units wide: pulled for 18 frames at up to 30 units a frame, Link ends at z=486 (standing), text 0000, clock frozen no
+  CONTROL zone 264 units wide: pulled for 18 frames at up to 30 units a frame, Link ends at z=486 (standing), text 0000, clock frozen no
+  CONTROL zone 320 units wide: pulled for 18 frames at up to 30 units a frame, Link ends at z=486 (standing), text 0000, clock frozen no

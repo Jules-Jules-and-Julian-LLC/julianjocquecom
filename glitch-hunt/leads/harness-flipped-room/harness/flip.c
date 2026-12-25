@@ -127,14 +127,17 @@ static const char* phase(void) {
 }
 static Pad pad(int x, int y, int btn) { Pad p; p.x = x; p.y = y; p.btn = btn; return p; }
 static int flag(int f) { return Flags_GetSwitch(&gPlay, f) != 0; }
+static int F;
+static int gSide = 1; /* which door Link uses: +1 the one at +x, -1 the one at -x */
 static void show(int f) {
     Actor* d = door(gP->actor.world.pos.x > 0 ? 1 : -1); EnArrow* a = (EnArrow*)find(ACTOR_EN_ARROW, 0); BgIkanaRotaryroom* r = rot(); extern s16 CutsceneManager_GetCurrentCsId(void);
     BgIkanaBlock* b = (BgIkanaBlock*)find(ACTOR_BG_IKANA_BLOCK, 0);
     printf("  %4d Link (%5.0f,%5.0f,%5.0f) %-14s flag %d | room %-18s tilt %4d | cs %3d csAction %d | rooms %d/%d", f, gP->actor.world.pos.x, gP->actor.world.pos.y, gP->actor.world.pos.z, Sim_ActionName(), flag(FLAG1), phase(),
            r ? (int)((u16)r->dyna.actor.shape.rot.x * 360 / 65536) : -1, CutsceneManager_GetCurrentCsId(), gP->csAction, gPlay.roomCtx.curRoom.num, gPlay.roomCtx.prevRoom.num);
-    if (d) printf(" | door y %4.0f rot %04X,%04X room %d", d->world.pos.y, (u16)d->shape.rot.x, (u16)d->shape.rot.y, d->room);
+    if (d) printf(" | door y %4.0f rot %04X,%04X,%04X room %d", d->world.pos.y, (u16)d->shape.rot.x, (u16)d->shape.rot.y, (u16)d->shape.rot.z, d->room);
     if (b) printf(" | block (%.0f,%.0f,%.0f) st %X", b->dyna.actor.world.pos.x, b->dyna.actor.world.pos.y, b->dyna.actor.world.pos.z, b->unk_17C);
     if (a) printf(" | arrow (%.0f,%.0f,%.0f)", a->actor.world.pos.x, a->actor.world.pos.y, a->actor.world.pos.z);
+    if (gVerbose > 1) printf(" | doorType %d flags1 %08X AA5 %d", gP->doorType, gP->stateFlags1, gP->unk_AA5);
     printf("\n");
 }
 const char* Sim_ActionName(void) {
@@ -142,14 +145,26 @@ const char* Sim_ActionName(void) {
     void* f = (void*)gP->actionFunc;
     return f == Player_Action_Idle ? "standing" : f == Player_Action_35 ? "DOOR" : f == Player_Action_43 ? "aiming" : f == Player_Action_CsAction ? "held by scene" : "moving";
 }
-static int F;
 static int gPrevFlag, gHitF, gArrowF;
 static void step(Pad p) {
     BgIkanaRotaryroom* r;
     Sim_Step(p); F++;
+    if (gFix) { /* control: what a corrected game would do. The saved flag is held back until the shaking has started */
+        static int held; const char* ph = phase(); int w = !strcmp(ph, "waits for block") || !strcmp(ph, "waits for cutscene");
+        if (w && !held) { held = 1 + flag(FLAG1); if (held == 2) Flags_UnsetSwitch(&gPlay, FLAG1); else Flags_SetSwitch(&gPlay, FLAG1); }
+        if (!strcmp(ph, "shaking") && held) { if (held == 2) Flags_SetSwitch(&gPlay, FLAG1); else Flags_UnsetSwitch(&gPlay, FLAG1); held = 0; }
+        if (!strcmp(ph, "room gone")) held = 0;
+    }
     if (flag(FLAG1) != gPrevFlag) { gHitF = F; gPrevFlag = flag(FLAG1); }
     r = rot();
-    if (gVerbose) show(F);
+    { /* print a line whenever something the reader cares about changed */
+        static int last; Actor* d = door(gP->actor.world.pos.x > 0 ? 1 : -1); extern s16 CutsceneManager_GetCurrentCsId(void); const char* ph = phase(); const char* c; int key = 0;
+        for (c = ph; *c; c++) key = key * 31 + *c; for (c = Sim_ActionName(); *c; c++) key = key * 31 + *c;
+        key = key * 31 + CutsceneManager_GetCurrentCsId(); key = key * 31 + gPlay.roomCtx.curRoom.num * 7 + gPlay.roomCtx.prevRoom.num; key = key * 31 + flag(FLAG1);
+        if (d) { key = key * 31 + (d->shape.rot.x != 0); key = key * 31 + (((DoorShutter*)d)->slidingDoor.unk_15C != 0); key = key * 31 + (d->velocity.y > 0) + 2 * (d->world.pos.y == d->home.pos.y); key = key * 31 + (d->room); }
+        if (gVerbose > 1 || (gVerbose && (key != last || F % 60 == 0))) show(F);
+        last = key;
+    }
 }
 
 /* ---- world ---- */
@@ -179,17 +194,23 @@ static void start(float x, float z, int yaw, int flip, int inRoom) {
     Actor_SpawnTransitionActors(play, &play->actorCtx);
     gPrevFlag = flag(FLAG1); gHitF = 0; F = 0;
     { int v = gVerbose; gVerbose = 0; for (i = 0; i < 30; i++) step(pad(0, 0, 0)); gVerbose = v; }
-    gHitF = 0; F = 0; Sim_Load == 0;
+    gHitF = 0; F = 0;
 }
-/* hold C-left until a light arrow is on the string, then push the stick until the aim is `deg` up; frames used are returned */
-static int aimUp(int deg) {
-    int i, n = 0; s16 want = -(deg * 65536 / 360); int v = gVerbose; if (v < 2) gVerbose = 0;
-    for (i = 0; i < 120; i++, n++) {
-        s16 now = gP->actor.focus.rot.x; int d = now - want, sy = 0;
-        if (gP->unk_AA5 == PLAYER_UNKAA5_3) sy = d > 1200 ? -127 : d > 60 ? -40 : d < -60 ? 40 : 0;
-        step(pad(0, sy, i == 0 ? BTN_CLEFT : BTN_CLEFT));
-        if (gP->heldActor && gP->heldActor->id == ACTOR_EN_ARROW && gP->heldActor->child && gP->unk_ACE > 0 && (d <= 60 && d >= -60 || i > 100)) break;
+/* stick value (at most 60, what a real stick gives) that turns the aim by about d binary degrees in one frame (z_player.c:13279, 13290) */
+static int stickFor(int d) {
+    int best = 0, k, e = 1 << 30, a = d < 0 ? -d : d;
+    for (k = 0; k <= 60; k++) { int g = (int)((1.0f - Math_CosS(k * 0xC8)) * 1500.0f), x = a - g; if (x < 0) x = -x; if (x < e) { e = x; best = k; } }
+    return d < 0 ? -best : best;
+}
+/* hold C-left until a light arrow is on the string, and aim: up by `deg` degrees, body facing `yaw`. Frames used, or -1 */
+static int aimAt(int deg, int yaw) {
+    int i, ready; int wantP = -(deg * 65536 / 360);
+    for (i = 0; i < 120; i++) {
+        int dp = (s16)(wantP - gP->actor.focus.rot.x), dy = (s16)(yaw - gP->actor.focus.rot.y), in = gP->unk_AA5 == PLAYER_UNKAA5_3 && gP->heldActor != NULL;
+        ready = in && gP->heldActor->id == ACTOR_EN_ARROW && gP->heldActor->child && gP->unk_ACE > 0;
+        if (ready && ABS(dp) < 100 && ABS(dy) < 100) return i;
+        step(pad(in ? -stickFor(dy) : 0, in ? stickFor(dp) : 0, BTN_CLEFT));
     }
-    gVerbose = v; return n;
+    return -1;
 }
 #include "scenarios.inc.c"

@@ -1,0 +1,71 @@
+[
+ {
+  "name": "Hop or spin through a Tatl 'stop and listen' spot: the three-day clock stops until the area is left",
+  "mechanism": "The spot (Elf_Msg, Elf_Msg3, Elf_Msg4) starts CS_ID_GLOBAL_TALK, which has length -1, on Link's second frame inside without checking that he can talk. Only closing the text ends it, and the talk needs him on the ground in an action that checks for talks. If he leaves the spot first the scene stays current, and the clock only runs when no scene is current.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Elf_Msg/z_elf_msg.c:67-131",
+   "src/overlays/actors/ovl_Elf_Msg3/z_elf_msg3.c:101-128",
+   "src/overlays/actors/ovl_Elf_Msg4/z_elf_msg4.c func_80AFD668",
+   "src/code/z_eventmgr.c:29-30",
+   "src/overlays/actors/ovl_player_actor/z_player.c:7978 Player_ActionHandler_Talk",
+   "src/overlays/actors/ovl_player_actor/z_player.c:16071 Player_Action_Talk",
+   "src/code/z_kankyo.c:1199-1215 Environment_UpdateTime",
+   "src/overlays/actors/ovl_player_actor/z_player.c:12594-12598",
+   "src/overlays/actors/ovl_player_actor/z_player.c:12901-12905",
+   "src/code/z_scene.c:485"
+  ],
+  "steps": [
+   "Find a place where Tatl flies out and talks without C-up, on a file where she has not done it yet",
+   "As Deku Link run at it, press A a step or two before its edge and keep the stick held (spot up to about 120 units wide)",
+   "Or as human Link sidehop over it: hold Z, stick towards it, A (spot 16 to 64 units wide)",
+   "Watch the clock for ten seconds: it must not move and no text may appear",
+   "Do what you came for in the same area; stay out of other places where Tatl speaks by herself"
+  ],
+  "confirm": "No text, normal camera, clock still, doors do not open with A. CutsceneManager_GetCurrentCsId() stays 0x7C.",
+  "ran_natively": true,
+  "documented": "variant: spinning past a Tatl spot to skip her text is known (TASVideos); the stopped clock it can leave behind was not found in web searches on 25 December 2026",
+  "value": 2,
+  "confidence": 3,
+  "id": "c070-0",
+  "known_as": "Tatl text skip (spinning past the trigger)"
+ },
+ {
+  "name": "Skip a forced Tatl text by crossing its spot in the air or in a Deku spin",
+  "mechanism": "Spots with rot.x 0 or above only force the text and start no scene. The text needs Link on the ground in an action that checks for talks, so a hop or a Deku spin passes with no text and no side effect.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Elf_Msg/z_elf_msg.c:67-131",
+   "src/overlays/actors/ovl_Elf_Msg3/z_elf_msg3.c:101-128",
+   "src/overlays/actors/ovl_Elf_Msg4/z_elf_msg4.c func_80AFD668",
+   "src/overlays/actors/ovl_player_actor/z_player.c:7978 Player_ActionHandler_Talk"
+  ],
+  "steps": [
+   "Run at the spot as Deku Link",
+   "Press A a step or two before the edge and keep the stick held",
+   "If no text came and the clock still runs, it was this kind"
+  ],
+  "confirm": "No Tatl text, clock runs on. This was the control case in every run.",
+  "ran_natively": true,
+  "documented": "yes: runners spin or walk round a Tatl spot in the opening woods (TASVideos)",
+  "value": 3,
+  "confidence": 3,
+  "known_as": "Tatl text skip (spinning past the trigger)"
+ },
+ {
+  "name": "Walking around on zero hearts in this state (refuted)",
+  "mechanism": "Death is refused while another scene is current, if the area has a death camera scene. But Player_Update blanks the controller at zero health, so Link stands still for good. Epona does not move either while a scene is current.",
+  "code_refs": [
+   "src/overlays/actors/ovl_player_actor/z_player.c:12594-12598",
+   "src/overlays/actors/ovl_player_actor/z_player.c:12901-12905",
+   "src/overlays/actors/ovl_player_actor/z_player.c:4729 func_808323C0",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:4249"
+  ],
+  "steps": [
+   "Enter the state, then lose the last heart"
+  ],
+  "confirm": "Link stands alive and does not react; one heart back gives control back; ending the state kills him.",
+  "ran_natively": true,
+  "documented": "",
+  "value": 0,
+  "confidence": 4
+ }
+]

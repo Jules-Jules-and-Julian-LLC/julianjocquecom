@@ -1,0 +1,9 @@
+{
+  "c079-0": {
+    "confirmed": true,
+    "novelty": "variant",
+    "known_as": "Stale Reference Manipulation (SRM)",
+    "title": "Bombchu explodes while the fairy's text is open: Link carries a drop he never picked up",
+    "note": "The game's own code, run natively in a made-up square, left Link unhurt and carrying what fell from a pot in the blast; with no pot, or with the text closed early, he let go at once. In Clock Town it looks harmless, and which pots stand near the fairy, how high Link holds things, and any place with several rooms where it becomes real SRM are unproven."
+  }
+}

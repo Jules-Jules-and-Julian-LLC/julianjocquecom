@@ -23,9 +23,11 @@
   ],
   "confirm": "Out of the grotto the area around Link is not drawn and its guards, enemies and doors are missing, while the area behind the opening is loaded. In the far room the item is handed over once per copy. Watch play->roomCtx.curRoom.num (far room) and prevRoom.num (-1), then two actors of the same id at the same position.",
   "ran_natively": true,
-  "documented": "not in the catalogue; web not searched",
-  "value": 4,
-  "confidence": 4
+  "documented": "variant of Actor Cloning: the way in on foot with a grotto was not found in the catalogue",
+  "value": 7,
+  "confidence": 4,
+  "id": "c040-0",
+  "known_as": "Actor cloning"
  },
  {
   "name": "Two openings in one area: the area Link stands in loads twice, no grotto needed",
@@ -42,9 +44,10 @@
   ],
   "confirm": "The loose items of the area Link started in are handed over twice.",
   "ran_natively": true,
-  "documented": "not in the catalogue; web not searched",
-  "value": 3,
-  "confidence": 4
+  "documented": "variant of Actor Cloning",
+  "value": 6,
+  "confidence": 4,
+  "known_as": "Actor cloning"
  },
  {
   "name": "Stand in an area that is not loaded: its enemies, guards and locked doors do not exist",
@@ -59,8 +62,9 @@
   ],
   "confirm": "The door is not there. The room behind it is not loaded either.",
   "ran_natively": true,
-  "documented": "not in the catalogue; web not searched",
-  "value": 2,
-  "confidence": 4
+  "documented": "variant of Actor Cloning",
+  "value": 5,
+  "confidence": 4,
+  "known_as": "Actor cloning"
  }
 ]

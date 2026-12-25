@@ -1,0 +1,20 @@
+{
+ "c140-1": {
+  "confirmed": true,
+  "title": "After dancing with the scarecrow until dawn, 6 PM becomes dawn, or crashes the moon early.",
+  "note": "The game's own scarecrow, day and clock code, run on a PC in a made-up room without a dawn camera scene, turned 6 PM into the next dawn after a dance on night 1 and dropped the moon at 6 PM after a dance on night 2; setting one variable right, leaving the room once, or giving the room a dawn scene made it normal. Unproven: whether the Trading Post or the Astral Observatory lacks that scene, which only the game file or a test can show.",
+  "novelty": "new"
+ },
+ "c036-1": {
+  "confirmed": true,
+  "title": "Leaving the 'hot water cooled' message open stops the three-day clock while Link walks around.",
+  "note": "In the game's own clock, message and Link code, run in a made-up room, the clock did not move for 60 seconds while Link ran about with the box up, and the Razor Sword message did the same; a new press of A, B or C-up or a change of area ended it. Unproven: whether the real message waits for a button; if it fades by itself the gain is only a few seconds.",
+  "novelty": "new"
+ },
+ "c036-0": {
+  "confirmed": true,
+  "title": "A 'water cooled' or 'jinxed' message freezes minigame timers while Link keeps playing.",
+  "note": "In the game's own timer code, run in a made-up room, a countdown lost nothing in 60 seconds with the box up, and only 1.6 seconds when a jinx box that fades by itself was reopened with B each time. Unproven: how the real messages end, and whether water or jinx can be brought into any real minigame in time.",
+  "novelty": "new"
+ }
+}

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 290" role="img" aria-label="Seen from above: Epona stands along one side of a fence, Link stands on the other side facing her, and climbs on straight through it" font-family="'Courier Prime','Courier New',monospace" font-size="15" fill="currentColor">
+<path d="M20 160H620" stroke="currentColor" stroke-width="7"/>
+<path d="M60 146V174M140 146V174M220 146V174M300 146V174M380 146V174M460 146V174M540 146V174" stroke="currentColor" stroke-width="3"/>
+<text x="548" y="196">fence</text>
+<path d="M206 112C206 90 232 84 262 84H380C404 84 414 94 426 98L470 92C486 90 496 100 496 110C496 120 486 130 470 128L426 124C414 128 404 138 380 138H262C232 138 206 134 206 112Z" fill="none" stroke="currentColor" stroke-width="2.6"/>
+<path d="M206 112C188 104 176 110 162 102M206 114C190 116 178 124 166 118" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M452 93l8-13 6 12M452 127l8 13 6-12" fill="none" stroke="currentColor" stroke-width="2"/>
+<rect x="286" y="96" width="46" height="30" rx="8" fill="var(--mark)" stroke="currentColor" stroke-width="2"/>
+<text x="222" y="117">Epona</text>
+<circle cx="309" cy="222" r="13" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M309 209l-6-9h12z"/>
+<path d="M334 218C356 190 350 150 330 132" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 7"/><path d="M324 124l13 4-8 8z"/>
+<text x="246" y="228">Link</text>
+<text x="12" y="30">1. Ride her along a thin fence and stop</text>
+<text x="12" y="270">2. Walk round, face her side, press A</text>
+<text x="634" y="60" text-anchor="end">3. He climbs on through it</text>
+</svg>

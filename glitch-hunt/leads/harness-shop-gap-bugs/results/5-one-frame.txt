@@ -1,0 +1,22 @@
+== CURIOSITY SHOP, gold dust, no animal: one press on frame +1 .. +12 after the last A press
+  START, move the bottle to an empty C button          . . . . . KEPT . . . . . .
+  the same, holding R                                  . . . . . KEPT KEPT . . . . .
+  C button of an empty bottle                          . . . . . KEPT . . . . . .
+  the same, holding R                                  . . . . . KEPT KEPT . . . . .
+  mash the C button of an empty bottle                 one press every 2 frames (10 a second): works for 1 of 2 starting points
+  the same, holding R                                  one press every 2 frames (10 a second): works for 2 of 2 starting points
+  mash the C button of an empty bottle                 one press every 3 frames (6 a second): works for 1 of 3 starting points
+  the same, holding R                                  one press every 3 frames (6 a second): works for 2 of 3 starting points
+  mash the C button of an empty bottle                 one press every 4 frames (5 a second): works for 1 of 4 starting points
+  the same, holding R                                  one press every 4 frames (5 a second): works for 2 of 4 starting points
+== KOTAKE, repeat mushroom, no animal: one press on frame +1 .. +12 after the last A press
+  START, move the bottle to an empty C button          . . . . . KEPT . . . . . .
+  the same, holding R                                  . . . . . KEPT KEPT . . . . .
+  C button of an empty bottle                          . . . . . KEPT . . . . . .
+  the same, holding R                                  . . . . . KEPT KEPT . . . . .
+  mash the C button of an empty bottle                 one press every 2 frames (10 a second): works for 1 of 2 starting points
+  the same, holding R                                  one press every 2 frames (10 a second): works for 2 of 2 starting points
+  mash the C button of an empty bottle                 one press every 3 frames (6 a second): works for 1 of 3 starting points
+  the same, holding R                                  one press every 3 frames (6 a second): works for 2 of 3 starting points
+  mash the C button of an empty bottle                 one press every 4 frames (5 a second): works for 1 of 4 starting points
+  the same, holding R                                  one press every 4 frames (5 a second): works for 2 of 4 starting points

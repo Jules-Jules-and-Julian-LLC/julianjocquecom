@@ -1,0 +1,127 @@
+{
+  "id": "c140-1",
+  "covers": [
+    "c036-1",
+    "c036-0"
+  ],
+  "status": "draft: written from native runs in a made-up room; menus and texts must be timed against the real game",
+  "plans": [
+    {
+      "id": "c140-1",
+      "start": "Savestate on night 1 in the Astral Observatory, human Link standing in front of the scarecrow, ocarina on C-down, Song of Time learned.",
+      "inputs": [
+        {
+          "frames": 2,
+          "stick": [
+            0,
+            0
+          ],
+          "buttons": [
+            "A"
+          ],
+          "why": "talk; then tap A at each finished box"
+        },
+        {
+          "frames": 3,
+          "stick": [
+            0,
+            -60
+          ],
+          "buttons": [],
+          "why": "at 'Shall we dance' (text 1650) move to the second answer, then tap A"
+        },
+        {
+          "frames": 500,
+          "stick": [
+            0,
+            0
+          ],
+          "buttons": [],
+          "why": "dance (335 frames from the first press in the run) and the 'Dawn of' screen"
+        },
+        {
+          "frames": 0,
+          "stick": [
+            0,
+            0
+          ],
+          "buttons": [
+            "A"
+          ],
+          "why": "tap through the scarecrow's chat with the first answer (no)"
+        },
+        {
+          "frames": 0,
+          "stick": [
+            0,
+            0
+          ],
+          "buttons": [
+            "C-down"
+          ],
+          "why": "Song of Double Time, answer yes; or idle 11100 frames instead"
+        }
+      ],
+      "vary": "Repeat in the Trading Post with idling only. Repeat from night 2 for the moon crash.",
+      "watch": [
+        {
+          "field": "En_Test4 csId",
+          "expect": "-1 (none) in this scene; anything else means the trick cannot work here"
+        },
+        {
+          "field": "En_Test4 daytimeIndex",
+          "expect": "still NIGHT (0) after the dance while the clock is past 6:01"
+        },
+        {
+          "field": "gSaveContext.save.time and .day",
+          "expect": "0xC000 goes to 0x4000 (plus one minute) and the day goes up by one"
+        }
+      ],
+      "success": "The day number goes up, or the moon crash starts, when the clock reaches 18:00."
+    },
+    {
+      "id": "c036-1 and c036-0",
+      "start": "Savestate anywhere outdoors with hot spring water just bottled. For timers: inside a timed game with the water about to cool.",
+      "inputs": [
+        {
+          "frames": 1200,
+          "stick": [
+            0,
+            0
+          ],
+          "buttons": [],
+          "why": "the water cools after 60 unpaused seconds"
+        },
+        {
+          "frames": 1200,
+          "stick": [
+            0,
+            60
+          ],
+          "buttons": [],
+          "why": "walk with the box up, press nothing"
+        }
+      ],
+      "vary": "Hold A from before the box. Then press A, B, C-up, each C item and START once in separate runs.",
+      "watch": [
+        {
+          "field": "msgCtx.currentTextId",
+          "expect": "0xFA"
+        },
+        {
+          "field": "msgCtx.textboxEndType",
+          "expect": "0x00 (default) = waits for a button; a fade type = closes by itself"
+        },
+        {
+          "field": "gSaveContext.save.time",
+          "expect": "does not change while msgCtx.msgMode is not 0"
+        },
+        {
+          "field": "gSaveContext.timerCurTimes",
+          "expect": "does not change while msgCtx.msgMode is not 0"
+        }
+      ],
+      "success": "Clock and countdown unchanged over 1200 frames while Link's position changes."
+    }
+  ]
+}

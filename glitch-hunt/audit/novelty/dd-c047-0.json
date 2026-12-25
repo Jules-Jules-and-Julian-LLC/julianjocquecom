@@ -1,0 +1,8 @@
+{
+ "c047-0": {
+  "confirmed": true,
+  "novelty": "new",
+  "title": "Rupees still being counted in one save file turn up in another",
+  "note": "In a native run of the game's own file screen, save and rupee counter code, a new game in file 1 received up to 99 of file 2's uncounted rupees, after every trip to the file screen until file 2 was opened. Not in our catalogue and not found in web searches on 25 December 2026. The nearest thing found is a player's report of a new file that began with a full magic meter. Unproven on a console."
+ }
+}

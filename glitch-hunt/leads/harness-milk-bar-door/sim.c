@@ -148,4 +148,13 @@ void Sim_Load(int s) {
     }
     memcpy(gSnap, snap, sizeof(snap)); memcpy(gSnapArena, ar, sizeof(ar));
 }
-void Sim_SyntheticRoot(unsigned off, short* d) {}
+/* MADE-UP forward motion for the "walk through the door" animation only: gSim.doorWalk units spread evenly over its real length.
+ * The true distance is in the ROM. */
+extern void Player_Action_36(Player*, PlayState*);
+void Sim_SyntheticRoot(unsigned off, short* d) {
+    LinkAnimationHeader* h; u32 base, f, last;
+    if (gP == NULL || gP->actionFunc != Player_Action_36 || gSim.doorWalk == 0) return;
+    h = Lib_SegmentedToVirtual(gP->skelAnime.animation); base = (uintptr_t)h->segmentVoid & 0xFFFFFF; last = h->common.frameCount - 1;
+    if (off < base) return;
+    f = (off - base) / (PLAYER_LIMB_MAX * 6 + 2); if (f <= last) d[2] = (short)(gSim.doorWalk * 100.0f * f / last);
+}

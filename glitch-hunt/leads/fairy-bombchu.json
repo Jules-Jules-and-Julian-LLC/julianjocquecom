@@ -1,0 +1,33 @@
+[
+ {
+  "id": "c079-0",
+  "name": "A Bombchu goes off in a frozen Link's hands and he is left holding what the blast shook out of a pot",
+  "mechanism": "EnBomChu removes itself without clearing player->heldActor. The Clock Town Stray Fairy sets player->actor.freezeTimer to 100 every frame while text 0x579 is open, so Player_Update and its heldActor->update == NULL check do not run. The freed 0x1E0 block is reused by the pot's drop (EnItem00 0x1A8, ObjKinoko 0x144, EnMkk 0x1D4), so the check passes when Link is free. The new actor starts exactly on the old address, so carry and throw writes land in its own position, angle and speed: harmless in Clock Town. In a scene with several rooms, a held thing that is not drawn is deleted by func_800BA798 without update being cleared, which leaves a true stale reference.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Bom_Chu/z_en_bom_chu.c:333-364",
+   "src/overlays/actors/ovl_En_Bom/z_en_bom.c:382",
+   "src/overlays/actors/ovl_En_Elforg/z_en_elforg.c:424-495",
+   "src/code/z_actor.c:2634",
+   "src/code/z_actor.c:2669-2671",
+   "src/code/z_actor.c:3277-3295",
+   "src/overlays/actors/ovl_player_actor/z_player.c:12895",
+   "src/code/z_player_lib.c:3751",
+   "src/code/z_player_lib.c:3884",
+   "src/overlays/actors/ovl_Obj_Tsubo/z_obj_tsubo.c:122-137"
+  ],
+  "steps": [
+   "Human Link with Bombchus, Clock Town Stray Fairy not yet taken this cycle; a pot within about 100 units of where she circles",
+   "Take out a Bombchu with C and hold it (6 second fuse)",
+   "Walk into the fairy; her text opens and freezes Link",
+   "Leave the text open until the Bombchu goes off in his hands",
+   "Close the text with A (within half a second for a rupee, heart or ammo; any time for nuts, a stick or a mushroom)",
+   "Look whether Link walks with his arms up, then press A to put the thing down"
+  ],
+  "confirm": "No hearts lost when the Bombchu goes off, and afterwards Link carries something he never picked up. In memory: player.heldActor keeps the Bombchu's old address and the actor there has another id.",
+  "ran_natively": true,
+  "documented": "yes: holding an explosive while frozen is a described way to start Stale Reference Manipulation, and the 3DS page names the Stray Fairy (ZeldaSpeedRuns)",
+  "value": 2,
+  "confidence": 4,
+  "known_as": "Hold SRM: held explosive plus a freeze"
+ }
+]

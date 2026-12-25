@@ -6,7 +6,7 @@ set -e
 export LC_ALL=C
 MM=${1:-/home/user/zeldaret/mm}
 HERE=$(cd "$(dirname "$0")" && pwd)
-B=$HERE/build; mkdir -p $B/stubinc $B/o
+B=$HERE/build; mkdir -p $B/stubinc $B/o; rm -f $B/door   # never leave an old binary behind a failed build
 CC="gcc -m32 -std=gnu99 -msse2 -mfpmath=sse -ffp-contract=off -fwrapv -fno-strict-aliasing -funsigned-char -fno-builtin -fno-pic -fno-pie -fcommon -fno-stack-protector -g -O1 -w"
 DEF="-D_LANGUAGE_C -DNON_MATCHING -DF3DEX_GBI_2 -DF3DEX_GBI_PL -DGBI_DOWHILE -D_MIPS_SZLONG=32 -DMM_VERSION=N64_US -Dmalloc=game_malloc -Dfree=game_free -include $MM/include/versions.h"
 INC="-I$B/stubinc -I$B -I$HERE -I$MM/include -I$MM/include/libc -I$MM/src -I$MM"
@@ -15,7 +15,7 @@ REAL="src/overlays/actors/ovl_En_Door/z_en_door.c src/code/z_schedule.c src/over
  src/code/sys_matrix.c src/code/z_player_lib.c src/code/z_collision_check.c src/code/z_collision_btltbls.c src/code/z_skelanime.c
  src/code/z_bg_item.c src/code/z_bg_collect.c src/code/z_common_data.c src/code/z_olib.c src/code/listalloc.c
  src/code/z_inventory.c src/code/z_player_call.c src/code/z_skin_matrix.c src/code/object_table.c src/boot/libc64/math64.c
- src/boot/libc64/qrand.c src/libultra/gu/sins.c src/libultra/gu/coss.c src/libultra/gu/sinf.c src/libultra/gu/cosf.c"
+ src/boot/libc64/qrand.c src/boot/libu64/loadfragment2.c src/libultra/gu/sins.c src/libultra/gu/coss.c src/libultra/gu/sinf.c src/libultra/gu/cosf.c"
 [ -f $B/assets.c ] && [ $B/assets.c -nt $HERE/tools/gen_assets.py ] || { python3 $HERE/tools/gen_assets.py $MM $B; python3 $HERE/tools/gen_icon_headers.py $MM $B/stubinc; }
 # the door schedules, compiled by the decompilation's own schedule compiler
 D=src/overlays/actors/ovl_En_Door; mkdir -p $B/stubinc/$D $B/py

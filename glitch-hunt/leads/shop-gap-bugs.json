@@ -1,0 +1,71 @@
+[
+ {
+  "id": "c105-0",
+  "name": "A fish beside Link holds back the shop's payment for seconds, so the bottle duplication needs no timing",
+  "mechanism": "A released fish within 50 units offers itself with GI_MAX every frame. It updates after the shopkeeper, so it replaces his pending rupee offer, and Link ignores GI_MAX. Link stays free until the fish is caught, vanishes (400 frames after landing) or is left behind. Any other bottle button pressed meanwhile is the one the shop then empties. Bugs make the same offer but crawl out of range.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Fsn/z_en_fsn.c:1000-1056",
+   "src/overlays/actors/ovl_En_Trt/z_en_trt.c:362-388",
+   "src/overlays/actors/ovl_En_Fish/z_en_fish.c:241-256, 508, 586, 887-888",
+   "src/overlays/actors/ovl_En_Mushi2/z_en_mushi2.c:258-278, 1228-1229",
+   "src/code/z_actor.c:2243-2271, 2662",
+   "src/overlays/actors/ovl_player_actor/z_player.c:3886, 9455-9456",
+   "src/code/z_parameter.c:3222 Inventory_UpdateBottleItem"
+  ],
+  "steps": [
+   "C-left: Gold Dust; C-right: a bottled fish",
+   "At the Curiosity Shop counter pour the fish out where Link will stand, talk at once",
+   "Accept the price: the text closes, no rupees come, Link is free",
+   "Press C-right (the emptied fish bottle): Link scoops the fish, then is paid"
+  ],
+  "confirm": "+200 rupees, Gold Dust still in its slot (inventory.items[18] = 0x22), fish bottle empty. Free frames between text and payment: 169 with a 9 s talk (1 without the fish).",
+  "ran_natively": true,
+  "documented": "yes: ZeldaSpeedRuns, Collection Delay page",
+  "value": 5,
+  "confidence": 4,
+  "known_as": "Collection Delay with a dropped fish"
+ },
+ {
+  "id": "c035-0",
+  "name": "Move the sold bottle to an empty C button in the gap: paid, bottle still full, nothing lost, plus a spare bottle on the old button",
+  "mechanism": "Moving a bottle to an empty C button leaves the old button with item none and slot 0xFF. The shop then empties the remembered old button: one stray byte is written at inventory.items[0xFF] and the button itself becomes an empty bottle with no menu slot.",
+  "code_refs": [
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_item.c:860-885",
+   "src/code/z_parameter.c:3222 Inventory_UpdateBottleItem",
+   "src/overlays/actors/ovl_En_Fsn/z_en_fsn.c:1048",
+   "src/overlays/actors/ovl_En_Trt/z_en_trt.c:383"
+  ],
+  "steps": [
+   "Gold Dust on C-left, C-down empty",
+   "Sell it; press START on the 6th frame after the last A (6th or 7th with R held, or any time while a fish holds the payment)",
+   "Move the bottle to C-down, close the menu"
+  ],
+  "confirm": "+200 rupees, items[18] = 0x22, C-down = 0x22 with slot 18, C-left = 0x12 with slot 0xFF. C-left caught, poured out and sold a fish in the run.",
+  "ran_natively": true,
+  "documented": "yes: the same page describes the money loop with an empty bottle; only START without a fish is ours",
+  "value": 4,
+  "confidence": 4,
+  "known_as": "Bottle Duplication (Curiosity Shop) with Collection Delay"
+ },
+ {
+  "id": "c035-0-mash",
+  "name": "No fish: hold R and mash the C button of an empty bottle while the shop's text closes",
+  "mechanism": "The free frame is the 6th after the last A press; holding R adds the 7th. Using an already empty bottle there makes the shop empty that one.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Fsn/z_en_fsn.c:1000-1056",
+   "src/overlays/actors/ovl_En_Trt/z_en_trt.c:362-388",
+   "src/overlays/actors/ovl_player_actor/z_player.c:3886, 9455-9456",
+   "src/code/z_parameter.c:3222 Inventory_UpdateBottleItem"
+  ],
+  "steps": [
+   "Gold Dust on C-left, an empty bottle on C-right",
+   "Accept the price, hold R and mash C-right"
+  ],
+  "confirm": "+200 rupees and the Gold Dust still there. One press every 2 frames with R held worked from 2 of 2 starting points, every 3 frames from 2 of 3; without R 1 of 2 and 1 of 3.",
+  "ran_natively": true,
+  "documented": "variant of Bottle Duplication (Curiosity Shop method)",
+  "value": 5,
+  "confidence": 4,
+  "known_as": "Bottle Duplication (Curiosity Shop method)"
+ }
+]

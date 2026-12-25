@@ -18,7 +18,7 @@ extern void Player_Action_37(Player*, PlayState*); extern void Player_Action_Wai
 extern int printf(const char*, ...); extern int strcmp(const char*, const char*); extern int atoi(const char*);
 extern void* memset(void*, int, unsigned int); extern void* memcpy(void*, const void*, unsigned int);
 extern void* mmap(void*, unsigned int, int, int, int, long); extern void exit(int);
-extern double sqrt(double); extern double floor(double); extern double atan2(double, double); extern double fabs(double);
+extern double sqrt(double); extern double floor(double); extern double atan2(double, double);
 extern void func_808354A4(PlayState* play, s32 exitIndex, s32 arg2);
 extern void Play_SpawnScene(PlayState* this, s32 sceneId, s32 spawn);
 
@@ -180,7 +180,8 @@ static void step(int sx, int sy, int btn) {
     for (c = 0; c < PLAYER_BODYPART_MAX; c++) { P->bodyPartsPos[c] = P->actor.world.pos; P->bodyPartsPos[c].y += 30.0f; }   /* set by the player's draw code in the game */
     { Vec3f h = P->actor.world.pos; Gfx *d1 = NULL, *d2 = NULL; Vec3s r0 = { 0, 0, 0 };    /* where the hand is: stand-in (40 up, 12 ahead). What is written: real code */
       h.y += 40; h.x += 12 * Math_SinS(P->actor.shape.rot.y); h.z += 12 * Math_CosS(P->actor.shape.rot.y); sPlayerCurBodyPartPos = &h;
-      Matrix_SetTranslateRotateYXZ(h.x, h.y, h.z, &P->actor.shape.rot); Player_PostLimbDrawGameplay(play, PLAYER_LIMB_LEFT_HAND, &d1, &d2, &r0, &P->actor); }
+      Matrix_SetTranslateRotateYXZ(h.x, h.y, h.z, &P->actor.shape.rot); Player_PostLimbDrawGameplay(play, PLAYER_LIMB_LEFT_HAND, &d1, &d2, &r0, &P->actor);
+      sPlayerCurBodyPartPos = &P->bodyPartsPos[PLAYER_BODYPART_RIGHT_HAND]; *sPlayerCurBodyPartPos = h; Player_PostLimbDrawGameplay(play, PLAYER_LIMB_RIGHT_HAND, &d1, &d2, &r0, &P->actor); }
     gSim.frame++;
 }
 static void waitF(int n) { while (n--) step(0, 0, 0); }
@@ -200,44 +201,132 @@ static int walk(double x, double z, int max) {
 /* ================================================ the bush runs ================================================ */
 /* Room 0 (z > 0) owns the pack of bushes, room 1 (z < 0) lies behind the plane at z = 0. The pack is the game's circle pattern (one bush
  * in the middle, eight at 80 units); its centre stands 80 - b in front of the plane, so its outermost bush is b units PAST the plane. */
-typedef struct { int b, lat, type, z0, k, hold, bow, rHold, belt, room, dx, fwd, moveOn; } T;
+typedef struct { int b, lat, type, z0, k, hold, bow, rHold, belt, room, dx, fwd, ret, drawn, cut; } T;   /* see base() */
 typedef struct { char c; int press, latch, req, fin, grab, bz; Actor* carry; } R;
 static Actor* find(int id) { s32 c; Actor* a; for (c = 0; c < ACTORCAT_MAX; c++) for (a = gPlay.actorCtx.actorLists[c].first; a; a = a->next) if (a->id == id) return a; return NULL; }
 static int listed(void* p) { s32 c; Actor* a; for (c = 0; c < ACTORCAT_MAX; c++) for (a = gPlay.actorCtx.actorLists[c].first; a; a = a->next) if (a == p) return 1; return 0; }
 static void (*sExtra)(void);
 static void place(const T* t) {
-    sceneClear(2); floorQ(-2000, 2000, -2000, 2000, 0); M.s[0].data[1] = t->belt ? SURFACETYPE1(0, 0, 0, 0, 0, t->belt, 32, 0) : 0;   /* belt runs towards -z */
-    hall(t->type, 1, 0, 0, 0, 0); act(t->room, ACTOR_OBJ_GRASS_UNIT, 0, t->dx, 0, 80 - t->b); if (sExtra) sExtra();
+    sceneClear(2); floorQ(-2000, 2000, -2000, 2000, 0); 
+    hall(t->type, 1, 0, 0, 0, 0); act(t->room, ACTOR_OBJ_GRASS_UNIT, 0, t->dx, 0, 80 - t->b); if (sExtra) sExtra(); if (t->belt) { int i; for (i = 0; i < M.np; i++) M.p[i].flags_vIB |= COLPOLY_IS_FLOOR_CONVEYOR << 13; }
     gLat = t->lat; sceneFinish(0, t->z0, t->fwd ? 180 : 0); newGame();
     if (t->bow) { gSaveContext.save.saveInfo.inventory.items[SLOT_BOW] = ITEM_BOW; Inventory_ChangeUpgrade(UPG_QUIVER, 1); gSaveContext.save.saveInfo.inventory.ammo[SLOT_BOW] = 30;
         BUTTON_ITEM_EQUIP(0, EQUIP_SLOT_C_LEFT) = ITEM_BOW; C_SLOT_EQUIP(0, EQUIP_SLOT_C_LEFT) = SLOT_BOW; }
     if (t->bow || t->rHold) SET_EQUIP_VALUE(EQUIP_TYPE_SHIELD, EQUIP_VALUE_SHIELD_HERO), Player_SetEquipmentData(&gPlay, P);
     gSaveContext.hudVisibility = HUD_VISIBILITY_ALL; gSim.camYaw = t->fwd ? 0x8000 : 0;
-    waitF(12); if (t->bow) { step(0, 0, BTN_CLEFT); waitF(25); step(0, 0, BTN_CLEFT); waitF(2); }
+    { int i; for (i = 0; i < 200 && (P->stateFlags1 & PLAYER_STATE1_20000000); i++) step(0, 0, 0); } waitF(12); if (t->bow) { step(0, 0, BTN_CLEFT); waitF(25); }
+    if (t->cut) { ObjGrass* g = (ObjGrass*)find(ACTOR_OBJ_GRASS); int i; for (i = 0; i < 12; i++) { ObjGrassElement* e = &g->grassGroups[0].elements[i]; if (ABS(e->pos.x) > 5 || ABS(e->pos.z + t->b) > 5) e->flags |= OBJ_GRASS_ELEM_REMOVED; } waitF(2); }
+    if (t->belt) M.s[0].data[1] = SURFACETYPE1(0, 0, 0, 0, 0, t->belt, 32, 0);   /* the floor starts to move, towards -z, once Link is ready */
 }
 static R trial(const T* t, int talk) {
     R r; int f, busy = 0; memset(&r, 0, sizeof(r)); r.c = '.'; r.press = r.latch = r.req = r.fin = r.grab = -1; place(t); r.carry = NULL; r.bz = -t->b;
     for (f = 0; f < 90; f++) {
-        int back = f < t->k || t->moveOn, btn = BTN_Z; Actor* in; if (t->belt) btn = 0;
+        int back = f < t->k && !(t->ret && r.req >= 0), btn = t->fwd ? 0 : BTN_Z; Actor* in;
         if (f == t->k) btn |= BTN_A; if (t->rHold && f >= t->k && f < t->k + t->rHold) btn |= BTN_R;
-        step(0, (back && !t->belt) ? -t->hold : 0, btn); in = P->interactRangeActor;
+        step(0, t->belt ? 0 : back ? (t->fwd ? t->hold : -t->hold) : (t->ret && f < t->k) ? t->hold : 0, btn); if (t->drawn && find(ACTOR_OBJ_GRASS_CARRY)) { Actor* a; for (a = gPlay.actorCtx.actorLists[ACTORCAT_PROP].first; a; a = a->next) a->isDrawn = true; } in = P->interactRangeActor;
         if (f == t->k) r.press = f;
         if (r.latch < 0 && (P->stateFlags1 & PLAYER_STATE1_CARRYING_ACTOR)) { r.latch = f; r.carry = in; }
         if (r.req < 0 && (gPlay.roomCtx.status || gPlay.roomCtx.curRoom.num != 0)) r.req = f;
         if (r.fin < 0 && r.req >= 0 && gPlay.roomCtx.prevRoom.num < 0 && gPlay.roomCtx.status == 0) r.fin = f;
         if (r.grab < 0 && P->heldActor) { r.grab = f; r.c = listed(P->heldActor) ? 'c' : 'X'; }
-        if (talk) printf("    %3d  z %6.1f  bush %5.1f away  room %d/%d%s  %s%s%s%s\n", f, P->actor.world.pos.z, fabs(P->actor.world.pos.z - r.bz), gPlay.roomCtx.curRoom.num, gPlay.roomCtx.prevRoom.num, gPlay.roomCtx.status ? " loading" : "        ",
+        if (talk) printf("    %3d  z %6.1f  bush %5.1f away  room %d/%d%s  %s%s%s%s\n", f, P->actor.world.pos.z, (double)ABS(P->actor.world.pos.z - r.bz), gPlay.roomCtx.curRoom.num, gPlay.roomCtx.prevRoom.num, gPlay.roomCtx.status ? " loading" : "        ",
             f == t->k ? "A pressed " : "", r.latch == f ? "Link starts to lift " : "", r.fin == f ? "OLD ROOM UNLOADED " : "", r.grab == f ? (r.c == 'X' ? "HANDS CLOSE ON DELETED BUSH" : "hands close on a real bush") : "");
+        if (talk > 1) { Player* q = P; ObjGrass* g = (ObjGrass*)find(ACTOR_OBJ_GRASS); printf("         action %p flags1 %08X flags2 %08X flags3 %08X cs %d speed %.1f yaw %d draw-held %p interact %p | packs %d, liftable %p\n", q->actionFunc, q->stateFlags1, q->stateFlags2, q->stateFlags3, q->csAction, q->speedXZ, q->actor.shape.rot.y, q->heldActor, q->interactRangeActor, g ? g->activeGrassGroups : -1, g ? g->carryGrassElem : 0); }
         if (r.grab >= 0 && f > r.grab) break; if (r.latch < 0 && f > t->k + 3) break;
     }
     return r;
 }
 static T base(void) { T t; memset(&t, 0, sizeof(t)); t.b = 20; t.lat = 2; t.type = EN_HOLL_TYPE_TRANSPARENT; t.z0 = -44; t.hold = 60; return t; }
-static void one(const char* s, T t) { R r = trial(&t, 1); (void)r; printf("  RESULT %s: %s\n\n", s, r.c == 'X' ? "Link holds a DELETED bush" : r.c == 'c' ? "Link holds a normal bush" : "no lift"); }
+/* b: bush this far past the plane; lat: frames the room file takes; type: kind of plane; z0: where Link starts; k: frame of the A press; hold: stick;
+ * bow: bow drawn first; rHold: R held this many frames from the A press; belt: floor moves (1 to 3); room: owner of the pack; cut: the pack's other bushes were cut beforehand; ret: step forward again once the
+ * load has begun; drawn: CONTROL, the stand-in bush is marked as drawn */
+static int sTalk = 1;
+static void one(const char* s, T t) { R r = trial(&t, sTalk); (void)r; printf("  RESULT %s: %s\n\n", s, r.c == 'X' ? "Link holds a DELETED bush" : r.c == 'c' ? "Link holds a normal bush" : "no lift"); }
+
+static int gK = 30;
+static int row(T t, int show) { int n = 0; R r; for (t.k = 0; t.k < gK; t.k++) { r = trial(&t, 0); n += r.c == 'X'; if (show) printf("%c", r.c); } return n; }
+static void sweepLoad(void) {
+    int l, z; T t = base(); printf("LOAD TIME. Bush 20 past the plane, Link starts 44 past it, holds Z and the stick back. One letter per frame of the A press (0, 1, 2 ...):\n  X deleted bush in hand, c normal bush in hand, . no lift\n"); gK = 16;
+    for (l = 1; l <= 10; l++) { int tot = 0, best = 0, n = 0, lo = 99; t.lat = l; t.z0 = -44; printf("  load %2d frames: ", l); row(t, 1);
+        for (z = -49; z <= -36; z++) { int w; t.z0 = z; w = row(t, 0); tot += w; n++; if (w > best) best = w; if (w < lo) lo = w; } printf("   working frames, starts 36 to 49 past: %d to %d, mean %.1f\n", lo, best, (double)tot / n); }
+}
+static void sweepBush(void) {
+    int b, l, z; T t = base(); gK = 16; printf("WHERE THE BUSH MUST BE. Working press frames, summed over 14 starts (Link 36 to 49 past the plane), stick back only:\n  bush past plane  load 1  load 2  load 3  load 5\n");
+    for (b = -10; b <= 30; b += 5) { printf("  %8d      ", b); for (l = 1; l <= 5; l += (l == 3) ? 2 : 1) { int n = 0; for (z = -49; z <= -36; z++) { t.b = b; t.lat = l; t.z0 = z; n += row(t, 0); } printf("%8d", n); } printf("\n"); }
+}
+static void sweepReturn(void) {
+    int b, l; T t = base(); t.ret = 1; t.z0 = -47; gK = 26; printf("STEP BACK OVER THE LINE, THEN FORWARD AGAIN (forward from the frame after the load begins; faster than a person). Working press frames:\n  bush past plane  load 2   3   4   5   6   8  10  12\n"); 
+    for (b = 10; b >= -50; b -= 10) { static const int L[8] = { 2, 3, 4, 5, 6, 8, 10, 12 }; printf("  %8d      ", b); for (l = 0; l < 8; l++) { t.b = b; t.lat = L[l]; printf("%4d", row(t, 0)); } printf("\n"); }
+}
+
+static void sweepForward(void) {
+    int b, l, z; T t = base(); t.fwd = 1; t.cut = 1; gK = 34; printf("RUN FORWARD OVER THE PLANE, BUSH BEYOND IT, no Z, the pack's other bushes cut before. Working press frames, summed over 14 starts (Link 60 to 73 before the plane):\n  bush past plane  load 1  load 2  load 3  load 5\n");
+    for (b = 40; b <= 130; b += 10) { printf("  %8d      ", b); for (l = 1; l <= 5; l += (l == 3) ? 2 : 1) { int n = 0; for (z = 60; z <= 73; z++) { t.b = b; t.lat = l; t.z0 = z; n += row(t, 0); } printf("%8d", n); } printf("\n"); }
+    t.b = 80; t.lat = 2; t.z0 = 60; printf("  one start, bush 80 past, load 2, A on frame 0 to 33: "); row(t, 1); printf("\n");
+}
+static void sweepBow(void) {
+    int l, h; T t = base(); t.bow = 1; gK = 20; printf("BOW IN HAND, then the same step back and A, R held for n frames from the A press. Letters as above:\n");
+    for (l = 2; l <= 12; l += 5) for (h = 0; h <= 20; h += 10) { t.lat = l; t.rHold = h; printf("  load %2d, R held %2d frames: ", l, h); row(t, 1); printf("\n"); }
+}
+static void sweepBelt(void) {
+    int v, h; T t = base(); gK = 40; printf("MOVING FLOOR carrying Link over the line, he stands still facing the bush (starts 44 past the plane, load 2):\n");
+    for (v = 1; v <= 3; v++) for (h = 0; h <= 60; h += 60) { t.belt = v; t.bow = h > 0; t.rHold = h; printf("  floor speed %d, %s ", v, h ? "bow + R held:" : "empty hands: "); row(t, 1); printf("\n"); }
+    printf("The same floor, bush on the NEAR side (30 before the plane), Link starts 5 past the plane, bow in hand, Z and R held 60 frames:\n"); t.b = -30; t.z0 = -5; t.bow = 1; t.rHold = 60;
+    for (v = 1; v <= 3; v++) { t.belt = v; printf("  floor speed %d: ", v); row(t, 1); printf("\n"); }
+}
+static void sweepVisible(void) {
+    int b, z; T t = base(); t.fwd = 1; t.cut = 1; t.type = EN_HOLL_TYPE_DEFAULT; gK = 62; printf("BLACK OPENING (visible plane), run forward from 160 to 173 in front, old room goes at 150 past. Working press frames summed over 14 starts:\n");
+    for (b = 140; b <= 220; b += 10) { int n = 0; t.b = b; for (z = 160; z <= 173; z++) { t.z0 = z; n += row(t, 0); } printf("  bush %3d past: %d\n", b, n); }
+}
+/* sunrise: what z_en_test4.c does at 6:00 and 18:00 is flip play->numSetupActors; the next Actor_UpdateAll then removes what does not belong to the new half day */
+static void sunrise(void) {
+    int f, bits = 0, k, ctl; T t = base(); printf("SUNSET. The bush is lifted at 18:00 sharp, no plane near. One run per frame of the A press (0 to 5 before the change):\n");
+  for (ctl = 0; ctl < 2; ctl++) { printf(ctl ? "  CHECK of the test itself, stand-in marked by hand as day-only: " : "  as in the game: ");
+    for (k = 0; k < 6; k++) { t.z0 = -40; place(&t); if (ctl) { Actor* a; for (a = gPlay.actorCtx.actorLists[ACTORCAT_PROP].first; a; a = a->next) if (a->id == ACTOR_OBJ_GRASS_CARRY) a->halfDaysBits = HALFDAYBIT_DAWNS; }
+        for (f = 0; f < 12; f++) { if (f == 6) { gSaveContext.save.time = CLOCK_TIME(18, 1); gPlay.numSetupActors = ABS_ALT(gPlay.numSetupActors); } step(0, 0, BTN_Z | (f == 6 - k ? BTN_A : 0)); }
+        bits = find(ACTOR_OBJ_GRASS_CARRY) ? find(ACTOR_OBJ_GRASS_CARRY)->halfDaysBits : -1; printf("%c", P->heldActor == NULL ? '.' : listed(P->heldActor) ? 'c' : 'X'); }
+    printf("   half days the stand-in belongs to: 0x%X (all of them: 0x%X), half day now 0x%X\n", bits, HALFDAYBIT_ALL, gPlay.actorCtx.halfDaysBit); }
+}
+
+/* ---- what happens to the memory afterwards. Room lists: Ikana Graveyard, night 1, from ../../machine/heap/data/scenes (community list, actors without
+ * code here are blocks of the right size that do nothing). OUR ASSUMPTION: the pack sits at the end of its room's list; positions are made up. */
+static const s16 kRoomKeeta[] = {
+#include "list1.inc"
+}, kRoomDampe[] = {
+#include "list0.inc"
+};
+static int gPackFirst;
+static void lists(void) { if (gPackFirst) sNAct[0] = 0; int i; for (i = 0; i < ARRAY_COUNT(kRoomKeeta); i++) act(0, kRoomKeeta[i], 0, 800, 0, 800); for (i = 0; i < ARRAY_COUNT(kRoomDampe); i++) act(1, kRoomDampe[i], 0, 800, 0, -800); if (gPackFirst) act(0, ACTOR_OBJ_GRASS_UNIT, 0, 0, 0, 60); }
+static u8 sSnap[0x1A0]; static u8* sStale;
+static void snap(void) { memcpy(sSnap, sStale, 0x1A0); }
+static void diff(const char* what) { int i; printf("  %-34s bytes changed in the old bush block:", what); for (i = 0; i < 0x1A0; i++) if (sStale[i] != sSnap[i] && (i == 0 || sStale[i - 1] == sSnap[i - 1])) { int j = i; while (j < 0x1A0 && sStale[j] != sSnap[j]) j++; printf(" %X-%X", i, j - 1); } printf("\n"); snap(); }
+typedef struct ANode { s16 magic, isFree; u32 size; struct ANode *next, *prev; } ANode;   /* the heap's block header (0x10 bytes on the console) */
+static void where(const char* what) {
+    ANode* n = (ANode*)SIM_ZHEAP_ADDR; u32 a = (u32)sStale; int guard = 0; s32 c; Actor* x;
+    for (; n && guard < 5000; n = n->next, guard++) if (a >= (u32)n && a < (u32)n + 0x10 + n->size) break;
+    printf("  %-34s old bush at 0x%08X now lies ", what, a); if (!n) { printf("nowhere\n"); return; }
+    if (n->isFree) { printf("in a free block of 0x%X bytes, 0x%X from its start\n", n->size, a - (u32)n - 0x10); return; }
+    for (c = 0; c < ACTORCAT_MAX; c++) for (x = gPlay.actorCtx.actorLists[c].first; x; x = x->next) if ((u32)x == (u32)n + 0x10) { printf("in actor %03X %s, at its byte %+d (0x%X)\n", x->id, Glue_ActorName(x->id), (int)(a - (u32)x), a - (u32)x); return; }
+    for (c = 0; c < ACTOR_ID_MAX; c++) if ((u32)gActorOverlayTable[c].loadedRamAddr == (u32)n + 0x10) { printf("in the program code of actor %03X %s, 0x%X bytes into its 0x%X\n", c, Glue_ActorName(c), a - (u32)n - 0x10, n->size); return; }
+    printf("in a used block of 0x%X bytes, 0x%X from its start\n", n->size, a - (u32)n - 0x10);
+}
+static void after(int thrown) {
+    T t = base(); R r; int i; sExtra = lists; t.k = 5; sSize[0] = 0; r = trial(&t, 0); sStale = (u8*)r.carry;
+    printf("AFTERWARDS (%s; pack %s in its room's list)\n  lift: %s, held pointer 0x%08X\n", thrown ? "throw it" : "walk back into the bush's room with it", gPackFirst ? "last" : "first", r.c == 'X' ? "deleted bush" : "FAILED", (u32)r.carry); if (r.c != 'X') return;
+    where("hands just closed:"); printf("  the game still sees an actor there: id %03X, update %s zero, draw %s zero\n", r.carry->id, r.carry->update ? "not" : "IS", r.carry->draw ? "not" : "IS");
+    snap(); for (i = 0; i < 40; i++) step(i < 25 ? 40 : 0, 0, 0); diff("40 frames of carrying, turning:"); printf("  still held: %s\n", P->heldActor == r.carry ? "yes" : "no");
+    if (thrown) { step(0, 0, BTN_A); for (i = 0; i < 20; i++) step(0, 0, 0); diff("throwing it (A):"); printf("  hands empty: %s, room still lists %d actors\n", P->heldActor == NULL ? "yes" : "no", gPlay.actorCtx.totalLoadedActors); where("after the throw:"); return; }
+    { Actor* d = Actor_Spawn(&gPlay.actorCtx, &gPlay, ACTOR_EN_ITEM00, 500, 0, -500, 0, 0, 0, ITEM00_RUPEE_GREEN); printf("  a dropped rupee is put at 0x%08X\n", (u32)d); where("after a rupee has dropped:"); for (i = 0; i < 3; i++) step(0, 0, 0); printf("  still held: %s\n", P->heldActor == r.carry ? "yes" : "no"); }
+    for (i = 0; i < 200 && gPlay.roomCtx.curRoom.num != 0; i++) walk(0, 400, 1); for (i = 0; i < 4; i++) { step(0, 0, 0); }
+    printf("  walked back: room %d, Link at z %.0f\n", gPlay.roomCtx.curRoom.num, P->actor.world.pos.z); where("bush room loaded again:"); printf("  still held: %s\n", P->heldActor == r.carry ? "yes" : "no");
+}
 int main(int argc, char** argv) {
     extern void setbuf(void*, char*); extern void* stdout; const char* m = argc > 1 ? argv[1] : ""; T t = base();
     setbuf(stdout, NULL);
     if (mmap((void*)SIM_ZHEAP_ADDR, SIM_ARENA_ADDR + SIM_ARENA_SIZE - SIM_ZHEAP_ADDR, 3, 0x32, -1, 0) != (void*)SIM_ZHEAP_ADDR) Sim_Fatal("could not map 0x80400000");
-    if (!strcmp(m, "one")) { t.k = argc > 2 ? atoi(argv[2]) : 3; if (argc > 3) t.lat = atoi(argv[3]); if (argc > 4) t.z0 = atoi(argv[4]); if (argc > 5) t.b = atoi(argv[5]); one("one", t); }
+    if (!strcmp(m, "one")) { t.k = argc > 2 ? atoi(argv[2]) : 3; if (argc > 3) t.lat = atoi(argv[3]); if (argc > 4) t.z0 = atoi(argv[4]); if (argc > 5) t.b = atoi(argv[5]); if (argc > 6) t.bow = atoi(argv[6]); if (argc > 7) t.rHold = atoi(argv[7]); if (argc > 8) t.belt = atoi(argv[8]); if (argc > 9) sTalk = atoi(argv[9]); if (argc > 10) t.fwd = t.cut = atoi(argv[10]);  if (argc > 11) t.type = atoi(argv[11]); one("one", t); }
+    else if (!strcmp(m, "basic")) { t.k = 5; one("RECIPE", t); t.drawn = 1; sTalk = 0; one("CONTROL 1 (the stand-in counts as drawn)", t); t.drawn = 0; t.room = 1; one("CONTROL 2 (the pack belongs to the other room)", t); t.room = 0; t.lat = 12; one("CONTROL 3 (the room takes 12 frames, hands close first)", t); }
+    else if (!strcmp(m, "load")) sweepLoad(); else if (!strcmp(m, "bush")) sweepBush(); else if (!strcmp(m, "return")) sweepReturn(); else if (!strcmp(m, "forward")) sweepForward(); else if (!strcmp(m, "bow")) sweepBow();
+    else if (!strcmp(m, "belt")) sweepBelt(); else if (!strcmp(m, "black")) sweepVisible(); else if (!strcmp(m, "sunset")) sunrise(); else if (!strcmp(m, "after")) { after(1); after(0); gPackFirst = 1; after(0); }
     return 0;
 }

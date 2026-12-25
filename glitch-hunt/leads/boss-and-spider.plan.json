@@ -1,0 +1,127 @@
+[
+ {
+  "id": "c114-0",
+  "status": "draft: from native runs in a made-up room; frames are counted from the stun",
+  "start": "Savestate in the first phase of Igos du Ikana, both guards up, human Link with sword and Deku Nuts on C-left, one guard about 70 units ahead, the other more than 120 units from him. 20 fps.",
+  "inputs": [
+   {
+    "frames": 3,
+    "stick": [
+     0,
+     0
+    ],
+    "buttons": [
+     "C-left"
+    ],
+    "why": "throw a nut while the guard winds up or swings"
+   },
+   {
+    "frames": 14,
+    "stick": [
+     0,
+     30
+    ],
+    "buttons": [],
+    "why": "step into sword range; counted from the first frame of the stun"
+   },
+   {
+    "frames": 3,
+    "stick": [
+     0,
+     0
+    ],
+    "buttons": [
+     "B"
+    ],
+    "why": "slash; must register 15 to 28 frames after the stun"
+   },
+   {
+    "frames": 200,
+    "stick": [
+     0,
+     0
+    ],
+    "buttons": [],
+    "why": "watch the other guard"
+   }
+  ],
+  "vary": "Shift the B press by 1 frame from 5 to 30 frames after the stun.",
+  "watch": [
+   {
+    "field": "sTargetKnight",
+    "expect": "still points at the stunned guard 100 frames later"
+   },
+   {
+    "field": "other guard actionFunc",
+    "expect": "EnKnight_LookAtOther for the whole time"
+   },
+   {
+    "field": "other guard swordColliderActive",
+    "expect": "never set"
+   }
+  ],
+  "success": "The other guard is still in EnKnight_LookAtOther 200 frames after the hit; with the hit on frame 29 or later he is not."
+ },
+ {
+  "id": "c135-0",
+  "status": "draft: from native runs in a made-up room; the real room and his height are unknown",
+  "start": "Savestate as Goron in the Swamp Spider House, same room as the cursed man, more than 160 units from him, fewer than 30 tokens.",
+  "inputs": [
+   {
+    "frames": 14,
+    "stick": [
+     0,
+     0
+    ],
+    "buttons": [
+     "A"
+    ],
+    "why": "curl up"
+   },
+   {
+    "frames": 3,
+    "stick": [
+     0,
+     0
+    ],
+    "buttons": [
+     "A",
+     "B"
+    ],
+    "why": "ground pound"
+   },
+   {
+    "frames": 25,
+    "stick": [
+     0,
+     0
+    ],
+    "buttons": [
+     "A"
+    ],
+    "why": "until he lands"
+   },
+   {
+    "frames": 120,
+    "stick": [
+     0,
+     0
+    ],
+    "buttons": [],
+    "why": "stun and spin must end"
+   }
+  ],
+  "vary": "Repeat the block 10, 20, 30 and 40 times, then walk straight at him from several sides.",
+  "watch": [
+   {
+    "field": "cursed man collider1[4].dim.radius",
+    "expect": "40 after 10, 121 after 20, 378 after 30, 1218 after 40"
+   },
+   {
+    "field": "player.actor.world.pos",
+    "expect": "one-frame jump of about 850 units after 30 pounds, less if a wall is nearer"
+   }
+  ],
+  "success": "Link moves more than 50 units in one frame as the cursed man lands."
+ }
+]

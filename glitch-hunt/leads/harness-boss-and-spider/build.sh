@@ -6,7 +6,7 @@ cd "$(dirname "$0")"; H=$PWD; MM=${MM:-/home/user/zeldaret/mm}; S=$(cd ../../mac
 [ -f $S/build/o/z_player.o ] || { echo "run $S/build.sh first"; exit 1; }
 CC="gcc -m32 -std=gnu99 -msse2 -mfpmath=sse -ffp-contract=off -fwrapv -fno-strict-aliasing -funsigned-char -fno-builtin -fno-pic -fno-pie -fcommon -fno-stack-protector -g -O1 -w -D_LANGUAGE_C -DNON_MATCHING -DF3DEX_GBI_2 -DF3DEX_GBI_PL -DGBI_DOWHILE -D_MIPS_SZLONG=32 -DMM_VERSION=N64_US -Dmalloc=game_malloc -Dfree=game_free -include $MM/include/versions.h -I$X/stubinc -I$S/build/stubinc -I$S/build -I$S/harness -I$H -I$MM/include -I$MM/include/libc -I$MM/src -I$MM"
 O=
-for f in src/overlays/actors/ovl_{En_Knight/z_en_knight,En_Ssh/z_en_ssh,En_Arrow/z_en_arrow,Boss_06/z_boss_06}.c; do
+for f in src/overlays/actors/ovl_{En_Knight/z_en_knight,En_Ssh/z_en_ssh,En_Arrow/z_en_arrow,En_M_Fire1/z_en_m_fire1,En_M_Thunder/z_en_m_thunder}.c; do
   o=$X/$(basename $f .c).o; O="$O $o"; [ $o -nt $H/build.sh ] && continue
   for i in $(seq 1 20); do   # empty stand-ins for headers that only exist after the game file is unpacked
     h=$(cd $MM && $CC -fsyntax-only $f 2>&1 | grep "fatal error" | head -1 | sed -E 's/.*fatal error: ([^:]+): No such file.*/\1/')

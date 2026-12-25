@@ -89,7 +89,7 @@ static void enter(void) {
     int i;
     play = host_calloc(sizeof(PlayState)); play->sceneId = SCENE_TENMON_DAI; gSaveContext.save.entrance = ENTRANCE(ASTRAL_OBSERVATORY, 0);
     for (i = 0; i < NUM_SEGMENTS; i++) gSegments[i] = (uintptr_t)(i << 24) - K0BASE;
-    bzero(&sGfxCtx, sizeof(sGfxCtx)); play->state.gfxCtx = &sGfxCtx; Matrix_Init(&play->state); play->state.framerateDivisor = 3; Actor_SetMovementScale(3); R_UPDATE_RATE = 3;
+    bzero(&sGfxCtx, sizeof(sGfxCtx)); play->state.gfxCtx = &sGfxCtx; Matrix_Init(&play->state); play->state.framerateDivisor = 3; Actor_SetMovementScale(3); R_UPDATE_RATE = 3; XREG(70) = 0x28; XREG(73) = 0x1E; /* title_setup.c:24-25 */
     for (i = 0; i < ARRAY_COUNT(play->objectCtx.slots); i++) play->objectCtx.slots[i].segment = sObjectSpace;
     for (i = 0; i < ARRAY_COUNT(play->playerCsIds); i++) play->playerCsIds[i] = CS_ID_NONE;
     play->cameraPtrs[0] = &play->mainCamera; for (i = 1; i < NUM_CAMS; i++) play->cameraPtrs[i] = NULL;

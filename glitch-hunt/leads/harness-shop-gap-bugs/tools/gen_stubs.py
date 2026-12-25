@@ -13,7 +13,7 @@ for o in objs:
         if len(p) == 2 and p[0] == "U": und.add(p[1])
         elif len(p) == 3 and p[1] in "TDBRCVW": defd.add(p[2])
 libc = set("printf puts exit abort malloc free calloc memset memcpy memmove memcmp fprintf sprintf snprintf strcmp strlen "
-           "getenv atoi atof strtol strtod floorf ceilf roundf truncf nearbyintf nearbyint sqrtf sqrt stdout stderr fflush "
+           "_exit alarm close fork pipe read write waitpid fdopen getenv atoi atof strtol strtod floorf ceilf roundf truncf nearbyintf nearbyint sqrtf sqrt stdout stderr fflush "
            "putchar strncmp strcpy fputs fwrite longjmp setjmp _setjmp __isoc99_sscanf rand srand sin cos atan2 hypot".split())
 need = sorted(s for s in und - defd if s not in libc and s != "gStubTable" and not s.startswith(("__", "_GLOBAL")))
 f = open(out, "w")
