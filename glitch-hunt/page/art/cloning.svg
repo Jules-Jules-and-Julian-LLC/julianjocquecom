@@ -9,6 +9,6 @@
 <text x="30" y="60">next area,</text><text x="30" y="78">loaded twice</text>
 <text x="72" y="236">1. Walk up to</text><text x="99" y="254">the black</text>
 <text x="440" y="140">2. Leave sideways</text>
-<text x="636" y="284" text-anchor="end">3. Grotto: in, out</text>
-<text x="354" y="234">4. Walk up again</text>
+<text x="636" y="304" text-anchor="end">3. Grotto: in, out</text>
+<text x="308" y="270">4. Walk up again</text>
 </svg>

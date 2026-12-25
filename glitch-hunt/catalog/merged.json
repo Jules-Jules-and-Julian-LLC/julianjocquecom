@@ -819,9 +819,9 @@
   "also": [
    "Remote Control Epona"
   ],
-  "do": "Banned glitchless technique: control Epona while not mounted.",
-  "effect": "Epona moves under player input from a distance.",
-  "cause": "Unexplained in sources reached. || Unknown here.",
+  "do": "With items unlocked on horseback, start and cancel the ocarina or drink something. A remounts from any distance.",
+  "effect": "Epona is steered while Link hangs in the air elsewhere.",
+  "cause": "The item action takes Link out of the riding action, but the \"riding\" flag stays.",
   "code_refs": [
    "src/overlays/actors/ovl_En_Horse/z_en_horse.c:EnHorse_Update"
   ],
@@ -4808,5 +4808,35 @@
   "year": null,
   "src": "b",
   "kid": "k280"
+ },
+ {
+  "name": "Tatl text skip by spinning past her spot",
+  "aliases": [],
+  "also": [],
+  "do": "Spin (Deku) or walk round a spot where Tatl speaks up by herself.",
+  "effect": "Her text is skipped.",
+  "cause": "The spot starts the scene in the air, but the talk needs Link on the ground.",
+  "code_refs": [
+   "src/overlays/actors/ovl_Elf_Msg/z_elf_msg.c"
+  ],
+  "category": "skips",
+  "year": null,
+  "src": "b",
+  "kid": "k281"
+ },
+ {
+  "name": "Madame Aroma glitch",
+  "aliases": [],
+  "also": [],
+  "do": "Not known to us: The Cutting Room Floor only names it.",
+  "effect": "Makes it easy to fill all six bottle slots.",
+  "cause": "Not known to us. leads/reward-before-record.md may describe the same trick.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Al/z_en_al.c"
+  ],
+  "category": "items",
+  "year": null,
+  "src": "b",
+  "kid": "k282"
  }
 ]

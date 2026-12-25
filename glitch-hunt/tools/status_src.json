@@ -66,7 +66,7 @@
    "paras": [
     [
      "Do this.",
-     "In East Clock Town after 22:00, wear Romani's Mask and press A at the Milk Bar door. Hold R while the text is up, close it with A, and wait a second behind the shield. Push the stick away from the door, press a Deku Stick button and let go of R right after. Link runs off instead of going in. Take the mask off before you turn round."
+     "In East Clock Town after 22:00, wear Romani's Mask and press A at the Milk Bar door. Hold R while the text is up, close it with A, and wait a second behind the shield. Push the control stick away from the door, press the button your Deku Sticks are on, and let go of R right after. Link runs off instead of going in. Take the mask off before you turn round."
     ],
     [
      "You should see",
@@ -74,7 +74,7 @@
     ],
     [
      "Best use.",
-     "The Stock Pot Inn's upper door is open all night, so you can step in from the street with no Room Key. Closed shops stay closed."
+     "The Stock Pot Inn's upper door is open all night, so you can step in from the street, with no Room Key and no climb. Closed shops stay closed."
     ],
     [
      "Why.",
@@ -91,15 +91,15 @@
    "paras": [
     [
      "Do this.",
-     "When it goes wrong, get a game over in the hideout, with no fairy in a bottle. You wake up outside its shut door. Stay in the canyon and get a second game over there. Bombs and the Blast Mask are quickest."
+     "When it's going wrong, get a game over in there before the Sun's Mask drops into the hole, with no fairy in a bottle. You wake up outside the shut door. Stay in the canyon and get a second game over there. Bombs and the Blast Mask are quickest."
     ],
     [
      "You should see",
-     "Link inside the hideout again with Kafei, and the race back at its start. It worked four times in a row, even after the Sun's Mask was lost."
+     "Link inside the hideout again with Kafei, and the race back at its start. It worked four times in a row."
     ],
     [
      "What breaks it.",
-     "Leaving the canyon between the two, or playing the Song of Soaring."
+     "Going through any door or hole between the two, or playing the Song of Soaring."
     ],
     [
      "Test this first.",
@@ -141,7 +141,11 @@
    "paras": [
     [
      "Do this.",
-     "Put on the Goron Mask and get a spiked roll going. Roll off a drop of about 160 units (three to four times Link's height) and land just short of a wall. A plain roll with no magic works too, from about 120 units."
+     "As a Goron, get a spiked roll going and go straight off a ledge, holding forward through the landing. You want a drop of about 160 units and a wall 400 to 430 units past the ledge. That's roughly 4 and 9 times Link's height."
+    ],
+    [
+     "If he bounces off,",
+     "start half a step further forward or back. The spot decides it, not the timing."
     ],
     [
      "You should see",
@@ -187,7 +191,7 @@
    "paras": [
     [
      "Do this.",
-     "On Milk Road on day 1 or 2, stand between Epona's head and the boulder. Hold the stick into her head so she pushes back. Press START, then B, then START again the moment the menu closes. Do that 8 or 9 times and let go."
+     "On Milk Road on day 1 or 2, ride up to the boulder and get off with just enough room to stand between it and Epona's nose. Stand there with your back to the boulder and hold the stick into her head, so she pushes back. Press START, then B, then START again the moment the menu closes. Do that 8 or 9 times and let go."
     ],
     [
      "You should see",
@@ -241,7 +245,11 @@
     ],
     [
      "What's new.",
-     "Players know this as actor cloning. We found no mention of this way in, on foot and with a grotto. Which openings allow it takes the game file to say."
+     "Players know this as actor cloning. We found no mention of this way in, on foot and with a grotto."
+    ],
+    [
+     "Where.",
+     "Try the Woods of Mystery first. There's nothing worth doubling there, but it shows whether it works. The real prize would be the loose heart piece in the Deku Palace garden."
     ]
    ]
   },
@@ -254,11 +262,15 @@
    "paras": [
     [
      "Do this.",
-     "In file 2, withdraw 200 rupees or more from the bank and save at the South Clock Town owl while the counter is still climbing. Then start a new game in file 1 without opening file 2."
+     "File 2 needs an empty Adult's Wallet and 200 rupees in the bank. Withdraw them all, then save at the South Clock Town owl while the counter is still climbing: you have ten seconds. Start a new game in file 1 without opening file 2."
     ],
     [
      "You should see",
      "the new game's rupees climb by themselves, up to 99. It works after every trip to the file screen, until you open file 2."
+    ],
+    [
+     "Free money.",
+     "If file 1 has a bigger wallet, bank what arrives, play the Song of Time, press RESET and do it again. In the test the bank grew by 200 every round."
     ],
     [
      "Why.",
@@ -299,7 +311,7 @@
    ],
    [
     "At Great Bay, lift Mikau out of the shallow water, face the open sea for a second and press B.",
-    "He turns up further along the beach. Use a spare file: if he skips the whole way, his scene never ends."
+    "He turns up further along the beach. Expect to reset: if he skips the whole way, his scene never ends."
    ],
    [
     "In Stone Tower, send a Bombchu at a Beamos and hook it with the Hookshot just before the blast.",
@@ -314,7 +326,7 @@
     "She stays silent, which runners know. In some places the clock then stands still until you leave the area. We found no mention of that."
    ],
    [
-    "On the first night, dance with the scarecrow until dawn, stay in the room and play the Song of Double Time.",
+    "On the first night, dance with the scarecrow in the Astral Observatory until dawn, stay in the room and play the Song of Double Time.",
     "6 PM turns straight into another dawn. If the camera shows you a view after the dance, it won't work in that room."
    ],
    [

@@ -21,7 +21,8 @@ he left hours ago. His hat is ready **23 game minutes after loading instead of 1
 ## Try it: the hideout
 
 1. Final Day, 19:00: follow Kafei into Sakon's Hideout as usual. **No fairy in a bottle.** Bring bombs or the Blast Mask.
-2. When it goes wrong, get a game over inside. Do **not** play the Song of Soaring to leave.
+2. When it is going wrong, get a game over inside, **before the Sun's Mask drops into the hole**: the scene that follows may move Link outside by itself, and that would
+   reset the point (its script is only in the game file). Do **not** play the Song of Soaring to leave.
 3. You wake up outside the shut door with 3 hearts. Stay in the canyon: no door, no cave, no hole, no Song of Soaring, no owl save and reset.
 4. Lose the 3 hearts. A Blast Mask blast costs half a heart (6 blasts; it recharges for 310 frames, 15.5 s). Put bombs around you and use both.
 5. You should wake up just inside the hideout's entrance, with Kafei. Play the hideout from the start.
