@@ -80,7 +80,9 @@ for tag, val in (("/*STATUS*/{}", status), ("/*LEADS*/[]", out), ("/*DOCS*/{}", 
     t = t.replace(tag, safe(val))
 # Two editions of the same page: the live artifact, and the one on the website (speedrunning/MM/, in the site's look).
 SITE = os.path.join(ROOT, "..", "speedrunning", "MM")
-HEAD = """<meta name="description" content="Glitches in Majora's Mask found by generative artificial intelligence and played in the real game: clips, steps and what is known about each.">
+# base: the host serves /speedrunning/MM without a slash too, and relative links would then point one folder up
+HEAD = """<base href="/speedrunning/MM/">
+<meta name="description" content="Glitches in Majora's Mask found by generative artificial intelligence and played in the real game: clips, steps and what is known about each.">
 <meta property="og:title" content="Majora's Mask glitches found by generative AI, played in the real game">
 <meta property="og:description" content="Clips, exact steps and what was already known. Made with generative artificial intelligence.">
 <meta property="og:image" content="https://julianjocque.com/speedrunning/MM/clips/epona-fences.jpg">
