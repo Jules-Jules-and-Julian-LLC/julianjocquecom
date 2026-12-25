@@ -21,6 +21,8 @@
               "in" is the id of the card it sits inside, "true" is its true name
     event     something that happened to a card, the voices of the city, and what it changed.
               A change can add an image, drop one, swap one for another, or add a sentence.
+    voice     one more voice of the city on an Event that was left open ("open": true)
+    close     closes an open Event: what it changed, and the other side
     rule      a change to the rules from this move on. The game is meant to drift, and this
               is how a drift gets written down. "set" can change anything in VANE_RULES.
     edit      a correction to a card outside of an Event (a rename, a rewrite)

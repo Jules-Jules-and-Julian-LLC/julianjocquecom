@@ -61,17 +61,18 @@
     event: function (state, m, out) {
       if (!state.cards[m.on]) { out.errors.push('The card this Event is about ("' + m.on + '") is not on the table.'); return; }
       if (m.id && state.events[m.id]) out.errors.push('There is already an Event with the id "' + m.id + '".');
-      var changes = list(m.changes);
-      if (state.rules.eventMustChange && !changes.length) out.warnings.push('An Event changes at least one card.');
-      changes.forEach(function (c) {
-        var card = state.cards[c.card];
-        if (!card) { out.errors.push('A change points at a card that is not on the table ("' + c.card + '").'); return; }
-        list(c.drop).concat(c.swap ? [c.swap[0]] : []).forEach(function (f) {
-          if (card.true.indexOf(f) === -1) out.errors.push(card.title + ' does not have "' + f + '" in its true name.');
-        });
-        var alone = leftAlone(state, c.card);
-        if (alone) out.warnings.push(alone.title + ' is being left alone.');
-      });
+      /* an open Event is waiting for voices; what it changes comes when it is closed */
+      if (!m.open) checkChanges(state, m.changes, out);
+    },
+    voice: function (state, m, out) {
+      if (!state.events[m.event]) out.errors.push('The Event this voice answers ("' + m.event + '") is not on the table.');
+      else if (!String(m.text || '').trim()) out.errors.push('A voice needs something to say.');
+    },
+    close: function (state, m, out) {
+      var ev = state.events[m.event];
+      if (!ev) { out.errors.push('The Event to close ("' + m.event + '") is not on the table.'); return; }
+      if (!ev.open) out.errors.push('"' + ev.title + '" is already closed.');
+      checkChanges(state, m.changes, out);
     },
     edit: function (state, m, out) {
       if (!state.cards[m.card]) out.errors.push('The card to change ("' + m.card + '") is not on the table.');
@@ -82,6 +83,31 @@
   };
 
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function checkChanges(state, changes, out) {
+    changes = list(changes);
+    if (state.rules.eventMustChange && !changes.length) out.warnings.push('An Event changes at least one card.');
+    changes.forEach(function (c) {
+      var card = state.cards[c.card];
+      if (!card) { out.errors.push('A change points at a card that is not on the table ("' + c.card + '").'); return; }
+      list(c.drop).concat(c.swap ? [c.swap[0]] : []).forEach(function (f) {
+        if (card.true.indexOf(f) === -1) out.errors.push(card.title + ' does not have "' + f + '" in its true name.');
+      });
+      var alone = leftAlone(state, c.card);
+      if (alone) out.warnings.push(alone.title + ' is being left alone.');
+    });
+  }
+
+  function applyChanges(state, changes) {
+    list(changes).forEach(function (c) {
+      var card = state.cards[c.card];
+      list(c.drop).forEach(function (f) { card.true.splice(card.true.indexOf(f), 1); });
+      if (c.swap) card.true[card.true.indexOf(c.swap[0])] = c.swap[1];
+      list(c.add).forEach(function (f) { card.true.push(f); });
+      if (c.bodyAdd) card.body = card.body ? card.body + ' ' + c.bodyAdd : c.bodyAdd;
+      if (state.touched.indexOf(c.card) === -1) state.touched.push(c.card);
+    });
+  }
 
   function check(state, m) {
     var out = { errors: [], warnings: [] };
@@ -130,20 +156,24 @@
     event: function (state, m) {
       var id = m.id || slug(m.title);
       var ev = { id: id, on: m.on, title: m.title || 'Event', by: m.by || '', one: m.one || '', voices: clone(list(m.voices)),
-                 changes: clone(list(m.changes)), changed: m.changed || '', other: m.other || '', note: m.note || '',
+                 changes: m.open ? [] : clone(list(m.changes)), changed: m.changed || '', other: m.other || '', note: m.note || '', open: !!m.open,
                  session: state.session ? state.session.n : null, round: state.round ? state.round.name : null };
       state.events[id] = ev;
       state.cards[m.on].events.push(id);
-      ev.changes.forEach(function (c) {
-        var card = state.cards[c.card];
-        list(c.drop).forEach(function (f) { card.true.splice(card.true.indexOf(f), 1); });
-        if (c.swap) card.true[card.true.indexOf(c.swap[0])] = c.swap[1];
-        list(c.add).forEach(function (f) { card.true.push(f); });
-        if (c.bodyAdd) card.body = card.body ? card.body + ' ' + c.bodyAdd : c.bodyAdd;
-        if (state.touched.indexOf(c.card) === -1) state.touched.push(c.card);
-      });
+      if (!ev.open) applyChanges(state, ev.changes);
       if (state.round) state.round.plays.push({ by: ev.by, what: 'event', id: id });
       state.fresh = [id];
+    },
+    voice: function (state, m) {
+      state.events[m.event].voices.push({ by: m.by || '', as: m.as || '', text: m.text });
+      state.fresh = [m.event];
+    },
+    close: function (state, m) {
+      var ev = state.events[m.event];
+      ev.changes = clone(list(m.changes)); ev.changed = m.changed || ''; ev.other = m.other || ''; ev.open = false;
+      if (m.note) ev.note = m.note;
+      applyChanges(state, ev.changes);
+      state.fresh = [m.event];
     },
     rule: function (state, m) {
       var set = m.set || {};
@@ -194,7 +224,9 @@
       case 'center': return 'The card in the middle: ' + (m.title || '') + ' (' + list(m.words).join(', ') + ')';
       case 'round': return (m.name || 'Round') + (m.compass ? '. Compass: ' + m.compass : '. No Compass') + (m.by ? ' (' + m.by + ')' : '');
       case 'card': return who + (kinds[m.kind] ? kinds[m.kind].name : m.kind) + ', ' + m.title;
-      case 'event': return who + 'Event, ' + (m.title || '');
+      case 'event': return who + 'Event, ' + (m.title || '') + (m.open ? ' (open for voices)' : '');
+      case 'voice': return who + 'a voice on "' + m.event + '"';
+      case 'close': return who + 'closed the Event "' + m.event + '"';
       case 'rule': return who + 'rule change' + (m.note ? ': ' + m.note : '');
       case 'edit': return who + 'changed the card "' + m.card + '"';
       case 'cut': return who + 'cut the card "' + m.card + '"';

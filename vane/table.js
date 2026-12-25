@@ -25,7 +25,7 @@
   /* ---------- state ---------- */
   let local = [];            // moves made in a browser and not yet in table-log.js
   let at = null;             // null = now; a number = looking at the table after that many moves
-  let room = { name: '', bc: null, tr: null, send: null, peers: {}, status: '' };
+  let room = { name: '', bc: null, tr: null, send: null, peers: {}, names: {}, status: '' };
   let remembered = true;
 
   (function load() {
@@ -101,11 +101,11 @@
         btn('change', () => openForm('edit', { card: id }), 'mini')));
     }
     c.children.forEach(k => add(box, drawCard(state, k, depth + 1, live)));
-    c.events.forEach(k => add(box, drawEvent(state, k)));
+    c.events.forEach(k => add(box, drawEvent(state, k, live)));
     return box;
   }
 
-  function drawEvent(state, id) {
+  function drawEvent(state, id, live) {
     const e = state.events[id], one = e.voices.length === 1;
     const voices = e.voices.map(v => v.by + (one && (!v.as || v.as === 'last') ? '' : ', ' + (v.as || 'a voice')) + ': ' + v.text).join(' ');
     const changed = e.changed || e.changes.map(c => {
@@ -117,13 +117,15 @@
       return (card ? card.title : c.card) + ': ' + bits.join(', ') + '.';
     }).join(' ');
     const sub = [e.note, e.by ? 'Told by ' + e.by + (e.session ? ', session ' + e.session : '') + '.' : ''].filter(Boolean).join(' ');
-    return el('div', { class: 'card e' + (state.fresh.indexOf(id) !== -1 ? ' fresh' : ''), id: id },
+    return el('div', { class: 'card e' + (state.fresh.indexOf(id) !== -1 ? ' fresh' : '') + (e.open ? ' open' : ''), id: id },
       el('h5', null, el('b', { title: 'Event' }, 'E'), e.title),
       e.one ? el('p', null, el('strong', null, 'One side. '), e.one) : null,
       voices ? el('p', null, el('strong', null, one ? 'Voice of the city. ' : 'Voices of the city. '), voices) : null,
       changed ? el('p', null, el('strong', null, 'What it changed. '), changed) : null,
       e.other ? el('p', null, el('strong', null, 'The other side. '), e.other) : null,
-      sub ? el('p', { class: 'sub' }, sub) : null);
+      sub ? el('p', { class: 'sub' }, sub) : null,
+      e.open ? el('p', { class: 'warn' }, 'Open. Everyone answers as a voice of the city, then ' + (e.by || 'whoever told it') + ' closes it.') : null,
+      e.open && live ? el('p', { class: 'acts' }, btn('Add your voice', () => openForm('voice', { event: id })), btn('Close it', () => openForm('close', { event: id }), 'mini')) : null);
   }
 
   function draw() {
@@ -148,7 +150,16 @@
       add(now, el('p', null, el('strong', null, 'Session ' + s.n), s.date ? ', ' + s.date : '', s.players.length ? '. Players: ' + s.players.join(', ') : '', '. ',
         r ? [el('strong', null, r.name), r.compass ? '. Compass: ' + r.compass + (r.by ? ' (' + r.by + ')' : '') : '. No Compass', '. ',
              r.plays.length ? 'So far this round: ' + r.plays.map(p => p.by + (p.what === 'event' ? ' (Event)' : '')).join(', ') + '.' : 'Nobody has played this round yet.'] : 'No round yet.'));
+      if (r && s.players.length) {
+        const played = r.plays.filter(p => p.what === 'card').map(p => String(p.by).toLowerCase());
+        const left = s.players.filter(n => played.indexOf(String(n).toLowerCase()) === -1);
+        if (left.length && left.length < s.players.length) add(now, el('p', { class: 'sub' }, 'Still to play a card this round: ' + left.join(', ') + '.'));
+        else if (!left.length && !r.plays.some(p => p.what === 'event')) add(now, el('p', { class: 'sub' }, 'Everyone has played a card. ' + (r.by ? r.by + ' closes the round with an Event.' : 'The round closes with an Event.')));
+      }
     }
+    Object.keys(state.events).filter(k => state.events[k].open).forEach(k => add(now, el('p', { class: 'warn' }, 'An Event is open: ', el('a', { href: '#' + k }, state.events[k].title), '. Add your voice on its card.')));
+    const here = Object.keys(room.peers).map(id => room.names[id] || 'someone');
+    if (room.name) add(now, el('p', { class: 'sub' }, here.length ? 'Also at the table: ' + here.join(', ') + '.' : 'Nobody else is in the room yet.'));
     if (live) {
       add(now, el('p', { class: 'acts' },
         btn('Play a card', () => openForm('card', {})), btn('Event', () => openForm('event', {})),
@@ -217,6 +228,10 @@
     L.push('', 'WHERE THE GAME IS');
     const s = state.session, rd = state.round;
     L.push(s ? 'Session ' + s.n + '. Players: ' + s.players.join(', ') + '. ' + (rd ? rd.name + (rd.compass ? ', Compass: ' + rd.compass : ', no Compass') + '. Played so far this round: ' + (rd.plays.map(p => p.by).join(', ') || 'nobody') + '.' : '') : 'No session yet.');
+    Object.keys(state.events).filter(k => state.events[k].open).forEach(k => {
+      const e = state.events[k];
+      L.push('An Event is open and waiting for voices: "' + e.title + '" [' + k + '], on ' + e.on + '. ' + e.one + (e.voices.length ? ' Voices so far: ' + e.voices.map(v => v.by + ', ' + v.as + ': ' + v.text).join(' | ') : ''));
+    });
     L.push('', 'THE TABLE (the word in [brackets] is the card\'s id)');
     const walk = (id, d) => {
       const c = state.cards[id]; if (c.cut) return;
@@ -230,6 +245,8 @@
     state.top.forEach(id => walk(id, 0));
     L.push('', 'YOUR MOVE', 'Answer with one move as JSON and nothing else, so it can be pasted into the table. A card looks like this:');
     L.push('{"t":"card","kind":"L","in":"id-of-the-card-it-sits-inside","by":"Claude","title":"...","body":"...","true":["...","...","..."],"note":"what it leans on in the bible"}');
+    L.push('A voice on an open Event looks like this (speak as someone in Vane):');
+    L.push('{"t":"voice","event":"event-id","by":"Claude","as":"an opinion","text":"..."}');
     L.push('An Event looks like this:');
     L.push('{"t":"event","on":"card-id","by":"Claude","title":"...","one":"...","voices":[{"by":"Claude","as":"a question","text":"..."}],"changes":[{"card":"card-id","add":["..."],"drop":["..."]}],"other":"..."}');
     return L.join('\n');
@@ -346,16 +363,64 @@
         add(changes, el('div', { class: 'rowset' }, card, drop, put, sent));
       };
       for (let i = 0; i < 3; i++) addVoice(); addChange();
+      const open = el('input', { type: 'checkbox' }); open.checked = !!room.name;
+      const rest = el('div');
+      const showRest = () => { rest.style.display = open.checked ? 'none' : ''; };
+      open.addEventListener('change', showRest);
       body = [field('Who is telling it', who), field('Which card it happened to', on), field('Title', ttl), field('One side', one, 'What happened.'),
+        el('label', { class: 'check' }, open, el('span', null, 'Leave it open, so everyone adds their own voice from their own screen')), rest];
+      add(rest, [
         el('label', null, el('span', null, 'Voices of the city'), voices, el('small', null, 'Everyone else answers: who they are, what kind of answer, and what they said.')),
         el('p', { class: 'acts' }, btn('Another voice', addVoice, 'mini')),
         el('label', null, el('span', null, 'What it changed'), changes, el('small', null, 'Pick a card. Take an image away, put one in, or both to swap.')),
         el('p', { class: 'acts' }, btn('Another change', addChange, 'mini')),
-        field('The other side', other, 'The complication.'), field('Note', note)];
+        field('The other side', other, 'The complication.'), field('Note', note)]);
+      showRest();
       build = () => {
+        if (open.checked) {
+          const o = { t: 'event', open: true, on: on.value, by: who.value.trim(), title: ttl.value.trim() || 'Event', one: one.value.trim() };
+          let oid = T.slug(o.title), obase = oid, j = 2; while (state.events[oid] || state.cards[oid]) oid = obase + '-' + j++; o.id = oid;
+          return [o];
+        }
         const m = { t: 'event', on: on.value, by: who.value.trim(), title: ttl.value.trim() || 'Event', one: one.value.trim(), other: other.value.trim(), note: note.value.trim(), voices: [], changes: [] };
         let id = T.slug(m.title), base = id, i = 2; while (state.events[id] || state.cards[id]) id = base + '-' + i++; m.id = id;
         voices.querySelectorAll('.rowset').forEach(r => { const [w, as, t] = r.children; if (t.value.trim()) m.voices.push({ by: w.value.trim(), as: as.value, text: t.value.trim() }); });
+        changes.querySelectorAll('.rowset').forEach(r => {
+          const [card, drop, put, sent] = r.children; if (!card.value) return;
+          const c = { card: card.value };
+          if (drop.value && put.value.trim()) c.swap = [drop.value, put.value.trim()];
+          else if (drop.value) c.drop = [drop.value];
+          else if (put.value.trim()) c.add = [put.value.trim()];
+          if (sent.value.trim()) c.bodyAdd = sent.value.trim();
+          if (Object.keys(c).length > 1) m.changes.push(c);
+        });
+        return [m];
+      };
+    }
+    else if (kind === 'voice') {
+      const ev = state.events[preset.event];
+      title = 'Your voice on "' + ev.title + '"';
+      const as = select(T.list(state.rules.voices).map(v => [v, v])), said = area('', 3);
+      body = [el('p', { class: 'sub' }, ev.one), field('Who you are', who), field('What kind of answer', as), field('What the city says', said, 'Speak as someone in Vane, not as yourself.')];
+      build = () => [{ t: 'voice', event: ev.id, by: who.value.trim(), as: as.value, text: said.value.trim() }];
+    }
+    else if (kind === 'close') {
+      const ev = state.events[preset.event];
+      title = 'Close "' + ev.title + '"';
+      const changes = el('div'), other = area('', 3), note = text('');
+      const addChange = () => {
+        const card = select(cardOptions(state, null, 'which card?')), drop = el('select'), put = text('', 'the new image, if there is one'), sent = text('', 'or a sentence to add to its description');
+        const fill = () => { clear(drop); add(drop, el('option', { value: '' }, 'take nothing away')); if (state.cards[card.value]) state.cards[card.value].true.forEach(f => add(drop, el('option', { value: f }, 'take away: ' + f))); };
+        card.addEventListener('change', fill); card.value = ev.on; fill();
+        add(changes, el('div', { class: 'rowset' }, card, drop, put, sent));
+      };
+      addChange();
+      body = [el('p', { class: 'sub' }, ev.voices.length + (ev.voices.length === 1 ? ' voice so far.' : ' voices so far.')), field('Who is closing it', who),
+        el('label', null, el('span', null, 'What it changed'), changes, el('small', null, 'Pick a card. Take an image away, put one in, or both to swap.')),
+        el('p', { class: 'acts' }, btn('Another change', addChange, 'mini')),
+        field('The other side', other, 'The complication that came up while people were talking.'), field('Note', note)];
+      build = () => {
+        const m = { t: 'close', event: ev.id, by: who.value.trim(), other: other.value.trim(), note: note.value.trim(), changes: [] };
         changes.querySelectorAll('.rowset').forEach(r => {
           const [card, drop, put, sent] = r.children; if (!card.value) return;
           const c = { card: card.value };
@@ -420,7 +485,7 @@
       let list;
       clear(says);
       try { list = build(); } catch (e) { add(says, el('p', { class: 'warn' }, e.message)); return; }
-      if (kind !== 'paste' && kind !== 'session' && who.value.trim()) store.set(SEAT, who.value.trim());
+      if (kind !== 'paste' && kind !== 'session' && who.value.trim() && who.value.trim() !== store.get(SEAT)) { store.set(SEAT, who.value.trim()); sayHere(); }
       if (kind === 'rule' && !list[0].note) { add(says, el('p', { class: 'warn' }, 'Say what changes, in words.')); return; }
       /* check each move against the table as it will be when the ones before it have been played */
       let errors = [], warnings = [], all = moves();
@@ -452,15 +517,17 @@
     if (room.bc) try { room.bc.postMessage(msg); } catch (e) {}
     if (room.send) try { room.send(msg); } catch (e) {}
   }
-  function receive(msg) {
+  function sayHere(to) { if (room.send) try { room.send({ k: 'here', name: String(store.get(SEAT) || '').slice(0, 40) }, to); } catch (e) {} }
+  function receive(msg, from) {
     if (!msg || typeof msg !== 'object') return;
+    if (msg.k === 'here') { if (from && room.peers[from]) { room.names[from] = String(msg.name || '').slice(0, 40); draw(); } return; }
     if (msg.k === 'hello') send(local);
     else if (msg.k === 'moves') merge(msg.moves);
   }
   function leave() {
     if (room.bc) try { room.bc.close(); } catch (e) {}
     if (room.tr) try { room.tr.leave(); } catch (e) {}
-    room = { name: '', bc: null, tr: null, send: null, peers: {}, status: '' };
+    room = { name: '', bc: null, tr: null, send: null, peers: {}, names: {}, status: '' };
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     drawRoom();
   }
@@ -481,9 +548,9 @@
       const r = mod.joinRoom(Object.assign({ password: name }, ROOM_CONFIG), name);
       const act = r.makeAction('moves');
       room.tr = r; room.send = act[0];
-      act[1](data => receive(data));
-      r.onPeerJoin(id => { room.peers[id] = true; try { act[0]({ k: 'moves', moves: local }, id); } catch (e) {} drawRoom(); });
-      r.onPeerLeave(id => { delete room.peers[id]; drawRoom(); });
+      act[1]((data, from) => receive(data, from));
+      r.onPeerJoin(id => { room.peers[id] = true; try { act[0]({ k: 'moves', moves: local }, id); } catch (e) {} sayHere(id); draw(); });
+      r.onPeerLeave(id => { delete room.peers[id]; delete room.names[id]; draw(); });
       /* say honestly whether any relay answered, since without one nobody can find the room */
       const look = () => {
         if (room.tr !== r) return;
