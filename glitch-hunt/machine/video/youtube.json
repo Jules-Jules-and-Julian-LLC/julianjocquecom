@@ -9,7 +9,7 @@
   "parts": [
    [
     21.9,
-    25.0,
+    24.6,
     1,
     "Epona clears a gate she always refuses",
     "epona-fences"
@@ -30,7 +30,7 @@
   "text": [
    "Generative artificial intelligence found these glitches by reading a public reconstruction of the game's source code. It worked out the button presses, played them in the real US game in an emulator, and edited this video.",
    "The footage is real gameplay, not AI-generated video.",
-   "Items, time and starting places were set up by editing the game's memory. The glitches themselves use controller inputs only. Nothing here has been tried on a console."
+   "Items, time and starting places were set up by editing the game's memory. The glitches themselves use controller inputs only, except where a clip says otherwise. Nothing here has been tried on a console."
   ]
  },
  "clips": [
@@ -452,7 +452,7 @@
    "how": [
     "Mountain Village, last day. Bow in hand, hold Z and R, press A at the flowerpot before 18:00. Link keeps holding a pot that is gone.",
     "Near the owl statue, the way he faces writes into the game's memory.",
-    "One exact direction, 1 in 65,536, stops the moon. A computer search found it. Nobody hits it by hand."
+    "One exact direction, 1 in 65,536, stops the moon. A computer search found it. Not practical by hand."
    ],
    "status": "Banned in No Major Glitches (SRM). Known glitch, new effect"
   },
