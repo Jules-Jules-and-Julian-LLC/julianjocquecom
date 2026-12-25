@@ -151,7 +151,7 @@ def piece(side, mark, part, wait, hold):
             near = f",split[p][q];[q]crop={zoom[2]}:{zoom[2] * 3 // 4}:{zoom[0]}:{zoom[1]},scale={web.W}:{web.H}:flags=neighbor[z];[p][z]overlay=0:0" if zoom else ""
             pads = f",tpad=start_mode=clone:start_duration={wait}:stop_mode=clone:stop_duration={hold}" if wait or hold else ""
             png = f"scale=in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuva420p"
-            graph = (f"[0:v]scale=in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv,setpts=(PTS-STARTPTS)/{speed},fps={FPS}{near}{pads},setsar=1[v];[1:v]{png}[run];[2:v]{png}[wait];[3:v]{png}[side];"
+            graph = (f"[0:v]setpts=(PTS-STARTPTS)/{speed},fps={FPS},scale=in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv{near}{pads},setsar=1[v];[1:v]{png}[run];[2:v]{png}[wait];[3:v]{png}[side];"
                      f"[v][run]overlay=0:0:enable='gte(t,{wait})'[x];[x][wait]overlay=0:0:enable='lt(t,{wait})',pad=1920:1080:{PANEL}:0[y];[y][side]overlay=0:0,format=yuv420p[out]")
             ff("-ss", a, "-t", round(b - a, 3), "-i", film, "-i", t + "/run.png", "-i", t + "/wait.png", "-i", t + "/side.png", "-filter_complex", graph, "-map", "[out]", *X264, out)
     return keep([mark, part, wait, hold, os.path.getsize(film), int(os.path.getmtime(film))], make)

@@ -1,15 +1,15 @@
 {
- "find": "Great Bay Temple: keep the ocarina on C-Right all the way, so the fairy-chest trick for a new ocarina after Gyorg is not needed",
+ "find": "Great Bay Temple: keep the ocarina on C-Right all the way, so the fairy-chest trick for a new ocarina after Gyorg is not needed. DEAD: the run cannot be finished that way",
  "section": "Great Bay Temple",
- "works": true,
- "saves_seconds": 13,
- "how_measured": "Real game (N64 US, emulator), 20 updates = 1 s. Fetching the ocarina again costs 552 updates: from control at the entrance to the ocarina in hand is 678, minus 126 for going straight to the same place. The test player wastes about 40 of these, so about 510 for a runner. Extra pauses of the new way: 2 on the first update after the milk (53 each) and 4 plain one-item pauses (33 each, their number counted from the route page, not played) = 238. Net 272 to 314 updates = 13.6 to 15.7 s with machine-fast pauses; estimate for a person about 10 s.",
- "difficulty": "Two first-update pauses after milk with an equip swap (the route already does this once in Snowhead), and about four more ordinary pauses. The swap input was found on one exact update here; pause-menu timing. If it goes wrong the old fairy-chest way is still there as a backup.",
- "known_status": "The parts are known (remote hookshot, first-update pause after milk, ocarina kept only on C). Not found: anyone keeping it through Great Bay Temple. The any% NMG route page overwrites it there and fetches it again. One web search found nothing.",
+ "works": false,
+ "saves_seconds": 0,
+ "how_measured": "Real game (N64 US, emulator), 20 updates = 1 s. Fetching the ocarina again costs 552 updates (678 from control at the entrance, minus 126 for going straight to the same place; about 40 are the test player's waste). The kept layout needs 3 more pauses in all (13 against 10 from Great Bay to Majora), 172 updates more without counting the one inside the fetch. That would have been 17 to 19 s, but it cannot be used.",
+ "difficulty": "Not relevant any more.",
+ "known_status": "The parts are known. The route's fairy-chest step is there for a reason: the giants' scene needs the ocarina back in its slot.",
  "allowed_in_nmg": "Yes: same techniques the current route uses; nothing is left pointing at a removed actor that the route does not already do.",
- "what_happened": "Compass chest gave the Light Arrow and the ocarina was still on C-Right. The double hookshot float used for the pump jump came out the same as with the route's equips (same place, same fall speed).",
- "control": "Same without the pause: the hookshot trick is lost, Link opens the chest normally, no Light Arrow. Float compared against the route's own equips.",
+ "what_happened": "Inside the temple it works: the compass chest gives the Light Arrow with the ocarina still on C-Right, and the pump-jump float is the same. But Oath to Order on the clock tower then leads to the first-cycle Termina Field: no giants' scene, Link can walk about, nothing more happened in 3.5 minutes, no moon. Loading Termina Field checks whether inventory slot 0 is the ocarina; the one on the C button does not count.",
+ "control": "Same Oath with the ocarina also in slot 0: the giants' scene runs and Link arrives on the moon. For the chest: without the pause Link just opens it.",
  "setup_by_memory": "Items, buttons, magic value, hearts, day; respawn in front of the compass chest instead of travelling there.",
  "buttons": "runs/nmg-gbt-keep-ocarina.ghs + .buttons.json (compass chest part)",
- "cost_elsewhere": "Not played: which pauses the rest needs with only two free C buttons (one before the superswim, two around the Gyorg weirdshot, one in the Twinmold fight) is counted from the route page. Not played: the pump jump itself after the float, soaring and Oath with slot 0 not holding an ocarina this late in the run. From the code: Termina Field must not be entered (first-cycle version loads), and Tatl hint texts stay on."
+ "cost_elsewhere": "The end of the run (see what_happened)."
 }

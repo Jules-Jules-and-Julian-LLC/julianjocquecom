@@ -114,7 +114,87 @@
     "He is back inside with Kafei and everything is reset.",
     "Don't leave by the hideout's door in between."
    ],
-   "status": "We found no mention of the two game overs"
+   "status": "We found no mention of the two game overs",
+   "parts": [
+    [
+     130.0,
+     190.0,
+     64,
+     "Sakon's Hideout, final day. Link does nothing"
+    ],
+    [
+     193.8,
+     196.4,
+     1,
+     "The Sun's Mask is lost"
+    ],
+    [
+     213.0,
+     239.0,
+     16,
+     "Stay in the room. Let held bombs take the 3 hearts"
+    ],
+    [
+     239.2,
+     242.8,
+     2,
+     "Game over inside the hideout"
+    ],
+    [
+     251.0,
+     252.4,
+     1,
+     "Link wakes up outside, at the shut door"
+    ],
+    [
+     252.4,
+     277.0,
+     16,
+     "Again: held bombs take the 3 hearts right there"
+    ],
+    [
+     277.2,
+     280.4,
+     2,
+     "The second game over"
+    ],
+    [
+     288.6,
+     291.6,
+     1,
+     "and Link is back inside the hideout"
+    ],
+    [
+     291.6,
+     302.0,
+     8,
+     "and Link is back inside the hideout"
+    ],
+    [
+     302.0,
+     303.6,
+     1,
+     "Everything is reset: the Sun's Mask is there again"
+    ],
+    [
+     306.0,
+     307.2,
+     1,
+     "Everything is reset: the Sun's Mask is there again"
+    ],
+    [
+     355.0,
+     435.0,
+     40,
+     "Play it again"
+    ],
+    [
+     437.2,
+     439.0,
+     1,
+     "This time Kafei gets it back"
+    ]
+   ]
   },
   {
    "clip": "new-file-rupees",
@@ -326,7 +406,45 @@
     "He rolls off the strip, lands at the door and goes straight through.",
     "The spot is exact, the timing isn't."
    ],
-   "status": "Known kind of Goron clip, new place"
+   "status": "Known kind of Goron clip, new place",
+   "parts": [
+    [
+     1.6,
+     5.6,
+     4,
+     "Goron Link on the narrow strip above the locked boss door"
+    ],
+    [
+     5.6,
+     9.0,
+     1,
+     "Curl up with A and roll off the side edge"
+    ],
+    [
+     11.5,
+     13.1,
+     1,
+     "Link is behind the boss door. He never had the Boss Key"
+    ],
+    [
+     15.3,
+     18.0,
+     1,
+     "Down the hole"
+    ],
+    [
+     19.7,
+     21.0,
+     1,
+     "Straight to Twinmold, the boss"
+    ],
+    [
+     23.9,
+     25.9,
+     1,
+     "Straight to Twinmold, the boss"
+    ]
+   ]
   },
   {
    "clip": "bush-srm-moon",
@@ -356,7 +474,64 @@
     "START, then 9 frames later stick up and C-Left together.",
     "The deed is back on C, and a scrub still takes it."
    ],
-   "status": "Known: Stale Equip. We add the toilet hand"
+   "status": "Known: Stale Equip. We add the toilet hand",
+   "parts": [
+    [
+     0.0,
+     2.0,
+     1,
+     "Open the menu and leave the cursor on the Land Title Deed"
+    ],
+    [
+     13.1,
+     14.2,
+     1,
+     "Midnight, the hand in the inn's toilet"
+    ],
+    [
+     14.2,
+     17.8,
+     2,
+     "Give it the Land Title Deed"
+    ],
+    [
+     17.8,
+     28.4,
+     8
+    ],
+    [
+     28.4,
+     30.4,
+     1,
+     "It pays with a Piece of Heart. The deed is gone"
+    ],
+    [
+     32.6,
+     34.2,
+     1,
+     "START, half a second later stick up and C-Left together"
+    ],
+    [
+     34.2,
+     35.8,
+     1,
+     "The deed is back on C-Left"
+    ],
+    [
+     10.6,
+     12.2,
+     1,
+     "Day 2: the scrub in the swamp still takes it",
+     "stale-cursor-4-swamp"
+    ],
+    [
+     14.0,
+     15.8,
+     1,
+     "Link gets the Swamp Title Deed as well",
+     "stale-cursor-4-swamp"
+    ]
+   ]
   },
   {
    "clip": "c022-2-ice",

@@ -1,0 +1,15 @@
+{
+ "find": "Great Bay Temple pump jump: press the half full milk that is already on C-Down instead of pausing in mid-air to equip Zora Mask",
+ "section": "Great Bay Temple",
+ "works": true,
+ "saves_seconds": 0,
+ "how_measured": "Real game (N64 US, emulator): 77 updates from Z to standing on the upper ledge, the same as with Zora Mask on the button.",
+ "difficulty": "The milk press is one update after the sidehop; one update later worked from this spot but failed from another a few units away. Lean back for 6 to 15 updates, then forward. The pause for Zora Mask and bombs is still needed, but on the ledge, at any time.",
+ "known_status": "The jump is known (the guide equips a 'cutscene item' in a pause). Not seen on the guide or route page: that the half milk already on the button is enough.",
+ "allowed_in_nmg": "Yes, same trick as the route.",
+ "what_happened": "Link floats to the lower platform and jumps to the ledge 380 units higher. Half milk, full milk, Zora Mask and ocarina all give the same jump. Nothing is drunk.",
+ "control": "Empty bottle, stick, bombs and bow: no jump.",
+ "setup_by_memory": "Items, buttons, magic value, hearts, day. Zora Mask and ocarina controls are written on to a button.",
+ "buttons": "runs/nmg-gbt-pump-jump.ghs + .buttons.json",
+ "cost_elsewhere": "None: same number of pauses. Superswim after it not played."
+}

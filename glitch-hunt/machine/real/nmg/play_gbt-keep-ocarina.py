@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Great Bay Temple: keep the ocarina on C-Right the whole time, so it does not have to be fetched again after Gyorg.
 
+NOT A ROUTE SAVE. It works inside the temple, but the game cannot be finished that way: after the Oath to Order the giants' scene is
+played in Termina Field, and that area loads its first-cycle version when inventory slot 0 is not the ocarina. No scene, no moon.
+
 The route puts the empty bottle on the button that holds the only ocarina, and gets a new ocarina from the fairy chest in the first
 room (four torches, chest scene, milk, hookshot trick, swim). Here the ocarina stays on C-Right. The empty bottle goes over the milk
 button instead, in a pause on the first update after the drink (the route already does that once, in Snowhead).
@@ -10,6 +13,7 @@ button instead, in a pause on the first update after the drink (the route alread
 1 the compass chest gives the Light Arrow while the ocarina stays on C-Right       control: the same without that pause
 2 the double hookshot float of the pump jump is the same with the ocarina kept      control: the route's equips
 3 what fetching the ocarina again costs, and what the extra pauses cost
+4 Oath to Order on the clock tower with only the ocarina on C-Right              control: the ocarina in its slot as well
 Setting up writes memory (items, place). After "start" there are only buttons."""
 import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE)); sys.dont_write_bytecode = True
@@ -171,6 +175,21 @@ def fetch_again(L):
     part["straight to the same place"] = T(); return part
 
 
+def oath(L, slot0):
+    """Clock tower roof, all remains; ocarina on C-Right, `slot0` in the ocarina's place in the inventory. Does the giants' scene start?"""
+    L.setup(day=3, clock="01:00", c=("BOW", "BOMB", "OCARINA_OF_TIME"), remains=0xF, songs=0x3FFFFF); L.warp("CLOCK_TOWER_ROOFTOP", 0)
+    L.w8(INV, L.item(slot0)); L.on_c(2, "OCARINA_OF_TIME", 3)
+    for i in range(1500):
+        L.play("A" if i % 8 == 0 else "", 1)
+        if i > 200 and L.g("play.csCtx.state") == 0 and "Idle" in L.action(): break
+    L.wait(10); L.play("CR", 1); L.wait(30)
+    for b in ("CR", "CD", "A", "CD", "CR", "CU"): L.play(b, 3); L.play("", 4)
+    for i in range(2500):
+        if L.scene() == "SCENE_00KEIKOKU": break
+        L.play("A" if i % 8 == 0 else "", 1)
+    L.wait(200); return {"scene": L.scene(), "giants_scene_running": L.g("play.csCtx.state") > 0, "link": L.action(), "pos": L.pos()}
+
+
 def pause_prices(L):
     L.load(L.start); t0 = L._frames(); L.bottle_over_milk(); first = L._frames() - t0                    # cursor starts on slot 0, as after the milk swap
     L.load(L.start); L.open(); L.cursor(7); L.close(); L.wait(5); t0 = L._frames(); L.open(); L.cursor(6); L.play("CD", 1); L.close()
@@ -188,10 +207,12 @@ def main():
     p = fetch_again(L); print("3 fetching it again, updates since control at the entrance:", p)
     print("  first-update pause %d updates, plain one-item pause %d updates" % (first, swap))
     works = a["light_arrow"] and a["c"][2] == OCARINA and not b["light_arrow"] and f["hooks"] == g["hooks"] == 2 and f["fall_speed"] == g["fall_speed"]
-    cost = p["ocarina"] - p["straight to the same place"] if p["ocarina"] else None; extra = 2 * first + 4 * swap
-    print("KEEP THE OCARINA:", "WORKS" if works and cost else "does not work", "- fetching %s updates, 2 + 4 extra pauses %d updates, saved %.1f s"
-          % (cost, extra, ((cost or 0) - extra) / 20))
-    return works, a, b, f, g, p, first, swap
+    o, q = oath(L, "OCARINA_OF_TIME"), oath(L, "MILK_HALF")
+    print("4 Oath, ocarina in slot 0       :", o); print("  Oath, only on C (half milk there):", q)
+    ends = q["giants_scene_running"]; cost = p["ocarina"] - p["straight to the same place"] if p["ocarina"] else None
+    print("KEEP THE OCARINA: %s in Great Bay Temple; the run %s finished after it. Route save: %s (fetching costs %s updates)"
+          % ("works" if works else "does not work", "can be" if ends else "CANNOT be", "yes" if works and ends else "NO", cost))
+    return works, ends, a, b, f, g, p, first, swap, o, q
 
 
 if __name__ == "__main__": main()
