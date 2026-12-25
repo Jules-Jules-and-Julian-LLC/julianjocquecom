@@ -805,7 +805,7 @@
     440.6,
     442.0,
     1,
-    "The third heart piece on the same afternoon"
+    "The third heart piece on the same day"
    ]
   ],
   "hold": 1.0
@@ -994,6 +994,194 @@
     11.4,
     1,
     "The boulder breaks. No Goron, no Powder Keg"
+   ]
+  ]
+ },
+ "new-file-rupees": {
+  "caption": "A new file starts with 99 rupees from another file",
+  "clip": "new-file-rupees-long",
+  "poster": 20.0,
+  "parts": [
+   [
+    1.2,
+    9.6,
+    8,
+    "File 2 takes 500 rupees out of the bank"
+   ],
+   [
+    9.6,
+    12.6,
+    2,
+    "The rupee counter climbs slowly"
+   ],
+   [
+    13.0,
+    26.8,
+    8,
+    "Straight to the owl statue while it still climbs"
+   ],
+   [
+    29.4,
+    33.0,
+    1,
+    "Save and quit before the counter is done"
+   ],
+   [
+    36.8,
+    40.2,
+    2,
+    "Do not switch off"
+   ],
+   [
+    40.2,
+    44.0,
+    1,
+    "Start a new game in an empty file"
+   ],
+   [
+    93.0,
+    243.0,
+    64,
+    "The opening scenes"
+   ],
+   [
+    245.4,
+    248.0,
+    1,
+    "The new file has 99 rupees from the start"
+   ],
+   [
+    248.0,
+    250.0,
+    1,
+    "The new file has 99 rupees from the start",
+    null,
+    [
+     0,
+     546,
+     520
+    ]
+   ]
+  ],
+  "hold": 1.0
+ },
+ "bush-srm-moon": {
+  "caption": "The moon does not fall: the last day starts again",
+  "poster": 22.4,
+  "parts": [
+   [
+    1.9,
+    3.2,
+    1,
+    "Normally: 6:00 after the last night, and the moon falls",
+    "bush-srm-moon-control"
+   ],
+   [
+    13.8,
+    15.8,
+    1,
+    "Normally: 6:00 after the last night, and the moon falls",
+    "bush-srm-moon-control"
+   ],
+   [
+    1.8,
+    4.2,
+    1,
+    "Last day, 17:19. Bow out, hold Z and R, press A at the flowerpot",
+    "bush-srm-moon-pot"
+   ],
+   [
+    4.2,
+    34.0,
+    16,
+    "Keep holding until 18:00",
+    "bush-srm-moon-pot"
+   ],
+   [
+    34.0,
+    37.2,
+    2,
+    "At 18:00 the game removes the pot",
+    "bush-srm-moon-pot"
+   ],
+   [
+    37.4,
+    39.6,
+    1,
+    "Link still holds it, though nothing is there",
+    "bush-srm-moon-pot"
+   ],
+   [
+    0.0,
+    10.8,
+    8,
+    "After one more trip to the next area: to the owl statue",
+    "bush-srm-moon-statue"
+   ],
+   [
+    10.8,
+    13.0,
+    1,
+    "Past the owl statue, facing one exact direction (computer-aided)",
+    "bush-srm-moon-statue"
+   ],
+   [
+    13.0,
+    23.4,
+    16,
+    "Past the owl statue, facing one exact direction (computer-aided)",
+    "bush-srm-moon-statue"
+   ],
+   [
+    23.4,
+    24.4,
+    1,
+    "Put it down and wait",
+    "bush-srm-moon-statue"
+   ],
+   [
+    0.0,
+    9.8,
+    4,
+    "The last night goes by",
+    "bush-srm-moon-night",
+    null,
+    200
+   ],
+   [
+    6.8,
+    8.6,
+    1,
+    "Seconds before 6:00",
+    "bush-srm-moon-dawn"
+   ],
+   [
+    8.6,
+    11.8,
+    1.5,
+    "6:00. The game shows its night screen again and the moon does not fall",
+    "bush-srm-moon-dawn"
+   ],
+   [
+    11.8,
+    14.6,
+    1,
+    "The clock goes on: it is the last day again",
+    "bush-srm-moon-dawn"
+   ],
+   [
+    14.6,
+    34.6,
+    16,
+    "The clock goes on: it is the last day again",
+    "bush-srm-moon-dawn"
+   ],
+   [
+    35.0,
+    37.4,
+    1,
+    "The clock goes on: it is the last day again",
+    "bush-srm-moon-dawn"
    ]
   ]
  }

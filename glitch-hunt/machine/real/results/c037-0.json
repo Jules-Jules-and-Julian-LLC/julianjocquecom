@@ -1,0 +1,10 @@
+{
+ "find": "Opening the Bombers' Notebook uses up memory until Link leaves the area",
+ "works": "partly",
+ "what_happened": "True, and exactly as large as computed: opening the notebook once takes 71,952 bytes, and closing it does not give them back. Opening it again takes no more. Leaving the area gives everything back. Seen in South Clock Town and Termina Field. But it has no effect that a player could notice.",
+ "control": "Opening the pause menu and only looking at the same page: no byte lost.",
+ "setup_by_memory": "Items and the place. Memory was only read, by walking the game's own list of blocks.",
+ "buttons": "START, R, R, stick right to the notebook, A, B, START.",
+ "differs_from_writeup": "The hoped-for shortage does not happen. The free memory was measured on arrival at all 110 entrances: Termina Field has the least, 766,752 bytes, more than ten times what the notebook takes.",
+ "extra": "Measured on arrival only, not after long play in one area. As a way to push something else out of memory (stale references) it was not tried. The crash guessed for a nearly full memory cannot be reached this way as far as measured."
+}

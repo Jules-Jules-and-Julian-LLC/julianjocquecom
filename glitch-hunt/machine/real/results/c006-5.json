@@ -1,0 +1,10 @@
+{
+ "find": "Zora Link takes the mask off just as a Deep Python bites, and is stuck",
+ "works": true,
+ "what_happened": "Pinnacle Rock, the first python. Pressing the Zora Mask's C button on exactly one update (1/20 second), the one after the jaw touches Link, starts taking the mask off while the python grabs him. The python still bites and spits him out, but Link stays half changed: Zora body, while the game notes no mask. The stick, A, B, the other mask and the ocarina do nothing. Watched for a further minute: he hangs in the water while the clock runs on.",
+ "control": "No press: bitten, spat out, swims normally. Pressed 1 or 2 updates earlier: normal human Link. Pressed 1 to 5 updates later: nothing happens, normal Zora Link.",
+ "setup_by_memory": "Items, day 1 at 10:00, Pinnacle Rock, Link in the water in front of the python's hole. The mask was put on, and taken off, with buttons.",
+ "buttons": "As Zora Link float in front of the hole. The jaw touches him; on the very next update press the Zora Mask's C button.",
+ "differs_from_writeup": "The write-up guessed 'could leave Link stuck' and gave a one-frame window. Both are right. But it is not a dead end: pressing the Zora Mask once more puts everything right, and the pause menu opens too.",
+ "extra": "No use found: Link cannot move while in this state. Only the first python was scanned. A web search found no description of it, which proves little."
+}

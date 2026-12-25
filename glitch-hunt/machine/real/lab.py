@@ -140,7 +140,7 @@ class Lab:
     def _frames(self): return self.u32(self.play_ptr + 0x9C)     # state.frames: one per game update, also in menus
     def wait(self, n=1): self.play("", n)
     def script(self, rows):
-        for r in rows: self.play(*r)
+        for b, x, y, n in rows: self.play(b, n, x, y)            # rows as in self.log
 
     # -- steering: world directions turned into stick positions, as a player does by eye
     def cam_yaw(self):

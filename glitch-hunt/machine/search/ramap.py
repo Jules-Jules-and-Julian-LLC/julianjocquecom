@@ -374,7 +374,9 @@ def generate(decomp: str = None, out_path: str = JSON_PATH) -> Dict[str, Any]:
         m = re.match(r"\s*(?:/\*.*?\*/\s*)?DEFINE_ACTOR(_INTERNAL|_UNSET)?\(([^)]*)", line)
         if m:
             args = [a.strip() for a in m.group(2).split(",")]
-            actors[args[0] if m.group(1) == "_UNSET" else args[1]] = idx
+            name = args[0] if m.group(1) == "_UNSET" else args[1]
+            if name in actors: continue          # listed twice, once for each game version (actor 0x4E)
+            actors[name] = idx
             idx += 1
     gamestates: Dict[str, int] = {}
     for line in open(os.path.join(inc, "tables/gamestate_table.h")):

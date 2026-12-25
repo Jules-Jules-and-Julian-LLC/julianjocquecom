@@ -1,0 +1,10 @@
+{
+ "find": "Entering Romani Ranch on day 0 before 6:00 wins the alien fight at once",
+ "works": false,
+ "what_happened": "With day 0 held until the ranch loaded, at 4:30 and at 5:59, the ranch showed no alien, ended day 0 and went to day 1, 6:00. At 6:05 it changed the day to 1 on the spot. The 'ranch defended' mark was never set.",
+ "control": "Day 1 at 2:15 with the same entrance: the actors of the alien night are there.",
+ "setup_by_memory": "Everything: day 0 and the clock were written until the ranch was loaded. This asks what the ranch does, not how to get onto day 0.",
+ "buttons": "None that matter.",
+ "differs_from_writeup": "The write-up left two things open for lack of map data, and both go against it: the ranch does have the clock actor that turns day 0 into the Dawn of the First Day, and the alien actors are only placed for the alien nights and the time around them, not for day 0.",
+ "extra": "Only the ranch's main entrance was tried."
+}

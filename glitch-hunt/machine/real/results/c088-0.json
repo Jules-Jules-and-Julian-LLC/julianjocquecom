@@ -1,0 +1,10 @@
+{
+ "find": "A stray fairy pot broken from the next doorway gives the same fairy twice",
+ "works": false,
+ "what_happened": "Checked with the game's own map data, not played: the place it needs does not exist. The trick needs a dark doorway of the kind that keeps both rooms loaded while Link stands near it. None of the four temples, nor the inverted Stone Tower Temple, has one.",
+ "control": "None, nothing was played.",
+ "setup_by_memory": "None.",
+ "buttons": "None.",
+ "differs_from_writeup": "The write-up asked for a fairy pot near such a doorway. The pot could even be far away, because an arrow can break it, so all doorways were looked at. Great Bay Temple, both Stone Tower Temples and Woodfall Temple have only the invisible or the up-and-down kind. These drop the old room as soon as the new one has loaded, so the first fairy is gone before its pot is back.",
+ "extra": "Looked at: all open doorways and the pots, crates, barrels and beehives with a fairy in the five temple maps (Woodfall 3, Snowhead 1, Great Bay 5 were found; Stone Tower none of this kind)."
+}

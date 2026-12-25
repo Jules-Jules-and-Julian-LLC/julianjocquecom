@@ -19,7 +19,7 @@
    "label": "look new, or a new use of a known trick"
   },
   {
-   "value": "29",
+   "value": "36",
    "label": "work in the real game"
   }
  ],
@@ -131,7 +131,9 @@
      "What's new.",
      "Players knew you can lift things as night falls. We couldn't check whether the rest is known, because the speedrun wiki is blocked from here."
     ]
-   ]
+   ],
+   "clip": "bush-srm-moon",
+   "cap": "After the last night, the last day starts again."
   },
   {
    "title": "Win the Deku Playground the moment it starts",
@@ -265,7 +267,8 @@
      "The new file climbs to 99 rupees by itself. File 2 still gets its own 500."
     ]
    ],
-   "svg_file": "rupees.svg"
+   "clip": "new-file-rupees",
+   "cap": "A brand-new file fills up to 99 rupees by itself."
   },
   {
    "title": "Freeze Great Bay Temple's waterfall without Ice Arrows",
@@ -309,6 +312,10 @@
   "lead": "All of them played in the real game too.",
   "rows": [
    [
+    "As Deku Link in the first cycle, walk up to a Clock Town gate along the side wall until the guard stops you. Keep pushing at the gate through 6:00 in the morning.",
+    "Link is outside. It worked at the south, east and north gates. Players already know an easier way, walking backwards past the east guard."
+   ],
+   [
     "Get close to Igos du Ikana's guards. Throw a Deku Nut at one as he swings, and slash him once about half a second after he turns blue.",
     "The other guard stands and stares, for the whole minute we watched. Cut him down in 3 seconds. The one you hit keeps fighting."
    ],
@@ -327,6 +334,10 @@
    [
     "At midnight in the Stock Pot Inn, show the toilet hand a title deed with the pause cursor left on it. Pause again and press up and C together, 9 frames after START.",
     "You get the heart piece and the deed is back on C. The scrub in the swamp still takes it."
+   ],
+   [
+    "Give the postman the Letter to Mama with the pause cursor left on it. Then press START, R, and 7 frames later up-right on the stick together with C-Right.",
+    "The letter is back. Madame Aroma still takes it, so one letter gives the Postman's Hat and the bottle of Chateau Romani. It also works with the toilet hand and the Letter to Kafei: you get the heart piece and can still post the letter."
    ],
    [
     "Do the same cursor trick with an empty slot and a second fairy.",
@@ -359,6 +370,18 @@
    [
     "Get jinxed by the Blue Bubble outside the Ghost Hut, run in and start the fight. Tap B whenever no message is showing.",
     "The countdown all but stops: it lost half a second in 30 while Link kept shooting."
+   ],
+   [
+    "Throw a lit powder keg up to the hungry Goron on the ledge in Mountain Village. Take off the Goron Mask and play the Song of Soaring.",
+    "He was about to eat it. Instead it lands in human Link's hands, still lit, wherever he soars to, and he can carry and throw it."
+   ],
+   [
+    "Hold R and mash the empty bottle's C button as the Curiosity Shop man takes your Gold Dust.",
+    "He pays 200 rupees and you keep the dust, so you can sell it again. Players know this trick. Holding R makes it easier."
+   ],
+   [
+    "Let the giant eel in Pinnacle Rock touch Zora Link, and press the Zora Mask on the very next frame.",
+    "Link is stuck in a Zora body and can't move, while the clock runs. Press the mask again to get out."
    ],
    [
     "Push Mikau almost to the beach, let go, and lift him from his left side with A.",
@@ -401,11 +424,22 @@
   "c103-3": 1,
   "epona-fences-0": 1,
   "epona-fences-7": 1,
+  "stale-cursor-1": 1,
+  "stale-cursor-7": 1,
+  "open-goal-first-cycle-5": 1,
+  "c035-0-mash": 1,
+  "c095-0": 1,
+  "c006-5": 1,
+  "c079-0": 1,
   "c070-0": 0,
   "c140-1": 0,
   "c102-1": 0,
   "c137-0": 0,
-  "c040-0": 0
+  "c040-0": 0,
+  "c056-0": 0,
+  "c101-0": 0,
+  "c013-2": 0,
+  "c106-0": 0
  },
  "clips": [
   "epona-fences"

@@ -3,9 +3,9 @@
 Runs a Nintendo 64 program without window, sound or speed limit, frame by frame, with full access to its memory:
 press buttons, read what happened, jump back to a savestate, try again, on several cores at once.
 
-**No Majora's Mask ROM has been available. Nothing here has ever run on the game.** Everything marked "proven" was
-proven with a tiny test program written for this project ("the homebrew ROM"), partly with made-up game memory
-placed in it (`standin.py`). That shows that the machinery works, and says nothing about the game.
+**Since 25 December 2026 it also runs the real game**, from the owner's own US file: see `../real/README.md`. The text below
+was written before that. Everything marked "proven" in it was proven with a tiny test program written for this project
+("the homebrew ROM"), partly with made-up game memory placed in it (`standin.py`).
 
 ## The one command
 

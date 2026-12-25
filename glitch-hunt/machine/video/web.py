@@ -3,7 +3,8 @@
 
 {"name": {"poster": seconds, "caption": "...", "parts": [[from, to, speed, "caption for this part"], ...], "clip": "other film"}}
 Times are seconds in the film runs/<clip>.mp4. speed 1 is real time; anything faster gets a mark like x8 in the picture, anything slower the word slow. A part may
-name another film with "film:" as a fifth entry. "hold": seconds the last picture stays. Output: web/<name>.mp4 (832x720, 30 fps,
+name another film as a fifth entry, and [left, top, width] of the picture to blow up as a sixth. A seventh is the
+speed to print when the film itself is already a time lapse. "hold": seconds the last picture stays. Output: web/<name>.mp4 (832x720, 30 fps,
 h264, no sound, under 3 MB) and web/<name>.jpg, the picture at "poster" seconds of the finished cut."""
 import json, os, subprocess, sys, tempfile
 
@@ -21,11 +22,11 @@ def layer(caption, speed, path):
     """What goes over the film: the caption's half of the strip, and the speed mark on the right edge of the picture."""
     im = Image.new("RGBA", (W, H + SH), (0, 0, 0, 0)); im.paste(Strip(W, caption).base.crop((0, 0, W - 520, SH)), (0, H))
     if speed != 1:
-        d = ImageDraw.Draw(im); x, y, w, h = W - 176, 330, 152, 68
+        d = ImageDraw.Draw(im); w, h = 152 + 24 * (speed >= 100), 68; x, y = W - 24 - w, 330
         d.rounded_rectangle([x, y, x + w, y + h], 16, fill=(16, 16, 20, 215), outline=(235, 235, 240, 255), width=3)
         if speed > 1:
             for k in (0, 18): d.polygon([(x + 16 + k, y + 18), (x + 16 + k, y + h - 18), (x + 34 + k, y + h / 2)], fill=(250, 200, 40, 255))
-        d.text((x + (100 if speed > 1 else w / 2), y + h / 2), f"x{speed:g}" if speed > 1 else "slow", font=font(42), fill=(235, 235, 240, 255), anchor="mm")
+        d.text((x + (w / 2 + 24 if speed > 1 else w / 2), y + h / 2), f"x{speed:g}" if speed > 1 else "slow", font=font(42), fill=(235, 235, 240, 255), anchor="mm")
     im.save(path)
 
 
@@ -33,11 +34,12 @@ def cut(name, c):
     with tempfile.TemporaryDirectory() as t:
         args, graph = [], []
         for i, p in enumerate(c["parts"]):
-            a, b, speed, caption, film = (list(p) + [None] * 3)[:5]
-            layer(caption or c["caption"], speed, f"{t}/{i}.png")
+            a, b, speed, caption, film, zoom, mark = (list(p) + [None] * 5)[:7]
+            layer(caption or c["caption"], mark or speed, f"{t}/{i}.png")
             args += ["-ss", str(a), "-t", str(b - a), "-i", f"{RUNS}/{film or c.get('clip', name)}.mp4", "-i", f"{t}/{i}.png"]
             hold = f",tpad=stop_mode=clone:stop_duration={c['hold']}" if c.get("hold") and i == len(c["parts"]) - 1 else ""
-            graph.append(f"[{2 * i}:v]setpts=(PTS-STARTPTS)/{speed},fps=30[v{i}];[v{i}][{2 * i + 1}:v]overlay=0:0{hold},setsar=1[o{i}]")
+            near = f",split[a{i}][b{i}];[b{i}]crop={zoom[2]}:{zoom[2] * 3 // 4}:{zoom[0]}:{zoom[1]},scale={W}:{H}:flags=neighbor[z{i}];[a{i}][z{i}]overlay=0:0" if zoom else ""
+            graph.append(f"[{2 * i}:v]setpts=(PTS-STARTPTS)/{speed},fps=30{near}[v{i}];[v{i}][{2 * i + 1}:v]overlay=0:0{hold},setsar=1[o{i}]")
         n = len(c["parts"])
         graph.append("".join(f"[o{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0,scale=832:720:flags=area,format=yuv420p[out]")
         out = f"{WEB}/{name}.mp4"; os.makedirs(WEB, exist_ok=True)

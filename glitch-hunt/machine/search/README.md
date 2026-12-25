@@ -2,8 +2,9 @@
 
 Status in one line: everything here runs and is unit-tested on a **made-up RAM image**
 and (for the emulator adapter only) on the emulator wrapper's own homebrew plumbing ROM.
-**Nothing has been run against Majora's Mask**, because no ROM was available. The first
-thing to do when one is: `python3 hunt.py --rom <rom> --state <in-game savestate> selfcheck`.
+The owner's own game file arrived on 25 December 2026. Since then the RAM map here (`ramap.py`) is used on the real game
+by `../real/lab.py`. The search driver itself (`hunt.py`) has not been run on the game. The first
+thing to do for that: `python3 hunt.py --rom <rom> --state <in-game savestate> selfcheck`.
 
 ## What exists
 
