@@ -9,10 +9,9 @@
   const T = window.VaneTable, RULES = window.VANE_RULES;
   const LOG = (window.VANE_LOG || []).filter(Boolean).map((m, i) => Object.assign({ uid: 'log-' + i, n: i + 1 }, m));
 
-  /* The room uses Trystero, the same library and version as the chat page. Public relay servers
-     only help the devices find each other; the moves go from device to device. The chat page's own
-     relay (wss://writeshite.com/nostr) did not answer when this was built. If it comes back, add
-     relayUrls: ['wss://writeshite.com/nostr'] to ROOM_CONFIG to use it instead of the public ones. */
+  /* The room uses Trystero, pinned to one version. Public relay servers only help the devices
+     find each other; the moves go from device to device. To use a relay of your own instead,
+     add relayUrls: ['wss://...'] to ROOM_CONFIG. */
   const TRYSTERO = 'https://esm.run/trystero@0.22.0/nostr';
   const ROOM_CONFIG = { appId: 'julianjocquecom-vane-table', rtcConfig: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] } };
 
