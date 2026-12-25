@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    JULIAN: this is the play page you can actually play on. It is a first try, built by Claude,
+    with session 1 loaded in as the test.
+
+    THE FOUR FILES
+      table.html        this page: the frame, the words around the table, the look
+      table-log.js      the memory: the starting rules, and every move ever made. THE ONE TO EDIT.
+      table-engine.js   the game: what each kind of move does and what the rules say about it
+      table.js          the drawing, the forms, the room
+
+    Cards are not written in this file. The page builds them from table-log.js every time it opens.
+    To add or fix a card by hand, edit table-log.js (how-to is at the top of it).
+    To change how the game plays: small changes are a "Change a rule" move on the page. Bigger ones
+    (a new kind of move, a new step in a round) are a change to table-engine.js, which is short.
+
+    play.html still has session 1 written out as plain HTML. The two agree today. If this page
+    earns its keep, play.html's table can go and point here, so there is one copy.
+  -->
+  <title>The table - Vane - Julian Jocque</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="vane.css">
+  <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
+  <style>
+    /* Cards: the same look as play.html. */
+    .card { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px 2px; margin: 0 0 16px; }
+    .card .card { background: var(--bg); }
+    .card .card .card { background: var(--card); }
+    .card h3, .card h4, .card h5 { margin: 0 0 8px; color: var(--heading); }
+    .card h3 { font-size: 24px; }
+    .card h4 { font-size: 20px; }
+    .card h5 { font-size: 17px; }
+    .card b { display: inline-block; min-width: 1.5em; margin-right: 0.4em; text-align: center; font-size: 0.7em; vertical-align: 0.15em; border: 1px solid var(--line); border-radius: 3px; color: var(--dim); }
+    .card.e { border-style: dashed; }
+    .card .sub { font-size: 14px; }
+    .true { font-style: italic; color: var(--heading); }
+    .middle { text-align: center; }
+    .middle h3 { font-size: 30px; letter-spacing: 0.08em; }
+    /* What the last move added, and what it changed. */
+    .card.fresh { border-color: var(--link-hover); border-style: solid; }
+    .card.touched { border-color: var(--soft); }
+    .card.cut { opacity: 0.55; }
+    .card.cut h3, .card.cut h4, .card.cut h5 { text-decoration: line-through; }
+
+    /* Buttons and forms. */
+    button { font: inherit; font-size: 16px; color: var(--heading); background: var(--shade); border: 1px solid var(--line); border-radius: 5px; padding: 7px 14px; cursor: pointer; }
+    button:hover { border-color: var(--soft); color: var(--link-hover); }
+    button.mini { font-size: 13px; padding: 3px 9px; color: var(--link); background: transparent; }
+    .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .formcard label { display: block; margin: 0 0 14px; }
+    .formcard label > span { display: block; font-size: 14px; color: var(--dim); margin-bottom: 4px; }
+    .formcard label.check { display: flex; gap: 8px; align-items: center; }
+    .formcard label.check > span { margin: 0; font-size: 16px; color: var(--text); }
+    .formcard small, .rowset + small { display: block; font-size: 13px; color: var(--dim); margin-top: 4px; }
+    input[type=text], textarea, select { font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 7px 9px; width: 100%; box-sizing: border-box; margin: 0 0 6px; }
+    textarea { line-height: 1.45; resize: vertical; }
+    .rowset { border-left: 2px solid var(--rule); padding-left: 10px; margin: 0 0 10px; }
+    .rowset.two { display: flex; gap: 8px; border: 0; padding: 0; }
+    .rowset.two button { white-space: nowrap; margin-bottom: 6px; }
+    .warn { border-left: 3px solid var(--soft); background: var(--mark); color: var(--heading); padding: 6px 10px; }
+
+    /* The time bar stays in reach while you scroll the table. */
+    #time { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--rule); padding: 8px 0 0; margin-bottom: 14px; }
+    #time .row { display: flex; gap: 8px; align-items: center; }
+    #time input[type=range] { flex: 1; min-width: 0; }
+    #time .sub { font-size: 14px; margin: 6px 0 8px; }
+
+    details { border: 1px solid var(--rule); border-radius: 6px; padding: 10px 14px; margin: 0 0 14px; background: var(--card); }
+    details summary { cursor: pointer; color: var(--heading); font-size: 18px; }
+    details summary span { color: var(--dim); font-size: 14px; margin-left: 8px; }
+    details[open] summary { margin-bottom: 12px; }
+    #log-list { list-style: none; padding: 0; }
+    #log-list li { font-size: 15px; margin: 0 0 3px 18px; color: var(--dim); }
+    #log-list li.head { margin: 10px 0 4px; font-weight: bold; }
+    #log-list li.here a { color: var(--link-hover); }
+    #log-list li.undone a { text-decoration: line-through; }
+
+    @media (max-width: 600px) {
+      .card { padding: 10px 8px 2px; }
+      .card .card { padding-right: 0; border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+      .card.formcard { padding-right: 8px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+<p><a href="index.html">Vane</a> · <a href="play.html">how do we play?</a> · <a href="../index.html">🏠</a></p>
+<h1>The table</h1>
+<p class="sub">A first try at playing in Vane on the site itself, built by Claude. Session 1 is loaded in as the test: drag the bar to watch it being played, or go to now and take a turn. Everything play adds is PROPOSED, the same as on <a href="play.html">the play page</a>.</p>
+<noscript><p>This page needs JavaScript. The same cards are written out on <a href="play.html">the play page</a>.</p></noscript>
+
+<div id="time"></div>
+<div id="now"></div>
+<div id="form"></div>
+<div id="problems"></div>
+
+<h2 id="table-top">On the table</h2>
+<div id="table"></div>
+
+<h2>Around the table</h2>
+<details>
+  <summary>The log <span>every move, in order</span></summary>
+  <p class="sub">Pick a move to see the table as it was right after it.</p>
+  <ul id="log-list"></ul>
+</details>
+<details>
+  <summary>Save <span id="save-count"></span></summary>
+  <div id="save"></div>
+</details>
+<details id="room-box">
+  <summary>Room <span id="room-count"></span></summary>
+  <div id="room"></div>
+</details>
+<details>
+  <summary>The rules the page knows <span>as they stand right now</span></summary>
+  <div id="rules"></div>
+</details>
+
+<p><a href="#">↑ top</a> · <a href="play.html">how do we play?</a> · <a href="index.html">Vane</a> · <a href="../index.html">🏠</a></p>
+</main>
+<script src="table-engine.js"></script>
+<script src="table-log.js"></script>
+<script src="table.js"></script>
+<script src="../footer.js"></script>
+</body>
+</html>
