@@ -167,6 +167,7 @@ def pictures(name, t):
 
 # ---- the mix
 RATE, IN, TAIL, LUFS, PEAK, MOST = 48000, .08, .35, -17.0, -2.0, 14.0      # fade in and ringing out (seconds), loudness of every clip, highest peak (dBTP), most gain (dB)
+LATER = 1       # video frames. The game starts a sound up to 35 ms before the picture it belongs to is drawn (menus: 0 to 10 ms); one frame later puts all within about 20 ms, menus a little late, blows a little early
 
 
 def ffpipe(data, *args, channels=2):
@@ -226,7 +227,7 @@ def mix():
         for i, r in enumerate(runs):
             nxt = runs[i + 1]["at"] - r["at"] - r["n"] if i + 1 < len(runs) else 10 ** 6
             tail = IN if nxt == 0 else min(TAIL, nxt / F)                                    # a jump cut is a crossfade, before a silent part it rings out
-            s = film_sound(r["film"])[r["a"] * RATE // F:][:round(r["n"] * RATE // F + tail * RATE)].copy(); k, q = round(IN * RATE), max(0, len(s) - r["n"] * RATE // F)
+            s = np.concatenate([np.zeros((LATER * RATE // F, 2), np.float32), film_sound(r["film"])])[r["a"] * RATE // F:][:round(r["n"] * RATE // F + tail * RATE)].copy(); k, q = round(IN * RATE), max(0, len(s) - r["n"] * RATE // F)
             s[:k] *= ramp(k)
             if q: s[-q:] *= ramp(q)[::-1]
             if q < k: s[-k:] *= ramp(k)[::-1]                                                # the film ends here
