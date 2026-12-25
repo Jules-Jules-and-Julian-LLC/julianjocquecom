@@ -1,7 +1,7 @@
 # Damage Flag Corruption: why it happens, and three uses we have not seen written down (damage-overwrite)
 
-Status: cause found and reproduced with the game's own code, with the real Link driven only by stick and buttons. Three more variants
-worked the same way. **Nothing here has been tried on a console or an emulator. There is no game file yet.**
+Status, 25 Dec 2026: **the waterfall works in the real game** (N64 US, emulator; not on a console), with buttons only from the central room on.
+The other uses (knight, torch, boulders) ran only in the game's own code on a PC, not yet in the real game.
 
 **This glitch is known.** Players call it Damage Flag Corruption and found it in October 2026. The ZSR.GG page on it (read as a search extract)
 already names the Deku bubble as well as the magic spin and the Fierce Deity's beam, with a fairy, bugs, fish or spring water, for powder keg damage,
@@ -15,9 +15,41 @@ address and reads the wrong kind of attack. With spring water it reads "powder k
 
 Commands: `cd leads/harness-damage && ./build.sh && ./build_full.sh && ./build/full_run`
 
+## In the real game
+
+Great Bay Temple, central room: the waterfall in front of the north door. Deku Link froze it **without Ice Arrows**, climbed the wall behind it and went
+through the door. By the map, the next room has a chest with a stray fairy.
+
+1. Have the Deku Mask, magic, and a **fish in a bottle**. Enter the central room from the front of the temple.
+2. **Go back out the way you came and in again, twice.** This is what makes it work (see below).
+3. Put on the Deku Mask. Walk along the low pipe, round the ring in the middle, and on until you are about 115 units from the middle of the waterfall
+   (in the test: at z -430, where the pipe widens).
+4. Hold B for 16 updates (0.8 seconds) and let go. Deku Link goes into the first-person view, holding Z does not prevent that.
+5. **Press A one or two updates later** to leave that view, then **the fish on the 5th update** after letting go (0.25 seconds), the moment the bubble bursts.
+6. The waterfall freezes when the bottle action ends, about 6 seconds after the press. Run at it and climb.
+
+The fish press moves with the distance: 4th update at 107 units, 5th at 116, 6th at 129 and 138. R or Z in place of A also kept the hit.
+
+| Run | First free gap | The waterfall read | Result |
+|---|---|---|---|
+| Out and in twice, fish on the 5th | 0x2A40 | `0C03FB9C`, as predicted below | frozen, through the door 8 seconds later |
+| Same, no fish | 0x2A40 | 00010000 | keeps running, 21 seconds of running at it did not get him behind |
+| Not gone out and in, fish on the 5th | 0x770 | 3F800000 | keeps running |
+
+**Why twice:** the fish needs a gap of 0x28C0 bytes, and the bubble must sit at its start. On the first visit smaller gaps come first. After one trip out and in the first
+gap is 0x1290, after two 0x2A40, after three 0x3B30. It worked in all 13 orders of mask and trips tried with two trips or more.
+
+**Written to memory:** items, magic, time, the warp to the temple, and Link's place on the walkway just before the central room.
+
+**Not found:** thawing the three frozen waterfalls in the see-saw room. The first gap there stayed too small in 10 short routes.
+
+**Rerun:** `python3 machine/real/play_damage-overwrite.py`, result in `machine/real/results/damage-overwrite.json`.
+
 ---
 
-## Try it: freeze a Great Bay Temple waterfall without Ice Arrows
+## The first recipe, written before the game file was available
+
+*Use the one above. Wrong here: Z does not keep him out of the first-person view, and a first visit ("enter the room fresh") does not work.*
 
 We have not seen this target described anywhere. One frame is 1/20 of a second. 100 units is about one and a half times Goron Link's height.
 
@@ -28,7 +60,7 @@ We have not seen this target described anywhere. One frame is 1/20 of a second. 
 5. Wait. The fish comes out and the action ends about 6 seconds after the press.
 6. No luck? Move the press by one frame either way, then leave the room and come back before trying again.
 
-**It worked:** the waterfall freezes the moment the bottle action ends. The same steps on a frozen waterfall thaw it.
+**It worked:** the waterfall freezes the moment the bottle action ends. On a PC the same steps on a frozen waterfall thawed it, not tried in the real game.
 **It did not:** the fish drops out and the waterfall keeps running.
 
 What it would let a runner do early: freeze and thaw the temple's waterfalls without owning Ice Arrows or Fire Arrows.
@@ -91,7 +123,7 @@ An empty bottle action, spring water or a fairy did nothing in any of these cell
 | # | Glitch | What it could skip | Known? | Value | Sure? |
 |---|---|---|---|---|---|
 | 1 | Spin + spring water on a giant boulder | Powder Keg for the Goron Racetrack and Romani Ranch | yes | 9 | 5/5 |
-| 2 | Deku bubble + fish on a Great Bay waterfall | Ice and Fire Arrows for the waterfalls | this use not found described | 7 | 3/5 |
+| 2 | Deku bubble + fish on a Great Bay waterfall | Ice and Fire Arrows for the waterfalls | this use not found described | 7 | 5/5, played in the real game |
 | 3 | Plain arrow + bugs on a fallen knight of Igos | light (Mirror Shield, burning the curtains) to finish them | this use not found described | 7 | 3/5 |
 | 4 | Plain arrow + fish on an unlit torch | Fire Arrows or carrying a flame | this use not found described | 5 | 3/5 |
 | 5 | Spin + spring water, or arrow + bugs, on a bronze boulder | Goron punches | this use not found described | 5 | 4/5 |
@@ -157,7 +189,7 @@ pushed during an item action) is right as far as it goes (`z_player.c:12837`). W
 
 ## Limits
 
-- **Unknown without the game file:** how memory is laid out in the real rooms, so whether 2 to 5 get the gap they need; which rooms have these
+- **Not checked in the real rooms yet:** whether 3 to 5 get the gap they need; which rooms have these
   targets within reach; whether other fish or bugs are loaded there.
 - The height the arrow or bubble leaves Link's hand was set by me (45, 60 and 40 units), because it comes from his drawn pose. Real hit frames may
   differ by one.

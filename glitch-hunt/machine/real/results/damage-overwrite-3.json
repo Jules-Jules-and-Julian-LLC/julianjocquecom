@@ -1,0 +1,18 @@
+{
+ "find": "A plain arrow and a bottled fish light an unlit torch",
+ "works": true,
+ "what_happened": "Woodfall Temple, main room, the unlit torch that opens the door to the last part. Plain arrow through the place where the flame would be, bottle with a fish on the 3rd update. About six seconds later the torch burns, the door opens and Link walks through.",
+ "control": "Arrow alone, arrow with bugs, fish one update early, and a flat shot with fish: torch stays out and the door stays shut.",
+ "setup_by_memory": "Day 1, bow, two bottles, arrival in the main room 190 units from the torch. The rest by buttons, the walk through the door included.",
+ "buttons": "play_damage-overwrite-3.py (runs/damage-overwrite-3.ghs and rows). Bow in first person, stick fully back for 5 to 7 updates (aims up a little), let go, R on the next update, fish on the 3rd.",
+ "differs_from_writeup": [
+  "The bottle goes on the 3rd update after letting go at 190 units (4th from about 270), one later than written.",
+  "Link can stand on the same floor, he only has to aim up a little. A flat shot is too low, as expected.",
+  "Memory in this room has no small gap, so one arrow is enough."
+ ],
+ "extra": [
+  "Kept word before 00000020, after 0C03FB9C, as predicted for the US version.",
+  "Only this one torch was tried. Rooms with three or four torches would need that many bottles before the first ones go out. Not tried.",
+  "What it saves is small: a Deku Stick lit at a burning torch in the same temple should do the same (not tried)."
+ ]
+}

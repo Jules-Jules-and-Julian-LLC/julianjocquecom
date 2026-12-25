@@ -1,0 +1,47 @@
+{
+ "find": "Hop past Tatl's stop-and-listen spot and the clock stops",
+ "works": "no",
+ "what_happened": "The effect is real, but a player cannot get it. All maps together hold only two spots of the right kind, both just inside a door: Woodfall Temple (0,-1185,650) and Great Bay Temple (0,-210,2280), each a circle of 120 around that point. The door walk ends in the middle of the circle and hands straight over to Tatl: her text came on the same update in all 176 tries with different buttons. With Link put on the platform by memory, a sidehop over the rim did stop the clock: 0 units in one minute, no text, Link walks freely, but the camera stays fixed.",
+ "control": "Walking into the same spot from the same side: Tatl speaks, and afterwards the clock moves 3600 units in one minute.",
+ "setup_by_memory": "Part 1: items, time and the warp; in Woodfall Temple also Link's place in front of the door. Part 2: also Tatl's 'already said' flag cleared and Link put on the platform beyond the spot. That position is what a player cannot reach.",
+ "buttons": [
+  [
+   "Z",
+   0,
+   0,
+   3
+  ],
+  [
+   "Z",
+   -52,
+   61,
+   1
+  ],
+  [
+   "Z A",
+   -52,
+   61,
+   1
+  ],
+  [
+   "Z",
+   0,
+   0,
+   3
+  ],
+  [
+   "",
+   0,
+   0,
+   1217
+  ],
+  [
+   "",
+   75,
+   27,
+   30
+  ]
+ ],
+ "differs_from_writeup": "The write-up hoped for a small spot with no camera scene. There is none: both real spots own a camera scene without an end. So the camera is stuck as in the known Time Stop. The spot runners spin past in the opening woods is of the other kind: it only skips the text.",
+ "extra": "Longer random button sequences at both doors, and Deku and Zora Link mashing A, also failed. In Great Bay Temple a mask, bottle or ocarina pressed together with A at the door cancelled the door instead. From the source: bombs cannot be carried through, and Link cannot be hurt during the door walk. Walking back into the spot ends the state. The second way into Woodfall Temple, after Odolwa, leads to the closed cell of the princess, from the map."
+}

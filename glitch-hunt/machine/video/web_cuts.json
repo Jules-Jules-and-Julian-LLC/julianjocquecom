@@ -1,0 +1,430 @@
+{
+ "stale-cursor-2": {
+  "caption": "Kotake turns any item into an empty bottle",
+  "poster": 6.6,
+  "parts": [
+   [
+    10.6,
+    12.7,
+    1,
+    "Day 1, Kotake's shop. Sell her a second mushroom"
+   ],
+   [
+    12.7,
+    13.7,
+    1,
+    "Close her last text, then START a third of a second later"
+   ],
+   [
+    13.7,
+    15.6,
+    1,
+    "Put any item on C. Here: the Moon's Tear"
+   ],
+   [
+    15.6,
+    19.6,
+    4,
+    "She pays 20 rupees"
+   ],
+   [
+    19.6,
+    22.0,
+    1,
+    "The Moon's Tear is now an empty bottle, and Link still has the mushroom"
+   ],
+   [
+    22.0,
+    37.6,
+    8,
+    "So sell the same mushroom again"
+   ],
+   [
+    37.8,
+    40.4,
+    1,
+    "Second new bottle. It works with item after item"
+   ]
+  ]
+ },
+ "c014-0": {
+  "caption": "Past the boss door without the Boss Key",
+  "poster": 3.3,
+  "parts": [
+   [
+    1.6,
+    5.6,
+    4,
+    "Goron Link on the narrow strip above the locked boss door"
+   ],
+   [
+    5.6,
+    9.0,
+    1,
+    "Curl up with A and roll off the side edge"
+   ],
+   [
+    10.9,
+    12.5,
+    1,
+    "Link is behind the boss door. He never had the Boss Key"
+   ],
+   [
+    15.3,
+    18.0,
+    1,
+    "Down the hole"
+   ],
+   [
+    19.7,
+    21.0,
+    1,
+    "Straight to Twinmold, the boss"
+   ],
+   [
+    23.9,
+    25.9,
+    1,
+    "Straight to Twinmold, the boss"
+   ]
+  ]
+ },
+ "milk-bar-door": {
+  "caption": "The Mayor's Residence opens from far away",
+  "poster": 9.0,
+  "parts": [
+   [
+    1.7,
+    3.6,
+    1,
+    "Romani's Mask on, talk to the Milk Bar door, hold R"
+   ],
+   [
+    3.6,
+    5.5,
+    4,
+    "Keep holding R while the door talks"
+   ],
+   [
+    5.5,
+    8.4,
+    1,
+    "Close the text, pull the stick away, press the Deku Stick's C button, let go of R"
+   ],
+   [
+    8.4,
+    12.4,
+    4,
+    "Mask off and walk away"
+   ],
+   [
+    12.4,
+    13.9,
+    1,
+    "Night 3, no Room Key: press A here, with no door in reach"
+   ],
+   [
+    15.4,
+    17.9,
+    1,
+    "Link is inside the Mayor's Residence"
+   ]
+  ]
+ },
+ "epona-tricks-far": {
+  "caption": "Climb onto Epona from far away",
+  "poster": 4.6,
+  "parts": [
+   [
+    0.0,
+    3.6,
+    1,
+    "On Epona, take out the ocarina and put it away again"
+   ],
+   [
+    3.6,
+    6.4,
+    1,
+    "Now the stick steers Epona alone. Link stays behind, in the air"
+   ],
+   [
+    6.4,
+    11.6,
+    4,
+    "She can go as far as you like, even past an exit"
+   ],
+   [
+    11.6,
+    15.6,
+    1,
+    "Press A: Link is on her back at once"
+   ]
+  ]
+ },
+ "c022-2-ice": {
+  "caption": "Epona shoves Link through the ice, no bow needed",
+  "poster": 7.6,
+  "parts": [
+   [
+    7.7,
+    9.2,
+    1,
+    "The ice on the way to Snowhead. Stand between it and Epona's head, hold the stick into her"
+   ],
+   [
+    9.2,
+    12.2,
+    1,
+    "Keep the stick held. Open and close the menu"
+   ],
+   [
+    12.2,
+    26.4,
+    8,
+    "10 times in all"
+   ],
+   [
+    26.4,
+    28.6,
+    1,
+    "After the last one she shoves him through the ice in one go"
+   ],
+   [
+    28.6,
+    32.4,
+    4,
+    "He is frozen for 2 seconds"
+   ],
+   [
+    32.4,
+    35.4,
+    1,
+    "Then he walks on, and the ice still stands"
+   ],
+   [
+    37.5,
+    40.5,
+    2,
+    "Path to Mountain Village, without a bow"
+   ],
+   [
+    40.5,
+    43.0,
+    1,
+    "Path to Mountain Village, without a bow"
+   ]
+  ]
+ },
+ "stale-cursor-4": {
+  "caption": "The toilet hand takes a title deed, and Link can still use it",
+  "poster": 7.4,
+  "parts": [
+   [
+    0.0,
+    2.0,
+    1,
+    "Open the menu and leave the cursor on the Land Title Deed"
+   ],
+   [
+    13.1,
+    14.2,
+    1,
+    "Midnight, the hand in the inn's toilet"
+   ],
+   [
+    14.2,
+    17.8,
+    2,
+    "Give it the Land Title Deed"
+   ],
+   [
+    17.8,
+    28.4,
+    8
+   ],
+   [
+    28.4,
+    30.4,
+    1,
+    "It pays with a Piece of Heart. The deed is gone"
+   ],
+   [
+    32.3,
+    34.2,
+    1,
+    "START, half a second later stick up and C-Left together"
+   ],
+   [
+    34.2,
+    35.8,
+    1,
+    "The deed is back on C-Left"
+   ],
+   [
+    10.6,
+    12.2,
+    1,
+    "Day 2: the scrub in the swamp still takes it",
+    "stale-cursor-4-swamp"
+   ],
+   [
+    14.0,
+    15.8,
+    1,
+    "Link gets the Swamp Title Deed as well",
+    "stale-cursor-4-swamp"
+   ]
+  ]
+ },
+ "boss-and-spider": {
+  "caption": "Igos's guards: one stops fighting",
+  "poster": 8.0,
+  "parts": [
+   [
+    0.6,
+    2.2,
+    1,
+    "Throw a Deku Nut at the guard who swings: he turns blue"
+   ],
+   [
+    2.2,
+    4.4,
+    1,
+    "Half a second later slash him once, and only once"
+   ],
+   [
+    4.4,
+    24.4,
+    16,
+    "He goes on fighting. The other guard only stands and stares"
+   ],
+   [
+    25.4,
+    28.0,
+    1,
+    "Slash the staring guard: he does not block and does not hit back"
+   ]
+  ],
+  "hold": 1.0
+ },
+ "postman-reset": {
+  "caption": "The Postman's Hat hours early",
+  "poster": 13.0,
+  "parts": [
+   [
+    5.4,
+    6.2,
+    1,
+    "Final day, 18:11: give the postman the Letter to Mama"
+   ],
+   [
+    8.2,
+    9.6,
+    1,
+    "Final day, 18:11: give the postman the Letter to Mama"
+   ],
+   [
+    10.0,
+    29.0,
+    16
+   ],
+   [
+    32.3,
+    33.9,
+    1,
+    "18:28: save at the owl statue"
+   ],
+   [
+    38.0,
+    39.0,
+    1,
+    "Press RESET and load the file"
+   ],
+   [
+    41.6,
+    44.0,
+    2,
+    "Press RESET and load the file"
+   ],
+   [
+    47.0,
+    80.4,
+    16,
+    "Go to East Clock Town"
+   ],
+   [
+    80.4,
+    81.6,
+    1,
+    "18:51: the postman is already done and on his way out"
+   ],
+   [
+    82.6,
+    84.0,
+    1,
+    "18:51: the postman is already done and on his way out"
+   ],
+   [
+    84.2,
+    85.8,
+    1,
+    "Link has the Postman's Hat at 18:53"
+   ]
+  ]
+ },
+ "room-loads-twice": {
+  "caption": "One area loaded five times: five heart pieces",
+  "poster": 8.5,
+  "parts": [
+   [
+    0.0,
+    15.6,
+    8,
+    "Test: Link was put behind the opening by editing memory. Each time he crosses it, the area loads once more"
+   ],
+   [
+    15.6,
+    31.0,
+    8,
+    "Then he flies to the ledge with the heart piece"
+   ],
+   [
+    31.0,
+    34.4,
+    2,
+    "Then he flies to the ledge with the heart piece"
+   ],
+   [
+    34.4,
+    37.3,
+    1,
+    "First heart piece"
+   ],
+   [
+    39.2,
+    41.6,
+    1.5,
+    "Second"
+   ],
+   [
+    41.8,
+    43.8,
+    1.5,
+    "Third"
+   ],
+   [
+    44.0,
+    46.3,
+    1.5,
+    "Fourth"
+   ],
+   [
+    46.9,
+    48.7,
+    1,
+    "Fifth"
+   ]
+  ],
+  "hold": 0.8
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "find": "Bronze boulders break without a Goron: spin attack and spring water, or arrows and bugs",
+ "works": true,
+ "what_happened": "Broken in all three areas tried. Spin and spring water: Deku Palace garden, Road to Ikana (the one with the hole under it) and Mountain Village in spring. Arrow and bugs: Deku Palace garden with one arrow, Road to Ikana with eight quick ones. The boulder breaks when the bottle action ends, about 120 updates after the press.",
+ "control": "Spin or arrows without a bottle, spring water 4 updates too early, and one arrow with bugs in Ikana: the boulder stands.",
+ "setup_by_memory": "Day 1, items, arrival in the area, Link's place beside the boulder. The trick itself by buttons.",
+ "buttons": "play_damage-overwrite-4.py (runs/damage-overwrite-4 and damage-overwrite-4-arrow). Stand about 75 units from the boulder with your back to it, hold B 32 updates, let go, bottle 15 to 17 updates later. Arrow: 110 units away, first person, let go, R on the next update, bugs on the 3rd.",
+ "differs_from_writeup": [
+  "Spin and bugs works too, where memory is open (Deku Palace garden).",
+  "Road to Ikana has a gap of 0x1400 bytes in front. Water does not mind. For arrows it has to be filled: 8 shots as fast as possible (hold 6 updates, 1 between), bottle on the last.",
+  "In Mountain Village butterflies come out of the grass and can take the freed spot first. What decides that was not pinned down: in the set-up of the script it worked 6 of 6 times, from other arrival spots and moments about 20 tries failed."
+ ],
+ "extra": [
+  "Kept word after spring water is always AFB20034, a piece of the water's program, never the water itself."
+ ]
+}

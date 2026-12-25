@@ -1,0 +1,19 @@
+{
+ "find": "Arrow and a bottle of bugs finish off a fallen knight of Igos, and Igos himself, without any light",
+ "works": true,
+ "what_happened": "Whole fight in the real throne room with Gilded Sword, bow and three bottles of bugs, Hero's Shield, curtains closed. Each knight is knocked down with the sword, gets a few quick plain arrows, and the bottle is opened on the 3rd update after the last one. When the bottle action ends he dies for good. After the second knight the king steps down as usual, and he dies the same way. His closing speech starts.",
+ "control": "Same arrows without a bottle, one arrow with the bottle, and spring water instead of bugs: the knight gets up again every time.",
+ "setup_by_memory": "Day 1, 20 hearts with double defence, sword, bow, three bottles of bugs, arrival at the door of the throne room. The third bottle is put on C in the real pause menu. Everything else by buttons.",
+ "buttons": "play_damage-overwrite-2.py (runs/damage-overwrite-2.ghs and rows, 2540 updates). Per opponent: sword until he lies down, step back to 90 to 130 units, hold the bow button in first person for 10 updates, let go for 2, repeat, R on the update after the last shot, bugs two updates later.",
+ "differs_from_writeup": [
+  "One arrow is not enough in the real room. Memory there has two small gaps (0x8D0 and 0x6B0 bytes) that the bugs' program (0x37F0) does not fit into. Quick arrows fill them: with five others still in the air or falling, the sixth lands at the open end of memory and is the one that counts.",
+  "The number depends on what else lies around: a dropped heart also fills a gap. In the recorded fight it was 6, 6 and 4.",
+  "For the second knight the first bugs have to be gone (about 200 to 450 updates), otherwise their program is still in memory and nothing lands on the spot.",
+  "Zora egg and Deku Princess do not work here: Link only holds them up, nothing comes out."
+ ],
+ "extra": [
+  "Breaking the four pots in the room does not help: the gap then grows to 0x3300, still too small for bugs. Fish fits, but has the wrong bits.",
+  "The knights must have not been hit in the last 10 updates, so arrows 10 or more updates apart are safest.",
+  "Not tested: whether the castle can be reached without the Mirror Shield, and leaving the room with the Elegy of Emptiness."
+ ]
+}

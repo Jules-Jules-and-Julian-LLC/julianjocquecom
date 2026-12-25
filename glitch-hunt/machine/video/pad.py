@@ -31,7 +31,7 @@ class Strip:
                 if d.textlength(t, font=f) <= room or not line: line = t
                 else: lines.append(line); line = word
             lines.append(line); step = round(size * 1.3)
-            if step * len(lines) <= H - 20 and max(d.textlength(x, font=f) for x in lines) <= room and (len(lines) < 2 or size <= 32): break
+            if step * len(lines) <= H - 16 and max(d.textlength(x, font=f) for x in lines) <= room and len(lines) < 4: break
         y = (H - step * len(lines)) // 2
         for x in lines: d.text((28, y), x, font=f, fill=INK); y += step
 

@@ -1,11 +1,43 @@
 # Hop past Tatl's "stop and listen" spot and the clock stops
 
-Status, 25 Dec 2026: ran in the game's own Tatl-spot, Link, cutscene and clock code on a PC, in a **made-up room with made-up spots**. Not
-tried on a ROM or a console. **No real spot is confirmed**: their sizes and kinds are only in the game file.
+Status, 25 Dec 2026, played in the real game (N64 US, emulator; not on a console): **the clock stop is real, but a player cannot get it.**
+All maps hold only two spots of the right kind, and both sit right behind a door that hands Link straight to Tatl.
 Lead c070-0. The state is a **variant of the known Time Stop**. Spinning past a spot to skip Tatl's text is
 known to runners (TASVideos). That it can leave the clock standing still is what we add; web searches on 25 December 2026 did not turn that up.
 
+## In the real game
+
+**The two real spots**, each a circle of 120 units around the point and 40 high:
+
+| Place | Point | Text | Why it fails |
+|---|---|---|---|
+| Woodfall Temple, second room, just inside the door | (0, -1185, 650) | 0x204 | the door walk ends at z 646, in the middle |
+| Great Bay Temple, second room, just inside the door | (0, -210, 2280) | 0x251 | the door walk ends at z 2296, in the middle |
+
+When the door walk ends, the game asks "does Tatl want to talk?" before Link can do anything (`z_player.c`, end of `Player_Action_35`).
+88 tries at each door with different buttons all gave her text on the same update. Deku and Zora Link, and random button sequences, did no better.
+No other way into either room before she has spoken was found on the maps.
+
+**The effect itself, tested in Great Bay Temple.** Written to memory: her "already said" flag cleared, and Link put on the platform beyond the spot.
+Then buttons only: a sidehop over the rim of the circle, ending near the edge of the platform.
+
+| One minute later | Hop | Walk in (control) |
+|---|---|---|
+| Tatl's text | none | appears, closed with A |
+| Clock | moved 0 | moved 3600 units (80 game minutes) |
+| Camera | **stuck** | normal |
+| Link | walks and climbs freely, ocarina and masks do not come out | normal |
+
+Walking back into the spot ended it.
+
+**What this changes below.** The camera is not normal: both real spots have their own camera scene, and that scene has no end. All other forced spots
+have the sign the other way round, so hopping over them only skips the text. That includes the one in the opening woods, (1759, 0, -421), 60 units around.
+
+**Rerun:** `python3 machine/real/play_tatl-time-stop.py`, result in `machine/real/results/tatl-time-stop.json`.
+
 ## Short version
+
+*From here on: written before the game file was available, from a made-up room with made-up spots.*
 
 In some places Tatl speaks up by herself and Link has to stop and listen. The game does two things there. It starts a "conversation" scene,
 and it makes Link talk. The first works while he is in the air. The second needs him on the ground.
@@ -13,13 +45,13 @@ and it makes Link talk. The first works while he is in the air. The second needs
 If he is off the ground the whole way across, the scene starts and the talk never does. Only the talk would have ended the scene. So Link
 runs on freely, no text appears, and the three-day clock stands still until he leaves the area or Tatl gets a word in.
 
-**Is it a practical time stop?** Yes for one area, if a small enough spot is there. The clock stood still for 20 minutes in the run, and one
-hop is enough. But it cannot be carried to another area, and doors, talking and usually the ocarina are blocked meanwhile. No, as a way to
+**Is it a practical time stop?** No, see above: no real spot can be crossed. In the made-up room the clock stood still for 20 minutes in the run, and one
+hop was enough. It cannot be carried to another area, and doors, talking and usually the ocarina are blocked meanwhile. No, as a way to
 get through three days with more time.
 
 **Is "walk around on zero hearts" real?** No. Link does not die, but with no hearts the game ignores the controller. He stands there for good.
 
-## What to try
+## What to try (answered: there is no place where this works)
 
 You need a place where Tatl flies out and talks **without** you pressing C-up, on a file where she has not done it yet. She often does it only
 once, so keep a save or start the cycle again.
@@ -64,7 +96,7 @@ ground inside it. "Works from" counts 60 starting distances, 1 to 60 units befor
 
 - **One frame on the ground inside the spot.** Tatl speaks and everything is normal.
 - **The other kind of spot.** The game checks the sign of one number in the spot's data. With the sign turned round, nothing froze in any test.
-- **The spot belongs to a real camera scene.** Then that scene plays, and most likely ends by itself. Not run.
+- **The spot belongs to a real camera scene.** Both real ones do. The scene has no end, so the clock still stops, but the camera is stuck.
 - **Tatl is not with Link**, or she has said it already.
 
 ## What the state does
@@ -108,16 +140,16 @@ Link and he moves relative to it. The clock stops and cutscene triggers do not f
 |---|---|---|
 | Needs | a bottle and tight timing | a spot of the right kind, one hop or spin |
 | Where | nearly anywhere | only where such a spot is |
-| Camera and movement | stuck camera, odd movement | normal |
+| Camera and movement | stuck camera, odd movement | stuck camera, normal movement |
 | Clock, cutscene triggers | stopped, blocked | stopped, blocked |
 | Skips Tatl's text | no | yes |
 
-So it can do nothing big that the known one cannot. Its gains are the normal camera, no bottle, and an easy input.
+So it can do nothing the known one cannot, and in the real maps it cannot be reached.
 
-**Best use.** Blocking a cutscene trigger in the same area with normal controls, or simply skipping the text. 176 actor files ask the cutscene
+**Best use, had there been a reachable spot.** Blocking a cutscene trigger in the same area with normal controls, or simply skipping the text. 176 actor files ask the cutscene
 manager for a turn first, and in this state none of them gets one. The timed part of a single area is the other use. In the
 opening woods runners already get past a Tatl text with a spin or by walking backwards round its edge, so at least one real spot is narrow enough
-to spin through. We do not know its kind.
+to spin through. Its kind is known now: it only skips the text.
 
 ## Code trace
 
@@ -149,10 +181,6 @@ The source has no positions. All it gives is this:
   puzzle are worth a try.
 - From the catalogue: the end of the opening woods has a Tatl text on a trigger people walk round.
 
-**With the game file:** list every actor 0x08B, 0x146 and 0x1D7. Keep those with bit 0x8000 of the parameter clear and rot.x below 0. The width is
-8 x |rot.x|. Then look at the actor's cutscene number: none means this glitch.
+**From the game file:** the maps hold 39 of these spots. In 10 of them Tatl forces her text, and only the two above have the right sign as well.
 
-## Still open
-
-Whether any real spot has the right sign and is narrow enough, which areas have a camera scene for the ocarina and for dying, and whether the
-music or the screen edges give the state away. To run it again: `harness-tatl-time-stop/README.md`.
+To run the made-up room again: `harness-tatl-time-stop/README.md`.
