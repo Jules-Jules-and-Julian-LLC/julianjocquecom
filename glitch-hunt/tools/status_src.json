@@ -72,6 +72,10 @@
      "The item's slot becomes an empty bottle, you get 20 rupees, and you keep the mushroom. So you can do it again: Moon's Tear, Magic Beans and Deku Nuts became three bottles in a row."
     ],
     [
+     "What's new.",
+     "Runners call the cursor trick Stale Equip and use it to make bottles. We found no mention of doing it with Kotake's mushroom."
+    ],
+    [
      "Mind",
      "that the item is gone for good. Use things you can get again."
     ]
@@ -129,7 +133,7 @@
     ],
     [
      "What's new.",
-     "Players knew you can lift things as night falls. We couldn't check whether the rest is known, because the speedrun wiki is blocked from here."
+     "This is Stale Reference Manipulation, which runners already use to change where an owl save wakes you up. We found nothing about stopping the moon with it. No Major Glitches runs ban it."
     ]
    ],
    "clip": "bush-srm-moon",
@@ -152,6 +156,10 @@
     [
      "The prize.",
      "Winning on all three days gives a heart piece. We played it on day 2 only."
+    ],
+    [
+     "What's new.",
+     "Only the way in, as Deku Link through the scrub's own flower. Taking the rupees before you pay is already in the 100% speedrun route."
     ]
    ],
    "clip": "c116-0",
@@ -250,7 +258,8 @@
      "Leaving the hideout by its door, going through any other door or hole, or playing the Song of Soaring."
     ]
    ],
-   "svg_file": "hideout.svg"
+   "clip": "day-three-retries",
+   "cap": "Game over inside, game over outside, and the race starts again."
   },
   {
    "title": "Rupees you haven't finished counting turn up in another save file",

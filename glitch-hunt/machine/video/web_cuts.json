@@ -1184,5 +1184,200 @@
     "bush-srm-moon-dawn"
    ]
   ]
+ },
+ "day-three-retries": {
+  "caption": "Sakon's Hideout failed? Two game overs reset it",
+  "poster": 23.0,
+  "parts": [
+   [
+    130.0,
+    190.0,
+    64,
+    "Sakon's Hideout, final day. Link does nothing"
+   ],
+   [
+    193.8,
+    196.4,
+    1,
+    "The Sun's Mask is lost"
+   ],
+   [
+    213.0,
+    239.0,
+    16,
+    "Stay in the room. Let held bombs take the 3 hearts"
+   ],
+   [
+    239.2,
+    242.8,
+    2,
+    "Game over inside the hideout"
+   ],
+   [
+    250.6,
+    252.4,
+    1,
+    "Link wakes up outside, at the shut door"
+   ],
+   [
+    252.4,
+    277.0,
+    16,
+    "Again: held bombs take the 3 hearts right there"
+   ],
+   [
+    277.2,
+    280.4,
+    2,
+    "The second game over"
+   ],
+   [
+    288.6,
+    291.6,
+    1,
+    "and Link is back inside the hideout"
+   ],
+   [
+    291.6,
+    302.0,
+    8,
+    "and Link is back inside the hideout"
+   ],
+   [
+    302.0,
+    303.6,
+    1,
+    "Everything is reset: the Sun's Mask is there again"
+   ],
+   [
+    306.0,
+    307.2,
+    1,
+    "Everything is reset: the Sun's Mask is there again"
+   ],
+   [
+    355.0,
+    435.0,
+    40,
+    "Play it again"
+   ],
+   [
+    437.2,
+    439.0,
+    1,
+    "This time Kafei gets it back"
+   ]
+  ],
+  "hold": 1.3
+ },
+ "epona-fences-milk": {
+  "caption": "Epona jumps the gate on Milk Road",
+  "poster": 2.1,
+  "parts": [
+   [
+    0.0,
+    2.4,
+    1,
+    "Milk Road, night 2, just after 5:30. Down from the hillside, one carrot"
+   ],
+   [
+    2.4,
+    4.6,
+    4,
+    "She is over the gate"
+   ],
+   [
+    4.6,
+    6.9,
+    1,
+    "She is over the gate, on the way to the Gorman Track"
+   ],
+   [
+    1.4,
+    2.7,
+    0.4,
+    "The jump again, slowly"
+   ]
+  ],
+  "hold": 0.7
+ },
+ "damage-overwrite-2": {
+  "caption": "Igos and his guards beaten without light",
+  "poster": 7.8,
+  "parts": [
+   [
+    40.5,
+    48.5,
+    16,
+    "Ikana Castle, curtains closed. Knock the guard down with the sword"
+   ],
+   [
+    49.0,
+    51.0,
+    2,
+    "A few quick plain arrows"
+   ],
+   [
+    51.0,
+    53.4,
+    1,
+    "Then open a bottle of bugs right after the last arrow"
+   ],
+   [
+    53.4,
+    57.6,
+    4,
+    "Then open a bottle of bugs right after the last arrow"
+   ],
+   [
+    57.6,
+    60.8,
+    1,
+    "He dies for good. No Mirror Shield, no Light Arrows"
+   ],
+   [
+    62.0,
+    83.8,
+    16,
+    "The second guard the same way"
+   ],
+   [
+    83.8,
+    86.4,
+    1,
+    "The second guard the same way"
+   ],
+   [
+    88.0,
+    117.0,
+    16,
+    "Then the king"
+   ],
+   [
+    117.0,
+    119.0,
+    2,
+    "Arrows"
+   ],
+   [
+    119.0,
+    121.0,
+    1,
+    "and the last bottle of bugs"
+   ],
+   [
+    121.0,
+    125.8,
+    4,
+    "and the last bottle of bugs"
+   ],
+   [
+    125.8,
+    128.0,
+    1,
+    "The king is beaten in the dark"
+   ]
+  ],
+  "hold": 1.2
  }
 }

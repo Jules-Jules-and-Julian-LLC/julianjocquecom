@@ -5,6 +5,10 @@ the game. With exact aiming (tools only) **the moon does not fall and the last d
 **The way written below, a pack bush at a loading plane, has no real place**: no such bush exists in the game file. Not tried on a console. It is one more way to start **Stale Reference Manipulation (SRM)**. Reader's find c152-0
 (`audit/raw/c152.json`).
 
+**Checked against the ZeldaSpeedRuns wiki on 25 Dec 2026:** this is Stale Reference Manipulation (SRM), and changing the number of an owl statue with it is
+"Owl Statue SRM", the first use of SRM found in this game. So the Zora Cape save is a known effect with a different way in. The wiki pages we read do not mention
+the clock program (moon, fourth day, night ending elsewhere) or the flowerpot at 18:00. SRM is **banned** in the No Major Glitches categories.
+
 ## In the real game
 
 Two flowerpots stand beside the smithy door in Mountain Village. They are there by day only. At 18:00 the game shows the sky and deletes them.
