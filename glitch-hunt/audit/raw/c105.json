@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Insect/z_en_insect.c",
+   "line": 494,
+   "function": "EnInsect_Update",
+   "bug_class": "state-desync",
+   "summary": "A catchable bug within 32 units calls Actor_OfferGetItem with GI_MAX every frame (bottled bugs do the same at ovl_En_Mushi2/z_en_mushi2.c:1229). For any id other than GI_NONE that function skips the facing comparison and overwrites getItemId and interactRangeActor (z_actor.c:2256). Bugs are ITEMACTION and update after NPCs, so the bug replaces an NPC's pending reward offer, and Player_ActionHandler_2 ignores GI_MAX (z_player.c:9456).",
+   "trigger": "Release bugs from a bottle beside an NPC that gives an item after its text closes (worked example: a Gorman brother selling milk, z_en_in.c:799-802), then talk at once and accept while a bug stays within 32 units of Link. Bugs keep moving during the talk and a released bug lasts about 240 updates (roughly 12 s), so the dialogue must be quick. Not tested on a console; how reliably a crawling bug stays in range is not known.",
+   "effect": "The text closes but the item is not handed over. Link can move and act with the reward still pending, until the bug leaves range, burrows or is caught, provided he stays inside the NPC's offer range (500 units for the Gormans). This is an on-land get item delay for NPC rewards; leaving the area first would lose an item already paid for.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": "Same family as Get Item Delay / Get Item Manipulation; this bug-based version was not found in the local catalog"
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_In/z_en_in.c",
+   "line": 444,
+   "function": "func_808F3C40",
+   "bug_class": "missing-check",
+   "summary": "The empty bottle is checked once when the price is accepted (lines 799 and 1102; free prize milk at 971 and 1215), then GI_MILK is re-offered every frame without checking again (line 444, and line 420 in func_808F3B40). If no empty bottle is left, Item_Give's search loop for ITEM_MILK finds nothing and falls through to `INV_CONTENT(item) = item` (z_parameter.c:2966) with item already changed to ITEM_MILK_BOTTLE, which writes milk over bottle slot 1.",
+   "trigger": "Have exactly one empty bottle (for example the one the bugs were just released from), buy milk with a bug beside Link so the offer is held off (see the EnInsect_Update finding), and catch the bug in that bottle. The milk is then given with no empty bottle. Depends on that delay, which is not tested on a console.",
+   "effect": "Whatever is in bottle slot 1 is replaced by milk, without the get-item animation. This path does not refresh the C button, so if bottle 1 is equipped the button keeps showing the old contents while the inventory holds milk. Mostly a loss for the player; no duplicate bottle was found.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_in.c, z_en_in.h, z_en_insect.c. Also read the parts of z_actor.c, z_player.c, z_parameter.c and z_en_mushi2.c needed to check the findings. Rejected or left out: the EnIn actor search that loops forever with a single EN_IN (in-source @bug, func_808F38F8) has no reachable route found, though I did not check that both week-event flags involved are cleared together on cycle reset; prices are compared with rupees before earlier charges finish draining, with no useful effect found. All by code reading; nothing was run."
+}

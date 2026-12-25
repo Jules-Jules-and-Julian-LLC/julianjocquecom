@@ -1,0 +1,7 @@
+somebody stands closer than the banker on one single frame only:
+  only on +0: 'wallet received' mark SET, Link is 45 units away
+  only on +1: 'wallet received' mark SET, Link is 45 units away
+  only on +2: 'wallet received' mark not set, Link is 689 units away
+  only on +3: 'wallet received' mark SET, Link is 45 units away
+  only on +4: 'wallet received' mark SET, Link is 45 units away
+  only on +5: 'wallet received' mark SET, Link is 45 units away

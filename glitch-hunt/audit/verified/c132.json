@@ -1,0 +1,20 @@
+[
+ {
+  "file": "src/overlays/actors/ovl_En_Sc_Ruppe/z_en_sc_ruppe.c",
+  "line": 118,
+  "function": "func_80BD6A8C / func_80BD6B18",
+  "bug_class": "state-desync",
+  "summary": "The telescope-Guay rupee pays out immediately on touch (`Rupees_ChangeBy(sRupeeInfo[this->ruppeIndex].amount)` at line 118), but the weekEventReg that makes it respawn (`WEEKEVENTREG_53_04`/`53_80`/`54_01`/`54_02`/`54_04`) is only cleared by `func_80BD697C` once `ruppeDisplayTime > 30`, about 32 actor updates later (lines 128-131). `EnScopecrow_Init` (z_en_scopecrow.c lines 279-303) re-spawns the rupee on every scene load while that flag is set. The actor has neither `ACTOR_FLAG_UPDATE_DURING_OCARINA` nor `ACTOR_FLAG_UPDATE_DURING_SOARING_AND_SOT_CS`, so `Actor_UpdateAll` stops its countdown while the ocarina is out and during the soaring cutscene.",
+  "trigger": "Watch the Guay through the Astral Observatory telescope until it drops its rupee (sets the flag). Go to Termina Field, touch the rupee, then within about 1.5 s pull out the ocarina (`PLAYER_STATE2_USING_OCARINA` is set as soon as the ocarina action starts, freezing the rupee's timer) and Song of Soaring away. Any other scene unload inside the 32-update window works too. Re-enter Termina Field and the rupee is back; no need to use the telescope again.",
+  "effect": "Repeatable rupee duplication: each loop gives the rupee's value again (table is 1/5/20/200/50 by type). The flags are not in the persistent weekEventReg table, so it lasts until the cycle is reset. I could not check which rupee type Termina Field's scene data uses (no extracted scene assets in the repo), so the per-loop amount is unknown.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c132",
+  "idx": 0,
+  "real": true,
+  "reachable": 3,
+  "score": 3,
+  "why": "Confirmed. func_80BD6A8C pays on touch (z_en_sc_ruppe.c:118) and only func_80BD6B18 clears the flag, once ruppeDisplayTime > 30 (128-131). EnScopecrow_Init re-spawns the rupee whenever the flag is set (z_en_scopecrow.c:279-303), with no other collected flag. The actor's flags are only the two culling ones (11), so with PLAYER_STATE2_USING_OCARINA set (z_player.c:7936) it is skipped by Actor_UpdateActor (z_actor.c:2618), and during the soaring cutscene the update mask excludes it (2705). Small correction: between the end of the song and the start of the soaring cutscene the player leaves the ocarina action, so the timer can tick for a few frames. The ocarina should therefore come out a few frames before the 32-update limit. Touching the rupee does not lock Link, so this is easy. The rupee type is scene data and could not be checked, and the only gain is rupees."
+ }
+]

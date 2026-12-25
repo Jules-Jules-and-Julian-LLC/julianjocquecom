@@ -1,0 +1,36 @@
+== (d1) two Fire Arrows, nothing else happens in between
+  flame 1 freed on frame 37; C held again from the next frame; arrow 2 on frame 38 TAKES flame 1's place; flame 2 on frame 38 in other memory
+  arrow 1 meets water on frame 50; now on the string: nothing, its flame: -
+  -> chain stops here (old address holds free)
+== (d2) two Fire Arrows, an item drops while the first is drawn
+  flame 1 freed on frame 37; C held again from the next frame; arrow 2 on frame 38 in other memory; flame 2 on frame 38 TAKES flame 1's place
+  arrow 1 meets water on frame 50; now on the string: arrow 2, its flame: DELETED, but arrow 2 still points at it
+  held for another 10 seconds: arrow 2 still on the string: yes
+  a loading plane is created now; at the old address: no
+  arrow 2 shot 8 degrees down: meets water 6 frames after release, loading plane deleted: no; heap links intact: yes
+== (d2) two Fire Arrows, an item drops while the first is drawn  [control: arrow 1 forgets its flame]
+  flame 1 freed on frame 37; C held again from the next frame; arrow 2 on frame 38 in other memory; flame 2 on frame 38 in other memory
+  arrow 1 meets water on frame 50; now on the string: arrow 2, its flame: still burning
+  -> chain stops here (old address holds free)
+== (d3) two Ice Arrows, nothing else
+  flame 1 freed on frame 37; C held again from the next frame; arrow 2 on frame 38 TAKES flame 1's place; flame 2 on frame 38 in other memory
+  arrow 1 meets water on frame 50; now on the string: nothing, its flame: -
+  -> chain stops here (old address holds free)
+== (d4) two Ice Arrows, a pot was broken before
+  flame 1 freed on frame 37; C held again from the next frame; arrow 2 on frame 38 in other memory; flame 2 on frame 38 TAKES flame 1's place
+  arrow 1 meets water on frame 50; now on the string: arrow 2, its flame: DELETED, but arrow 2 still points at it
+  held for another 10 seconds: arrow 2 still on the string: yes
+  a loading plane is created now; at the old address: yes
+  arrow 2 shot at the target again: meets water 50 frames after release, loading plane deleted: YES; heap links intact: yes
+== (d4) two Ice Arrows, a pot was broken before  [control: arrow 1 forgets its flame]
+  flame 1 freed on frame 37; C held again from the next frame; arrow 2 on frame 38 in other memory; flame 2 on frame 38 in other memory
+  arrow 1 meets water on frame 50; now on the string: arrow 2, its flame: still burning
+  -> chain stops here (old address holds free)
+== which frame for pressing (and holding) C again, Ice Arrows, pot broken, hit on frame 4, first effect gone on frame 37, arrow 1 meets water on frame 50 (X = second arrow left with a dead effect)
+  frame:   1  5  9 13 17 21 25 29 33 37 41 45 49 53
+           .  .  .  .  .  .  .  .  .  .  X  X  X  .
+== (d5) (d4) with a real loading plane, stick and buttons only
+  second arrow on frame 38; Link sidesteps from x = 0 to 496 in 72 frames with it drawn; still drawn: yes; room now 1; old address holds En_Holl
+  arrow 2 meets water on frame 50 after its release; next plane deleted: YES; Link walks on to x = 1204 (plane stood at 900): room 1, guards of room 2 present: 0
+  [control] second arrow on frame 38; Link sidesteps from x = 0 to 496 in 72 frames with it drawn; still drawn: yes; room now 1; old address holds En_Holl
+  [control] arrow 2 meets water on frame 50 after its release; next plane deleted: no; Link walks on to x = 1204 (plane stood at 900): room 2, guards of room 2 present: 1

@@ -1,0 +1,20 @@
+[
+ {
+  "file": "src/overlays/actors/ovl_Bg_F40_Block/z_bg_f40_block.c",
+  "line": 333,
+  "function": "func_80BC4448",
+  "bug_class": "collision",
+  "summary": "Stone Tower blocks move 40 units a frame on the way home (`speed = 40.0f`, line 333) and 20 on the way out (line 273), and nothing checks whether Link is in the way. The game's moving-wall test only pushes Link out of a wall face if he is at most 4 units behind it (z_bgcheck.c:3452 and 3530), but his wall radius is only 14 units as human or Deku, 18 as Zora, 19.5 as Goron and 27 as Fierce Deity (z_player.c:772-1156). So the face jumps past him and leaves him inside the block, and from inside its walls don't stop him because they only block from the outside.",
+  "trigger": "Be in the block's path when it comes back. Put an Elegy statue on the switch, walk into the space the block left, then play Elegy again as the same form: about 3 seconds later the old statue leaves the switch and the block comes home through Link. Tapping the switch and running into the path can also work, because a one-frame press still sends the block out and back (it only re-reads the switch at the end of its path), unless a cutscene freezes Link meanwhile. On the way out, human or Deku Link is swallowed just standing there; the other forms are pushed along if they stand still.",
+  "effect": "The block passes through Link: he ends up inside or behind it and can walk out any side. This is useful if a block plugs a gap or doorway in Stone Tower when at rest. Block positions are in the ROM, so whether any do is unknown. If the block's underside is a few units above the floor, the game treats Link as crushed and voids him out instead.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c054",
+  "idx": 0,
+  "real": true,
+  "reachable": 2,
+  "score": 3,
+  "why": "Confirmed by reading. func_80BC3D08 (z_bg_f40_block.c:171-215) only line-tests against collision polygons, never actors, and Math_Vec3f_StepTo at line 149 moves the block by the full speed. In z_bgcheck.c:3452/3530 a wall pushes only when (intersect - pos) * normal <= 4. At 40 a frame even a Link who is caught and pushed clear by his wall radius (14 to 27 units) is 13 to 26 units behind the face one frame later, so every form ends up inside. At 20 a frame human/Deku end 6 behind (swallowed), Zora 2 and Goron 0.5 (pushed). The line test that catches fast movement runs only when Link himself moves (z_bgcheck.c:1920) and is one-sided, because BGCHECK_CHECK_ALL includes BGCHECK_CHECK_ONE_FACE (z64bgcheck.h:54-55), so it does not hold him in from inside. The statue trigger works: func_80848640 (z_player.c:13735-13739) reuses the same statue, which fades (20 + 32 frames) and then moves to Link, and the switch lets go about 6 frames after that. The crush branch exists (z_actor.c:1657-1660, z_player.c:6049). Not checkable here: block paths, their cutscenes and what they plug, so the value stays speculative."
+ }
+]

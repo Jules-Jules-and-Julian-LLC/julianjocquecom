@@ -1,0 +1,41 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Kaizoku/z_en_kaizoku.c",
+      "line": 1830,
+      "function": "EnKaizoku_UpdateDamage",
+      "bug_class": "state-desync",
+      "summary": "The sword's AT_HIT flag is cleared only by CollisionCheck_SetAT (2079), which runs only while swordState > 0, or by a new attack. At frame 24 of the spin attack swordState becomes -1 (1455) before UpdateDamage runs, so a hit registered on the last active frame leaves AT_HIT set. The spin branch then calls Health_ChangeBy(-0xC) and knocks Link back every frame until the animation ends, with no regard for his invincibility.",
+      "trigger": "In a Pirates' Fortress fighter pirate duel, take the spin attack unshielded so that the first contact is on the last active frame of the sword (animation frame 23), for example by standing at the far end of her lunge. Not confirmed: how many frames the animation has after frame 24 (animation data is not in the repository).",
+      "effect": "One hit costs three quarters of a heart per remaining animation frame (half that with double defense) instead of once. When health falls to one heart or less the duel is lost at once and Link is thrown out through the scene's exit list, with one heart given back.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Kaizoku/z_en_kaizoku.c",
+      "line": 1812,
+      "function": "EnKaizoku_UpdateDamage",
+      "bug_class": "state-desync",
+      "summary": "The defeat test is only 'the sword has AT_HIT and health <= 0x10'. It does not check that the thing hit was Link, although the sword collider has AT_TYPE_PLAYER and so also hits bombs, and it excludes only KAIZOKU_ACTION_SCENE_FADE, not KAIZOKU_ACTION_KNOCK_DOWN. When she is killed in mid-swing (1965), swordState is still 1, the sword is registered once more in the same Update (2079), and a hit there replaces the knockdown action function with EnKaizoku_SetupPlayerLoss on the next frame.",
+      "trigger": "Be at one heart or less. Case A: let her slash touch a placed bomb instead of Link; she often rolls away or blocks near explosives (EnKaizoku_ReactToPlayer), so this needs luck. Case B: land the killing hit on the frame before her swing reaches Link. Neither was tested in the game; both follow from the update order (player, then enemy, then collision).",
+      "effect": "Case A: the duel is lost and Link is moved to the exit without being touched. Case B: the pirate is already at 0 health, but the loss scene plays, the switch flag is never set and the fight has to be repeated. It is mostly a trap for low-health runs, or a quick deliberate way out.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Kaizoku/z_en_kaizoku.c",
+      "line": 1768,
+      "function": "EnKaizoku_DefeatKnockdown",
+      "bug_class": "missing-check",
+      "summary": "The intro places Link at home +90/+30, or at home -90/-30 for the mirrored pirate with colorType 2 (518, 547). The victory code has no such case: DefeatKnockdown and PlayerWinCutscene (795) always write +90/+30, every frame, without a collision check and without touching Link's height.",
+      "trigger": "Beat the pirate whose spawn has rot.z = 2 from any place in the room. On animation frame 25 of her fall Link's x and z are overwritten. Not confirmed: which of the three rooms this is and what lies at home +90/+30 there, because scene data is not in the repository.",
+      "effect": "Link is moved to the opposite side of the pirate from the intro, about 190 units further along, and stays there after the cutscene. It saves a little walking at best; if that point were behind geometry it would put him out of bounds, but nothing shows that it is.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: all 2210 lines of z_en_kaizoku.c and all 1184 lines of z_en_kakasi.c, with their headers. Checked Collider_ResetATBase, CollisionCheck_SetAT, Health_ChangeBy, Player_SetCsAction, Environment_UpdateTime and func_80169EFC. Kakasi: the camera table indices stay in range, time is stopped during the dance so the day 3 night check cannot be passed by waiting, and no finding of interest 2 or more was left. Animation lengths and scene data are not in the repository."
+}

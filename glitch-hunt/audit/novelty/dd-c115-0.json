@@ -1,0 +1,8 @@
+{
+  "c115-0": {
+    "confirmed": false,
+    "novelty": "refuted",
+    "title": "L on a fourth controller removes Igos du Ikana's two knights",
+    "note": "Does not work on a real console. The button check in z_en_knight.c:3769 is live, but PadMgr_HandleRetrace (padmgr.c:647-648, 'Clear all but controller 1') blanks controllers 2 to 4 on every frame before anything reads them. The reader and the first check missed that line. The same goes for the L and R checks on controller 3 for Wart's bubbles (z_en_tanron2.c:567-574) and for frame advance on controller 2 (z_play.c:939)."
+  }
+}

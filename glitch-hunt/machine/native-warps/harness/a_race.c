@@ -51,6 +51,16 @@ extern void func_8083BB4C(PlayState*, Player*);          /* water state, Deku dr
 extern void BgCraceMovebg_ClosingDoor_Close(BgCraceMovebg*, PlayState*);
 extern void func_80973D3C(ObjRoomtimer*, PlayState*);
 extern void Interface_DrawTimers(PlayState*);
+extern void Player_StartMode_Telescope(PlayState*, Player*);
+#include "overlays/actors/ovl_En_Weather_Tag/z_en_weather_tag.h"
+extern void EnWeatherTag_Update(Actor*, PlayState*);     /* moves the clock while the telescopes' help text (0x5E6) is open */
+
+/* ---- text boxes: just enough to stop the clock like the real ones (z_message.c is not linked). Telescope views open a help text by themselves:
+ * 0x5E6 in the two telescopes, 0x2A00 in the Curiosity Shop peephole. It is assumed to stay open until B, which only the text data can confirm. ---- */
+void Message_StartTextbox(PlayState* play, u16 textId, Actor* a) { (void)a; play->msgCtx.currentTextId = textId; play->msgCtx.msgLength = 1; play->msgCtx.msgMode = MSGMODE_TEXT_DISPLAYING; }
+#include "close_textbox.inc" /* the real Message_CloseTextbox */
+void Message_Update(PlayState* play) { MessageContext* m = &play->msgCtx;
+    if (m->msgMode == MSGMODE_TEXT_CLOSING && (m->stateTimer == 0 || --m->stateTimer == 0)) { m->msgMode = MSGMODE_NONE; m->currentTextId = 0; m->msgLength = 0; } }
 
 /* ---- small real-shaped replacements ---- */
 #include "z64transition.h"
@@ -58,7 +68,8 @@ extern void Interface_DrawTimers(PlayState*);
 TransitionOverlayStatus TransitionOverlay_Load(TransitionOverlay* o) {
     o->loadInfo.addr = o->vramStart ? (void*)((uintptr_t)o->vramStart - 0x80000000u) : NULL; return 0; }
 
-static PlayState P; static Player L; static EnTest4 T4; static BgCraceMovebg Door; static ObjRoomtimer RT;
+static PlayState P; static Player L; static EnTest4 T4; static BgCraceMovebg Door; static ObjRoomtimer RT; static EnWeatherTag WT;
+static void wtIdle(EnWeatherTag* t, PlayState* p) { (void)t; (void)p; }
 static CutsceneEntry CsE; static RegEditor Regs; RegEditor* gRegEditor = &Regs; static PlayerAgeProperties Age;
 static GraphicsContext Gfx_; static Gfx OvlBuf[4096]; static u8 LifeBuf[64];
 static OSTime Clock;
@@ -91,6 +102,8 @@ void Actor_UpdateAll(PlayState* play, ActorContext* ac) {
         } else if (cat == ACTORCAT_PLAYER) {
             if (S.sec == SEC_TELESCOPE) func_8083A98C(&L.actor, play);
             if (S.sec == SEC_DROWN && frame == S.secFrame) func_8083BB4C(play, &L);
+        } else if (cat == ACTORCAT_PROP && S.sec == SEC_TELESCOPE) {
+            WT.actionFunc = wtIdle; EnWeatherTag_Update(&WT.actor, play);
         } else if (cat == ACTORCAT_PROP && S.sec == SEC_ROOMTIMER && !dead(&RT.actor)) {
             func_80973D3C(&RT, play);
         }
@@ -109,6 +122,9 @@ static int designed(unsigned e) {
 /* frame on which the first event fires when nothing else happens, and the full run */
 static void run(const Case* c, int secFrame, Res* r) {
     int f; static Input none;
+    static int settling;
+    if (c->first == FIRST_TIMER && !settling) { /* the timer code keeps static state: let every run start from the same one */
+        Case w; Res t; memset(&w, 0, sizeof w); w.first = FIRST_TIMER; w.day = 1; w.scene = SCENE_00KEIKOKU; settling = 1; run(&w, -1, &t); settling = 0; }
     memset(&P, 0, sizeof P); memset(&L, 0, sizeof L); memset(&T4, 0, sizeof T4); memset(&Door, 0, sizeof Door); memset(&RT, 0, sizeof RT);
     memset(&gSaveContext, 0, sizeof gSaveContext); memset(&Regs, 0, sizeof Regs); memset(&S, 0, sizeof S); memset(r, 0, sizeof *r);
     r->trig = -1; Clock = 0; sEnvIsTimeStopped = 0;
@@ -118,7 +134,7 @@ static void run(const Case* c, int secFrame, Res* r) {
     L.ageProperties = &Age; Age.unk_2C = 20.0f; L.transformation = PLAYER_FORM_DEKU; L.actor.depthInWater = 30.0f;
     L.csAction = PLAYER_CSACTION_NONE; L.actor.world.pos.y = 100.0f;
     P.roomCtx.prevRoom.num = -1;
-    if (c->sec == SEC_TELESCOPE) P.actorCtx.flags |= ACTORCTX_FLAG_TELESCOPE_ON;
+    if (c->sec == SEC_TELESCOPE) Player_StartMode_Telescope(&P, &L);
     R_TIME_SPEED = 3;
     gSaveContext.save.timeSpeedOffset = c->inverted ? -2 : 0;
     gSaveContext.nextCutsceneIndex = 0xFFEF; gSaveContext.save.day = c->day; gSaveContext.gameMode = GAMEMODE_NORMAL;
@@ -130,13 +146,14 @@ static void run(const Case* c, int secFrame, Res* r) {
     gSaveContext.respawn[RESPAWN_MODE_DOWN].entrance = gSaveContext.save.entrance & ~0x1F0;
     gSaveContext.respawn[RESPAWN_MODE_TOP].entrance = gSaveContext.save.entrance & ~0x1F0;
     gSaveContext.save.time = c->first == FIRST_DAWN ? CLOCK_TIME(6, 0) - 60 : c->first == FIRST_MIDNIGHT ? (u16)(CLOCK_TIME(0, 0) - 60) : CLOCK_TIME(3, 0);
+    if (c->sec == SEC_TELESCOPE && c->first != FIRST_TIMER) gSaveContext.save.time -= 120; /* B is ignored for the first 20 frames of a view */
     T4.actor.csId = c->csScene ? 1 : CS_ID_NONE; CsE.additionalCsId = 2;
     nwT4IsLoaded = 0; EnTest4_Init(&T4.actor, &P); S.t4Alive = !dead(&T4.actor);
     P.state.running = 1;
     S.sec = c->sec; S.secFrame = secFrame;
     if (c->first == FIRST_TIMER) { /* one second left on the real timer */
         gSaveContext.timerStates[TIMER_ID_MOON_CRASH] = TIMER_STATE_COUNTING; gSaveContext.timerDirections[TIMER_ID_MOON_CRASH] = TIMER_COUNT_DOWN;
-        gSaveContext.timerTimeLimits[TIMER_ID_MOON_CRASH] = SECONDS_TO_TIMER(1); gSaveContext.timerCurTimes[TIMER_ID_MOON_CRASH] = SECONDS_TO_TIMER(1);
+        gSaveContext.timerTimeLimits[TIMER_ID_MOON_CRASH] = SECONDS_TO_TIMER(c->sec == SEC_TELESCOPE ? 3 : 1); gSaveContext.timerCurTimes[TIMER_ID_MOON_CRASH] = SECONDS_TO_TIMER(c->sec == SEC_TELESCOPE ? 3 : 1);
     }
     gSaveContext.timerDirections[TIMER_ID_MINIGAME_2] = TIMER_COUNT_UP;
     RT.actor.params = 0; Door.actionFunc = BgCraceMovebg_ClosingDoor_Close; Door.doorHeight = secFrame > 0 ? secFrame : 1;
@@ -244,12 +261,13 @@ static int raceMain(int argc, char** argv) {
     for (first = 0; first < FIRST_MAX; first++) for (day = 1; day <= 4; day++) for (cs = 0; cs < 2; cs++) for (oc = 0; oc < 2; oc++) for (inv = 0; inv < 2; inv++)
         for (s = 0; s < (int)ARRAY_COUNT(secs); s++) {
             int lo = 999, hi = -999, prevEnt = -2, prevEff = 0, prevDay = 0, prevResp = 0, prevTelop = 0, prevT = 0, o0 = 0;
+            if (first == FIRST_TIMER && secs[s].sec == SEC_TELESCOPE) continue; /* that timer only runs on the rooftop, which has no telescope */
             c.first = first; c.day = day; c.csScene = cs; c.ocarina = oc; c.inverted = inv; c.sec = SEC_NONE; c.scene = secs[s].scene; c.off = 0;
             /* same scene, first event alone: when does its transition start and where does it lead? */
             run(&c, -1, &base); n++;
             if (secs[s].sec == SEC_NONE) {
                 if (base.trig >= 0) printf("BASE %s day%d cs%d oc%d inv%d: starts frame %d, scene leaves on frame %d -> entrance %04X, Play_Init uses %04X (%s) day %d time %04X respawnFlag %d daytelop %d\n", firstName[first], day, cs, oc, inv,
-                    base.trig, base.frames, base.ent, base.eff & 0xFFFF, base.designedEff ? "designed" : "UNDESIGNED", base.day, base.time, base.resp, base.telop);
+                    base.trig, base.frames, base.ent, base.eff & 0xFFFF, base.designedEff ? "designed" : base.eff < 0 ? "(day card)" : "UNDESIGNED", base.day, base.time, base.resp, base.telop);
                 continue;
             }
             c.sec = secs[s].sec;

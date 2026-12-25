@@ -20,6 +20,9 @@
 #include "overlays/actors/ovl_Boss_03/z_boss_03.h"
 #include "overlays/actors/ovl_Boss_Hakugin/z_boss_hakugin.h"
 #include "overlays/actors/ovl_Bg_Dblue_Waterfall/z_bg_dblue_waterfall.h"
+#include "overlays/actors/ovl_En_Arrow/z_en_arrow.h"
+#include "overlays/actors/ovl_En_Boom/z_en_boom.h"
+#include "overlays/actors/ovl_Obj_Syokudai/z_obj_syokudai.h"
 #include "zelda_arena.h"
 
 int printf(const char* fmt, ...);
@@ -31,7 +34,7 @@ long strtol(const char*, char**, int);
 
 extern ActorProfile En_M_Thunder_Profile, Obj_Aqua_Profile, En_Elf_Profile, En_Boom_Profile, En_Arrow_Profile, En_Fish_Profile,
     En_Mushi2_Profile, En_Ot_Profile, En_Dnp_Profile, En_Zoraegg_Profile, En_Torch2_Profile, Eff_Change_Profile,
-    Obj_Hugebombiwa_Profile, Obj_Hamishi_Profile, Obj_Bombiwa_Profile, Obj_Snowball_Profile;
+    Oceff_Wipe5_Profile, Obj_Syokudai_Profile, Obj_Hugebombiwa_Profile, Obj_Hamishi_Profile, Obj_Bombiwa_Profile, Obj_Snowball_Profile;
 
 #include "build/ovl_bytes.h" /* real instruction bytes of the overlays, made by build_ido.sh */
 #include "assets/objects/gameplay_keep/gameplay_keep.h"
@@ -39,6 +42,10 @@ extern ActorProfile En_M_Thunder_Profile, Obj_Aqua_Profile, En_Elf_Profile, En_B
 /* Animation data needs the ROM. These zero-filled headers only keep the real SkelAnime code from reading address 0. */
 static s16 sNoFrames[512];
 static JointIndex sNoJoints[64];
+AnimationHeader gameplay_keep_Anim_0128BC = { { 20 }, sNoFrames, sNoJoints, 0 }, gameplay_keep_Anim_012860 = { { 20 }, sNoFrames, sNoJoints, 0 };
+static LodLimb sArrowLimb = { { 0, 0, 0 }, 0xFF, 0xFF, { NULL, NULL } }; /* one empty limb: the arrow's shape does not matter, its hit area is set by code */
+static void* sArrowLimbs[] = { &sArrowLimb };
+SkeletonHeader gameplay_keep_Skel_014560 = { sArrowLimbs, 1 };
 AnimationHeader gameplay_keep_Anim_029140 = { { 20 }, sNoFrames, sNoJoints, 0 };
 
 /* ---------- globals the game code expects ---------- */
@@ -64,8 +71,10 @@ static Ovl sOvl[] = {
     { ACTOR_EN_OT, &En_Ot_Profile, 0x35A0, ALLOCTYPE_NORMAL, "En_Ot" },
     { ACTOR_EN_DNP, &En_Dnp_Profile, 0x15D0, ALLOCTYPE_NORMAL, "En_Dnp" },
     { ACTOR_EN_ZORAEGG, &En_Zoraegg_Profile, 0x27A0, ALLOCTYPE_NORMAL, "En_Zoraegg" },
-    { ACTOR_EN_TORCH2, &En_Torch2_Profile, 0x740, ALLOCTYPE_NORMAL, "En_Torch2" },
-    { ACTOR_EFF_CHANGE, &Eff_Change_Profile, 0x9E0, ALLOCTYPE_NORMAL, "Eff_Change" },
+    { ACTOR_EN_TORCH2, &En_Torch2_Profile, 0x4C0, ALLOCTYPE_NORMAL, "En_Torch2" },
+    { ACTOR_EFF_CHANGE, &Eff_Change_Profile, 0x520, ALLOCTYPE_NORMAL, "Eff_Change" },
+    { ACTOR_OCEFF_WIPE5, &Oceff_Wipe5_Profile, 0x17A0, ALLOCTYPE_ABSOLUTE, "Oceff_Wipe5" },
+    { ACTOR_OBJ_SYOKUDAI, &Obj_Syokudai_Profile, 0xD00, ALLOCTYPE_NORMAL, "Obj_Syokudai" },
     { ACTOR_OBJ_HUGEBOMBIWA, &Obj_Hugebombiwa_Profile, 0x24E0, ALLOCTYPE_NORMAL, "Obj_Hugebombiwa" },
     { ACTOR_OBJ_HAMISHI, &Obj_Hamishi_Profile, 0x1130, ALLOCTYPE_NORMAL, "Obj_Hamishi" },
     { ACTOR_OBJ_BOMBIWA, &Obj_Bombiwa_Profile, 0x1130, ALLOCTYPE_NORMAL, "Obj_Bombiwa" },
@@ -114,6 +123,8 @@ f32 BgCheck_EntityRaycastFloor5_2(PlayState* p, CollisionContext* c, CollisionPo
 /* The player's Magic_Consume with a full meter: always allowed */
 s32 Magic_Consume(PlayState* p, s16 a, s16 t) { return true; }
 
+static GraphicsContext sGfx; static Gfx sDL[2][0x2000]; static MtxF sMtxStack[20];
+void* THA_AllocTailAlign16(TwoHeadArena* t, size_t n) { return sMtxStack; }
 /* ---------- the stand-in Link ---------- */
 typedef struct {
     s32 wave;      /* frame the spin is released */
@@ -203,7 +214,7 @@ static s32 Run(Cfg cfg) {
     }
     gActorOverlayTable[ACTOR_PLAYER].profile = &sLinkProfile;
     ZeldaArena_Init(sHeap, sizeof(sHeap));
-    CollisionCheck_InitContext(play, &play->colChkCtx);
+    Actor_SetMovementScale(3); /* z_play.c does this every frame: 1.5 movement steps per frame at 20 fps */ play->state.gfxCtx = &sGfx; Matrix_Init(&play->state); CollisionCheck_InitContext(play, &play->colChkCtx);
 
     sLink = (Player*)Actor_Spawn(&play->actorCtx, play, ACTOR_PLAYER, 0, 0, 0, 0, 0, 0, 0);
     sLink->bodyPartsPos[PLAYER_BODYPART_WAIST].y = 28.0f;
@@ -288,7 +299,7 @@ static ActorProfile sHostGoht = { ACTOR_BOSS_HAKUGIN, ACTORCAT_BOSS, 0, GAMEPLAY
 /* A stand-in projectile with the real block size, real collider offset and real damage flag of Link's projectile. It touches the
  * victim on exactly one collision pass, frame `hit`, then dies `life` frames later. ITEMACTION category, like the real ones. */
 typedef struct { const char* name; s32 size, colOff; u32 flags; s32 life; } Shot;
-static const Shot sShots[] = { { "arrow", 0x278, 0x1A8, 0x20, 1 }, { "Zora fin", 0x1F4, 0x144, 0x10, 20 }, { "sword beam", 0x1C4, 0x144, 0x02000000, 1 } };
+static const Shot sShots[] = { { "arrow", 0x278, 0x1A8, 0x20, 1 }, { "sword beam", 0x1C4, 0x144, 0x02000000, 1 } };
 static const Shot* sShot;
 static s32 sHitFrame;
 static void Shot_Update(Actor* a, PlayState* p) {
@@ -326,7 +337,7 @@ static const char* CrossRun(s16 victim, ActorProfile* host, s32 vparams, const S
     gActorOverlayTable[ACTOR_PLAYER].profile = &sLinkProfile;
     if (host != NULL) { memset(&gActorOverlayTable[victim], 0, sizeof(ActorOverlay)); gActorOverlayTable[victim].profile = host; }
     memset(&gActorOverlayTable[ACTOR_EN_ARROW], 0, sizeof(ActorOverlay)); sShotProfile.instanceSize = shot->size; gActorOverlayTable[ACTOR_EN_ARROW].profile = &sShotProfile;
-    ZeldaArena_Init(sHeap, sizeof(sHeap)); CollisionCheck_InitContext(play, &play->colChkCtx);
+    ZeldaArena_Init(sHeap, sizeof(sHeap)); Actor_SetMovementScale(3); /* z_play.c does this every frame: 1.5 movement steps per frame at 20 fps */ play->state.gfxCtx = &sGfx; Matrix_Init(&play->state); CollisionCheck_InitContext(play, &play->colChkCtx);
     sLink = (Player*)Actor_Spawn(&play->actorCtx, play, ACTOR_PLAYER, 0, 0, 0, 0, 0, 0, 0); sLink->transformation = PLAYER_FORM_FIERCE_DEITY;
     if (c->id == ACTOR_EN_ELF) { gActorOverlayTable[ACTOR_EN_ELF].loadedRamAddr = ZeldaArena_MallocR(0x4B50); gActorOverlayTable[ACTOR_EN_ELF].numLoaded = 1; /* Tatl keeps this overlay loaded */
         gActorOverlayTable[ACTOR_EN_ELF].profile = (ActorProfile*)((uintptr_t)&En_Elf_Profile + ((uintptr_t)gActorOverlayTable[ACTOR_EN_ELF].vramStart - (uintptr_t)gActorOverlayTable[ACTOR_EN_ELF].loadedRamAddr)); }
@@ -385,6 +396,109 @@ static void Matrix(void) {
     }
 }
 
+/* ================= part 3: the REAL arrow, Deku bubble and Zora fin =================
+ * EnArrow / EnBoom run complete: Init, Update, and their real Draw through the real Actor_Draw, because that is where the game
+ * sets their hit area. The stand-in Link only does what z_player.c does around them: hold, release, the unk_D57 countdown. */
+typedef struct { const char* name; s16 id, params; s32 d57, off; } Real;
+typedef struct { const char* name; s16 id; s32 params, spawn, unfreeze, song; } Bottle;
+typedef struct { const char* name; s16 id; ActorProfile* host; s32 params; f32 dist, y, vy; } Target; /* vy: height of the target's origin. The waterfall's hit area hangs 150 to 740 units below its origin */
+typedef struct { s32 hit, dead, codeOn, instOn; u32 read, dmg; const char* res; } Out;
+static const Real sReal[] = { { "plain arrow", ACTOR_EN_ARROW, ARROW_TYPE_NORMAL, 4, 0x1C0 }, { "Deku bubble", ACTOR_EN_ARROW, ARROW_TYPE_DEKU_BUBBLE, 20, 0x1C0 }, { "Zora fin", ACTOR_EN_BOOM, 0, 20, 0x15C } };
+static const Bottle sBottles[] = { { "nothing", -1, 0, 76, 120, 0 }, { "water", ACTOR_OBJ_AQUA, 0, 76, 120, 0 }, { "fish", ACTOR_EN_FISH, 0, 76, 120, 0 }, { "bugs", ACTOR_EN_MUSHI2, 0, 76, 120, 0 }, { "egg", ACTOR_EN_ZORAEGG, 0, 76, 120, 0 },
+    { "princess", ACTOR_EN_DNP, 0, 76, 120, 0 }, { "seahorse", ACTOR_EN_OT, 0, 76, 120, 0 }, { "fairy", ACTOR_EN_ELF, 1, 37, 131, 0 }, { "Elegy 1st", ACTOR_EN_TORCH2, 0, 170, 251, 1 }, { "Elegy 2nd", ACTOR_EFF_CHANGE, 0, 170, 251, 1 } };
+#define REL 3 /* frame on which bow or bubble is let go */
+static const Real* sR; static const Bottle* sB; static f32 sShotY; static Actor* sShotA; static s32 sFar;
+static void Link2_Update(Actor* a, PlayState* play) {
+    Player* p = (Player*)a; s32 t = sFrame - C.freeze;
+    if (p->unk_D57 != 0) p->unk_D57--;                                                             /* z_player.c:12422 */
+    if (sR->id == ACTOR_EN_ARROW) {
+        if (sFrame == 0) { sShotA = Actor_SpawnAsChild(&play->actorCtx, a, play, sR->id, 0, sShotY, 0, 0, 0x4000, 0, sR->params); sBase = (u8*)sShotA; }
+        if (sFrame == REL) { sShotA->parent = NULL; a->child = NULL; p->unk_D57 = sR->d57; }       /* z_player.c:4314-4318 */
+    } else if (sFrame == REL) { sShotA = Actor_Spawn(&play->actorCtx, play, sR->id, 0, sShotY, 0, 0, 0x4000, 0, sR->params); sBase = (u8*)sShotA; p->unk_D57 = sR->d57; }
+    if (C.freeze < 0) return;
+    if (t == 0) { p->unk_AA5 = PLAYER_UNKAA5_5; p->stateFlags1 |= PLAYER_STATE1_10000000 | PLAYER_STATE1_20000000; }
+    if (sB->song && t == 40) Actor_Spawn(&play->actorCtx, play, ACTOR_OCEFF_WIPE5, 0, 0, 0, 0, 0, 0, 3); /* the song's light, real, 100 frames */
+    if (t == sB->spawn && sB->id >= 0) {
+        sItem = Actor_Spawn(&play->actorCtx, play, sB->id, 20, 30, 0, 0, 0, 0, sB->params);
+        sCodeOnBase = gActorOverlayTable[sB->id].loadedRamAddr == (void*)sBase;
+        if (sItem != NULL && sB->id != ACTOR_OBJ_AQUA && sB->id != ACTOR_EN_ELF) sItem->update = NoUpdate;
+    }
+    if (t == sB->unfreeze) { p->unk_AA5 = 0; p->stateFlags1 &= ~(PLAYER_STATE1_10000000 | PLAYER_STATE1_20000000); }
+}
+static void RealGo(const Real* r, const Target* t, const Bottle* b, s32 gap, s32 freeze, s32 verbose, Out* o) {
+    PlayState* play = &sPlay; void* fill; s32 i, was = false; static ActorProfile link; static Camera cam;
+    memset(play, 0, sizeof(*play)); memset(&gSaveContext, 0, sizeof(gSaveContext)); memset(gActorOverlayTable, 0, sizeof(gActorOverlayTable)); memset(sHeap, 0, sizeof(sHeap));
+    gSegments[0] = 0x80000000; R_UPDATE_RATE = 3; sSeed = 1; sOutcome = 0; sHealth = -99; sWave = sVictim = sItem = sShotA = NULL; sBase = NULL; sR = r; sB = b; sShotY = t->y; sCodeOnBase = 0;
+    memset(&C, 0, sizeof(C)); C.wave = -5; C.freeze = freeze; C.item = b->id; o->hit = o->dead = -1; o->read = o->dmg = 0;
+    for (i = 0; i < NUM_CAMS; i++) play->cameraPtrs[i] = &cam;
+    play->state.gfxCtx = &sGfx; Matrix_Init(&play->state);
+    for (i = 0; i < ARRAY_COUNT(sOvl); i++) { ActorOverlay* e = &gActorOverlayTable[sOvl[i].id]; e->vramStart = (void*)(0x80800000 + i * 0x10000); e->vramEnd = (u8*)e->vramStart + sOvl[i].size; e->profile = sOvl[i].prof; e->allocType = sOvl[i].alloc; }
+    link = sLinkProfile; link.update = Link2_Update; gActorOverlayTable[ACTOR_PLAYER].profile = &link;
+    if (t->host != NULL) { memset(&gActorOverlayTable[t->id], 0, sizeof(ActorOverlay)); gActorOverlayTable[t->id].profile = t->host; }
+    ZeldaArena_Init(sHeap, sizeof(sHeap)); Actor_SetMovementScale(3); /* z_play.c does this every frame: 1.5 movement steps per frame at 20 fps */ play->state.gfxCtx = &sGfx; Matrix_Init(&play->state); CollisionCheck_InitContext(play, &play->colChkCtx);
+    sLink = (Player*)Actor_Spawn(&play->actorCtx, play, ACTOR_PLAYER, 0, 0, 0, 0, 0, 0, 0); sLink->transformation = PLAYER_FORM_FIERCE_DEITY;
+    if (b->id == ACTOR_EN_ELF) { ActorOverlay* e = &gActorOverlayTable[ACTOR_EN_ELF]; e->loadedRamAddr = ZeldaArena_MallocR(0x4B50); e->numLoaded = 1; e->profile = (ActorProfile*)((uintptr_t)&En_Elf_Profile + ((uintptr_t)e->vramStart - (uintptr_t)e->loadedRamAddr)); }
+    sVictim = Actor_Spawn(&play->actorCtx, play, t->id, t->dist, t->vy, 0, 0, 1, 0, t->params);
+    if (gap) { fill = ZeldaArena_Malloc(gap); ZeldaArena_Malloc(0x20); ZeldaArena_Free(fill); }
+    for (sFrame = 0; sFrame < 400 && !sOutcome; sFrame++) {
+        s32 frozen;
+        CollisionCheck_AT(play, &play->colChkCtx); CollisionCheck_OC(play, &play->colChkCtx); CollisionCheck_Damage(play, &play->colChkCtx); CollisionCheck_ClearContext(play, &play->colChkCtx);
+        if (o->hit < 0 && sShotA != NULL && o->dead < 0) { ColliderQuad* q = (ColliderQuad*)((u8*)sShotA + r->off - 0x18); if (q->base.atFlags & AT_HIT) { o->hit = sFrame; if (freeze < 0) return; if (verbose) printf("  frame %3d  it touches the target; the target's kept address = heap+0x%X\n", sFrame - REL, (u32)(sBase + r->off - sHeap)); } }
+        play->gameplayFrames++; Actor_UpdateAll(play, &play->actorCtx); DrawPass(play);
+        sGfx.polyOpa.p = sDL[0]; sGfx.polyOpa.d = sDL[0] + 0x2000; sGfx.polyXlu.p = sDL[1]; sGfx.polyXlu.d = sDL[1] + 0x2000;
+        if (sShotA != NULL && o->dead < 0) { if (!Alive(sShotA)) { o->dead = sFrame; if (verbose) printf("  frame %3d  it is gone from memory\n", sFrame - REL); } else if (sShotA->init == NULL && sShotA->draw != NULL) Actor_Draw(play, sShotA); }
+        frozen = (sLink->stateFlags1 & PLAYER_STATE1_10000000) != 0;
+        if (verbose) {
+            if (sFrame == REL) printf("  frame   0  %s let go; it lives at heap+0x%X, hit data there = 0x%08X\n", r->name, (u32)(sBase - sHeap), *(u32*)(sBase + r->off));
+            if (frozen && !was) printf("  frame %3d  bottle (or ocarina) starts, target frozen\n", sFrame - REL);
+            if (sItem != NULL && sFrame == freeze + b->spawn) printf("  frame %3d  %s released; %s; the kept address now holds 0x%08X\n", sFrame - REL, b->name, sCodeOnBase ? "its program was loaded EXACTLY onto the old block" : (u8*)sItem == sBase ? "it lies EXACTLY on the old block" : "it landed elsewhere", *(u32*)(sBase + r->off));
+            if (!frozen && was) printf("  frame %3d  action over, target runs again\n", sFrame - REL);
+        }
+        was = frozen;
+        if (freeze >= 0 && sFrame == freeze + b->unfreeze - 1) { o->read = *(u32*)(sBase + r->off); o->dmg = sBase[r->off + 5]; o->codeOn = sCodeOnBase; }
+        if (t->id == ACTOR_BG_DBLUE_WATERFALL) { if (((BgDblueWaterfall*)sVictim)->actionFunc == func_80B84AEC) sOutcome = 1; }
+        else if (t->id == ACTOR_OBJ_SYOKUDAI) { if (((ObjSyokudai*)sVictim)->snuffTimer != 0) sOutcome = 1; }
+        else if (t->host == NULL && (!Alive(sVictim) || sVictim->update == NULL || Flags_GetSwitch(play, SWITCH_FLAG))) sOutcome = 1;
+        else if (t->id == ACTOR_OBJ_SNOWBALL && (sVictim->flags & ACTOR_FLAG_UPDATE_CULLING_DISABLED)) sOutcome = 1;
+        if (sOutcome && verbose) printf("  frame %3d  RESULT: %s\n", sFrame - REL, t->name);
+    }
+    if (!sOutcome && verbose) printf("  nothing happened\n");
+}
+/* One run without a bottle finds the frame of the hit, a second run starts the bottle on that frame. */
+static void RealTry(const Real* r, const Target* t, const Bottle* b, s32 gap, s32 verbose, Out* o) {
+    s32 i; ActorProfile* old[ARRAY_COUNT(sOvl)];
+    for (i = 0; i < ARRAY_COUNT(sOvl); i++) { old[i] = sOvl[i].prof; if (b->id != ACTOR_OBJ_AQUA && b->id != ACTOR_EN_ELF && b->id != ACTOR_EN_TORCH2 && sOvl[i].id == b->id) { sBlank[i] = *sOvl[i].prof; sBlank[i].init = BlankInit; sBlank[i].update = NoUpdate; sBlank[i].destroy = NULL; sOvl[i].prof = &sBlank[i]; } }
+    signal(11, OnCrash); signal(10, OnCrash);
+    if (__sigsetjmp(sJmp, 1)) { o->res = "n/a"; o->read = 0xDEAD; }
+    else { RealGo(r, t, b, gap, -1, false, o); i = o->hit; if (i < 0) o->res = "miss"; else { RealGo(r, t, b, gap, i, verbose, o); o->res = sOutcome ? "YES" : "."; } }
+    for (i = 0; i < ARRAY_COUNT(sOvl); i++) sOvl[i].prof = old[i];
+}
+static const Target sTargets[] = {
+    { "Great Bay waterfall freezes", ACTOR_BG_DBLUE_WATERFALL, &Bg_Dblue_Waterfall_Profile, 0, 100, 40, 150 }, { "Great Bay waterfall thaws", ACTOR_BG_DBLUE_WATERFALL, &Bg_Dblue_Waterfall_Profile, 0x100, 100, 40, 150 },
+    { "torch lights", ACTOR_OBJ_SYOKUDAI, NULL, 0x207F, 100, 60 }, { "fallen Igos knight dies", ACTOR_EN_KNIGHT, &sHostKnight, 0, 100, 40 }, { "bronze boulder breaks", ACTOR_OBJ_HAMISHI, NULL, SWITCH_FLAG, 100, 40 },
+    { "large snowball breaks", ACTOR_OBJ_SNOWBALL, NULL, SWITCH_FLAG, 100, 40 }, { "ordinary boulder breaks", ACTOR_OBJ_BOMBIWA, NULL, SWITCH_FLAG, 100, 40 }, { "giant boulder breaks", ACTOR_OBJ_HUGEBOMBIWA, NULL, SWITCH_FLAG, 150, 40 } };
+static void RealPart(void) {
+    s32 r, b, t, i; Out o; const Bottle* fish = &sBottles[2]; const Bottle* bugs = &sBottles[3];
+    printf("\nL. the real arrow, bubble and fin; frames count from the moment of release\n\nL1. plain arrow + bottled fish at an unlit torch, end of heap\n"); RealTry(&sReal[0], &sTargets[2], fish, 0, true, &o);
+    printf("\nL2. control: same arrow, bottle action, nothing released\n"); RealTry(&sReal[0], &sTargets[2], &sBottles[0], 0, true, &o);
+    printf("\nL2b. Deku bubble + bottled fish at a flowing Great Bay waterfall\n"); RealTry(&sReal[1], &sTargets[0], fish, 0, true, &o);
+    printf("\nL2c. plain arrow at the same waterfall (it passes through, so it stays in memory)\n"); RealTry(&sReal[0], &sTargets[0], fish, 0, true, &o);
+    printf("\nL2d. plain arrow + bugs at a fallen Igos knight\n"); RealTry(&sReal[0], &sTargets[3], bugs, 0, true, &o);
+    printf("\nL3. Zora fin + fish at the same waterfall\n"); RealTry(&sReal[2], &sTargets[0], fish, 0, true, &o); printf("  fin gone during the bottle action: %s\n", o.dead >= 0 && o.dead < o.hit + 120 ? "yes" : "no, it hangs in the air");
+    for (r = 0; r < 2; r++) {
+        printf("\nL4. %s, end of heap\n  %-28s", sReal[r].name, "released"); for (b = 0; b < ARRAY_COUNT(sBottles); b++) printf("%-10s", sBottles[b].name);
+        printf("\n  %-28s", "target reads"); for (b = 0; b < ARRAY_COUNT(sBottles); b++) { RealTry(&sReal[r], &sTargets[3], &sBottles[b], 0, false, &o); printf("%08X  ", o.read); }
+        for (t = 0; t < ARRAY_COUNT(sTargets); t++) { printf("\n  %-28s", sTargets[t].name); for (b = 0; b < ARRAY_COUNT(sBottles); b++) { RealTry(&sReal[r], &sTargets[t], &sBottles[b], 0, false, &o); printf("%-10s", o.res); } }
+        printf("\n");
+    }
+    printf("\nL5. size of the free gap the arrow was created in\n  %-10s%-22s%-22s%-22s%-22s%s\n", "gap", "waterfall + fish", "torch + fish", "knight + bugs", "bronze + bugs", "waterfall + Elegy 2nd");
+    { static const s32 G[] = { 0x280, 0x400, 0x4B0, 0x510, 0x520, 0x800, 0x1000, 0x2000, 0x28B0, 0x28C0, 0x3000, 0x37E0, 0x37F0, 0x5000, 0 };
+      for (i = 0; i < ARRAY_COUNT(G); i++) { printf("  0x%-8X", G[i]); RealTry(&sReal[1], &sTargets[0], fish, G[i], false, &o); printf("%-22s", o.res); RealTry(&sReal[0], &sTargets[2], fish, G[i], false, &o); printf("%-22s", o.res);
+        RealTry(&sReal[0], &sTargets[3], bugs, G[i], false, &o); printf("%-22s", o.res); RealTry(&sReal[0], &sTargets[4], bugs, G[i], false, &o); printf("%-22s", o.res); RealTry(&sReal[1], &sTargets[0], &sBottles[9], G[i], false, &o); printf("%s\n", o.res); } }
+    printf("\nL6. distance: frame of the hit after release, result with fish (arrow at a torch, bubble at a waterfall)\n ");
+    for (r = 0; r < 2; r++) { printf(" %s:", sReal[r].name); for (i = 40; i <= 700; i += 60) { Target w = sTargets[r ? 0 : 2]; w.dist = i; RealTry(&sReal[r], &w, fish, 0, false, &o); if (o.hit >= 0) printf(" %d:f%d %s", i, o.hit - REL, o.res); else printf(" %d:miss", i); } printf("\n "); }
+}
+
 int main(int argc, char** argv) {
     Cfg water = { 0, 14, 76, 120, ACTOR_OBJ_AQUA, 0, 0x300, ACTOR_OBJ_HUGEBOMBIWA, SWITCH_FLAG, 150.0f, true };
     Cfg c; s32 i, r;
@@ -397,8 +511,9 @@ int main(int argc, char** argv) {
     };
     setvbuf(stdout, 0, 2, 0);
     if (argc > 4) { signal(11, 0); Order(); return 0; }
-    if (argc > 3) { u32 r, d; signal(11, 0); CrossRun(ACTOR_BOSS_03, &sHostGyorg, 0, &sShots[2], &sContents[1], 1, &r, &d); return 0; }
+    if (argc > 3) { u32 r, d; signal(11, 0); CrossRun(ACTOR_BOSS_03, &sHostGyorg, 0, &sShots[1], &sContents[1], 1, &r, &d); return 0; }
     if (argc > 2) { u32 r, d; sTrace = 1; Cross(ACTOR_EN_KNIGHT, &sHostKnight, 0, &sShots[1], &sContents[2], 0, &r, &d); return 0; }
+    if (argc > 1 && argv[1][0] == 'r') { RealPart(); return 0; }
     if (argc > 1) { Matrix(); return 0; }
     printf("sizes: EnMThunder 0x%X, ObjAqua 0x%X, EnElf 0x%X; dmgFlags offset 0x%X / 0x%X; big-endian: %s\n\n", sizeof(EnMThunder), sizeof(ObjAqua), sizeof(EnElf),
            __builtin_offsetof(EnMThunder, collider.elem.atDmgInfo.dmgFlags), __builtin_offsetof(ObjAqua, collider.elem.atDmgInfo.dmgFlags), (*(u8*)&(u32){ 1 }) ? "no" : "yes");
@@ -426,5 +541,6 @@ int main(int argc, char** argv) {
     printf("\n  any bottle frame 1-15 at distance 70: "); c.dist = 70.0f; for (i = 1; i <= 15; i++) { c.freeze = i; if (Run(c) >= 0) printf("%d ", i); }
     printf("\n\nI. one projectile hit, bottle action on the hit frame, then each bottle content\n"); Matrix();
     printf("\nK. which categories keep a hit through the bottle action (single hit on frame 14)\n"); Order();
+    RealPart();
     return 0;
 }

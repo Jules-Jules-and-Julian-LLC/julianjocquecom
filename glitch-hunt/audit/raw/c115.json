@@ -1,0 +1,17 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Knight/z_en_knight.c",
+   "line": 3769,
+   "function": "EnKnight_Update",
+   "bug_class": "state-desync",
+   "summary": "A debug input was left in the retail code: whenever Igos's update reaches 3769, L pressed on controller 4 calls EnKnight_SetupDie on both knights with no check of the fight phase, their health, their state or whether they are already dead. PadMgr_GetInputNoLock (padmgr.c:721) copies all four ports to the game state, so the input is live. On knights that are already dead it restarts EnKnight_Die, which sets the static sTargetKnight again (1614-1618), and Igos obeys that pointer at 3692.",
+   "trigger": "Plug a controller into port 4. Phase 1: press L on it once Igos sits and the fight has started. Phase 2: with the knights already dead, press L on it again at least every 39 frames, starting when Igos is walking, waiting or blocking. Avoid pressing it in the intro: the end of the intro (3005-3006) puts the knights back into an active state after they were made invisible. Not run on a console; the input path was traced in code only.",
+   "effect": "Phase 1: both knights burn away at once and Igos stands up about 50 frames later, with no Fire Arrows or Mirror Shield needed for them. Phase 2: from 11 frames after a press, Igos stops in EnKnight_LookAtOther each time his current move ends, does not attack or block, and can still be hit; repeated presses keep him there. He still has to be finished with reflected light. Whether runs allow a second controller is a rules question.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read lines 2205-4408 of z_en_knight.c in full, including the short draw functions. Followed the flying head's grab through Player_GrabPlayer, Player_Action_72 and func_8082DE88, the curtain scene in z_boss_06.c, and category changes in z_actor.c. Checked and dropped: no way found to break the head's grab without the head releasing it (damage is not processed while player.parent is set), and the head is only deleted after it has let go. The phase-1 stare lock (cause at 1413) and the double-scene crash are reported under c114. The code comment itself calls the controller 4 input a leftover debug feature, so data-mining sites may already list it; I could not check."
+}

@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/code/z_kankyo.c",
+      "line": 1212,
+      "function": "Environment_UpdateTime",
+      "bug_class": "timing",
+      "summary": "The clock keeps advancing while a room is still loading, because Environment_UpdateTime never checks roomCtx.status or numSetupActors. The dawn check in EnTest4_HandleEvents (z_en_test4.c:411-412) is skipped in exactly those frames. If 6:00 passes in that window and a scene change starts before the check runs again, the new scene's EnTest4_Init only handles dawn when the time is exactly 6:00 (z_en_test4.c:364) and otherwise just sets DAYTIME_DAY (lines 372-380), so the dawn is never processed.",
+      "trigger": "Just before 6:00 am, cross an En_Holl room-loading plane so the room request is pending while the clock passes 6:00, then touch an exit or void out before the load finishes. The window is only the room's load time, a few frames at most; its length was not measured. No place where a loading plane is close enough to an exit was identified, and nothing was tested in game. Loading a room without leaving does not work, because En_Test4 keeps prevTime and catches the crossing once the load ends.",
+      "effect": "On days 1 and 2 the day counter does not go up, so the same day is played again (about 24 extra hours). On day 3 Interface_StartMoonCrash (z_en_test4.c:443) is not called and the final day continues past 6:00.",
+      "confidence": 2,
+      "interest": 4,
+      "known_as": ""
+    },
+    {
+      "file": "src/code/z_kankyo.c",
+      "line": 1752,
+      "function": "Environment_UpdatePostmanEvents",
+      "bug_class": "state-desync",
+      "summary": "The day 3 delivery of the Letter to Mama is timed from D_801F4E78, a plain global (line 39) that is not in the save file, while the progress flags WEEKEVENTREG_86_01, 85_80, 89_08 and 89_40 are saved. After a power cycle the global is 0, so the elapsed time is simply the clock time since midnight. EnPm_Init rebuilds its state from the flags only and does not restore the timer.",
+      "trigger": "On day 3 after 18:00 give the Letter to Mama to the postman, make an owl save, reset or power cycle the console, and reload. If the clock reads 1:39 am or later, or any evening hour, 85_80 and then 89_08 are set on successive frames, and 89_40 follows 23 game minutes later. Read from code only, not tested. Returning to the title screen without a reset should keep the old value.",
+      "effect": "The postman's roughly two-hour delivery sequence shrinks to about 23 game minutes, so a late hand-off could still leave time to get the Postman's Hat before 5:00 am, when 90_01 is set. The reverse also holds: reloading between midnight and 1:09 am delays the first step until 1:09 am.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: src/code/z_kankyo.c, all 3582 lines including data tables. The drawing functions (sun, lens flare, rain, lightning, sandstorm, stars) were read only for index and state problems. Read in part to check callers and guards: En_Test4, En_Pm, En_Al, En_Nb, En_Test3, En_Time_Tag, En_Holl, En_Door schedules, z_room.c, z_play.c, z_scene.c, z_actor.c, z_msgevent.c, z_eventmgr.c, z_sram_NES.c and parts of z_player.c. Checked and rejected: using the grandmother's 2-hour story jump to skip dawn (MsgEvent_CheckDay offers stories only when isNight is false, and isNight is refreshed every frame at z_kankyo.c:1230), the Sakon's Hideout time jump, sEnvIsTimeStopped leaking between scenes, and Letter to Kafei flags after a reload. Not resolved: whether Madame Aroma's script setting 89_08 (z_en_al.c:62) can run after En_Pm in the same frame and skip the postman's 23-minute walk, which depends on NPC list order. Scene and room data are not extracted, so no actor or exit placement was checked. Everything is static reading; nothing was built or run."
+}

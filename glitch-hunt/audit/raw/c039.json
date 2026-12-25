@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/code/z_player_lib.c",
+      "line": 3751,
+      "function": "Player_PostLimbDrawGameplay",
+      "bug_class": "stale-pointer",
+      "summary": "The limb draw callback writes through player->heldActor after only a NULL check, never checking that the actor is still alive. It writes world.rot.y and shape.rot.y while carrying (line 3751), world.pos and both rotations for a nocked arrow (lines 3743-3749) or the hookshot (lines 3854-3858), and world.pos from the right hand otherwise (line 3884). Actor_Delete (z_actor.c:3656) frees an actor without clearing heldActor.",
+      "trigger": "Get an actor freed while heldActor still points to it, for example by a room unload or the half-day pickup case (func_80123590, line 717), keep holding it while new data is loaded at the same address, then move and turn Link. The set-ups were not traced here; they come from the documented glitch.",
+      "effect": "Each drawn frame writes a player-controlled position and angle into whatever now occupies the freed memory, which can change actor data or pointers and lead to warps or code execution.",
+      "confidence": 5,
+      "interest": 5,
+      "known_as": "Stale Reference Manipulation (SRM)"
+    }
+  ],
+  "coverage": "src/code/z_player_lib.c lines 2097-4191 read in full. Display-list, model and animation tables and pure drawing code were read only for side effects; branches for versions other than N64 US were skipped. Callers were checked by reading and grep; nothing was run in the game."
+}

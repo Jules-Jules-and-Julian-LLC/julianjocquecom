@@ -1,0 +1,44 @@
+{
+ "c102-0": {
+  "novelty": "known",
+  "known_as": "Epona wrong warp (and the Epona crashes in Great Bay Temple, Ikana Canyon and Stock Pot Inn)",
+  "title": "Taking Epona where she does not belong scrambles the exits, which then warp you elsewhere.",
+  "note": "This is the documented Epona wrong warp; the catalogue records the effect (exit data overwritten) but says the cause was not traced. What the lead adds is a cause that fits: her model, 57 KB or more, is loaded with no space check and pushes the room's models over the start of the scene data. That should make the result depend on the room loaded last, which is the useful thing to test first.",
+  "test": "Owl-save while riding Epona, reload mounted, and soar to an area with several rooms. Leave by the same exit twice, once straight away and once after changing rooms, and see whether the destination changes."
+ },
+ "c102-1": {
+  "novelty": "variant",
+  "known_as": "Housetrained Horse / Epona Anywhere (same stored mounted state, reached differently)",
+  "title": "Ride Epona out before learning her song, and she later appears under you indoors.",
+  "note": "The stored mounted state and Epona appearing indoors are known from Housetrained Horse, which needs the owl-save trick and the alien night. Nothing in the catalogue sets that state before the song is learned, although riding her early may have been shown somewhere I do not know of. No owl save is needed, so it would also work on versions without the owl-save trick. Test first whether A gives a mount prompt through her pen fence; if not, try to ride out of the ranch during Romani's balloon game, when Link is already on her.",
+  "test": "On day 1, before learning Epona's Song, stand against the pen fence facing Epona's side and press A. If Link mounts, ride out of the ranch, come back, learn the song and walk into a ranch building."
+ },
+ "c103-0": {
+  "novelty": "variant",
+  "known_as": "Remote control Epona, via Any Item Epona",
+  "title": "Steer Epona from afar while Link hangs in mid-air, then press A to teleport onto her.",
+  "note": "Remote control Epona is a documented name with no explanation or setup in the catalogue; this gives both. The part I believe is undocumented is the teleport: the mount button has no distance test while the link to the horse is held, so A should put Link on her back wherever she stands. A riderless Epona also does not trigger exits, so she could be walked past a loading zone and Link brought to her there. Test the A press first.",
+  "test": "Owl-save on Epona and reload until C items work on horseback, then stand still and drink a potion. Steer her far away with the stick, stop, and press A."
+ },
+ "c103-1": {
+  "novelty": "known",
+  "known_as": "Ordinary Epona jump behaviour, inherited from Ocarina of Time; Gorman track fence jump",
+  "title": "At full speed Epona can jump any low wall that is not specially marked.",
+  "note": "That Epona hops low walls and ledges that are not jump fences is normal behaviour, and the lead names no wall where it gets the player anywhere new. It is useful only as a search rule: just after a carrot she clears up to about 73 units, against about 47 slightly slower and 26 at an ordinary gallop.",
+  "test": "In Termina Field, use a carrot and gallop straight at a low wall or railing that is not a jump fence. Compare with the same run without the carrot."
+ },
+ "c103-2": {
+  "novelty": "variant",
+  "known_as": "Gorman track fence jump / Epona past steep hills at Zora Cape",
+  "title": "Only at Gorman Track, Epona rides straight off ledges and into water without stopping.",
+  "note": "The fence jump at this track is known, with its cause unexplained in the catalogue; the game switching off Epona's edge, water and braking guards for this whole scene fits it, and I know of no source that says so. If it holds, once she is over the fence nothing but walls keeps her in bounds. Test first what stops her outside the fence.",
+  "test": "At Gorman Track, outside a race, jump Epona over the fence at the known spot and keep riding outward at any drop or gap. Then ride at a similar drop in Termina Field, where she should refuse."
+ },
+ "c103-3": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "Link can climb onto Epona straight through a fence or thin wall.",
+  "note": "Nothing in the catalogue covers mounting through a barrier. I am not sure of this one: the check looks the same as in Ocarina of Time, where it may be known. It matters only where Epona can stand on a side Link cannot reach, and no such place is confirmed. Her pen at Romani Ranch before the song is the first place to try. Same finding as L-speed-and-collision idx 6.",
+  "test": "Park Epona side-on and close against a thin fence, walk round to the other side, face her flank and press A."
+ }
+}

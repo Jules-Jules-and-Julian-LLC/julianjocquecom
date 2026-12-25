@@ -1,0 +1,17 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Bg_Ikana_Rotaryroom/z_bg_ikana_rotaryroom.c",
+   "line": 758,
+   "function": "func_80B818C8",
+   "bug_class": "state-desync",
+   "summary": "The frame after a light arrow hits the sun switch, the room's saved orientation (switch flag 1) is toggled, but the rotation only starts later: func_80B8198C waits for the block, then func_80B819F0 waits for CutsceneManager_IsNext. If Link starts a door action in that gap, CS_ID_GLOBAL_DOOR becomes the running cutscene (z_player.c:6833), the rotation has to wait for it, and the room is unloaded when the door closes (Room_FinishRoomChange in func_808A1884, z_door_shutter.c). Nothing undoes the flag. On re-entry BgIkanaRotaryroom_Init builds the room upside down, and func_80B80550 moves any shutter door still at its normal spot to the flipped position, including the one Link is opening.",
+   "trigger": "In an upright Stone Tower Temple rotating room, stand within 50 units of a sliding door and facing it, shoot a light arrow at the sun switch above that door, leave first person and press A on the door before the rotation cutscene starts, then come back through the same door. From the code the gap is only about 3 to 5 frames after the hit, or longer if the block is still moving or falling. The bow's aim limit (0x36B0, about 77 degrees) looks just enough by the coordinates in this file (switch at x 345, y 45; door at x 375, y -170). Not confirmed: that the inputs fit in the gap, which rooms and doors use this, and whether the flag is a permanent one.",
+   "effect": "The flag and the room Link last saw disagree. Coming back, Link walks through a doorway at the upright height into a room built upside down, a state the normal rotation prevents because it carries the doors away with the room. He could end up inside or behind the flipped mesh, so it is a possible out-of-bounds entry. The room collision data is not in the repo, so where he lands is unknown.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: all 14 assigned files (Bg_Ikana_Dharma, Mirror, Ray, Rotaryroom, Shutter, Bg_Iknin_Susceil, Bg_Ikninside, Bg_Iknv_Doukutu, Bg_Iknv_Obj, Bg_Ingate, Bg_Inibs_Movebg, Bg_Keikoku_Saku, Bg_Keikoku_Spr, Bg_Kin2_Bombwall); draw functions only glanced at. Also read for checking: Bg_Ikana_Block (from line 60), parts of Door_Shutter, part of z_eventmgr.c, the En_Suttari and En_Test3 schedules, and the door and first-person code in z_player.c. Looked at and dropped: Bg_Keikoku_Saku never sets actionFunc when its switch flag is already set (it would call NULL), but no evidence was found that the actor is placed in a scene. The swamp boat's EVENTINF_41 is not among the flags z_game_over.c clears (eventInf[0..3]), but no way to die during the cruise was found. The cutscene of Sakon's door ends only when Kafei clears WEEKEVENTREG_58_80, but time is stopped during it and both actors need the same flag to appear."
+}

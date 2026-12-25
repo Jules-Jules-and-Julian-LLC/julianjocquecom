@@ -50,12 +50,14 @@ f32 sqrtf(f32 x) { f32 r; __asm__("sqrtss %1, %0" : "=x"(r) : "x"(x)); return r;
 
 /* ---- OS / DMA ---- */
 void osCreateMesgQueue(OSMesgQueue* q, OSMesg* m, s32 c) {}
-s32 osRecvMesg(OSMesgQueue* q, OSMesg* m, s32 f) { return 0; }
+s32 gLoadDelay, gLoadLeft; /* frames a room takes to come off the cartridge (unknown for the console, so it is a setting) */
+s32 osRecvMesg(OSMesgQueue* q, OSMesg* m, s32 f) { if (q == &gPlay.roomCtx.loadQueue && f == OS_MESG_NOBLOCK && gLoadLeft > 0) { gLoadLeft--; return -1; } return 0; }
 const u8* gRealAnim; u32 gRealAnimSize;     /* optional: the ROM's decompressed link_animetion file */
 extern u8 _link_animetionSegmentRomStart[];
 /* Player pose frames. Synthetic: every pose is "root at the skeleton's base position, all joints zero", so an
  * animation never moves the player by itself. With the real file loaded this is the console's own byte copy. */
 s32 DmaMgr_RequestAsync(DmaRequest* req, void* ram, uintptr_t vrom, size_t size, UNK_TYPE u, OSMesgQueue* q, void* msg) {
+    if (q == &gPlay.roomCtx.loadQueue) gLoadLeft = gLoadDelay;
     u32 off = vrom - (uintptr_t)_link_animetionSegmentRomStart;
     s16* d = ram; u32 i;
     if (gRealAnim != NULL && off + size <= gRealAnimSize) {
@@ -67,7 +69,6 @@ s32 DmaMgr_RequestAsync(DmaRequest* req, void* ram, uintptr_t vrom, size_t size,
     Sim_SyntheticRoot(off, d);
     return 0;
 }
-void Overlay_Load(void) {}
 s32 Object_GetSlot(ObjectContext* c, s16 id) { return 0; }
 s32 Object_IsLoaded(ObjectContext* c, s32 slot) { return true; }
 
@@ -77,7 +78,6 @@ s16 Camera_GetCamDirYaw(Camera* c) { return gSim.camYaw; }
 
 /* ---- cutscene manager, messages: always idle ---- */
 s16 CutsceneManager_GetCurrentCsId(void) { return CS_ID_NONE; }
-s16 CutsceneManager_IsNext(s16 id) { return false; }
 s16 CutsceneManager_Start(s16 id, Actor* a) { return id; }
 s16 CutsceneManager_Stop(s16 id) { return CS_ID_NONE; }
 s32 Cutscene_GetCueChannel(PlayState* p, u16 t) { return -1; }
@@ -88,10 +88,12 @@ void* Effect_GetByIndex(s32 i) { return sEffBuf; }
 
 f32 nearbyintf(f32 x) { int i; __asm__("cvtss2si %1, %0" : "=r"(i) : "x"(x)); return i; }
 f64 nearbyint(f64 x) { int i; __asm__("cvtsd2si %1, %0" : "=r"(i) : "x"(x)); return i; }
-s32 Health_ChangeBy(PlayState* p, s16 a) { gSim.damage -= a; return 1; }  /* health is not modelled; damage is counted */
 
 /* ---- added for c074-0 ---- */
-void osSendMesgStub(void) {}
+#include "kaleido_manager.h"
+KaleidoMgrOverlay gKaleidoMgrOverlayTable[KALEIDO_OVL_MAX];
+KaleidoMgrOverlay* gKaleidoMgrCurOvl = &gKaleidoMgrOverlayTable[KALEIDO_OVL_PLAYER_ACTOR];
+void* KaleidoManager_GetRamAddr(void* vram) { return vram; } /* Link's code is linked in, not loaded from the cartridge */
 /* these return a structure, so a "return 0" stub would unbalance the stack on i386 */
 Vec3s Camera_Update(Camera* camera) { Vec3s v = { 0, 0, 0 }; return v; }
 Vec3f Camera_GetQuakeOffset(Camera* camera) { Vec3f v = { 0, 0, 0 }; return v; }
@@ -100,6 +102,9 @@ f32 ceilf(f32 x) { s32 i = (s32)x; return (f32)((x > i) ? i + 1 : i); }
 f32 truncf(f32 x) { return (f32)(s32)x; }
 f32 roundf(f32 x) { return nearbyintf(x); }
 
+/* AM_FIELD_SIZE (the shared block for the flame's code) is the size of Arrow_Fire's code: 0x20F0 on the console */
+__asm__(".bss\n.balign 16\n.globl _ovl_Arrow_FireSegmentStart\n_ovl_Arrow_FireSegmentStart: .skip 0x20F0\n.globl _ovl_Arrow_FireSegmentEnd\n_ovl_Arrow_FireSegmentEnd: .skip 16\n.text\n");
+Camera* Play_GetCamera(PlayState* play, s16 camId) { play->mainCamera.stateFlags |= CAM_STATE_4; return &play->mainCamera; } /* the camera has finished its door move */
 /* ---- overlay loading. The allocation (which block, which size, which end of the heap) is done by the game's own
  * Actor_LoadOverlay; only the copy from the cartridge is replaced: Overlay_Load points the profile at native code. */
 #define FAKE_VRAM(id) (0x40000000u + (u32)(id) * 0x20000u)
@@ -130,7 +135,7 @@ void Glue_InitActors(void) {
         s32 id = sInfo[i].id; ActorProfile* d = &sDummy[id]; ActorOverlay* o = &gActorOverlayTable[id];
         /* any actor whose code is not compiled in: right sizes, does nothing */
         d->id = id; d->type = ACTORCAT_PROP; d->flags = ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_DRAW_CULLING_DISABLED;
-        d->objectId = GAMEPLAY_KEEP; d->instanceSize = sInfo[i].inst; d->update = Dummy_Update; d->draw = Dummy_Update;
+        d->objectId = GAMEPLAY_KEEP; d->instanceSize = sInfo[i].inst; d->init = d->destroy = d->update = d->draw = Dummy_Update;
         sProf[id] = d; sInst[id] = sInfo[i].inst; sOvl[id] = sInfo[i].ovl; sName[id] = sInfo[i].name;
         memset(o, 0, sizeof(*o));
         o->profile = d; o->allocType = sInfo[i].type;

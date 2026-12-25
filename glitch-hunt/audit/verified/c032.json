@@ -1,0 +1,38 @@
+[
+ {
+  "file": "src/code/z_msgevent.c",
+  "line": 1203,
+  "function": "MsgEvent_RunScript",
+  "bug_class": "state-desync",
+  "summary": "`MsgEvent_RunScript` resumes at `script += *pos` without checking that `pos` belongs to the script passed this frame, and calls a handler even for `cmdId >= 51`. Four callers re-select the script every frame, but none of their selecting conditions can change to a script of a different layout while a script is running, so the desync has no trigger.",
+  "trigger": "Change the selecting condition while a script is parked on a waiting command. Example: buy Chateau from Mr. Barten wearing Romani's Mask (script `D_80BE19A0` parks at offset 0x40 on `MSCRIPT_CMD_OFFER_ITEM` after `MSCRIPT_CMD_CLOSE_TEXT`), then remove the mask before the item-get starts. `EnTab_GetMsgScript` then returns the 5-byte `D_80BE1998` and offset 0x40 lands mid-command in the neighbouring script. Whether a free frame exists between text close and item-get was not verified in z_player.c.",
+  "effect": "Script bytes are decoded at the wrong offset. In the Barten example execution lands on an `AWAIT_TEXT` that never completes: 200 rupees gone, no Chateau, NPC stuck in its talk action. Other offsets could run arbitrary `SET_WEEK_EVENT_REG`, `CHANGE_RUPEES` or `OFFER_ITEM` operands, or hit a byte >= 51 and jump through a pointer read past the handler table (the adjacent `sMsgScriptCmdSizes` bytes), which most likely crashes.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c032",
+  "idx": 0,
+  "real": false,
+  "reachable": 0,
+  "score": 2,
+  "why": "The missing checks exist (z_msgevent.c:1177-1203), but the described exploit is blocked, so this is a robustness gap and not a reachable bug. Mask: talking sets PLAYER_STATE1_TALKING and PLAYER_STATE1_20000000 (z_player.c:7315), and Player_ProcessItemButtons returns at once on PLAYER_STATE1_20000000 (z_player.c:3797-3800), so a mask cannot be changed during the conversation. The unverified gap between text close and item-get does not exist: En_Tab closes the text and offers the item in one frame, and on the next Player update Player_Action_Talk sees TEXT_STATE_CLOSING and calls Player_ActionHandler_2 directly (z_player.c:16064-16079), which sets the NPC's parent before En_Tab runs again and sets PLAYER_STATE1_20000000 once more. A mask change on the frame the talk starts is explicitly undone through sSavedCurrentMask in Player_ActionHandler_Talk. Day: D_80BE19A0 and D_80BE1A0C have identical layouts, as do D_80BD3DE8 and D_80BD3DF0. Schedule result is written only by the non-talk action (z_en_tab.c func_80BE127C, z_en_ah.c:512, z_en_ja.c:384), and Goron sleepState is written only in actions other than EnGo_Talk (z_en_go.c:2359, 2393, 2425)."
+ },
+ {
+  "file": "src/code/z_message_nes.c",
+  "line": 195,
+  "function": "Message_LoadTimeNES",
+  "bug_class": "int-overflow",
+  "summary": "`TIME_UNTIL_MOON_CRASH` is `(4 - CURRENT_DAY) * DAY_LENGTH - (u16)(CURRENT_TIME - CLOCK_TIME(6, 0))` stored in a `u32`. When `save.day % 5 == 4` it underflows to about 2^32, and the hour count is then truncated into an `s16` digit that comes out as -k (k = hours since 6 AM). The byte written to `decodedBuffer` is `'0' - k`, i.e. 0x2F down to 0x18. The same flaw is in the `MESSAGE_HOURS_UNTIL_MOON_CRASH` branch of `Message_DecodeNES` (lines 1676-1678).",
+  "trigger": "Be in control on day 4. `Interface_StartMoonCrash` and the moon-crash timer stop both set `gSaveContext.save.day = 4`, so this needs the fourth-day state where the player keeps control. Then open any message containing control code 0xCF or 0xE7 (time-remaining text), from roughly 10 PM onward for the control-code range. Which text IDs contain these codes could not be checked because the message data is not extracted in this checkout.",
+  "effect": "Earlier in the day the hour digit shows as punctuation. Late at night the byte falls in 0x18-0x1F, which `Message_DrawTextNES` executes as a control code: 0x1F `MESSAGE_DELAY` with a timer of about 0x3A30 frames (textbox stalls for minutes), 0x1E `MESSAGE_SFX`, 0x1C/0x1D `MESSAGE_FADE` (box auto-closes and the rest of the message, including any choice or event code, is never reached), 0x1B `MESSAGE_BOX_BREAK_DELAYED`, 0x1A `MESSAGE_PERSISTENT` (cannot be closed by input), 0x19 `MESSAGE_EVENT`. Correction from review: for these same late hours `Font_LoadCharNES` is first called with a character below 0x20, so it requests ROM data before the start of `nes_font_static`. Depending on the exact file boundaries in the ROM, that either loads harmless graphics or halts the game in the DMA manager before the control code is ever drawn.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c032",
+  "idx": 1,
+  "real": true,
+  "reachable": 1,
+  "score": 3,
+  "why": "Arithmetic confirmed. CURRENT_DAY is day % 5 (z64save.h:518), so on day 4 TIME_UNTIL_MOON_CRASH (z64save.h:522-523) is minus the time since 6:00, stored in a u32 at z_message_nes.c:195. 2^32 time units is 1572864 hours = 0x180000, whose low 16 bits are 0, so digits[1] becomes -k and the loop at line 203 does not correct it. The byte is written with no clamp, and the handlers for 0x1C to 0x1F are at z_message_nes.c:623-669 (0x1A and 0x19 at 840 and 849). The second site at 1676-1678 is the same. Control codes need k >= 17, about 22:00 onward. Caveat found in review: Font_LoadCharNES computes (codePoint - ' ') * 0x80 (z_kanfont.c:17), which is negative there; DmaMgr_ProcessRequest crashes if the address falls in a gap between files (z_std_dma.c:173, 217-220), and the preceding file is uncompressed (spec message_texture_static), so whether it hangs depends on ROM padding that is not available here. Day 4 with control is not normal play: Interface_StartMoonCrash (z_parameter.c:5617) also starts a scene transition, so it needs the separate fourth-day glitch. Which messages use 0xCF or 0xE7 is unknown because the text is not extracted."
+ }
+]

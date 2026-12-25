@@ -1,0 +1,41 @@
+{
+  "findings": [
+    {
+      "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Dai/z_en_dai.c",
+      "line": 192,
+      "function": "func_80B3E69C",
+      "bug_class": "cutscene",
+      "summary": "Biggoron treats any active scene cutscene in SCENE_12HAKUGINMAE with `csCtx.scriptIndex == 0` as his lullaby cutscene: he sets switch flag 20 (line 195) and, once it ends, WEEKEVENTREG_30_01 (line 208), which makes `EnDai_Init` kill him for the rest of the cycle (line 576). He never checks that the lullaby was played. Index 0 is also the default value: `Cutscene_InitContext` in src/code/z_demo.c resets it on scene load and `Cutscene_StartManual` (z_demo.c:57) does not change it.",
+      "trigger": "Have any manual cutscene, or any scripted cutscene with index 0 other than the lullaby one, become active in the Snowhead approach while Biggoron is loaded. NOT confirmed: no usable cutscene was found. The callers of `Cutscene_StartManual` found by grep are bosses, fishing, En_Knight, Dm_Hina and En_Clear_Tag, none known to appear there, and the scene's own entrance cutscene index is scene data that is not in the repository.",
+      "effect": "Biggoron would be put to sleep and removed, and the way to Snowhead Temple opened, without playing the Goron Lullaby. Without a route to such a cutscene this is only a weak guard.",
+      "confidence": 2,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Dai/z_en_dai.c",
+      "line": 450,
+      "function": "func_80B3EEDC",
+      "bug_class": "missing-check",
+      "summary": "Biggoron's lullaby test is only Goron form, `ocarinaMode == OCARINA_MODE_EVENT` and `lastPlayedSong == OCARINA_SONG_GORON_LULLABY`. There is no distance, facing or line-of-sight test, and normal free play sets that mode for a finished song without any location test (src/code/z_message.c 4685-4727). His update is never culled and runs during ocarina play, so he answers from any distance while he is loaded.",
+      "trigger": "Already have the Goron Lullaby. Enter the Snowhead approach as Goron Link and play the lullaby far from Biggoron, for example near the entrance. Not confirmed: whether his room is loaded at every point of the scene (scene data), and whether this is already known.",
+      "effect": "The cutscene that puts Biggoron to sleep is queued without walking up to him through the wind. It saves a little time but does not remove the need for the song.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    },
+    {
+      "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Daiku/z_en_daiku.c",
+      "line": 215,
+      "function": "func_809438F8",
+      "bug_class": "oob-index",
+      "summary": "`sTextIds` (line 33) has 12 entries and is indexed with `(save.day - 1) * 4 + unk_278` with no range check, here and at line 195. On day 4 the index is 12-15, which reads the start of `sCylinderInit` (line 37) as text ids (0x0A00, 0x0039, 0x2001 and 0x0000 if the data is laid out in source order). On day 0 it is -4 to -1, which reads the last two function pointers of the actor profile. The kill checks at lines 115-121 and 294 cover only the night of day 3, plus the mayor meeting for type 0.",
+      "trigger": "Reach the 4th Day (or 0th Day) with the documented glitches, find a Clock Town carpenter and talk to him without Kafei's Mask. Not confirmed: which carpenters spawn on those days, because the spawn half-day bits are scene data.",
+      "effect": "The wrong message opens; an id missing from the table falls back to the first message (`Message_FindMessageNES`). The carpenter leaves his talk state only on TEXT_STATE_EVENT (about line 281), so a message with another end type can leave him stuck. No crash was shown.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": "Needs the documented 4th Day or 0th Day glitch as setup; similar in kind to the documented 4th Day Mayor Dotour crash"
+    }
+  ],
+  "coverage": "Read all actor logic in z_en_clear_tag.c, z_en_cne_01.c, z_en_col_man.c, z_en_cow.c, z_en_crow.c, z_en_dai.c and z_en_daiku.c. Skipped the drawing code of z_en_clear_tag.c (791-1019) and animation/model tables. Also checked parts of z_demo.c, z_message.c, z_actor.c, z_parameter.c (Item_Give bottles), z_player.c (item get) and z_en_fish2.c. Looked at and dropped: the Marine Lab heart piece sets its flag only when its text box is dismissed (z_en_col_man.c:138-142), but no way to leave during the text box was found; the cow offers milk without rechecking the bottle (z_en_cow.c:221-237), but no way to lose the bottle in between was found. Scene data is not in the repository, so spawn placement and cutscene indices could not be checked."
+}

@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Bigpamet/z_en_bigpamet.c",
+      "line": 643,
+      "function": "func_80A28B98",
+      "bug_class": "missing-check",
+      "summary": "The flip handler always drops an ITEM00_ARROWS_10 (line 643) and does not check whether the Snapper is already on its back. func_80A28D80 (line 670) turns AC back on when it lands upside down, and func_80A29028 (line 728) excludes only GEKKO_JUMP_ON_SNAPPER and func_80A28E98, so every further 0xF-effect hit relaunches it and drops another 10 arrows. The relaunch also delays the Gekko's remount, because EnPametfrog_RunToSnapper needs child->params == 1 (z_en_pametfrog.c:755) and that is only set in func_80A283F0.",
+      "trigger": "Gekko and Snapper miniboss, phase 2. Flip the Snapper once (Deku launch, bomb or Goron pound), wait for it to land on its back while the Gekko is on the wall, then hit it again with a bomb, powder keg, Goron pound or Deku launch. Repeat until the Gekko gets back to it. Not confirmed: how many repeats fit in one wall phase (the Snapper is airborne for about 22 frames each time), or whether dropped-item limits cut it short.",
+      "effect": "10 arrows per hit, and no ammo is spent if the hits are Goron pounds. The Snapper stays disabled for as long as the hits continue. No progress skip.",
+      "confidence": 5,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: all logic in z_en_bigokuta.c, z_en_bigpamet.c and z_en_bigpo.c. The drawing code at the end of each file was only looked over. Also read for context: most of z_en_pametfrog.c, the En_Tk Big Poe parts, z_bg_ingate.c, Player_GrabPlayer and Player_Action_72. Checked and rejected: (a) Gekko killed while the Snapper is not on its back, leaving a dangling parent pointer: the Gekko's AC is off in every state where the Snapper is upright, and relaunching the shrinking Snapper would need several more timed explosions than looks practical to outlast the Gekko's 98 frames; (b) ice arrow on the phase 1 Gekko reaching the cutscene at freezeTimer 78 with health left, which would skip the Snapper: an ice arrow does 2 x 2 = 4 damage against 3 health; (c) Big Poe lock-on timer (unk20C == 40) reviving a poe killed at count 39: the lethal hit clears ACTOR_FLAG_ATTENTION_ENABLED and the player should drop the lock before the poe updates again (the release code was not traced line by line); (d) scooping the soul on the frame it expires: HasParent is tested before the timer; (e) boat event flags changing during the Big Octo death cutscene: the boat does not advance while a cutscene is active. Leaving Dampe's basement mid-fight makes the Big Poe start immediately on return (fires already have their switches set), but the code handles that case on purpose. The Big Octo pull with no line-of-sight or wall check (z_en_bigokuta.c:264, 314) is real and is already reported in L-speed-and-collision.json, so it is not repeated here."
+}

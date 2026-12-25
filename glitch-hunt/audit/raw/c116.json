@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Lift_Nuts/z_en_lift_nuts.c",
+      "line": 824,
+      "function": "EnLiftNuts_StartGame",
+      "bug_class": "state-desync",
+      "summary": "The Deku Playground score counts whether or not the game is running. EnGamelupy_Idle (z_en_gamelupy.c:127) adds ENGAMELUPY_POINTS to the shared static sMinigameScore (z_en_lift_nuts.c:137) on any player touch, the rupees exist from scene load (ObjLupygamelift_Init), and neither EnLiftNuts_StartGame nor EnLiftNuts_SetupStartGameImmediately (line 837 area) zeroes the score. EnLiftNuts_RunGame (line 869) only tests score == 6 * ENGAMELUPY_POINTS.",
+      "trigger": "1. Enter the Deku Scrub Playground and touch game rupees on the moving lifts before the timer starts, either before paying or after paying while control is back but Link has not yet launched from the flower. 2. Start the game normally (the timer starts at the launch, PLAYER_STATE3_200). 3. Collect only what is left; with all six already taken the win test passes on the first EnLiftNuts_RunGame frame. NOT confirmed: that any lift or rupee can be reached without the starting flower. The employee is immovable and stands on it before payment, and the lift heights are scene data I did not read, so this needs a test on console. The score resets when the scene is reloaded.",
+      "effect": "Fewer rupees are needed than the game intends. With all six pre-collected, the game is won at a time near zero, switch 0x40 is set and the day's high score is beaten, which counts toward the three-day Heart Piece. The early rupees also pay out their normal 1 or 5 rupees.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_kujiya.c, z_en_kusa.c, z_en_kusa2.c, z_en_lift_nuts.c, z_en_light.c. Draw functions were only skimmed. Also read z_en_gamelupy.c, ObjLupygamelift_Init and the timer code. Checked and dropped: Kujiya's actor.parent is not cleared after a prize (dawn reloads the scene before a second win); day-indexed lottery and high-score arrays (no route to day 0 or 4 found); Kusa carry and cut ordering; Kusa2 stale parent (guarded each frame by update == NULL)."
+}

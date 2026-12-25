@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Box/z_en_box.c",
+   "line": 456,
+   "function": "EnBox_WaitOpen",
+   "bug_class": "state-desync",
+   "summary": "For a chest with an opening cutscene (`csId2 >= 0`), the treasure flag (line 491) is set only if no other cutscene is current. The player side (`Player_ActionHandler_2`, z_player.c around 9486-9530) does not test this: it sets `chest->unk_1EC = 1` and starts the item sequence on its own. Until the other cutscene ends the chest stays in `EnBox_WaitOpen`, unflagged, and keeps offering its item (line 510).",
+   "trigger": "Press A at a big chest while an actor cutscene started by plain `CutsceneManager_Start` is current and Link's `csAction` is still PLAYER_CSACTION_NONE, then receive the item before that cutscene ends. NOT confirmed: I found no specific room where such a cutscene runs near a chest with Link free to act. The day/night cutscene does not work, because it freezes both Link and the chest.",
+   "effect": "Link would get the item with the chest still closed. `unk_1EC` stays set, so the flag is written once the other cutscene ends; to keep the chest unopened he would have to leave or unload it first, or take the item again while the cutscene is still current.",
+   "confidence": 2,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Box/z_en_box.c",
+   "line": 203,
+   "function": "EnBox_Init",
+   "bug_class": "flag-range",
+   "summary": "A ceiling chest (`world.rot.x == 180`) cannot store its collectible flag in `rot.x`, so `EnBox_Init` forces `collectableFlag = 0`. `EnBox_WaitOpen` relies on that flag (lines 488 and 500) to turn an already taken Heart Piece or bottle into a recovery heart, but `Flags_SetCollectible` and `Flags_GetCollectible` (z_actor.c:886 and 876) ignore flag 0, so the item is never remembered as taken.",
+   "trigger": "Open a ceiling chest holding a Heart Piece or bottle, play the Song of Time, and open it again next cycle. NOT confirmed: chest contents are scene data that is not in the repository, so I do not know that any ceiling chest holds either item, nor whether that chest's treasure flag is reset with the cycle.",
+   "effect": "If such a chest exists and its treasure flag resets, the Heart Piece or bottle could be collected again every cycle.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_box.c and z_en_box.h, z_en_bu.c, z_en_bubble.c (unused actor), z_en_butte.c, z_en_cha.c and z_en_bsb.c. Nothing in those other than z_en_box.c survived checking. For Captain Keeta I looked at the death cutscene, the reward flag order, the jump toward Link and the wake-up by Sonata of Awakening, but did not check what happens if Link dies during Keeta's death cutscene."
+}

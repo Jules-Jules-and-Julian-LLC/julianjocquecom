@@ -1,0 +1,36 @@
+== A. Fire Arrow shot 3 degrees down over water; surface 93 below Link's feet; a sliding door is created by the game's room-start code on frame 12
+  frame   0  arrow flying  time left 16  pos y    44.0 z    20.0  | flame's address holds: Arrow_Fire
+  frame   1  arrow flying  time left 15  pos y    32.3 z   244.7  | flame's address holds: Arrow_Fire
+  frame   2  arrow flying  time left 14  pos y    20.5 z   469.4  | flame's address holds: Arrow_Fire
+  frame   3  arrow flying  time left 13  pos y     8.8 z   694.1  | flame's address holds: Arrow_Fire
+  frame   4  arrow flying  time left 12  pos y    -2.9 z   918.8  | flame's address holds: Arrow_Fire
+  frame   5  arrow flying  time left 11  pos y   -14.7 z  1143.5  | flame's address holds: Arrow_Fire
+  frame   6  arrow flying  time left 10  pos y   -26.4 z  1368.1  | flame's address holds: Arrow_Fire
+  frame   7  arrow flying  time left  9  pos y   -38.1 z  1592.8  | flame's address holds: Arrow_Fire
+  frame   8  arrow flying  time left  8  pos y   -49.9 z  1817.5  | flame's address holds: Arrow_Fire
+  frame   9  arrow flying  time left  7  pos y   -61.6 z  2042.2  | flame's address holds: Arrow_Fire
+  frame  10  arrow flying  time left  6  pos y   -74.0 z  2266.9  | flame's address holds: Arrow_Fire [deleted, not yet freed]
+  frame  11  arrow flying  time left  5  pos y   -86.9 z  2491.6  | flame's address holds: free
+  frame  12  arrow flying  time left  4  pos y  -100.4 z  2716.3  | flame's address holds: Door_Shutter
+  frame  13  arrow flying  time left  3  pos y  -114.6 z  2941.0 HAS MET WATER  | flame's address holds: Door_Shutter [deleted, not yet freed]
+  frame  14  arrow flying  time left  2  pos y  -129.3 z  3165.7 HAS MET WATER  | flame's address holds: free
+  frame  15  arrow flying  time left  1  pos y  -144.6 z  3390.4 HAS MET WATER  | flame's address holds: free
+  frame  16  arrow gone                                              | flame's address holds: free
+  frame  17  arrow gone                                              | flame's address holds: free
+  frame  18  arrow gone                                              | flame's address holds: free
+  frame  19  arrow gone                                              | flame's address holds: free
+  frame  20  arrow gone                                              | flame's address holds: free
+  -> flame deleted itself on frame 10, its memory was freed on frame 11, the door got the same address: yes, arrow met water on frame 13, door deleted on frame 13
+
+== B. the same with other actors (all real code)
+  a sliding door    (0x170 bytes): deleted on frame 13, left in room 1  | control, arrow forgets the flame: not deleted, left in room 2
+  a loading plane   (0x14C bytes): deleted on frame 13, left in room 1  | control, arrow forgets the flame: not deleted, left in room 2
+  a treasure chest  (0x224 bytes): deleted on frame 13, left in room 1  | control, arrow forgets the flame: not deleted, left in room 2
+  a crystal switch  (0x258 bytes): deleted on frame 13, left in room 1  | control, arrow forgets the flame: not deleted, left in room 2
+  a bomb            (0x204 bytes): deleted on frame 13, left in room 1  | control, arrow forgets the flame: not deleted, left in room 2
+
+== C. control: nothing takes the memory
+  arrow met water on frame 13; address holds free; heap links intact: yes; Link and game keep running
+== D. control: water met on frame 5, flame still alive
+  arrow met water on frame 5; flame deleted on frame 5 (normal behaviour), freed on frame 6; door created on frame 12 at that address: yes, deleted: no
+== E. first-person aiming (yes), stick used to aim: -7.1 degrees; flame deleted on frame 10, freed on 11, arrow gone on 16

@@ -1,0 +1,32 @@
+CYCLE 1: deposit that takes the account from 150 to 210
+  the banker hands over item text 0x8 (Adult's Wallet), wallet now holds 200, 'wallet received' mark: not set
+    +0  start: Link holding up the item  talk offered by the banker end: Link holding up the item
+    +1  start: Link holding up the item  talk offered by the banker end: Link holding up the item
+    +2  start: Link holding up the item  talk offered by the banker end: Link holding up the item
+    +3  start: Link holding up the item  talk offered by the banker end: Link turning to talk
+    +4  start: Link turning to talk      talk offered by the banker end: Link talking
+    +5  start: Link talking              talk offered by the banker end: Link talking
+    +6  start: Link talking              talk offered by the banker end: Link talking
+  afterwards: Link talking, 45 units away, wallet holds 200, 'wallet received' mark: SET, 'this cycle' mark (59_40): SET
+  Song of Time (real cycle reset, leaving=no): 'wallet received' mark: SET, 'this cycle' mark: SET
+CYCLE 2: deposit that takes the account from 150 to 210
+  the banker hands over item text 0x460 (no wallet), wallet now holds 200, 'wallet received' mark: SET
+    +0  start: Link talking              talk offered by the banker end: Link talking
+    +1  start: Link talking              talk offered by the banker end: Link talking
+    +2  start: Link talking              talk offered by the banker end: Link talking
+    +3  start: Link talking              talk offered by the banker end: Link talking
+    +4  start: Link talking              talk offered by the banker end: Link talking
+    +5  start: Link talking              talk offered by the banker end: Link talking
+    +6  start: Link talking              talk offered by the banker end: Link talking
+  afterwards: Link talking, 45 units away, wallet holds 200, 'wallet received' mark: SET, 'this cycle' mark (59_40): SET
+  Song of Time (real cycle reset, leaving=no): 'wallet received' mark: SET, 'this cycle' mark: SET
+CYCLE 3: deposit that takes the account from 150 to 210
+  the banker hands over item text 0x460 (no wallet), wallet now holds 200, 'wallet received' mark: SET
+    +0  start: Link talking              talk offered by the banker end: Link talking
+    +1  start: Link talking              talk offered by the banker end: Link talking
+    +2  start: Link talking              talk offered by the banker end: Link talking
+    +3  start: Link talking              talk offered by the banker end: Link talking
+    +4  start: Link talking              talk offered by the banker end: Link talking
+    +5  start: Link talking              talk offered by the banker end: Link talking
+    +6  start: Link talking              talk offered by the banker end: Link talking
+  afterwards: Link talking, 45 units away, wallet holds 200, 'wallet received' mark: SET, 'this cycle' mark (59_40): SET

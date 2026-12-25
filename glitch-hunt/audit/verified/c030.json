@@ -1,0 +1,38 @@
+[
+ {
+  "file": "src/code/z_message.c",
+  "line": 3489,
+  "function": "Message_BombersNotebookProcessEventQueue",
+  "bug_class": "flag-range",
+  "summary": "Each popped queue byte indexes `gBombersNotebookWeekEventFlags[]` and `sBombersNotebookEventMessages[]` (0x37 entries each) with no range check. On N64 US a popped 0xFF reads 0x801C6D26 and 0x801C6CB6, both inside `sMessageTableNES`. The low halves of two message ROM pointers are then used as a week event flag to set and a text id to open.",
+  "trigger": "Needs the queue overflowed through the missing bound at line 3463, so that its count is an even number from 24 to 34. The top byte is then the low half of a text colour field (`unk120C8` to `unk120D2`), which opening a text box has just set to 0x00FF. In practice: own the Bombers' Notebook on a file where Mayor Dotour was never stamped (his flag survives the cycle reset). On the night of day 3, walk in and out of his office 12 to 17 times without talking to him or closing any text box. Then open and close an item description in the pause menu, which processes the queue (lines 5735 and 5836). Talking to him changes the count.",
+  "effect": "Sets a fixed group of `weekEventReg` bits (skipped if any of them is already set) and opens a wrong message. Which bits depends on the ROM halfword at 0x801C6D26, which I could not read here. My rough estimate is weekEventReg[16] to [31], a range that includes CLEARED_WOODFALL_TEMPLE (20, 0x02) and HAS_POWDERKEG_PRIVILEGES (18, 0x80). Check that one value first, because it decides whether this is useful at all.",
+  "confidence": 4,
+  "interest": 4,
+  "known_as": "",
+  "chunk": "c030",
+  "idx": 0,
+  "real": true,
+  "reachable": 2,
+  "score": 5,
+  "why": "Confirmed as far as the source allows. z_message.c:3487-3497 indexes both tables with the raw queue byte and has no range check. Addresses check out from tools/disasm/n64-us/variables.txt:1091-1092 (tables at 0x801C6AB8 and 0x801C6B28, size 0x70 each) and baseroms/n64-us/config.yml:3 (sMessageTableNES 0x801C6B98): index 0xFF reads 0x801C6D26, the low half of table entry 49's pointer, and 0x801C6CB6, the low half of entry 35's pointer. Struct offsets (z64message.h:291-303) put queue index 23, 25, ... 33 on the low bytes of unk120C8 to unk120D2, so the count must be even from 24 to 34. Opening an item description sets unk120CE to unk120D2 to 0xFF (Message_PauseMenu_ShowDescription) and decoding copies them to unk120C8 to unk120CC (z_message_nes.c:1110-1112), which happens before the closing handler drains the queue (z_message.c:5836). An ordinary non-clear text box sets the same 0xFF values (z_message.c:3286-3291). Overflow source is c030-1. After the 0xFF, each later box close pops 0x00 (Anju's met flag) and then the 0x07 bytes. An unknown text id falls back to the first message (Message_FindMessageNES). The table entries are message offsets, so the flag index stays inside weekEventReg, but WHICH bits are set is unknown: message text is not in this checkout, and the lead's estimate of weekEventReg[16] to [31] is unverified. The result is fixed for a given version, not player-chosen, so the value depends entirely on reading that one ROM halfword."
+ },
+ {
+  "file": "src/code/z_message.c",
+  "line": 3463,
+  "function": "Message_BombersNotebookQueueEvent",
+  "bug_class": "oob-index",
+  "summary": "`bombersNotebookEventQueue[bombersNotebookEventQueueCount] = event` writes to a 10-byte array with no bound and no duplicate check, and the queue only drains when a text box finishes. `EnDt_SetupFinalNightState` (z_en_dt.c:723) queues Mayor Dotour's event without opening a text box. It runs twice per spawn: from `EnDt_Init` (line 248), then from `EnDt_Update` (line 780), because `EnDt_SetupRegularState` resets the state in between.",
+  "trigger": "Own the Bombers' Notebook on a file where Mayor Dotour was never stamped. On the night of day 3, go in and out of his office without talking to him or closing any text box. He respawns on each entry, so each visit adds 2 entries (possibly 1 if he never comes on screen, since he is not updated while culled). 5 visits fill the queue and the 6th overflows it. The count resets on a scene load. Quick test of the premise: after one visit, close an item description in the pause menu. The Mayor should be stamped in the notebook although you never spoke to him.",
+  "effect": "Writes 0x07 bytes upward through `hudVisibility`, the digit input fields and the text colour fields, then into `interfaceCtx.view`, which sits directly after `msgCtx`. The 26th visit overwrites `interfaceCtx.view.gfxCtx` and should crash the game. On its own this is only a crash. The possibly useful result is the unchecked flag write at line 3489.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c030",
+  "idx": 1,
+  "real": true,
+  "reachable": 3,
+  "score": 4,
+  "why": "Confirmed. z_message.c:3462-3465 has no bound and no duplicate check, only the already-stamped check; the array is 10 bytes (z64message.h:292). EnDt_Init calls EnDt_SetupFinalNightState (z_en_dt.c:247-248), then overwrites actionFunc with EnDt_SetupCutsceneNpcs (z_en_dt.c:257). The first update skips the state check (state is 4), and that action resets state to 1 (z_en_dt.c:396), so the second update calls EnDt_SetupFinalNightState again (z_en_dt.c:779-781): 2 entries per spawn. Neither path opens a text box, except when the meeting was resolved but the heart piece was not collected (z_en_dt.c:355-369). His office door has no schedule restriction (scheduleScripts.schl:297-299), the main entrance stays open on day 3 after 10:00 (scheduleScripts.schl:275-287), and the residence has several rooms (Z2_SONCHONOIE.xml), so leaving the office unloads him. Room_FinishRoomChange does not touch the queue. The stamp is persistent across cycles (z_sram_NES.c:174), so an unstamped file is needed. Crash arithmetic: the queue starts at 0x120B2 and msgCtx ends at 0x120E0, directly followed by interfaceCtx.view (z64play.h:60-61); view.gfxCtx is queue bytes 50 to 53, reached on visit 26. Overflow is easy; by itself it gives only fixed 0x07 writes. That Dotour is placed in the room on night 3 is implied by this code but the scene data is not here."
+ }
+]

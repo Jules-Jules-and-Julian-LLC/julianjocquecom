@@ -77,63 +77,39 @@ I. one projectile hit, bottle action on the hit frame, then each bottle content
 
   attacker: arrow, old block is a snug hole (content ITSELF lands on it)
     content                     nothing   water     fairy     bugs      fish      egg       princess  seahorse  
-    victim reads (hex)          00000020  00000020  00000000  0000DEAD  3F800000  00000000  00000000  00000000  
-    damage byte                 2         2         0         57005     87        0         0         0         
-    bronze boulder              .         .         .         n/a       .         .         .         .         
-    large snowball              .         .         .         n/a       .         .         .         .         
-    fallen Igos knight dies     .         .         .         n/a       .         .         .         .         
-    stunned Gyorg dies (hp 10)  .         .         .         n/a       YES       .         .         .         
-    running Goht dies (hp 30)   .         .         .         n/a       .         .         .         .         
-    Great Bay waterfall freezes .         .         .         n/a       .         .         .         .         
-    Great Bay waterfall thaws   .         .         .         n/a       .         .         .         .         
-
-  attacker: arrow, old block is at the end of the heap (content's CODE lands on it)
-    content                     nothing   water     fairy     bugs      fish      egg       princess  seahorse  
-    victim reads (hex)          00000020  00000000  00000000  AE20034C  0C000000  8FA4005C  AFA60020  0C000000  
-    damage byte                 2         240       0         1         6         64        64        164       
-    bronze boulder              .         .         .         YES       .         YES       YES       .         
-    large snowball              .         .         .         YES       .         YES       YES       .         
-    fallen Igos knight dies     .         .         .         YES       .         YES       YES       .         
-    stunned Gyorg dies (hp 10)  .         .         .         .         .         YES       YES       .         
+    victim reads (hex)          00000020  00000020  00000000  00000000  3F800000  00000000  00000000  00000000  
+    damage byte                 2         2         0         0         89        0         0         0         
+    bronze boulder              .         .         .         .         .         .         .         .         
+    large snowball              .         .         .         .         .         .         .         .         
+    fallen Igos knight dies     .         .         .         .         .         .         .         .         
+    stunned Gyorg dies (hp 10)  .         .         .         .         YES       .         .         .         
     running Goht dies (hp 30)   .         .         .         .         .         .         .         .         
     Great Bay waterfall freezes .         .         .         .         .         .         .         .         
     Great Bay waterfall thaws   .         .         .         .         .         .         .         .         
 
-  attacker: Zora fin, old block is a snug hole (content ITSELF lands on it)
+  attacker: arrow, old block is at the end of the heap (content's CODE lands on it)
     content                     nothing   water     fairy     bugs      fish      egg       princess  seahorse  
-    victim reads (hex)          00000010  F7CFFFFF  41600000  0000DEAD  00000001  00000000  00000000  00000000  
-    damage byte                 2         0         128       57005     87        128       0         0         
-    bronze boulder              .         YES       .         n/a       .         .         .         .         
-    large snowball              .         YES       .         n/a       .         .         .         .         
-    fallen Igos knight dies     .         .         YES       n/a       .         .         .         .         
-    stunned Gyorg dies (hp 10)  .         .         YES       n/a       .         .         .         .         
-    running Goht dies (hp 30)   .         .         .         n/a       .         .         .         .         
-    Great Bay waterfall freezes .         YES       .         n/a       .         .         .         .         
-    Great Bay waterfall thaws   .         YES       .         n/a       .         .         .         .         
-
-  attacker: Zora fin, old block is at the end of the heap (content's CODE lands on it)
-    content                     nothing   water     fairy     bugs      fish      egg       princess  seahorse  
-    victim reads (hex)          00000010  AFB20034  41600000  8FBF0024  44814000  44803000  24010011  2401FFF6  
-    damage byte                 2         128       128       176       1         11        65        15        
-    bronze boulder              .         YES       .         YES       .         .         .         .         
-    large snowball              .         YES       .         YES       YES       .         .         YES       
-    fallen Igos knight dies     .         YES       YES       YES       .         .         .         .         
-    stunned Gyorg dies (hp 10)  .         YES       YES       .         .         YES       .         YES       
+    victim reads (hex)          00000020  00000000  00000000  AE20034C  0C03FB9C  8FA4005C  AFA60020  0C04DACC  
+    damage byte                 2         240       0         1         6         64        64        164       
+    bronze boulder              .         .         .         YES       .         YES       YES       .         
+    large snowball              .         .         .         YES       YES       YES       YES       YES       
+    fallen Igos knight dies     .         .         .         YES       .         YES       YES       .         
+    stunned Gyorg dies (hp 10)  .         .         .         .         .         YES       YES       .         
     running Goht dies (hp 30)   .         .         .         .         .         .         .         .         
-    Great Bay waterfall freezes .         .         .         .         .         YES       .         YES       
-    Great Bay waterfall thaws   .         .         .         .         .         .         .         YES       
+    Great Bay waterfall freezes .         .         .         .         YES       .         .         YES       
+    Great Bay waterfall thaws   .         .         .         .         YES       .         .         YES       
 
   attacker: sword beam, old block is a snug hole (content ITSELF lands on it)
     content                     nothing   water     fairy     bugs      fish      egg       princess  seahorse  
-    victim reads (hex)          02000000  F7CFFFFF  41600000  0000DEAD  00000001  00000000  00000000  00000000  
-    damage byte                 2         0         128       57005     87        128       0         0         
-    bronze boulder              .         .         .         n/a       .         .         .         .         
-    large snowball              .         .         .         n/a       .         .         .         .         
-    fallen Igos knight dies     .         .         YES       n/a       .         .         .         .         
-    stunned Gyorg dies (hp 10)  .         .         YES       n/a       .         .         .         .         
-    running Goht dies (hp 30)   .         .         .         n/a       .         .         .         .         
-    Great Bay waterfall freezes .         .         .         n/a       .         .         .         .         
-    Great Bay waterfall thaws   .         .         .         n/a       .         .         .         .         
+    victim reads (hex)          02000000  F7CFFFFF  41600000  00000000  00000001  00000000  00000000  00000000  
+    damage byte                 2         0         128       192       89        128       0         0         
+    bronze boulder              .         .         .         .         .         .         .         .         
+    large snowball              .         .         .         .         .         .         .         .         
+    fallen Igos knight dies     .         .         YES       .         .         .         .         .         
+    stunned Gyorg dies (hp 10)  .         .         YES       .         .         .         .         .         
+    running Goht dies (hp 30)   .         .         .         .         .         .         .         .         
+    Great Bay waterfall freezes .         .         .         .         .         .         .         .         
+    Great Bay waterfall thaws   .         .         .         .         .         .         .         .         
 
   attacker: sword beam, old block is at the end of the heap (content's CODE lands on it)
     content                     nothing   water     fairy     bugs      fish      egg       princess  seahorse  
@@ -155,3 +131,105 @@ K. which categories keep a hit through the bottle action (single hit on frame 14
   PROP         hit 1 frame BEFORE the action starts: used at once  hit on the SAME frame: KEPT until the action ends  hit 1 frame AFTER: never hit
   ITEMACTION   hit 1 frame BEFORE the action starts: used at once  hit on the SAME frame: used at once  hit 1 frame AFTER: used at once
   BOSS         hit 1 frame BEFORE the action starts: used at once  hit on the SAME frame: KEPT until the action ends  hit 1 frame AFTER: never hit
+
+L. the real arrow, bubble and fin; frames count from the moment of release
+
+L1. plain arrow + bottled fish at an unlit torch, end of heap
+  frame   0  plain arrow let go; it lives at heap+0x1CC0, hit data there = 0x00000020
+  frame   2  it touches the target; the target's kept address = heap+0x1E80
+  frame   2  bottle (or ocarina) starts, target frozen
+  frame  53  it is gone from memory
+  frame  78  fish released; its program was loaded EXACTLY onto the old block; the kept address now holds 0x0C03FB9C
+  frame 122  action over, target runs again
+  frame 122  RESULT: torch lights
+
+L2. control: same arrow, bottle action, nothing released
+  frame   0  plain arrow let go; it lives at heap+0x1CC0, hit data there = 0x00000020
+  frame   2  it touches the target; the target's kept address = heap+0x1E80
+  frame   2  bottle (or ocarina) starts, target frozen
+  frame  53  it is gone from memory
+  frame 122  action over, target runs again
+  nothing happened
+
+L2b. Deku bubble + bottled fish at a flowing Great Bay waterfall
+  frame   0  Deku bubble let go; it lives at heap+0xF60, hit data there = 0x00010000
+  frame   3  it touches the target; the target's kept address = heap+0x1120
+  frame   3  bottle (or ocarina) starts, target frozen
+  frame   4  it is gone from memory
+  frame  79  fish released; its program was loaded EXACTLY onto the old block; the kept address now holds 0x0C03FB9C
+  frame 123  action over, target runs again
+  frame 123  RESULT: Great Bay waterfall freezes
+
+L2c. plain arrow at the same waterfall (it passes through, so it stays in memory)
+  frame   0  plain arrow let go; it lives at heap+0xF60, hit data there = 0x00000020
+  frame   2  it touches the target; the target's kept address = heap+0x1120
+  frame   2  bottle (or ocarina) starts, target frozen
+  frame  78  fish released; it landed elsewhere; the kept address now holds 0x00000020
+  frame 122  action over, target runs again
+  frame 135  it is gone from memory
+  nothing happened
+
+L2d. plain arrow + bugs at a fallen Igos knight
+  frame   0  plain arrow let go; it lives at heap+0x1490, hit data there = 0x00000020
+  frame   2  it touches the target; the target's kept address = heap+0x1650
+  frame   2  bottle (or ocarina) starts, target frozen
+  frame  53  it is gone from memory
+  frame  78  bugs released; its program was loaded EXACTLY onto the old block; the kept address now holds 0xAE20034C
+  frame 122  action over, target runs again
+  frame 122  RESULT: fallen Igos knight dies
+
+L3. Zora fin + fish at the same waterfall
+  frame   0  Zora fin let go; it lives at heap+0xF60, hit data there = 0x00000010
+  frame   3  it touches the target; the target's kept address = heap+0x10BC
+  frame   3  bottle (or ocarina) starts, target frozen
+  frame  79  fish released; it landed elsewhere; the kept address now holds 0x00000010
+  frame 123  action over, target runs again
+  nothing happened
+  fin gone during the bottle action: no, it hangs in the air
+
+L4. plain arrow, end of heap
+  released                    nothing   water     fish      bugs      egg       princess  seahorse  fairy     Elegy 1st Elegy 2nd 
+  target reads                00000020  00000000  0C03FB9C  AE20034C  8FA4005C  AFA60020  0C04DACC  00000020  A20A0190  3C073E4C  
+  Great Bay waterfall freezes .         .         .         .         .         .         .         .         .         .         
+  Great Bay waterfall thaws   .         .         .         .         .         .         .         .         .         .         
+  torch lights                .         .         YES       .         .         .         YES       .         .         YES       
+  fallen Igos knight dies     .         .         .         YES       YES       YES       .         .         .         .         
+  bronze boulder breaks       .         .         .         YES       YES       YES       .         .         YES       .         
+  large snowball breaks       .         .         YES       YES       YES       YES       YES       .         YES       YES       
+  ordinary boulder breaks     .         .         .         .         .         .         .         .         YES       .         
+  giant boulder breaks        .         .         .         .         .         .         .         .         YES       .         
+
+L4. Deku bubble, end of heap
+  released                    nothing   water     fish      bugs      egg       princess  seahorse  fairy     Elegy 1st Elegy 2nd 
+  target reads                00010000  00000000  0C03FB9C  AE20034C  8FA4005C  AFA60020  0C04DACC  00000000  A20A0190  3C073E4C  
+  Great Bay waterfall freezes .         .         YES       .         .         .         YES       .         .         YES       
+  Great Bay waterfall thaws   .         .         YES       .         .         .         YES       .         .         YES       
+  torch lights                .         .         .         .         .         .         .         .         .         .         
+  fallen Igos knight dies     .         .         .         YES       YES       YES       .         .         .         .         
+  bronze boulder breaks       .         .         .         YES       YES       YES       .         .         YES       .         
+  large snowball breaks       .         .         YES       YES       YES       YES       YES       .         YES       YES       
+  ordinary boulder breaks     .         .         .         .         .         .         .         .         YES       .         
+  giant boulder breaks        .         .         .         .         .         .         .         .         YES       .         
+
+L5. size of the free gap the arrow was created in
+  gap       waterfall + fish      torch + fish          knight + bugs         bronze + bugs         waterfall + Elegy 2nd
+  0x280     .                     .                     .                     .                     .
+  0x400     .                     .                     .                     .                     .
+  0x4B0     .                     .                     .                     .                     .
+  0x510     .                     .                     .                     .                     .
+  0x520     .                     .                     .                     .                     YES
+  0x800     .                     .                     .                     .                     YES
+  0x1000    .                     .                     .                     .                     YES
+  0x2000    .                     .                     .                     .                     YES
+  0x28B0    .                     .                     .                     .                     YES
+  0x28C0    YES                   YES                   .                     .                     YES
+  0x3000    YES                   YES                   .                     .                     YES
+  0x37E0    YES                   YES                   .                     .                     YES
+  0x37F0    YES                   YES                   YES                   YES                   YES
+  0x5000    YES                   YES                   YES                   YES                   YES
+  0x0       YES                   YES                   YES                   YES                   YES
+
+L6. distance: frame of the hit after release, result with fish (arrow at a torch, bubble at a waterfall)
+  plain arrow: 40:f2 YES 100:f2 YES 160:f2 YES 220:f2 YES 280:f3 YES 340:f3 YES 400:f3 YES 460:f3 YES 520:f4 . 580:f4 . 640:f4 . 700:f4 .
+  Deku bubble: 40:f2 YES 100:f3 YES 160:f6 YES 220:miss 280:miss 340:miss 400:miss 460:miss 520:miss 580:miss 640:miss 700:miss
+ 

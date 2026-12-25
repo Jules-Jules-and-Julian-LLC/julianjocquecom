@@ -1,0 +1,53 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Invadepoh/z_en_invadepoh.c",
+      "line": 1166,
+      "function": "EnInvadepoh_InvasionHandler_SetInitialInvasionState",
+      "bug_class": "missing-check",
+      "summary": "On day 0 the handler always picks INVASION_STATE_WAIT without looking at the clock, and WaitForInvasion (line 2325) starts the invasion at any time from 2:30 to 6:00 with no day check. The first Handle call (line 2393) sees a time of 5:15 or later, sets DEFENDED_AGAINST_ALIENS and queues the victory cutscene before it looks at any alien. The clock is held while the intro cutscene runs (z_kankyo.c:1203-1216), so 5:59 on entry is still 5:59 when the check is made.",
+      "trigger": "Get onto the 0th Day (5:59 AM, day 0; the catalog says the Milk Road boulder is then gone) and walk into Romani Ranch. Expected from the code: UFO intro, then instant victory, then a reload to ROMANI_RANCH entrance 6, where the reward Romani only needs the DEFENDED flag (line 4068). On that reload the state is WAIT again, so if the clock is still before 6:00 the invasion may start a second time, and if it is past 6:00 the handler never does the closing reload. Not confirmed: that the ranch scene data spawns the handler and the reward Romani on day 0 (no scene data in the repo), and that no En_Test4 is present there, since it would force the Dawn of the First Day (z_en_test4.c:348-357). The scene's clock must also not pass 6:00 before the handler's first update.",
+      "effect": "Milk bottle and the 'ranch defended' flag with no aliens killed, without waiting for night 1.",
+      "confidence": 3,
+      "interest": 5,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Invadepoh/z_en_invadepoh.c",
+      "line": 2495,
+      "function": "EnInvadepoh_InvasionHandler_StartFailureCutscene",
+      "bug_class": "cutscene",
+      "summary": "The abduction writes nextEntrance, nextCutsceneIndex = 0xFFF3 and the transition without checking whether another transition is already pending, and it leaves respawnFlag alone. The scripted abduction cutscene only starts when respawnFlag is 0 (z_demo.c:1550-1561). If any respawn-type transition overlaps, the game loads the ranch's abduction scene layer but the cutscene that should play there and move you on never starts.",
+      "trigger": "Night 1 at the ranch: have a Song of Double Time or a void-out overlap the moment an alien finishes its path (first wave about 3:50). An alien finishes in frame N, the handler notices in N+1 and writes the transition in N+2. Double Time sets respawnFlag = 2 (z_en_test6.c:1080-1090) and does not clear nextCutsceneIndex; a void-out sets it to 1 (z_play.c:1923). With Double Time either order of the two writes gives the same mix. Not confirmed: the exact frame order, whether the ranch has any void to use, and what the abduction layer contains. An ordinary exit started in N or N+1 is simply overwritten and you are pulled back to the ranch.",
+      "effect": "You are free to move in the alternate abduction version of the ranch. This fits the catalogued 'Alternate Ranch' (time stopped, wrong music), whose cause is listed as unexplained, and suggests other respawn-type transitions could reach it too.",
+      "confidence": 4,
+      "interest": 4,
+      "known_as": "Alternate Ranch (also the state behind Housetrained Horse; possibly related to the ranch case of Cutscene wrong warp)"
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Invadepoh/z_en_invadepoh.c",
+      "line": 1190,
+      "function": "EnInvadepoh_InvasionHandler_SetInitialInvasionState",
+      "bug_class": "timing",
+      "summary": "The invasion is only judged while the player is in the ranch, using spawn times kept in the save. A killed alien's next spawn time is set from the moment it dies (SetRespawnTime, line 469) and it then needs 80 minutes to reach the barn, so any alien killed after roughly 3:55 cannot arrive before the 5:15 victory check.",
+      "trigger": "Night 1: hold all eight first-wave aliens and kill them as late as possible, just before about 3:50. Leave, return before the earliest saved respawn time plus 80 minutes, kill the few that respawned first when they are near the barn, and be in the ranch at 5:15. Arriving later than that deadline counts as a loss. The kill count needed (maybe about ten) is an estimate and was not simulated.",
+      "effect": "Wins the defence with far fewer arrows and leaves over an hour of game time free to do something else. May already be ordinary route knowledge.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Invadepoh/z_en_invadepoh.c",
+      "line": 2394,
+      "function": "EnInvadepoh_InvasionHandler_Handle",
+      "bug_class": "timing",
+      "summary": "DEFENDED_AGAINST_ALIENS is set on the first frame at 5:15, before the victory cutscene is queued or started. The cutscene start (line 2418) does not check for a transition already in progress, and its own reload comes only after 110 frames (line 2437), so an exit already fading finishes first.",
+      "trigger": "Stand at a ranch exit on night 1 and cross it on the 5:15 frame or the one or two frames before the cutscene takes control. Crossing earlier leaves before the flag is set. Not run; the exact window is one to three frames by reading.",
+      "effect": "Keeps the 'defended' flag (which Cremia's night 2 escort depends on) and skips the UFO cutscene and Romani's thank-you scene. It also gives up the milk bottle for that cycle, because the reward Romani only exists at entrance 6 (line 2120), so it only helps when the bottle is already owned.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read z_en_invadepoh.c lines 1-2807 in full plus z_en_invadepoh.h. Followed callers into parts of z_en_test4.c, z_en_test6.c, z_play.c, z_kankyo.c, z_demo.c, z_eventmgr.c, z_actor.c, z_message.c and z_player.c. Nothing was built or run. The repo has no scene data, so which actors the ranch spawns on which day could not be checked. Left out as too weak: a full actor heap at 2:30 would make some aliens fail to spawn, and the handler skips missing aliens."
+}

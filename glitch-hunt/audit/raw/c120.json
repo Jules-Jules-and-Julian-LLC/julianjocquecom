@@ -1,0 +1,53 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Mnk/z_en_mnk.c",
+      "line": 1591,
+      "function": "EnMnk_MonkeyTiedUp_Wait",
+      "bug_class": "missing-check",
+      "summary": "The tied-up monkey decides that Link is 'inside the cage' only by position: EnMnk_PlayerIsInTalkRange (line 1194) asks for 20 < xzDistToPlayer < 100, a world yaw to the player above 0x4000 (player on the -Z half) and Link facing the monkey. It never tests the entrance used, the cage walls or line of sight. The 'talking from outside' branch at line 1603 and the text branch at line 1381 do test play->curSpawn against 1, but the ocarina offer at line 1598, which starts EnMnk_MonkeyTiedUp_TeachSong and gives the Sonata of Awakening, does not.",
+      "trigger": "Enter the Deku King's Chamber by the front door (spawn 0) as Deku Link with the ocarina, get within 100 units horizontally and 100 vertically of the monkey's pole on its -Z side, face it and take out the pipes. The bars are not consulted, so standing against the outside of the cage, or clipping slightly into it, would be enough if any such spot is closer than 100 units. NOT confirmed: the distance from the pole to the bars and which side of the cage faces -Z, because that is scene collision data that is not in the repository. The separate 140-unit range for the outside branch suggests that the normal front spot is more than 100 units away.",
+      "effect": "Link would learn the Sonata of Awakening without the palace garden and bean-flower route that leads to the upper entrance (spawn 1). As a human, the same position test also opens the 'cut the rope' dialogue at line 1602.",
+      "confidence": 3,
+      "interest": 4,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Mt_tag/z_en_mt_tag.c",
+      "line": 358,
+      "function": "EnMttag_Race",
+      "bug_class": "missing-check",
+      "summary": "The Goron Race is won by one test: Link's X/Z inside x -1261..-901, z -1600..-1520 (EnMttag_IsInFinishLine, line 69). Height, direction, laps and the checkpoint number that the same actor computes in EnMttag_GetCurrentCheckpoint are all ignored. The only protection against reaching the goal from behind is a box of 120 by 80 units (x -1127..-1007, z -867..-787, line 83), tested on the current position only.",
+      "trigger": "After GO, get over the wall between the start straight and the end of the track, stay outside the small box (pass at x below -1127 or above -1007), and roll to z -1520. Also check whether any other part of the track passes above or below the finish rectangle, because height is not tested. NOT confirmed: a way over the wall. C buttons are disabled during the race (z_parameter.c:2418), so it would have to come from Goron movement alone, such as bouncing off a racer, a pot or a slope.",
+      "effect": "The race counts as won (EVENTINF_11) after a few seconds, and the Elder's son gives the bottle with Gold Dust. Touching the small box instead ends the race as a loss.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Mt_tag/z_en_mt_tag.c",
+      "line": 214,
+      "function": "EnMttag_UpdateCheckpoints",
+      "bug_class": "uninitialized",
+      "summary": "EnMttag_GetCurrentCheckpoint returns early without writing *upcomingCheckpoint when the floor under the racer has a scene exit index below 4 or above 18 (line 148). The caller still uses that stack value: the guard compares it with -1, which it never holds on purpose, and stores the difference in rg->numCheckpointsAheadOfPlayer. func_80BF47AC in z_en_rg.c turns that number directly into the racer's speed: 0.5x when 2 or more ahead, up to 2.0x when 2 or more behind, scaled by max(20, Link's speed).",
+      "trigger": "During the race, stand or roll on ground without a track exit index, such as a ledge, a wall top or an area beside the track. player->floorPoly also stays on that polygon while Link is in the air above it. The leftover stack word then stands in for Link's checkpoint. A small or negative leftover, such as an old low checkpoint or a RAM address, makes the racers think they are far ahead and slows them to half speed. NOT confirmed: which floors have no index (scene data) and what value the stack slot really holds; that needs a memory watch on numCheckpointsAheadOfPlayer.",
+      "effect": "The four Gorons change speed according to garbage, either crawling at about 10 units per frame or racing at twice Link's speed, for as long as Link is over such a floor. The racers' speed can also be controlled in the normal way: they slow down whenever Link's computed checkpoint is low.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Mt_tag/z_en_mt_tag.c",
+      "line": 439,
+      "function": "EnMttag_PotentiallyRestartRace",
+      "bug_class": "int-overflow",
+      "summary": "Each false start adds 1 to the low four bits of gSaveContext.eventInf[2] with ((x & 0xF) + 1) | (x & 0xF0). The sum is not masked, so the 16th false start turns 0x0F into 0x10 and sets bit 4 of the same byte, which is the unrelated flag EVENTINF_24 ('the monkey is teaching the Sonata'). z_message.c:4381 and 4399 read that flag to choose the ocarina instrument.",
+      "trigger": "Start the Goron Race and cross the line during the countdown 16 times without playing the Song of Time, getting a game over or reloading the file in between, because those reset eventInf. Then leave and play the ocarina in any form.",
+      "effect": "Every form plays with the Deku pipes sound until eventInf is reset or the Sonata lesson clears the flag (z_en_mnk.c:497). EVENTINF_24 has no other reader in src, so this is a visible flag overflow and not a sequence break.",
+      "confidence": 5,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_mnk.c, z_en_ms.c, z_en_mt_tag.c and their headers (drawing functions only glanced at). Followed into z_en_rg.c (race movement), z_en_gk.c (race prize), z_en_dnq.c, z_en_dnp.c, z_message.c (ocarina start), z_actor.c offer functions, Player_ActionHandler_2 and Player_Action_Talk, and Play_SetRespawnData. Checked and left out: (1) EnMnk csIdList has 6 entries but is read at index 6 (z_en_mnk.c:1299), which lands on the actor's own csId field (value 6). It happens the same way in every playthrough, so the player cannot use it. (2) The Goron Race win flag EVENTINF_11 is never cleared after the prize, but reloading by void-out or Song of Double Time changes the entrance to spawn 0, so the prize is not offered again. (3) The Bean Seller never clears actor.parent after the first purchase. On later purchases EnMs_Sell skips its retry, so if the first item offer is refused (Link more than 10 units higher or lower, or over 90 units away) 10 rupees are lost with no bean. This only hurts the player."
+}

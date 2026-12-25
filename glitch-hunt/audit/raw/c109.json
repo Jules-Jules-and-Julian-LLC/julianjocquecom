@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Js/z_en_js.c",
+   "line": 880,
+   "function": "func_8096A184",
+   "bug_class": "state-desync",
+   "summary": "The child under the tree gives the Fierce Deity's Mask when func_80968E38(0) >= 20, which only counts bits in gSaveContext.masksGivenOnMoon and never looks at the inventory. That array lies outside the saved data (include/z64save.h:486). A grep finds it cleared in game code only in Sram_SaveEndOfCycle (src/code/z_sram_NES.c:478), so it is not cleared when another file is loaded. The trial children use the same bits (func_809692A8, line 410).",
+   "trigger": "(1) On file A give all 20 masks to the Moon children. (2) Get back to file select without a reset or power cycle, for example by a game over and declining to continue. (3) Load file B, reach the Moon without playing the Song of Time in between, and talk to the child under the tree in human form. Checked in code: 'No' at the continue prompt goes to TitleSetup_Init (z_kaleido_scope_NES.c:3423), and SaveContext_Init runs only from the boot state (title_setup.c:57). NOT confirmed: any test on a console. Same root cause as findings in c047 and c048, seen here from the actor that uses the bits.",
+   "effect": "File B is offered the Fierce Deity's Mask without owning or giving any masks, and the trial children count as already paid.",
+   "confidence": 4,
+   "interest": 5,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Jso/z_en_jso.c",
+   "line": 375,
+   "function": "EnJso_IntroCutscene",
+   "bug_class": "missing-check",
+   "summary": "The Garo intro writes the player's world.pos.x and z straight to the Garo's home position (+30/+30 here, then +30/+90 every frame at lines 423-424) and leaves his height alone. The spawner that starts it, func_809AD084 (z_en_encount3.c), tests only xzDistToPlayer against its radius (10 to 1000 units, from the actor's rot.z), the Garo's Mask and a 30 frame timer. It has no height, line of sight, ground or player state check.",
+   "trigger": "Wear the Garo's Mask on a ledge, a lower level or the far side of a gap that is within the spawner's horizontal radius, and stay in range for 30 frames plus the cutscene queue. Player_UpdateCommon restores prevPos from home.pos (z_player.c:12416), so the next player update does sweep the jump for walls at about 27 units above his feet. It therefore crosses open gaps and anything that line misses, not a solid wall in its path. NOT confirmed: which Garo in Ikana has a useful level or gap inside its radius, because scene data is not in the repo.",
+   "effect": "Link is moved sideways by up to the spawner's radius while keeping his height. This can carry him over a gap or drop him from the height he stood at. A real shortcut depends on finding a suitable Garo.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Jgame_Tsn/z_en_jgame_tsn.c",
+   "line": 181,
+   "function": "EnJgameTsn_Idle",
+   "bug_class": "timing",
+   "summary": "The fisherman refuses to start his jumping game only between 4:00 and 7:00 and between 16:00 and 19:00 (also line 223). The game lasts 120 real seconds, which at normal time speed is about 2h38m of game time, so a game started from about 3:22 to 4:00 is still running at 6:00. EnJgameTsn_Destroy (line 154) clears only the PLAYING_FISHERMAN flag, not TIMER_ID_MINIGAME_2, and Interface init resets minigameStatus but leaves that timer counting when respawnFlag is -4 (src/code/z_parameter.c:7344-7363).",
+   "trigger": "On day 1 or 2, without the Inverted Song of Time, pay for the game at about 3:55 and stay out of the water until 6:00. EnTest4_HandleEvents then runs the dawn change, because the minigame is not a cutscene; with a dawn cutscene in the scene it reloads through the day title card. On day 3 the same start runs into the moon crash. NOT confirmed: that Great Bay Coast has the dawn cutscene entry, and that anything useful reads the leftover timer; the other minigames I checked restart it themselves.",
+   "effect": "The game is cut off, the 20 rupees are lost, and Link is put back in the scene with the minigame timer still counting on screen and his C buttons working again.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_jgame_tsn.c, z_en_js.c and z_en_jso.c. Also checked z_en_encount3.c, z_obj_jgame_light.c, z_en_test4.c, the timer and minigame code in z_parameter.c, the respawn code in z_play.c, player collision, and the talk handler. Looked at and rejected: repeating the fisherman's reward by voiding out or dying (respawn entrances are rebuilt with spawn 0, so the check for entrance 13 fails), and keeping the Fierce Deity's Mask without flag 84_20 (the forced talk is already offered when the item is accepted). The Garo spawner's leave-the-ring bug is already in c088."
+}

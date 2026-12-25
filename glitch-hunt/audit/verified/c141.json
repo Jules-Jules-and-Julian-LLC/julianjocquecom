@@ -1,0 +1,20 @@
+[
+ {
+  "file": "src/overlays/actors/ovl_En_Thiefbird/z_en_thiefbird.c",
+  "line": 894,
+  "function": "func_80C127F4",
+  "bug_class": "item-logic",
+  "summary": "The Takkuri \"eats\" a dropped EnItem00 by setting its `unk152 = 0` and incrementing `this->unk_196[i]`, and re-drops everything counted in `unk_196` when it dies (func_80C11DF0, line 661). It never checks whether the player already collected that item. The target is only dropped if its update is NULL, its unk152 is 0, or the player is within 10 XZ units of it (~863-867). A collected item keeps unk152 = 15, speed 0 and its old position until its own next update, which runs after the bird's (ENEMY before MISC). If the bird eats first in the same frame, EnItem00_Update calls Actor_Kill for unk152 == 0 but still falls through to the pickup check and gives the item. Either way the item is both given to Link and counted by the bird. The window is about 2 frames.",
+  "trigger": "After the Takkuri knocks rupees/arrows/bombs out of Link and is in its item-hunting state, collect an eligible drop (green/blue/red/purple rupee, ITEM00_ARROWS_10, ITEM00_BOMBS_B with a despawn timer) from the edge of the 30-unit pickup radius on the frame before, or the frame that, the bird's beak comes within 40 units of it, staying more than 10 XZ units from where the item lay. A looser variant: move faster than 10 units/frame (e.g. Goron roll, which also uses the 60-unit pickup branch) so the item floating over Link during its 15-frame collect animation is always more than 10 units behind him, and pass under the bird. Then kill the bird.",
+  "effect": "Link receives the item immediately and the bird also counts it, so killing the Takkuri drops a second copy (on top of its ITEM00_RUPEE_HUGE). Repeatable rupee / arrow / bomb duplication, up to 50 rupees per purple rupee.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c141",
+  "idx": 0,
+  "real": true,
+  "reachable": 2,
+  "score": 4,
+  "why": "Confirmed in code, not on console. Guard at z_en_thiefbird.c:~863-867 has no collected test; the eat at ~892-904 needs only item speed <= 0 and beak distance < 40, then sets unk152=0 and unk_196[i]++; line 661 re-drops the count. The target search func_80C11338 (~420-450) needs only unk152 > 0 and distance > 10, so a just-collected item (unk152=15 set in EnItem00_Update) still qualifies. Update order is ENEMY (5) before MISC (8) (z64actor.h:183-194), so the item has not yet moved or died when the bird looks. In z_en_item00.c, func_800A640C's Actor_Kill does not return out of EnItem00_Update, so Item_Give still runs. Limits: timing is about 2 frames, Link must be more than 10 units from the item, the bird must then be killed, and only what the bird knocked out (at most 8 item actors per hit) can be duplicated. The payoff is consumables only."
+ }
+]

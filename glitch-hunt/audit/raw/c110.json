@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Jso2/z_en_jso2.c",
+      "line": 1539,
+      "function": "EnJso2_UpdateDamage",
+      "bug_class": "state-desync",
+      "summary": "While the Garo Master drops from his teleport (EN_JSO2_ACTION_FALL_FROM_TELEPORT) his body collider is registered again (1700) and a stun effect is accepted in any action, but this->scale is only grown back in EnJso2_FallFromTeleport (1030) after EnJso2_Teleport shrank it to about 0 (1005). ACTOR_FLAG_LOCK_ON_DISABLED, set at 994, is also cleared only when that function sees the ground. A stun in that window switches to EnJso2_Stunned, then jump back and circling, and none of those restore the scale or the flag.",
+      "trigger": "Fight a Garo Master until he spins upward and vanishes. He reappears 300 units above the place where Link stands. Hit him with the Hookshot (or another stun attack such as a Deku Nut) in the first few of the roughly 14 frames of his fall; on the first frame his scale is still almost 0. Not confirmed: whether the hookshot can be aimed and timed to reach him there in practice, and whether the room ceiling is in the way.",
+      "effect": "He keeps fighting tiny or almost invisible, cannot be Z-targeted, and his sword hitboxes shrink with him because they are built from the scaled limb matrices in EnJso2_PostLimbDraw, while his body hitbox keeps its full size. This lasts until his next completed teleport drop.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Jso2/z_en_jso2.c",
+      "line": 1404,
+      "function": "EnJso2_DeathCutscene",
+      "bug_class": "cutscene",
+      "summary": "Leaving textbox 0x13B0 detonates the bomb, sets isFadingAway and gives Link PLAYER_CSACTION_47 only if this->bomb already exists, but the state advances either way. The bomb is spawned only when the take-out-bomb animation has ended (1352), and that check keeps running in the later states, so a bomb can be spawned after the only code that detonates it has passed. EnColMan's bomb (z_en_col_man.c, func_80AFE25C) explodes only when its rot.z is set and never removes itself otherwise.",
+      "trigger": "In the Light Arrow room of Stone Tower Temple, defeat the Garo Master and close text 0x13B0 as fast as the game allows, before he has finished taking out the bomb. Not confirmed: the length of the animation against the shortest possible time for that textbox (neither the text nor the animation data is in the repository).",
+      "effect": "The explosion, Link's reaction and the fade are skipped. The Garo Master is deleted without fading, and an inert bomb prop with a small solid collider stays in the air until the room is unloaded. No reward or flag was found to depend on it.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: all 1934 lines of z_en_jso2.c, including draw code, plus z_en_jso2.h. Also read most of z_en_col_man.c (the bomb and the falling rocks) and parts of z_en_encount3.c. Animation lengths, message text and room geometry are not in the repository."
+}

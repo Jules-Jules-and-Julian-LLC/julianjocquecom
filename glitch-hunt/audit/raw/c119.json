@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Mkk/z_en_mkk.c",
+      "line": 310,
+      "function": "func_80A4E67C",
+      "bug_class": "state-desync",
+      "summary": "A Boe turns its attack collider on when it leaps (atFlags |= AT_ON, line 294) and only turns it off inside the leap action func_80A4E60C (lines 301 and 305). The death setup func_80A4E67C clears AC_ON but not AT_ON, and neither does the respawn path (func_80A4EF74 line 480, func_80A4EDF0, func_80A4E0CC). EnMkk_Update registers the attack whenever AT_ON is set (line 432), whatever the action or alpha.",
+      "trigger": "1) Let a Boe leap at Link and kill it in mid-air before it touches him or lands. 2) Its body stays harmful while it is knocked back and bounces. 3) If it is a respawning Boe (params bit 4, unk_14B & 8), wait for it to come back: EnMkk_Update runs with AT_ON still set from its first frame, while alpha climbs from 0 to 255 by 5 a frame (15 a frame only for the variant with unk_14B & 4), so it can hit Link while it is still nearly invisible. It stays harmful on contact until its next leap hits or lands. Which placed Boes have the respawn bit is not confirmed, because the actor lists are scene data not in this tree.",
+      "effect": "A dead or still-invisible Boe deals contact damage and knockback. Possible use as a damage-boost source that stays active while the Boe is walking or fading in; otherwise a minor hazard.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full for logic: z_en_minislime.c, z_en_mk.c, z_en_mkk.c, z_en_mm.c, z_en_mm2.c, z_en_mm3.c. Skipped only drawing details, animation and damage tables. Followed callers into parts of z_en_bigslime.c, z_en_geg.c, z_obj_chan.c, z_en_zoraegg.c, z_en_time_tag.c, z_player.c, z_parameter.c and z_sram_NES.c. Checked and rejected: the carried-sirloin flag gSaveContext.unk_1014 is cleared on drop, death, Song of Time and moon crash, so it does not leak into a new cycle; a sirloin eaten by the hungry Goron while referenced by the player is caught by the heldActor->update test in z_player.c:12895; the postman sets his Heart Piece flag on the frame the item is accepted, and the player's input is locked while he counts; a mini slime frozen while Gekko calls it drops the request, but Gekko's throw ends on its animation, so nothing gets stuck; the ice shard index 10 * id + BIGSLIME_NUM_VTX uses ids handed out by the boss, not by the player."
+}

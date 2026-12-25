@@ -1,0 +1,38 @@
+[
+ {
+  "file": "src/overlays/actors/ovl_Oceff_Wipe5/z_oceff_wipe5.c",
+  "line": 41,
+  "function": "OceffWipe5_Destroy (same in OceffWipe_Destroy :41, OceffWipe2/3/4/7_Destroy :43, OceffWipe6_Destroy :39, OceffStorm_Destroy :95, OceffSpot_Destroy :73)",
+  "bug_class": "timing",
+  "summary": "Every ocarina song-effect actor calls Magic_Reset(play) unconditionally in Destroy, and Magic_Reset (z_parameter.c:3501) forces magicState to IDLE from any state except STEP_CAPACITY/FILL. The actor lives a fixed number of game frames (about 100; 70 for OceffStorm; 50 for OceffWipe4), but the song playback that keeps Link locked is timed in audio ticks, so nothing ties the return of control to the actor's death (only Song of Soaring waits, z_message.c:5777). For the normal songs control returns first only under heavy lag. The better route is the Scarecrow's spawn song: its playback uses the note lengths the player recorded, unnormalised, so a very fast 8-note recording should return control before OceffWipe4 dies even at a steady 20 fps.",
+  "trigger": "Play a song while the game runs at about 15 fps or lower for the whole playback (control returns at roughly ticks/step + 28 frames after the effect spawns; Magic_Reset fires at about frame 102, or 72 for Storms). By my arithmetic Epona (288 ticks), Sonata (287), Healing (294) and Storms (179) all return control first at about 4+ ticks per frame. In the frames between regaining control and the effect actor being deleted, start a magic action: turn on Lens of Truth, or nock a magic arrow / fire a Deku bubble 1-2 frames before the deletion. Not reachable at a steady 20 fps; not tested on console.",
+  "effect": "Lens of Truth: magicState goes CONSUME_LENS -> IDLE while play->actorCtx.lensActive stays true, so the lens stays on with no magic drain until toggled off; other magic use no longer cancels it because Magic_Consume only clears lensActive when the state is CONSUME_LENS. Magic arrow / Deku bubble / spin attack: if the reset lands between MAGIC_STATE_CONSUME_SETUP and the subtraction in MAGIC_STATE_CONSUME, the cost is never deducted. Giant's Mask calls Magic_Consume(GIANTS_MASK) only once (z_player.c:18773), so the same reset would stop its drain, but the transformation is probably too long to fit the window.",
+  "confidence": 3,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c160",
+  "idx": 0,
+  "real": true,
+  "reachable": 2,
+  "score": 4,
+  "why": "Code confirmed; the timing is my arithmetic, not a test. Magic_Reset (z_parameter.c:3501) has no owner check, and the lens drains only in MAGIC_STATE_CONSUME_LENS (z_parameter.c:3796), so a reset to IDLE leaves lensActive on for free. Normal songs at 20 fps fail: Epona is 288/3 + 28 = about 124 frames against 102. At 15 fps it is about 100 against 102, a 2-frame window; Storms at 15 fps is 73 against 72 and still misses, so the lead's claim for Storms is slightly optimistic. New variant I found: the Scarecrow spawn song. AudioOcarina_SetRecordingSong stores raw tick lengths (code_8019AF00.c:~2848) and notes can change every 3 ticks (AudioOcarina_RecordSong), AudioOcarina_PlaybackSong replays those lengths, and OceffWipe4_Update counts only 50 frames. A recording of 8 notes in about 20 frames (60 ticks) gives 20 + 28 = 48 frames against about 51, and a faster one widens the window. Free play ends in OCARINA_MODE_END with no cutscene when no buried scarecrow is within range (z_message.c:5916-5920; z_en_kakasi.c:1058-1062), and Player_Action_63 then returns control. Not checked: the exact frame C-button items become usable again, which could eat the small margin. Turning the lens on before playing does not work, because it is switched off while the ocarina is out (z_actor.c:3226-3229)."
+ },
+ {
+  "file": "src/code/z_kankyo.c",
+  "line": 790,
+  "function": "Environment_Init (traced from Object_Kankyo's shared PRECIP_SNOW_* counters; outside chunk c160)",
+  "bug_class": "state-desync",
+  "summary": "On scene load, if retainWeatherMode or respawnFlag is non-zero and gWeatherMode == WEATHER_MODE_SNOW, the game sets precipitation[PRECIP_SNOW_CUR] = precipitation[PRECIP_SNOW_MAX] = 128 in the new scene whether or not it is a snow scene, and gWeatherMode is not cleared. Normal exits set retainWeatherMode (z_player.c:6390, z_en_holl.c:192); Song of Soaring and the day transition set respawnFlag. Only Object_Kankyo ever lowers SNOW_CUR, so the leftover value blocks rain in the new scene. The Demo_Kankyo overflow (loop bound 128 over effects[64]) is real code but is already noted in the decomp's own comment, and no vanilla route to it was found.",
+  "trigger": "Stand inside an En_Weather_Tag winter-fog radius so gWeatherMode == WEATHER_MODE_SNOW, then leave by Song of Soaring or a normal exit; the mode keeps propagating through further exits until a load with neither flag or a weather tag clears it.",
+  "effect": "The destination scene has SNOW_CUR = 128 permanently: Day 2 rain is suppressed (EnTest4_UpdateWeatherClear requires SNOW_CUR == 0, z_en_test4.c:584) and the Song of Storms rain checks that test SNOW_CUR == 0 are blocked. If a scene containing Demo_Kankyo can be reached with the mode still set, its loop runs to 128 over a 64-entry array and writes 0x1500 bytes past the actor (heap corruption or crash). I have no scene actor lists, so I could not confirm such a scene is reachable; the boss blue warp to the Giants' Chamber sets neither flag and is safe.",
+  "confidence": 3,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c160",
+  "idx": 2,
+  "real": true,
+  "reachable": 3,
+  "score": 3,
+  "why": "Reachable 3 is for the rain suppression only; the memory-corruption part is not shown to be reachable. Confirmed at z_kankyo.c:759-798: the snow counters are filled from gWeatherMode with no scene check. SNOW mode comes from the En_Weather_Tag winter-fog type (z_en_weather_tag.c:~321), whose comment lists the winter Goron Village and Mountain Village areas; Soaring sets respawnFlag = -6 (z_en_test7.c:664). Consequences seen in code: Day 2 rain not started (z_en_test4.c:582-585), rain not drawn (z_kankyo.c:2155), and func_800FE9B4 (z_kankyo.c:3469), which soft soil uses to detect rain (z_obj_bean.c:409, 508, 567), returns false. That is mostly a drawback for the player. Demo_Kankyo: the overflow is documented at z_demo_kankyo.c:66-70. Cutscene-driven loads set neither flag and so clear the mode, the blue warp sets respawnFlag only for one variant (z_door_warp1.c:785), and the spawns made in code (z_player.c:18146, z_shot_sun.c:119) use params that do not run the snow loop. If someone does find a route, that half would be worth far more."
+ }
+]

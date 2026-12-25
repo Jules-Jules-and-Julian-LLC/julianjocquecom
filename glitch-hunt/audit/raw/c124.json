@@ -1,0 +1,17 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Pamera/z_en_pamera.c",
+   "line": 325,
+   "function": "func_80BD8A7C",
+   "bug_class": "state-desync",
+   "summary": "Once Pamela has spotted the player, the Music Box House door stays unlocked until she is physically within 10 units of her home position. WEEKEVENTREG_59_01 ('Pamela is outside') is, once the spring is restored and the father is not yet healed, the only flag that decides whether sDoorSch_IkanaCanyonMusicBoxHouse lets the player in (ovl_En_Door/scheduleScripts.schl:411), and it is cleared only at the end of the run home in func_80BD8A7C. EnPamera_LookDownWell, func_80BD8F60 and func_80BD8DB0 (the spotted / run-home states) neither clear it nor lock the door, and func_80BD90AC deliberately ignores the player while she runs (speed == 3.0f), so nothing re-triggers.",
+   "trigger": "1) Restore the spring, go to the canyon while Pamela is outside (first visit: she stands at the last path point; later: lure her out with a bomb or by waiting). 2) Let her spot the player without the Stone Mask (within 150 units, or on the first visit within 200 units of her home). 3) As soon as cutscene csIdList[1] hands control back, run to the house door faster than her 3.0 units per frame (1.5 for the last stretch) and open it before she arrives. NOT confirmed: the length of that cutscene is in scene data that is not in the decompilation; if it lasts until she is indoors there is no window. The door actor also cannot be used while it is swinging for her (openTimer = -50, func_80BD9338), so the player must get there before she reaches path point 0, or after it closes and before she reaches home.",
+   "effect": "The player enters the Music Box House although Pamela has already seen them, without the Stone Mask and without redoing the bomb or waiting routine. Only a small time save toward the Gibdo Mask; if the cutscene covers the whole run there is no effect.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_ot.c, z_en_owl.c, z_en_pamera.c (all N64 US code; draw functions only glanced at). Followed into En_Tag_Obj, Bg_Sinkai_Kabe, En_Dragon (seahorse spawn), z_player.c (bottle release Player_Action_70, bottle catch Player_Action_68, Player_ActionHandler_2, unk_B2B), Actor_OfferGetItem, En_Door and its schedule, z_eventmgr.c. Checked and rejected: (a) En_Ot type 2 init writes through D_80B5E884 without a NULL test (z_en_ot.c:251-252), but the bottle can only be opened next to the type 1 seahorse or on horse-blocked floor, so the pointer is set; (b) the statics D_80B5E880/884/888 are never cleared, but Pinnacle Rock has one room and the overlay is reloaded with the scene; (c) func_80B5C154 sets RECEIVED_SEAHORSE_HEART_PIECE before the item is offered, but the offer range equals the current distance and the seahorse is the talk actor, so no way to miss it was found; (d) the owl's reset on void-out (func_8095B480) and its feather/path code gave nothing usable."
+}

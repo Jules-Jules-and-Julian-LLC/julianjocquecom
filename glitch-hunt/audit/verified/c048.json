@@ -1,0 +1,38 @@
+[
+ {
+  "chunk": "c048",
+  "idx": 0,
+  "file": "src/overlays/gamestates/ovl_opening/z_opening.c",
+  "line": 62,
+  "function": "TitleSetup_Init",
+  "bug_class": "state-desync",
+  "summary": "Returning to the title resets respawnFlag and four respawn slots but not gHorseIsMounted, a plain global in the resident code segment (z_horse.c:92). It is not part of any save, and neither FileSelect_LoadGame nor Sram_OpenSave resets it. On the next file load Horse_SpawnOverworld (z_horse.c:124) trusts the stale `true` and checks only for Epona's Song and a valid scene layer (always true for layer 0): it skips the Horse_IsValidSpawn scene list that the other branches use, and it never clears the flag. Same root cause as c026-1, and the same stale flag the local catalogue gives for the documented 'Any Item Epona' and 'Epona Anywhere'; the new part is carrying it into a different save file.",
+  "trigger": "1) In file A, ride Epona through a loading zone into Milk Road or Great Bay Coast (z_player.c:6457 sets the flag). 2) Do not dismount, since that clears it (z_player.c:16797). Stop next to the activated owl statue, press A to check it (allowed while riding: z_player.c:8030-8033 and 16748) and choose to save and quit. z_play.c:710-712 goes straight to TitleSetup_Init. 3) Without resetting the console, load the other file slot, which must own Epona's Song. A copy of file A made beforehand works.",
+  "effect": "The second file starts with Link already riding Epona in a scene that normally forbids her: South Clock Town for a Song of Time save, or Woodfall, Snowhead, Mountain Village, Ikana Canyon, Stone Tower and so on for an owl save. Each exit crossed while riding sets the flag again, so she follows into connected scenes, and riders take no damage. There is no form check either, so an owl save made as Goron, Zora or Deku should mount that form. Unverified risk: EnHorse_Init (z_en_horse.c:751-752) loads her object before the room's object list with no size check (z_scene.c:15-37, 298-308), and the scene file sits directly above object space, so a full scene could crash or have its scene data overwritten.",
+  "confidence": 4,
+  "interest": 4,
+  "known_as": "Any Item Epona / Epona Anywhere (same stale flag); the cross-file version is not in the local catalogue",
+  "real": true,
+  "reachable": 2,
+  "score": 6,
+  "why": "Could not refute. All writers of gHorseIsMounted: set at z_player.c:6457 and z_en_test4.c:462; cleared at z_en_test4.c:464 (day 3), z_player.c:16797 (dismount), z_en_horse_game_check.c:171, z_en_invadepoh.c:2450 and z_sram_NES.c:1209 (moon crash). None is on the path owl save, title (z_play.c:710-712), file select, Sram_OpenSave. z_horse.c:124 has no scene or form test. A Song of Time save does go to South Clock Town spawn 0 at layer 0 (z_sram_NES.c:1286-1289, taken when isFirstCycle is set, which Sram_SaveSpecialEnterClockTown does), so this corrects the doubt in c026-1 about the intro map: that applies only to files that never reached Clock Town. No damage while riding: the damage handler is skipped when actor.parent is set (z_player.c:12614-12615), and riding sets it to the horse (12517-12518). The object load has no size check (z_scene.c:15-37), which would fit the documented 'Epona wrong warp', where exit data is overwritten in scenes she should not be in. The community method already reloads the same file after an owl save on Epona and is said to work about one time in ten; needing the flag set by a scene exit first would explain that, but this is my inference. Nothing was run; the console must not be power-cycled or reset in between."
+ },
+ {
+  "chunk": "c048",
+  "idx": 1,
+  "file": "src/overlays/gamestates/ovl_opening/z_opening.c",
+  "line": 21,
+  "function": "TitleSetup_SetupTitleScreen",
+  "bug_class": "state-desync",
+  "summary": "The title reset calls Sram_InitNewSave, which only rewrites gSaveContext.save. masksGivenOnMoon (offset 0x48CA) is outside both save formats and is not reset by FileSelect_LoadGame or Sram_OpenSave, so masks handed to the Moon children would still count as given in the next file loaded without a reset. It is zeroed only at boot and by Sram_SaveEndOfCycle (z_sram_NES.c:478-480); apart from that, z_en_js.c:162-163 only takes back an incomplete second payment when a trial is left. Correction: the stated trigger does not work. Dying never opens the continue menu in this game, so 'answer No' cannot be chosen, and no other unglitched way from the Moon to the title without a reset was found. Duplicate of c047-2.",
+  "trigger": "In file A (all 20 masks, on the Moon), pay every trial child so that func_80968E38(0) reaches 20, then die, for example to Majora, and answer No to continuing. z_kaleido_scope_NES.c:3421-3423 goes straight to the title. Without resetting the console, load file B, reach the Moon without playing the Song of Time, and talk to the Majora's Mask child as human Link.",
+  "effect": "z_en_js.c:880 sees 20 masks given and leads to the Fierce Deity's Mask (1011-1018, 913) without checking file B's inventory, so a file with few or no masks gets it for the final fight. If fewer masks were given, file B's trial children count as already paid (func_809692A8, 410-433), or are removed if both of their payments were made (127-129). Side effect: the given masks are hidden and unselectable in the pause menu (z_kaleido_mask.c:158-159) until the Song of Time or a power cycle, even if file A itself is reloaded.",
+  "confidence": 5,
+  "interest": 4,
+  "known_as": "",
+  "real": true,
+  "reachable": 1,
+  "score": 3,
+  "why": "The missing reset and its effect are confirmed (z_sram_NES.c:478-480 is the only full clear outside boot; z_en_js.c:880 and 410-433 look only at the bits). The trigger is refuted: the 'No' branch at z_kaleido_scope_NES.c:3421-3423 sits in PAUSE_STATE_GAMEOVER_10, which is reached only from PAUSE_STATE_GAMEOVER_0, and a search of all of src finds no line that sets PAUSE_STATE_GAMEOVER_0 (only comparisons, z_kaleido_scope_call.c:49). GameOver_Update (z_game_over.c, GAMEOVER_DEATH_FADE_OUT) instead calls func_80169F78 and reloads the area. The other routes to TitleSetup_Init are the logo screen, file select itself, the owl save (z_play.c:710-712), the equally unreachable save prompt (z_kaleido_scope_NES.c:3178) and the entrance == -1 test (z_play.c:2098-2101). Only the owl save is a live exit from play, and the Song of Time, the way back from the Moon, clears the bits. leads/moon-masks-carry-over.md reached the same result with a native run. So it needs another glitch that leaves the Moon without the Song of Time."
+ }
+]

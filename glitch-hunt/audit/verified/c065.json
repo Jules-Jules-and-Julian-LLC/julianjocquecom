@@ -1,0 +1,20 @@
+[
+ {
+  "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_Boss_Hakugin/z_boss_hakugin.c",
+  "line": 1620,
+  "function": "BossHakugin_FrozenBeforeFight",
+  "bug_class": "stale-pointer",
+  "summary": "The thaw check tests AC_HIT and then reads iceCollider.elem.acHitElem->atDmgInfo.dmgFlags, but the flag and pointer are only cleared by this function's own CollisionCheck_SetAC call (line 1637). Actor_UpdateActor skips the whole BOSS category while the player is talking, using a bottle, transforming, receiving an item or dying (sCategoryFreezeMasks), and resets only colChkInfo, so the recorded hit survives the freeze. The attacker is not frozen (arrows are ITEMACTION; an exploding EnBom sets ACTOR_FLAG_FREEZE_EXCEPTION), so it deletes itself, and Goht then compares a word of freed or reused heap with DMG_FIRE_ARROW (0x800).",
+  "trigger": "Drop a bomb against the ice. Its blast registers a hit on about 9 consecutive frames; during one of them start using a bottle, which sets PLAYER_STATE1_10000000. Goht freezes with the hit recorded while the bomb finishes and is freed. An arrow also works, but it hits only once, so the freeze must start on that exact frame. For the check to pass, the word at old EnBom+0x1B0 (or old EnArrow+0x1C0) must be exactly 0x00000800 when Goht resumes, for example a new actor whose world.rot is x=0, y=0x0800 landing at the right address. I did not find a concrete heap arrangement that does this; if the bomb's memory is left alone, the word still reads 8.",
+  "effect": "If the word matches, the ice thaws and the Goht fight starts without Fire Arrows. If it does not match, the hit is discarded and nothing visible happens.",
+  "confidence": 5,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c065",
+  "idx": 0,
+  "real": true,
+  "reachable": 1,
+  "score": 3,
+  "why": "The stale read is real. BossHakugin_FrozenBeforeFight (z_boss_hakugin.c:1619-1620) dereferences acHitElem, and AC_HIT is only reset by its own SetAC at 1637. The BOSS freeze mask includes TALKING and 10000000 (z_actor.c:2684-2686), Goht has no FREEZE_EXCEPTION flag (23-25), and the skip path clears only colChkInfo (2624). EnBom sets ACTOR_FLAG_FREEZE_EXCEPTION, so it finishes and is freed. __osFree does not wipe memory, so an untouched block still reads 8 and the check fails. Passing needs the word at old EnBom+0x1B0 to equal exactly 0x00000800. Nothing found in the code puts that value there without already having Fire Arrows, and Link is usually locked during the freeze, so he cannot set up spawns. Practical only with separate heap manipulation. If it ever worked it would skip Fire Arrows for Goht."
+ }
+]

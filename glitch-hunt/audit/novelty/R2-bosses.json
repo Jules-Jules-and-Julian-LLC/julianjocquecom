@@ -1,0 +1,51 @@
+{
+ "c115-0": {
+  "novelty": "variant",
+  "known_as": "Leftover controller 4 debug button in the Igos du Ikana fight (noted in a comment of the public decompilation)",
+  "title": "A fourth controller's L button instantly kills Igos du Ikana's two guards, then can freeze Igos.",
+  "note": "The catalogue has no entry for it, but the button that skips the first phase is described in a comment in the public source, so that part cannot be called new and may be documented on wikis that could not be checked here. What I believe is undocumented is pressing it again once the guards are dead: Igos should stop and stare at the dead guard, neither attacking nor blocking, for as long as the presses continue. Pressing it during the intro should also give two invisible guards and make Igos stand up at once. Test the phase 1 press first, since it proves the port is live on your console.",
+  "test": "Plug a controller into port 4 and press L on it as soon as the Igos du Ikana fight starts: both guards should burn away. When Igos stands up and walks, press L on it about once a second and see whether he stops fighting."
+ },
+ "c114-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "Stun one of Igos's guards, hit him a second later, and the other guard stops fighting.",
+  "note": "One guard pausing to watch his stunned partner is normal behaviour; staying stuck in that pose because the stun was cut short is not in the catalogue and I know of no mention of it. The hit must land about 0.75 to 1.4 seconds after the stun and must not knock the guard down. Test first with a Deku Nut and one sword slash, and watch the guard you did not touch.",
+  "test": "In the first phase, stun one guard with a Deku Nut on the body, wait about one second, then slash him once. The other guard should stand still staring at him for much longer than a normal stun, until a guard falls or a later stun runs out."
+ },
+ "c094-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "Enter Honey and Darling's day 3 game as Deku Link, unmask, and human Link faces fewer targets.",
+  "note": "The known Honey and Darling glitches concern the item on B, not the target count. The smaller target set for Deku Link is intended; keeping it for the human round, which counts for the Piece of Heart, is what I believe is undocumented. It only works for the first round after entering. Test first by counting the targets on entering as human and then as Deku, because their number is not in the source.",
+  "test": "On day 3 walk in as Deku Link, take the mask off inside and play the first round with the bow. Compare the number of targets with a visit where you walk in as human."
+ },
+ "c122-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "Dying in the Cucco Shack after raising the chicks makes Grog reward you again every time.",
+  "note": "No catalogue entry covers Grog or a reward repeated by dying; the documented Death Warp is a different trick. It only pays 20 rupees a time once you own the Bunny Hood, so it is a curiosity. The thing to test first is whether Grog starts his happy speech by himself after you choose to continue.",
+  "test": "Finish the chick march, take Grog's reward, stay in the shack and die there without a fairy, then choose to continue. Grog should thank you again and hand over a red rupee."
+ },
+ "c096-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "The bank could give the Giant's Wallet next cycle if its follow-up talk were missed; no route known.",
+  "note": "Nothing in the catalogue covers it (the only bank entries are the balance surviving the Song of Time and a 3DS softlock). It stays theoretical until someone finds a way to miss the teller's automatic line after the first wallet. The useful thing to look for is any character or sign that offers a talk closer to Link than the teller while the wallet text is on screen.",
+  "test": "Stand at the bank and move around it, looking for a spot where the A button offers to talk to or check something other than the teller. If one exists, collect the first wallet from that spot and see whether the teller's next line still starts by itself."
+ },
+ "c059-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "Killing a Twinmold on the exact frame you put on the Giant's Mask should crash the game.",
+  "note": "The catalogue only covers the Giant's Mask outside this fight and on Epona, which have other causes. It needs a one-frame coincidence and only ends in a crash, so it is of little use. Test it with frame advance on an emulator, using a normal arrow in flight; a real console should crash about 1.5 seconds after the dead worm lands, while some emulators may carry on.",
+  "test": "With a Twinmold one hit from death, shoot a normal arrow at its tail and press the Giant's Mask button so that the arrow lands on the frame the mask goes on. If Link regains control while the worm is still dying, wait for it to land."
+ },
+ "c059-1": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "Giant Link hitting a Twinmold's head and tail in one swing deals double damage, or crashes.",
+  "note": "The catalogue's Quick Twinmold entry is only a name, attributed to keeping the sword active; it does not mention both ends being hit at once. I cannot say how often the worm curls tightly enough for one blade to touch both ends. Test first for the harmless case, a swing that costs the worm two hits, before trying it as the killing blow.",
+  "test": "As giant Link, wait until one worm's head and tail pass close together, swing through both, and count the hits needed to kill it. One fewer than usual means the double hit works."
+ }
+}

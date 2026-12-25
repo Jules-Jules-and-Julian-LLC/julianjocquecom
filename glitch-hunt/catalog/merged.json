@@ -4758,5 +4758,24 @@
   "year": null,
   "src": "web check 24 Dec 2026, https://zeldaspeedruns.com/mm/tech/equip-swap",
   "kid": "k277"
+ },
+ {
+  "name": "Actor Cloning",
+  "aliases": [
+   "room duplication",
+   "RD"
+  ],
+  "also": [],
+  "do": "Get into the previous room's space (hover or walk round a black loading plane) and come back in through its loading trigger, or pass a black plane the same way several times.",
+  "effect": "The room loads again and everything in it exists twice; in Ocarina of Time extra Heart Pieces and Gold Skulltulas are collected this way. ZeldaSpeedRuns says it is possible in both games.",
+  "cause": "Room_RequestNewRoom called with the room that is already current (warned about in the decompilers' comment).",
+  "code_refs": [
+   "src/code/z_room.c:Room_RequestNewRoom",
+   "src/overlays/actors/ovl_En_Holl/z_en_holl.c:EnHoll_VisibleIdle"
+  ],
+  "category": "memory",
+  "year": "2009",
+  "src": "b",
+  "kid": "k278"
  }
 ]

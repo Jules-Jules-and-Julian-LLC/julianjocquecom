@@ -1,0 +1,17 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_An/z_en_an.c",
+   "line": 596,
+   "function": "sAnjuMsgScript_SchMidnightMeeting (run by EnAn_Talk); same shape in sAnjuMsgScript_ReceptionistDay1 line 418",
+   "bug_class": "cutscene",
+   "summary": "In the midnight meeting Anju's script sets WEEKEVENTREG_HAD_MIDNIGHT_MEETING (line 585) and gives the Letter to Kafei (line 588) before a second forced talk (MSCRIPT_CMD_AUTOTALK, line 596), and only that talk leads to the last text 0x28DE and to EnAn_MsgEvent_MidnightMeeting (line 1592), which halts the player and reloads the inn at ENTRANCE(STOCK_POT_INN, 3). MsgEvent_Autotalk offers the talk with PLAYER_IA_NONE, so Player_Action_65 (z_player.c:17587-17599) first puts Link back to idle through func_80848294, and item use is handled before Player_ActionHandler_Talk in the idle handler list (z_player.c:5279). The room key script has the same gap (AUTOTALK at line 418), but there the key and WEEKEVENTREG_RECEIVED_ROOM_KEY (line 417) are already saved.",
+   "trigger": "Human Link who promised the meeting, ocarina on a C button. Talk to Anju in the inn kitchen after midnight of day 1, accept, and take the letter. When the item text and any Bombers' Notebook popup have closed, press the ocarina C button on Link's first idle frame (about 1 frame, by code reading), then play the Song of Soaring, which RESTRICTIONS_INDOORS allows in the inn (z_parameter.c:75), and warp out. Not confirmed: the exact length of the window and that the C button is already enabled on that frame. Nothing was run on console or emulator.",
+   "effect": "Skips Anju's closing text, the fade and the inn reload, and leaves the inn directly with the letter and the meeting flag both saved, so the quest continues normally. This is a small time save only: no second letter is possible, because the schedule returns nothing once HAD_MIDNIGHT_MEETING is set (scheduleScripts.schl:54). For the room key it only skips one text box.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read z_en_an.c (all 3533 lines, including all message scripts and draw code), z_en_an.h, scheduleScripts.schl and z_en_and.c (all 206 lines) in full; no chunk code skipped. Followed the paths into z_msgevent.c, z_eventmgr.c, z_en_door.c, z_dm_tag.c, parts of z_en_test3.c, z_kankyo.c, z_sub_s.c and z_player.c. Checked and rejected: Kafei's Mask path in EnAn_GetMsgScript not testing the promise flag (the schedule already requires it), division by zero in EnAn_ProcessSchedule_Walking (needs time to pass while Anju is not following her schedule, no way found), msgScriptPos not being reset in EnAn_CheckTalk (needs a talk aborted by the Couple's Mask cutscene, no way found), room key and Goron reservation timing (the 16:30 fallback flag is set in z_kankyo.c). Scene and cutscene data are not in the checkout, so cutscene priorities and script indices in the inn could not be checked."
+}

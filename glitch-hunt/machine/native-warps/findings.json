@@ -1,28 +1,230 @@
 {
  "source_commit": "zeldaret/mm c632c7a (read-only at /home/user/zeldaret/mm), version define MM_VERSION=N64_US",
  "verified_on_console": false,
- "note": "No ROM and no emulator were used. 'native' = the real C file compiled for x86 -m32 with ASan+UBSan. 'model' = big-endian console memory layout rebuilt from source and the n64-us address tables.",
+ "note": "No ROM and no emulator were used. 'native' = the game's real C code compiled for x86 -m32 and executed. The harness code, z_sram_NES.c, z_common_data.c, z_inventory.c and the entrance parts of z_scene_table.c and z_play.c run with ASan+UBSan; the whole game files linked into a_race and b_cross (z_play.c, z_player.c, z_parameter.c, En_Test4 and others) are compiled without sanitizers. 'model' = big-endian console memory layout rebuilt from source and the n64-us address tables. 'read' = source reading only.",
  "findings": [
+  {
+   "id": "A-5",
+   "title": "4th Day: any unguarded change of destination in the 22 frames after 6:00 on the last morning replaces the moon crash; the Curiosity Shop peephole is a new place for it",
+   "status": "window and landing reproduced natively; timetables read; whether the shop's rooms contain the day-change actor needs the game file",
+   "player_actions": [
+    "be in the peephole view behind the Curiosity Shop at 6:00 on the last morning",
+    "press B 0 to 21 frames after 6:00 (while the picture turns white)"
+   ],
+   "lands_on": {
+    "Curiosity Shop peephole": "0E30, day 4 (new)",
+    "Astral Observatory telescope": "4C20, day 4 (known)",
+    "Pirates' Fortress telescope": "4080, day 4 (known)",
+    "Deku Link sinks, Southern Swamp poisoned": "A810, day 4 (only without a sunrise scene)",
+    "Deku Link sinks, Great Bay Coast / Zora Cape / Pirates' Fortress exterior": "6800 / 6A00 / 7000, day 4 (only without a sunrise scene)",
+    "Deku Shrine door shuts Link out": "9E00, day 4 (only without a sunrise scene)",
+    "room timer runs out": "same area, day 4 (same-frame coincidence only)"
+   },
+   "timing": "-12..-1 frames: ordinary exit, still day 3. 0..21: day 4. 22: crash, only respawnFlag changes. 23 and later: crash.",
+   "code": [
+    "src/overlays/actors/ovl_En_Test4/z_en_test4.c:440-444",
+    "src/code/z_parameter.c:5612-5624",
+    "src/overlays/actors/ovl_player_actor/z_player.c:8626-8646",
+    "src/code/z_play.c:1918-1926, 703-714",
+    "src/overlays/actors/ovl_Obj_Nozoki/z_obj_nozoki.c:408-446"
+   ],
+   "start_state_reachable_in_normal_play": "yes by the timetables in the source (Kafei stays in the room on day 3 if the thief was stopped on night 1; door open 13:00-22:00)",
+   "byte_order_dependent": false,
+   "known_glitch": "mechanism known as '4th Day' at the two telescopes; the peephole is not in the catalogue. The cause given in known-b.md (the day-change actor does not fire in a telescope view) does not match the run: it fires, and B overwrites its destination.",
+   "files": [
+    "results/race_run.txt"
+   ],
+   "lead": "leads/fourth-day-peephole.md"
+  },
+  {
+   "id": "A-6",
+   "title": "Which player actions can load an exit while a cutscene index of 0xFFF0 or more is pending",
+   "status": "all writers read; first-cycle midnight and rooftop timer run natively; result: no new useful wrong warp",
+   "rule": "The exit's destination is stored when its fade ends (z_play.c:703-714) and all actors still update once in that same frame (z_play.c:965, 1003). A writer that sets both destination and index therefore gives a wrong warp only in that one frame: earlier it replaces the exit completely, later the scene is gone. This one-frame rule is read; the matching behaviour was seen natively (race_run.txt, offset 22: the second event's respawnFlag goes through, its destination does not).",
+   "writers": [
+    {
+     "action": "save at an owl statue while an exit or void is under way",
+     "adds": "1 (through the game mode)",
+     "lands_on": "over all 454 exits: 116 a designed layer, 251 another spot of the same area, 87 scene 128 (crash), 0 another area",
+     "verdict": "known (Owl wrong warp)"
+    },
+    {
+     "action": "Romani Ranch, night 1: an alien reaches the barn while Link is leaving",
+     "adds": 4,
+     "code": "z_en_invadepoh.c:2494-2503",
+     "lands_on": "Milk Road spawn 5 (3E10+4) instead of spawn 1. The other ranch exits are locked by then: barn from 2:30, house, cucco shack and dog track from 20:00. Barn +4 would be Honey and Darling's Shop, dog track +4 the Cucco Shack.",
+     "verdict": "known (Cutscene wrong warp), one frame, no gain"
+    },
+    {
+     "action": "Goron Racetrack after Snowhead is cleared: a racer finishes and Link leaves 55 frames later, minus the fade",
+     "adds": 1,
+     "code": "z_en_mt_tag.c:234-246, 394-403",
+     "lands_on": "Twin Islands spawn + 1; from spawn 2 that is scene 128 (crash). Which spawn the exit uses needs the game file",
+     "verdict": "source not in the catalogue, one frame, no gain"
+    },
+    {
+     "action": "blue warp after a boss",
+     "adds": "1 to 3",
+     "code": "z_door_warp1.c:722-776",
+     "lands_on": "-",
+     "verdict": "listed as known; Link is held by the warp and no partner exit was found by reading"
+    },
+    {
+     "action": "end of the milk run on Cremia's cart",
+     "adds": 4,
+     "code": "z_obj_um.c:1549-1558",
+     "verdict": "ruled out: Link is held on the cart"
+    },
+    {
+     "action": "start of Romani's horseback game / her 'describe them' scene",
+     "adds": "1 / 6",
+     "code": "z_en_ma4.c:698-704 / 899-905",
+     "verdict": "ruled out: fires after a conversation, Link stands still"
+    },
+    {
+     "action": "Song of Time",
+     "adds": 8,
+     "code": "z_player.c:17477-17484",
+     "verdict": "ruled out: checks for a running scene change, and Link is held"
+    },
+    {
+     "action": "text after getting the Ocarina of Time",
+     "adds": 3,
+     "code": "z_player.c:13676-13683",
+     "verdict": "ruled out: Link is held"
+    },
+    {
+     "action": "midnight of day 3 in the first cycle",
+     "adds": 2,
+     "code": "z_en_test4.c:505-525",
+     "verdict": "ruled out by run: Link is frozen in the same frame, no offset from -12 to 45 changed the destination"
+    },
+    {
+     "action": "rooftop timer reaches 0:00",
+     "adds": 1,
+     "code": "z_parameter.c:5872",
+     "verdict": "ruled out: only on the Clock Tower rooftop, which has no other way out"
+    },
+    {
+     "action": "giants' scene on the moon, ending, scripted cutscenes",
+     "adds": "1 to 10",
+     "code": "z_en_fall.c:345-350, z_boss_07.c:1925, z_demo.c:333, 640-790",
+     "verdict": "ruled out: Link is held by the cutscene"
+    }
+   ],
+   "by_layer": {
+    "columns": [
+     "designed",
+     "same area other spot",
+     "another area",
+     "scene 128 (crash)"
+    ],
+    "+1": [
+     116,
+     251,
+     0,
+     87
+    ],
+    "+2": [
+     63,
+     237,
+     22,
+     132
+    ],
+    "+3": [
+     52,
+     202,
+     35,
+     165
+    ],
+    "+4": [
+     33,
+     183,
+     59,
+     179
+    ],
+    "+6": [
+     19,
+     141,
+     97,
+     197
+    ],
+    "+8": [
+     16,
+     99,
+     113,
+     226
+    ]
+   },
+   "open_disagreement": "The catalogue also names the Clock Tower opening as a source. The run found no frame where the first-cycle midnight scene change combines with anything, so either another scene is meant or an order of events is missing here.",
+   "start_state_reachable_in_normal_play": true,
+   "byte_order_dependent": false,
+   "files": [
+    "results/designed_plus_layer.csv",
+    "results/owl_destinations_with_pending_cutscene.csv",
+    "results/race_run.txt"
+   ]
+  },
   {
    "id": "B-1",
    "title": "Pending state in File 2's owl save is applied to File 1 when File 1 is loaded from an ordinary save",
    "status": "reproduced natively through the real functions (20000-case fuzz did not find it; a targeted run did, see results/b_sram_run.txt lines 'B2'); not tried on console",
-   "player_actions": ["File 2: get rupees (or get jinxed by a Blue Bubble, or carry a timed bottle item) and confirm 'save' at an owl statue while the rupee counter is still counting / the jinx is still active", "back at the file select screen (the game returns there after an owl save, or after any reset), open File 1, which must have an ordinary (song of time) save and no owl save of its own", "File 1 starts with File 2's leftover: the rest of the rupee count is paid out into File 1, the jinx timer runs in File 1, etc.", "repeats on every reset until File 2 itself is loaded (loading is what erases an owl save)"],
-   "leaked_fields": ["rupeeAccumulator (0x1018)", "jinxTimer (0x1016)", "unk_1014 'stone_set_flag' (0x1014)", "bButtonStatus (0x1015)", "bottleTimerStates/StartOsTimes/TimeLimits/CurTimes/PausedOsTimes (0x101A-0x10DF)", "pictoPhotoI5 (0x10E0-0x3C9F)"],
+   "player_actions": [
+    "File 2: get rupees (or get jinxed by a Blue Bubble, or carry a timed bottle item) and confirm 'save' at an owl statue while the rupee counter is still counting / the jinx is still active",
+    "back at the file select screen (the game returns there after an owl save, or after any reset), open File 1, which must have an ordinary (song of time) save and no owl save of its own",
+    "File 1 starts with File 2's leftover: the rest of the rupee count is paid out into File 1, the jinx timer runs in File 1, etc.",
+    "repeats on every reset until File 2 itself is loaded (loading is what erases an owl save)"
+   ],
+   "leaked_fields": [
+    "rupeeAccumulator (0x1018)",
+    "jinxTimer (0x1016)",
+    "unk_1014 'stone_set_flag' (0x1014)",
+    "bButtonStatus (0x1015)",
+    "bottleTimerStates/StartOsTimes/TimeLimits/CurTimes/PausedOsTimes (0x101A-0x10DF)",
+    "pictoPhotoI5 (0x10E0-0x3C9F)"
+   ],
    "not_leaked": "eventInf (cleared at z_sram_NES.c:1266) and everything inside Save",
    "direction": "only from the file in slot 2 to the file in slot 1 (the slot-2 owl copy is the last one func_801457CC reads); File 1's owl save does not leak into File 2 (run 'B2 reverse')",
-   "code": ["src/code/z_sram_NES.c:1544-1546,1571,1634,1643 (func_801457CC copies 0x3CA0 bytes of each owl slot into gSaveContext while building the file select screen)", "src/code/z_sram_NES.c:1256 (Sram_OpenSave copies only sizeof(Save)=0x100C for an ordinary save)", "src/code/z_sram_NES.c:1264-1284 (what it resets afterwards: eventInf, cycle flags, timers; not the fields above)", "src/overlays/gamestates/ovl_file_choose/z_file_choose_NES.c:2156-2198 (FileSelect_LoadGame resets other fields, not these)", "src/code/z_parameter.c:6953-6981 (the leftover count is paid into the loaded file's rupees)"],
+   "code": [
+    "src/code/z_sram_NES.c:1544-1546,1571,1634,1643 (func_801457CC copies 0x3CA0 bytes of each owl slot into gSaveContext while building the file select screen)",
+    "src/code/z_sram_NES.c:1256 (Sram_OpenSave copies only sizeof(Save)=0x100C for an ordinary save)",
+    "src/code/z_sram_NES.c:1264-1284 (what it resets afterwards: eventInf, cycle flags, timers; not the fields above)",
+    "src/overlays/gamestates/ovl_file_choose/z_file_choose_NES.c:2156-2198 (FileSelect_LoadGame resets other fields, not these)",
+    "src/code/z_parameter.c:6953-6981 (the leftover count is paid into the loaded file's rupees)"
+   ],
    "start_state_reachable_in_normal_play": "yes: two files, an owl statue, nothing else. Open question for console testing: how much of a rupee count is still pending by the time the owl-save prompt is confirmed (the count runs at 1 rupee per frame).",
    "byte_order_dependent": false,
-   "known_glitch": "not checked against the catalogue; not named"
+   "known_glitch": "not checked against the catalogue; not named",
+   "lead": "leads/new-file-rupees.md",
+   "measured": "b_cross: file 2 saved with 140 rupees still to count gives file 1: new file 99, Song of Time file 140, first-cycle file 20 -> 160, file with its own owl save nothing (140 on the next try); the same after a console reset. File 1 to file 2: nothing in 8 runs. A new file still gets the full 99 if 200 rupees were gained up to 100 frames before the save, or 500 up to 400 frames before."
   },
   {
    "id": "A-1",
    "title": "Entrance values are never bounds-checked: full table of what all 65536 values read on console",
    "status": "model (exhaustive) + native cross-check of the 790 designed values (identical results from the real accessors)",
-   "counts": {"designed": 790, "layer_past_end_resolves_to_an_entry": 6474, "spawn_past_end_resolves": 16368, "spawn_past_end_crash_tlb": 27008, "spawn_past_end_reads_cartridge_rom": 1104, "spawn_past_end_open_bus": 288, "spawn_past_end_needs_ram_dump": 192, "scene_without_table_null_pointer_crash": 4096, "scene_index_past_table": 9216},
-   "code": ["src/code/z_scene_table.c:2686-2692 (Entrance_GetTableEntry: three unchecked indexes)", "src/code/z_scene_table.c:2688 UBSan index-out-of-bounds for scene index >= 110", "src/code/z_scene_table.c:2689 NULL load for the 8 scene indexes with no table (0x08 0x09 0x0B 0x0C 0x0D 0x0F 0x2E 0x37)", "src/code/z_scene_table.c:2727 ASan global-buffer-overflow for a layer past the end"],
-   "files": ["results/entrances_by_spawn.csv", "results/undesigned_layer_oob.csv", "results/undesigned_spawn_oob.csv", "results/layout.csv"],
+   "counts": {
+    "designed": 790,
+    "layer_past_end_resolves_to_an_entry": 6474,
+    "spawn_past_end_resolves": 16368,
+    "spawn_past_end_crash_tlb": 27008,
+    "spawn_past_end_reads_cartridge_rom": 1104,
+    "spawn_past_end_open_bus": 288,
+    "spawn_past_end_needs_ram_dump": 192,
+    "scene_without_table_null_pointer_crash": 4096,
+    "scene_index_past_table": 9216
+   },
+   "code": [
+    "src/code/z_scene_table.c:2686-2692 (Entrance_GetTableEntry: three unchecked indexes)",
+    "src/code/z_scene_table.c:2688 UBSan index-out-of-bounds for scene index >= 110",
+    "src/code/z_scene_table.c:2689 NULL load for the 8 scene indexes with no table (0x08 0x09 0x0B 0x0C 0x0D 0x0F 0x2E 0x37)",
+    "src/code/z_scene_table.c:2727 ASan global-buffer-overflow for a layer past the end"
+   ],
+   "files": [
+    "results/entrances_by_spawn.csv",
+    "results/undesigned_layer_oob.csv",
+    "results/undesigned_spawn_oob.csv",
+    "results/layout.csv"
+   ],
    "byte_order_dependent": "the model is big-endian like the console; the native harness is only used for in-bounds values and for sanitizer line numbers"
   },
   {
@@ -30,65 +232,284 @@
    "title": "The game itself adds a scene layer to the entrance (cutscene index 0xFFF0-0xFFFF -> +1..+16); only 688 of 7264 designed-spawn x layer combinations are designed",
    "status": "model, exhaustive over 454 designed spawns x 16 layers",
    "detail": "6474 combinations land on a different table entry (3483 on a real scene/spawn, 2991 on scene id 128, which is past gSceneTable's 113 rows), 94 crash on a TLB miss, 5 read the cartridge, 2 open bus, 1 needs a RAM dump. Layer 16 (cutscene index 0xFFFF) always carries into the spawn field.",
-   "code": ["src/code/z_play.c:2214 (sceneLayer = (cutsceneIndex & 0xF) + 1)", "src/code/z_play.c:2225-2226 (scene and spawn looked up with entrance + sceneLayer)", "src/code/z_play.c:580-605 (same sum for the transition flags)"],
+   "code": [
+    "src/code/z_play.c:2214 (sceneLayer = (cutsceneIndex & 0xF) + 1)",
+    "src/code/z_play.c:2225-2226 (scene and spawn looked up with entrance + sceneLayer)",
+    "src/code/z_play.c:580-605 (same sum for the transition flags)"
+   ],
    "player_actions": "not minimised: needs a way to leave a scene through an ordinary exit while gSaveContext.nextCutsceneIndex still holds 0xFFF0 or more. Every place that writes nextCutsceneIndex was not audited in this pass.",
    "start_state_reachable_in_normal_play": "unknown",
-   "files": ["results/designed_plus_layer.csv", "results/layer_summary.json"],
-   "byte_order_dependent": false
+   "files": [
+    "results/designed_plus_layer.csv",
+    "results/layer_summary.json"
+   ],
+   "byte_order_dependent": false,
+   "player_side": "Audited on 25 Dec 2026: see A-6. No new useful combination."
   },
   {
    "id": "A-3",
    "title": "Termina Field spawn 14 has one layer, but Play_Init forces layer 5 on every Termina Field spawn except 10 while the ocarina slot is empty",
    "status": "model; the only miss among the 10 layer rules Play_Init applies by itself (results/forced_layers.csv, 74 rows checked)",
    "detail": "entrance 0x54E0 + 5 = 0x54E5 reads sTerminaFieldEntranceTable[0] as an entry: scene id -128, spawn 28, flags 0x49C4. Play_SpawnScene would then index gSceneTable[128] (past its end, inside the entrance arrays).",
-   "code": ["src/code/z_play.c:2139-2145", "src/code/z_scene_table.c:919-921 (sTerminaFieldEntrance14)"],
+   "code": [
+    "src/code/z_play.c:2139-2145",
+    "src/code/z_scene_table.c:919-921 (sTerminaFieldEntrance14)"
+   ],
    "start_state_reachable_in_normal_play": "unknown: nothing in the C source uses ENTRANCE(TERMINA_FIELD, 14); the user is in scene/cutscene data that needs the ROM. Needs: arrive there with no Ocarina of Time in the inventory.",
-   "byte_order_dependent": "the value read (0x80 = first byte of a pointer) is the big-endian console value"
+   "byte_order_dependent": "the value read (0x80 = first byte of a pointer) is the big-endian console value",
+   "scene_128": "See A-7: scene id 128 is a certain crash, so entrance 54E5 crashes."
   },
   {
    "id": "A-4",
    "title": "Nine actors build 'spawn N of the scene I came in through' from save.entrance >> 9",
    "status": "source reading only",
    "detail": "Entrance_CreateFromSpawn keeps the entrance-table scene of the way the current scene was ENTERED. After any entrance that resolved to another table's entry (A-2), these send the player, or set the void-out respawn point, to the other scene.",
-   "code": ["src/code/z_scene.c:610-611", "ovl_En_Test4/z_en_test4.c:454 (day change sets the void-out respawn)", "ovl_En_Kakasi/z_en_kakasi.c:956", "ovl_En_Az/z_en_az.c:150,1577,1657", "ovl_En_Look_Nuts/z_en_look_nuts.c:306", "ovl_En_Bom_Bowl_Man/z_en_bom_bowl_man.c:395", "ovl_En_Bsb/z_en_bsb.c:1139", "ovl_En_Bomjima/z_en_bomjima.c:830", "ovl_En_Bomjimb/z_en_bomjimb.c:866 (only with a debug register set)", "src/code/z_play.c:1889 (respawn entrance keeps scene and layer bits, forces spawn 0)"],
+   "code": [
+    "src/code/z_scene.c:610-611",
+    "ovl_En_Test4/z_en_test4.c:454 (day change sets the void-out respawn)",
+    "ovl_En_Kakasi/z_en_kakasi.c:956",
+    "ovl_En_Az/z_en_az.c:150,1577,1657",
+    "ovl_En_Look_Nuts/z_en_look_nuts.c:306",
+    "ovl_En_Bom_Bowl_Man/z_en_bom_bowl_man.c:395",
+    "ovl_En_Bsb/z_en_bsb.c:1139",
+    "ovl_En_Bomjima/z_en_bomjima.c:830",
+    "ovl_En_Bomjimb/z_en_bomjimb.c:866 (only with a debug register set)",
+    "src/code/z_play.c:1889 (respawn entrance keeps scene and layer bits, forces spawn 0)"
+   ],
    "start_state_reachable_in_normal_play": "depends on A-2"
+  },
+  {
+   "id": "A-7",
+   "title": "Scene id 128 is a certain crash",
+   "status": "model",
+   "detail": "10105 entrance values, among them 54E5 and every sum marked OOB_0x80, lead to scene id 128. Its row in gSceneTable (801C44A0) is other table data and describes a zero-size file at 13024102, outside the cartridge, so the loader stops the game (DmaMgr, z_std_dma.c line 558).",
+   "code": [
+    "src/code/z_scene_table.c:2686-2692"
+   ],
+   "byte_order_dependent": "model is big-endian like the console",
+   "files": [
+    "results/entrance_summary.json"
+   ]
   },
   {
    "id": "B-2",
    "title": "Loading an owl save erases it with two flash writes; power lost during the first one brings the owl save back",
    "status": "reproduced natively: 129 of 257 cut points",
    "detail": "No gain found: the restored owl save is the same one that was being loaded. Recorded as a robustness result.",
-   "code": ["src/code/z_sram_NES.c:2006-2008", "src/code/z_sram_NES.c:1322-1323"],
+   "code": [
+    "src/code/z_sram_NES.c:2006-2008",
+    "src/code/z_sram_NES.c:1322-1323"
+   ],
    "byte_order_dependent": false
   },
   {
    "id": "B-3",
    "title": "Save checksum is a 16-bit sum of bytes; damage that keeps the sum is accepted",
    "status": "reproduced natively: 223 of 237 two-byte +1/-1 damages (same in main and backup) accepted; 1000 of 1000 single-copy damages repaired from the other copy",
-   "code": ["src/code/z_sram_NES.c:672-681", "src/code/z_sram_NES.c:1434-1441"],
+   "code": [
+    "src/code/z_sram_NES.c:672-681",
+    "src/code/z_sram_NES.c:1434-1441"
+   ],
    "start_state_reachable_in_normal_play": "no (needs a damaged cartridge save or an edited save file)",
    "byte_order_dependent": false
   },
   {
    "id": "B-4",
    "title": "Leftover pause-menu save prompts index the flash page table with fileNum instead of fileNum*2",
-   "status": "source reading only; File 2 would be written over File 1's backup copy",
-   "code": ["src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:3077", "z_kaleido_scope_NES.c:3344"],
+   "status": "dead code: no line in the game sets the pause-menu states (game over question, save prompt) that lead here (read)",
+   "code": [
+    "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:3077",
+    "z_kaleido_scope_NES.c:3344"
+   ],
    "start_state_reachable_in_normal_play": "no: nothing in the source ever sets PAUSE_STATE_SAVEPROMPT or PAUSE_STATE_GAMEOVER_0 (dead code)"
   },
   {
    "id": "B-5",
    "title": "Owl-save entrance comes from an unchecked 10-entry table indexed by the statue's low 4 parameter bits",
    "status": "source reading only",
-   "code": ["src/code/z_sram_NES.c:1298", "ovl_Obj_Warpstone/z_obj_warpstone.c:147", "z_obj_warpstone.h:29"],
+   "code": [
+    "src/code/z_sram_NES.c:1298",
+    "ovl_Obj_Warpstone/z_obj_warpstone.c:147",
+    "z_obj_warpstone.h:29"
+   ],
    "start_state_reachable_in_normal_play": "only if a placed owl statue has parameter 10-15; needs scene data from the ROM to rule out"
+  },
+  {
+   "id": "B-6",
+   "title": "Masks given on the moon would count in the next file, but no player can get from the moon to file select",
+   "status": "carry-over reproduced natively; player route refuted (8 native deaths, continue question is dead code)",
+   "lead": "leads/moon-masks-carry-over.md",
+   "start_state_reachable_in_normal_play": false,
+   "known_glitch": "not in the catalogue"
+  },
+  {
+   "id": "B-7",
+   "title": "Records kept per day are read and written outside their arrays on day 4 and day 0",
+   "status": "addresses computed from the real struct layout; that actors really use them on those days is read, not run",
+   "detail": "Deku playground high score: day 4 uses pictoFlags0 (Save+0xE78), day 0 Save+0xE68. Player name: day 4 Save+0xF6 (2 bytes of padding, then permanent scene flags), day 0 the stray fairy counts (Save+0xD6). Lottery code: day 4 the Ocean Spider House mask order (Save+0xFF5), day 0 the Bombers' order (Save+0xFE9).",
+   "start_state_reachable_in_normal_play": "needs a 4th Day or a Day 0 first (both known)",
+   "known_glitch": "not in the catalogue"
+  },
+  {
+   "id": "B-8",
+   "title": "Hot spring water after an owl save is timed against the console's clock",
+   "status": "reproduced natively, 157 histories",
+   "detail": "Seconds left after loading = 60 - (load time - scoop time), both counted from power-on, if the file is loaded between the scoop time and 60 s after it; otherwise the water is cold at once. Time already used does not matter.",
+   "files": [
+    "results/clock_run.txt"
+   ],
+   "known_glitch": "see leads/never-cooling-water.md"
+  },
+  {
+   "id": "B-9",
+   "title": "What survives the Song of Time, a reload and an owl save",
+   "status": "reproduced natively, 120 named fields over 3000 histories, 800 week-event bits, 120 scenes",
+   "detail": "154 of 800 week-event bits survive the Song of Time and none disturbs another; 52 of 120 scenes keep some flags. The day counter stops at 4; day 4 survives an owl save and reload; Song of Time and moon crash set it to 0. The Song of Time counter stops at 999.",
+   "files": [
+    "results/b_sram_run.txt"
+   ]
   }
  ],
  "clean_results": [
-  "B fuzz: 20000 random legal play histories (new file, first-cycle save, then 1-6 of: song of time + reset + reload, owl save + reset + reload, moon crash) through the real functions: 0 ASan reports, 0 UBSan reports, 0 oracle failures",
+  "B fuzz: 20000 random legal play histories (new file, first-cycle save, then 1-6 of: song of time + reset + reload, owl save + reset + reload, moon crash) through the real functions: 0 ASan reports, 0 UBSan reports, 0 oracle failures (repeated 25 Dec 2026)",
   "song of time: rupees, ammo, bottle contents, dungeon keys / stray fairies / boss keys, rupee counter and jinx always cleared; reset counter stops at 999; main copy == backup copy; reload gives back exactly what was written",
   "owl save + reset + reload: all 0x3CA0 saved bytes identical to the moment of saving, apart from entrance, owl flag, checksum, magic level and the cycle/permanent scene-flag copy",
   "power lost after k flash pages (k = 0..128 song of time, 0..256 owl save): the file is never lost and never mixed; 33 cut points keep the old state, the rest keep the new one",
   "Play_Init's winter->spring and poisoned->cleared scene swaps (z_play.c:2108-2146): every designed entrance of the 4 swapped scenes is also designed in its replacement"
+ ],
+ "updated": "2026-12-25",
+ "runs": {
+  "a_race": {
+   "simulated_histories": 44256,
+   "first_events": [
+    "6:00 AM",
+    "midnight of day 3 without the ocarina",
+    "rooftop timer reaching 0:00"
+   ],
+   "second_events": [
+    "B in a telescope view (3 scenes)",
+    "Deku Link sinking (4 scenes)",
+    "Deku Shrine door",
+    "room timer"
+   ],
+   "offsets_in_frames": "-12..45",
+   "start_states": "day 1-4, area with or without a day-change scene, with or without the ocarina, normal or slowed clock",
+   "entrances_outside_the_table_reached": 0,
+   "sanitizer_lines": 0,
+   "output": "results/race_run.txt (1568 outcome lines merged into 204)",
+   "stand_ins": "text boxes are modelled (open text stops the clock as in z_kankyo.c, closing is the real Message_CloseTextbox); the telescopes' clock is the real EnWeatherTag_Update; the help text is assumed to stay open until B"
+  },
+  "a_race -d": {
+   "deaths": 8,
+   "sanitizer_lines": 0,
+   "output": "results/death_run.txt"
+  },
+  "a_race -c": {
+   "clock_histories": 157,
+   "sanitizer_lines": 0,
+   "output": "results/clock_run.txt"
+  },
+  "b_cross": {
+   "runs": 97,
+   "sanitizer_lines": 0,
+   "output": "results/cross_file_run.txt"
+  },
+  "b_sram": {
+   "fuzz_histories": 20000,
+   "field_histories": 3000,
+   "week_event_bits_tried": 800,
+   "flash_writes": 524188,
+   "flash_reads": 1246827,
+   "oracle_failures": 0,
+   "sanitizer_lines": 0,
+   "output": "results/b_sram_run.txt"
+  },
+  "a_playinit": {
+   "runs": 75497472,
+   "when": "24 Dec 2026, not repeated on 25 Dec",
+   "output": "results/a2_playinit_run.txt"
+  }
+ },
+ "ruled_out": [
+  {
+   "what": "4th Day from the peephole behind the Curiosity Shop",
+   "why": "its help text (0x2A00) stops the clock, and the code that keeps the clock going in a view only knows the telescopes' text (0x5E6), so 6:00 never comes while Link looks",
+   "checked": "run (help text assumed to stay open until B)"
+  },
+  {
+   "what": "4th Day by Deku Link sinking in temples or other areas",
+   "why": "outside the four areas of A-5 he is only put back in the room, nothing is loaded",
+   "checked": "read"
+  },
+  {
+   "what": "first-cycle midnight (+2) combined with any exit",
+   "why": "Link is frozen in the frame in which the index is written",
+   "checked": "run"
+  },
+  {
+   "what": "dying to change the destination while an index is pending",
+   "why": "death cannot start during a scene change or cutscene, and while Link dies every index writer except the blue warp and the giants' scene is frozen; 8 deaths without a pending index always reloaded the same place",
+   "checked": "deaths run, combination read"
+  },
+  {
+   "what": "dying and answering No to reach the title",
+   "why": "the question is dead code",
+   "checked": "run and read"
+  },
+  {
+   "what": "walking into an exit, falling, using a door or a hole while another scene change is running",
+   "why": "all check for a running scene change or need input that is switched off then",
+   "checked": "read"
+  },
+  {
+   "what": "barn, house, cucco shack or dog track during the alien attack",
+   "why": "their doors are locked by then",
+   "checked": "read"
+  },
+  {
+   "what": "Song of Time (+8), Song of Soaring, Wallmaster, pirate guards, message-driven scene changes",
+   "why": "guarded, or Link is held",
+   "checked": "read"
+  },
+  {
+   "what": "pressing Start during the title demo's scene change",
+   "why": "refused while a scene change runs, and it clears the index",
+   "checked": "read"
+  },
+  {
+   "what": "an index surviving file select",
+   "why": "nothing leaves one pending",
+   "checked": "read"
+  },
+  {
+   "what": "an old cutscene index carried through ordinary exits",
+   "why": "Play_Init clears it",
+   "checked": "read"
+  },
+  {
+   "what": "skipping the dawn card to repeat a day",
+   "why": "no timing kept the old day",
+   "checked": "run"
+  },
+  {
+   "what": "file 1's owl save leaking into file 2",
+   "why": "file 2's data is loaded after it; nothing in 8 runs",
+   "checked": "run"
+  },
+  {
+   "what": "losing or mixing a file by cutting the power while saving",
+   "why": "no file lost or mixed at any of 129 + 257 + 257 cut points",
+   "checked": "run"
+  }
+ ],
+ "not_examined": [
+  "dying on a blue warp while it is starting (would load the boss room's return point plus the warp's 1 to 3)"
+ ],
+ "needs_game_file": [
+  "which areas play a sunrise scene at 6:00 (Deku Link and shrine rows of A-5)",
+  "the exit list of each area, to turn exit + layer into real landings (A-6)",
+  "who uses Termina Field spawn 14 (A-3)",
+  "1104 entrance values that read the cartridge and 4288 that need a RAM dump (A-1)",
+  "whether a scene loaded at a wrong spot or layer runs or crashes"
  ]
 }

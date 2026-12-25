@@ -1,0 +1,4 @@
+{
+ "findings": [],
+ "coverage": "Read z_en_am.c (all 575 lines) and z_en_am.h in full, including the draw functions. Checked against EnBom init and timer (the bomb a dying Armos spawns), Actor_ApplyDamage and Actor_SetDropFlag. Looked at the wake, return-home and take-damage paths, the AT/AC flag toggling, the wall bounce and the 64-frame death run; no player-usable flaw found that rates interest 2 or more. The dying Armos spawns an ordinary bomb, which looks intended and is not reported."
+}

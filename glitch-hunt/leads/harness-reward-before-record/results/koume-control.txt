@@ -1,0 +1,24 @@
+RIDE 1
+  desk talk: ride started=yes (goes to entrance 0xC60), rupees now 40, 'record beaten' flag: not set
+  ride ends with 21 points: record is now 21, 'record beaten' flag: SET
+  the desk hands over item text 0xC (heart piece)
+  while the item text is up:                     heart pieces 1/4, hearts 3, rupees 40, bottles 0 | "already given" mark: not set
+    +0   A closes the item text. Link: holding up the item  box: closing
+    +1   start: Link holding up the item  box closing         forced talk waiting=1 camera=item scene | press - | end: Link holding up the item
+    +2   start: Link holding up the item  box closing (last)  forced talk waiting=1 camera=item scene | press - | end: Link holding up the item
+    +3   start: Link holding up the item  box -               forced talk waiting=1 camera=item scene | press - | end: Link idle
+    +4   start: Link idle                 box -               forced talk waiting=1 camera=normal | press - | end: Link turning to talk
+  -> Koume speaks
+  afterwards:                                    heart pieces 1/4, hearts 3, rupees 40, bottles 0 | "already given" mark: SET
+RIDE 2
+  desk talk: ride started=yes (goes to entrance 0xC60), rupees now 30, 'record beaten' flag: not set
+  ride ends with 22 points: record is now 22, 'record beaten' flag: SET
+  the desk hands over item text 0x5 (rupees)
+  while the item text is up:                     heart pieces 1/4, hearts 3, rupees 80, bottles 0 | "already given" mark: SET
+    +0   A closes the item text. Link: holding up the item  box: closing
+    +1   start: Link holding up the item  box closing         forced talk waiting=1 camera=item scene | press - | end: Link holding up the item
+    +2   start: Link holding up the item  box closing (last)  forced talk waiting=1 camera=item scene | press - | end: Link holding up the item
+    +3   start: Link holding up the item  box -               forced talk waiting=1 camera=item scene | press - | end: Link idle
+    +4   start: Link idle                 box -               forced talk waiting=1 camera=normal | press - | end: Link turning to talk
+  -> Koume speaks
+  afterwards:                                    heart pieces 1/4, hearts 3, rupees 80, bottles 0 | "already given" mark: SET

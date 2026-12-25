@@ -1,0 +1,38 @@
+[
+ {
+  "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Bomjimb/z_en_bomjimb.c",
+  "line": 817,
+  "function": "func_80C02A14",
+  "bug_class": "stale-pointer",
+  "summary": "While a catch text is open the Bomber kid writes `player->actor.freezeTimer = 3` every frame, so `Actor_UpdateActor` (z_actor.c 2634) skips `Player_Update`, which holds the only `heldActor->update == NULL` check (z_player.c 12895). The held actor is exempt from the freeze and keeps running: a held Bombchu counts down its 120-frame `timer` and `EnBomChu_Explode` never clears `player->heldActor`, and a held Deku bubble times out through `func_8088A594` -> `func_8088ACE0` -> `Actor_Kill`. Both are freed while Link still points at them.",
+  "trigger": "During hide-and-seek, have a kid come within 40 units while you hold a Bombchu (human) or hold B on a bubble (Deku, so possible on the first cycle). Then leave the text open: about 6 seconds for the Bombchu, about 3.5 for the bubble.",
+  "effect": "Link's draw code (z_player_lib.c 3751 and 3884, or 4128-4132 for Deku) keeps writing position and rotation into the freed block for as long as the text stays open, and the Bombchu explodes in his hand harmlessly because his hurtbox is only registered from his own update. He normally drops the pointer on his first update after the text. If another actor was allocated there first, he is left holding it, for example the drop from a pot or crate frozen in mid-air that breaks in the two frames before he updates. I did not find an easier spawn for that window.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c080",
+  "idx": 2,
+  "real": true,
+  "reachable": 2,
+  "score": 5,
+  "why": "Confirmed. EnBomjimb writes freezeTimer = 3 on every frame of the caught and sitting phases (z_en_bomjimb.c:809, 817, 827) until the text is dismissed, and Actor_UpdateActor skips Player_Update while DECR(freezeTimer) != 0 (z_actor.c:2634). The only heldActor->update == NULL cleanup is in Player_Update (z_player.c:12895). A held bubble keeps updating: ITEMACTION is frozen only by STATE1_2, and EnArrow_Update always runs bubbles. After unk_148 > 20 it goes to func_8088ACE0 with unk_260 == 0 and Actor_Kill. A held Bombchu is exempt as player->heldActor (z_actor.c:2622), counts its 120 frames down and dies without touching the player. Neither clears player->heldActor, so Player draw keeps writing world.pos and rotation through the freed pointer (z_player_lib.c:4128-4134 for Deku, 3751 and 3884 for human). After the text the freeze lasts 2 more frames. The catch needs only distance < 40, not being in a cutscene, and no message open (func_80C012FC), and does not check what Link is holding. Kids run away, so catching one with a bubble charged takes cornering. For Link to end up holding another actor, something must be allocated in that block before he updates; most categories are frozen during the text and I found no dependable spawn either."
+ },
+ {
+  "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Boom/z_en_boom.c",
+  "line": 228,
+  "function": "func_808A2918",
+  "bug_class": "collision",
+  "summary": "The only wall test sits inside `if (DECR(this->unk_1CC) != 0)`. Once that timer runs out, or after the first wall bounce sets it to 0 (247), the fin homes on Link through solid geometry while its hitbox stays active. Homing begins with 16 frames left on the timer, so on an unbounced throw the first 16 frames of the return still collide with walls.",
+  "trigger": "Throw the fins past or over an obstacle, or bounce them off a wall, then move so that the straight line from the fin back to Link crosses solid geometry.",
+  "effect": "The returning fin can hit things on the far side of a wall or grate. Crystal switches accept it (`0x01CBFFBE` in z_obj_switch.c includes the fin's `0x10`), and it can carry an `En_Item00`, small keys included, back through the wall; heart pieces and containers are excluded. May be intended behaviour, and I have no specific room to name.",
+  "confidence": 5,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c080",
+  "idx": 3,
+  "real": true,
+  "reachable": 3,
+  "score": 2,
+  "why": "The code is as described: BgCheck_EntityLineTest1 runs only inside DECR(unk_1CC) != 0 (z_en_boom.c:228), a bounce sets unk_1CC = 0 (247), and the draw function submits the hitbox through func_80126440 every frame whatever the wall state. Correction: homing starts when unk_1CC <= 16 (251), so the wall test still runs for the first 16 frames of a normal return. The crystal switch mask 0x01CBFFBE includes 0x10 (z_obj_switch.c:170), and En_Item00 other than heart pieces and containers is carried along (218-226). There is no line-of-sight check in the AC code. This is how Zelda 64 boomerangs normally behave (they return through walls) and is almost certainly known and intended, so the value is low unless a specific room is found."
+ }
+]

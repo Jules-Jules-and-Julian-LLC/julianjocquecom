@@ -1,0 +1,20 @@
+[
+ {
+  "chunk": "c041",
+  "idx": 0,
+  "file": "src/code/z_scene_table.c",
+  "line": 2691,
+  "function": "Entrance_GetTableEntry",
+  "bug_class": "entrance-math",
+  "summary": "Entrance_GetTableEntry uses the layer nibble as a raw index (`&tableEntry[entranceIndex & 0xF]`) with no check against the per-spawn array length, and Play_Init calls it with save.entrance + sceneLayer, where sceneLayer = (cutsceneIndex & 0xF) + 1 (z_play.c:2214, 2225). Most spawns have one entry, so a layer meant for another entrance reads the next spawn's array, a pointer table or another scene's arrays. Correction: the missing check is real, but none of the ways the lead lists to get a mismatched entrance and layer works. The room timer and the rooftop timer are paused while a transition runs, the EnTest4 dawn and midnight events only run with no transition active, and a Wallmaster needs about 30 frames against a 22-frame fade.",
+  "trigger": "Get a transition to load with a `gSaveContext.nextCutsceneIndex` >= 0xFFF0 that was set for a different entrance. Sources: Song of Time (0xFFF7, z_player.c:17483), day-3 midnight bell in South Clock Town or with no ocarina (0xFFF1, z_en_test4.c:521), boss warps (0xFFF0/0xFFF2), rooftop moon-crash timer (0xFFF0, z_parameter.c:5872). Then have `play->nextEntrance` rewritten during the fade by a path that neither clears the index nor checks for a transition in progress: `func_80169EFC` / `func_80169F78` via Obj_Roomtimer expiry (z_obj_roomtimer.c:69), EnTest4 dawn reload (z_en_test4.c:456), Wallmaster (z_en_wallmas.c:503), game over. Player-side exits are guarded by `func_8082DA90`; these actor-side ones are not. I did not prove a specific overlap is reachable in practice.",
+  "effect": "Deterministic wrong warp or crash. I modelled the table layout from the source (it matches the 0x1FB0 size of gSceneTable in tools/disasm/n64-us/variables.txt). Examples for spawn 0 + stale layer: Goht's Lair layers 2-4 -> Southern Swamp (poisoned) spawns 0-2; Sakon's Hideout layer 2 -> Mountain Village (winter) spawn 0; Secret Shrine layers 2-4 -> Stock Pot Inn; Moon Link trial layer 2 -> The Moon, layers 8-10 -> Giants' Chamber; Mayor's Residence layer 6 -> Majora's Lair; Odolwa's Lair layer 2 -> Town Shooting Gallery. If the index lands on a pointer-table word, sceneId reads 0x80, `Entrance_GetSceneIdAbsolute` returns 128 (> SCENE_MAX 0x71) and `gSceneTable[128]` is read out of bounds: almost certainly a crash. The destination also loads with the stale `gSaveContext.sceneLayer`.",
+  "confidence": 4,
+  "interest": 4,
+  "known_as": "",
+  "real": true,
+  "reachable": 1,
+  "score": 4,
+  "why": "The unchecked index is real (z_scene_table.c:2686-2692), and the example destinations match the layout model already in machine/native-warps/results/designed_plus_layer.csv. The reachability half fails. (1) Interface_DrawTimers only advances timers when transitionTrigger and transitionMode are both off and Play_InCsMode is false (z_parameter.c, the condition under 'Not satisfying any of these conditions will pause the timer'), so Obj_Roomtimer cannot expire during a fade and the rooftop timer cannot fire during one. (2) EnTest4_HandleEvents requires transitionMode == TRANS_MODE_OFF and not Play_InCsMode, so neither its dawn reload nor its bell can land on a running fade. (3) EnWallmas_TakePlayer calls func_80169FDC only when its timer has gone from -30 to 30 in steps of 2, about 30 frames, while the fade leaves after about 22; a grab already in progress puts Link in a cutscene action, which blocks the bell. (4) Player damage and void checks are skipped while func_8082DA90 is true (z_player.c:12615). The existing native timing run (results/race_run.txt, 51649 simulated histories, including room timer, Deku Shrine door and telescope against midnight and 6 AM) shows no undesigned entry; I read that file, I did not rerun it. What is left is a same-frame tie, or a memory trick that writes the entrance or cutscene index. Not checked: every boss warp and scripted-cutscene exit against every other exit."
+ }
+]

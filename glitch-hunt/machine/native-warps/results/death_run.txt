@@ -1,0 +1,9 @@
+DEATH in the moon: scene ends after 24 frames, next game state Play_Init (same place again), entrance C800, respawnFlag -6, health 48, highest pause-menu state seen 0 (the question is state 17), masks given still 20
+DEATH in the moon: scene ends after 24 frames, next game state Play_Init (same place again), entrance C800, respawnFlag -6, health 48, highest pause-menu state seen 0 (the question is state 17), masks given still 20
+DEATH in Majora's Lair: scene ends after 24 frames, next game state Play_Init (same place again), entrance 0200, respawnFlag -6, health 48, highest pause-menu state seen 0 (the question is state 17), masks given still 20
+DEATH in Majora's Lair: scene ends after 24 frames, next game state Play_Init (same place again), entrance 0200, respawnFlag -6, health 48, highest pause-menu state seen 0 (the question is state 17), masks given still 20
+DEATH in the Deku trial: scene ends after 24 frames, next game state Play_Init (same place again), entrance 4E00, respawnFlag -6, health 48, highest pause-menu state seen 0 (the question is state 17), masks given still 20
+DEATH in the Deku trial: scene ends after 24 frames, next game state Play_Init (same place again), entrance 4E00, respawnFlag -6, health 48, highest pause-menu state seen 0 (the question is state 17), masks given still 20
+DEATH in South Clock Town: scene ends after 24 frames, next game state Play_Init (same place again), entrance D800, respawnFlag -6, health 48, highest pause-menu state seen 0 (the question is state 17), masks given still 20
+DEATH in South Clock Town: scene ends after 24 frames, next game state Play_Init (same place again), entrance D800, respawnFlag -6, health 48, highest pause-menu state seen 0 (the question is state 17), masks given still 20
+SUMMARY death_histories=8

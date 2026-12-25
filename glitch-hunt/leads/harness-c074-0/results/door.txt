@@ -1,0 +1,35 @@
+== (c2) Link has his back to a sliding door, shoots, turns round and opens it; room data arrives 8 frames after it is asked for
+  frame   0  Link z    0.0 room 0  arrow flying time left 16 y   44.0 z     20 | flame's address: Arrow_Fire
+  frame   1  Link z    0.0 room 0  arrow flying time left 15 y   32.3 z    245 | flame's address: Arrow_Fire
+  frame   2  Link z    0.0 room 0  arrow flying time left 14 y   20.5 z    469 | flame's address: Arrow_Fire
+  frame   3  Link z    2.0 room 1  arrow flying time left 13 y    8.8 z    694 | flame's address: Arrow_Fire
+  frame   4  Link z    1.9 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: Arrow_Fire
+  frame   5  Link z   -1.2 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: Arrow_Fire
+  frame   6  Link z   -7.3 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: Arrow_Fire
+  frame   7  Link z  -14.8 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: Arrow_Fire
+  frame   8  Link z  -22.3 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: Arrow_Fire
+  frame   9  Link z  -29.8 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: Arrow_Fire
+  frame  10  Link z  -37.3 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: Arrow_Fire [deleted, not yet freed]
+  frame  11  Link z  -44.8 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: free
+  frame  12  Link z  -52.3 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: En_Holl
+  frame  13  Link z  -59.8 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: En_Holl
+  frame  14  Link z  -67.3 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: En_Holl
+  frame  15  Link z  -74.8 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: En_Holl
+  frame  16  Link z  -82.3 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: En_Holl
+  frame  17  Link z  -89.8 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: En_Holl
+  frame  20  Link z -110.1 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: En_Holl
+  frame  30  Link z -113.8 room 1  arrow HANGS  time left 13 y    8.8 z    694 | flame's address: En_Holl
+  frame  40  Link z -113.8 room 1  arrow flying time left  5 y  -86.9 z   2492 | flame's address: En_Holl
+  frame  42  Link z -113.8 room 1  arrow flying time left  3 y -114.6 z   2941 MEETS WATER | flame's address: free
+  frame  45  Link z -113.8 room 1  arrow gone   time left  0 y -144.6 z   3390 | flame's address: free
+  A pressed on frame 3; the next room's loading plane WAS DELETED
+== same, arrow forgets the flame
+  A on frame 3: same address, survived
+== which frame for A, by how many frames the room takes to arrive (X = plane deleted, . = not)
+  frame of A:     1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
+   0 frames   :   -  -  .  .  .  .  .  .  .  .  X  X  X  .  .  .
+   2 frames   :   -  -  .  .  .  .  .  .  X  X  X  X  X  .  .  .
+   4 frames   :   -  -  .  .  .  .  X  X  X  X  X  X  X  .  .  .
+   6 frames   :   -  -  .  .  X  X  X  X  X  X  X  X  X  .  .  .
+   8 frames   :   -  -  X  X  X  X  X  X  X  X  X  X  X  .  .  .
+  10 frames   :   -  -  X  X  X  X  X  X  X  X  X  X  X  .  .  .

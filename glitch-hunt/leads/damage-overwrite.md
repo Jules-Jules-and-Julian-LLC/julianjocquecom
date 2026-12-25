@@ -1,12 +1,163 @@
-# Damage overwrite (spin attack + poured spring water): cause and sister glitches
+# Bottle damage overwrite: why it happens, and three new uses for it (damage-overwrite)
 
-STATUS: early draft, being refined (native proof not run yet).
+Status: cause found and reproduced with the game's own code, with the real Link driven only by stick and buttons. Three new variants
+worked the same way. **Nothing here has been tried on a console or an emulator. There is no game file yet.**
 
-Short version of the cause (from reading the code): it is a stale pointer, not a sword-table bug.
-1. The spin wave is its own actor, EnMThunder. When its cylinder touches the boulder, the boulder stores a POINTER to
-   the wave's collider element (`acHitElem`), not a copy of its damage flags.
-2. Using a bottle sets PLAYER_STATE1_10000000, which freezes the boulder (PROP) but not the wave (ITEMACTION).
-3. The wave dies and its 0x1D0-byte heap block is freed while the boulder still holds the pointer.
-4. The poured water, ObjAqua (0x1A0 bytes), is the next allocation that fits, so it lands on the same address. Its
-   collider sits at the same offset (0x144) and its attack flags are 0xF7CFFFFF, i.e. nearly every damage type.
-5. When the bottle animation ends the boulder unfreezes, follows the pointer and reads bit 31 = powder keg.
+When one of Link's attacks hits something, the target does not write down what kind of attack it was. It keeps the *address* of the attack in
+memory and looks there when it reacts. Starting a bottle action freezes most targets before they can react. While they are frozen the spin's
+wave (or the arrow) is deleted, and its memory is handed to whatever comes out of the bottle. When the target wakes up it looks at the old
+address and reads the wrong kind of attack. With spring water it reads "powder keg".
+
+Commands: `cd leads/harness-damage && ./build.sh && ./build_full.sh && ./build/full_run`
+
+---
+
+## Try it: freeze a Great Bay Temple waterfall without Ice Arrows
+
+Nobody seems to have documented this one. One frame is 1/20 of a second. 100 units is about one and a half times Goron Link's height.
+
+1. Be Deku Link with magic, and with a **fish in a bottle** on a C button. Enter the room fresh, with no other fish swimming in it.
+2. Stand 60 to 100 units from a flowing waterfall, facing it, and **hold Z** the whole time (so you do not go into first person).
+3. Hold B for 16 frames (0.8 seconds), then let go.
+4. Press the bottle button on the **4th frame** after letting go (0.2 seconds). That is the frame the bubble pops on the water.
+5. Wait. The fish comes out and the action ends about 6 seconds after the press.
+6. No luck? Move the press by one frame either way, then leave the room and come back before trying again.
+
+**It worked:** the waterfall freezes the moment the bottle action ends. The same steps on a frozen waterfall thaw it.
+**It did not:** the fish drops out and the waterfall keeps running.
+
+What it would let a runner do early: freeze and thaw the temple's waterfalls without owning Ice Arrows or Fire Arrows.
+
+## Short answers
+
+- **Cause:** a stale memory address, not a damage table. No table is read out of range (see "Is a table involved?").
+- **The known trick is reproduced:** quick spin, bottle on frame 14 or 15, spring water: the giant boulder breaks on frame 135.
+- **Best spin for it:** a charged spin that is *not* fully charged. It gives three good frames (14, 15, 16) instead of two.
+- **These never work:** the big spin (full charge with the Great Spin upgrade) and the Great Fairy's Sword. Link is still busy when the wave ends.
+  Without the upgrade every charged spin is the good kind, however long you hold B.
+- **The press is never remembered.** Pressing early does nothing. It has to be a fresh press on the right frame.
+- **It also needs luck with memory**, which is why set-ups differ from room to room. See "The memory condition".
+
+## Timing (real Link, every frame tried)
+
+| Attack | Frame 0 is | Bottle frames that work |
+|---|---|---|
+| Quick spin, Kokiri or Gilded Sword, with or without the Great Spin upgrade | the wave appears | 14, 15 |
+| Charged spin, let go before full charge (B held 22 to 46 frames) | B is let go | **14, 15, 16** |
+| Big spin; any Great Fairy's Sword spin | | none of 0 to 22 |
+| Plain arrow, target 40 to 220 units away | the arrow leaves | 2 |
+| Plain arrow, 280 to 460 units | the arrow leaves | 3 |
+| Plain arrow, 520 units or more | | none |
+| Deku bubble blown 16 frames, 60 / 100 / 140 / 180 / 220 units | the bubble leaves | 4 / 4 / 6 / 9 / 11 |
+| Deku bubble blown 36 frames, same distances | the bubble leaves | 8 / 7 / 12 / 16 / 19 |
+
+For shots the bottle has to start on the exact frame of the hit. **In first person the bottle button only ends the aiming.** Press A, R or Z on
+frame 1 to leave the view, then the bottle on frame 2 (this worked for the arrow at 100 and 250 units).
+
+## The memory condition
+
+The game always uses the first free gap that is big enough. What lands on the old address depends on the gap the attack was sitting in:
+
+| Attack + bottle | Gap needed | What lands there |
+|---|---|---|
+| Spin + spring water, giant and ordinary boulders | 0x1D0 to 0xDCF bytes | the water itself |
+| Spin + spring water, bronze boulders | 0x1D0 bytes or more, any size | the water, or its program code |
+| Arrow or bubble + fish | 0x28C0 bytes or more, or the open end of memory | the fish's program code |
+| Arrow or bubble + bugs | 0x37F0 bytes or more, or the open end of memory | the bugs' program code |
+
+In the last two rows the target reads a piece of *program* as if it were a damage type. The bits happen to match real ones. The content must not
+already be in the room (another fish, other bugs), because then its code is already loaded somewhere else.
+
+## What reacts to what (one hit, open end of memory)
+
+| Target | Plain arrow + | Deku bubble + |
+|---|---|---|
+| Great Bay waterfall, freeze or thaw | nothing (the arrow is not used up) | **fish**, seahorse |
+| Fallen knight of Igos dies | **bugs**, Zora egg, Deku Princess | bugs, Zora egg, Deku Princess |
+| Torch lights | **fish**, seahorse | nothing (bubbles do not touch it) |
+| Bronze boulder breaks | bugs, Zora egg, Deku Princess | same |
+| Large snowball breaks | fish, bugs, Zora egg, Deku Princess, seahorse | same |
+| Giant or ordinary boulder | nothing useful | nothing useful |
+
+An empty bottle action, spring water or a fairy did nothing in any of these cells.
+
+## Ranked by use to a runner
+
+| # | Glitch | What it could skip | Known? | Value | Sure? |
+|---|---|---|---|---|---|
+| 1 | Spin + spring water on a giant boulder | Powder Keg for the Goron Racetrack and Romani Ranch | yes | 9 | 5/5 |
+| 2 | Deku bubble + fish on a Great Bay waterfall | Ice and Fire Arrows for the waterfalls | not in our catalogue | 7 | 3/5 |
+| 3 | Plain arrow + bugs on a fallen knight of Igos | light (Mirror Shield, burning the curtains) to finish them | not in our catalogue | 7 | 3/5 |
+| 4 | Plain arrow + fish on an unlit torch | Fire Arrows or carrying a flame | not in our catalogue | 5 | 3/5 |
+| 5 | Spin + spring water, or arrow + bugs, on a bronze boulder | Goron punches | not in our catalogue | 5 | 4/5 |
+| 6 | Same on large snowballs and ordinary boulders | explosives, Goron form | not in our catalogue | 3 | 4/5 |
+| 7 | Plain arrow + Elegy of Emptiness on a torch, with a statue already out | as 4, without a bottle, Ikana area only (`z_message.c:4696-4702`) | not in our catalogue | 2 | 2/5 |
+| 8 | Fierce Deity beam + water or fairy on a stunned Gyorg | nothing real, he is easy by then | not in our catalogue | 1 | 2/5 |
+
+**Test plan, 3 (knights).** Knock a knight down and wait half a second (he ignores hits for 10 frames). He stays down 150 frames. Hold Z, shoot a
+plain arrow into him from about 100 units, press the bottle with bugs 2 frames after letting go. He should die when the action ends. Igos
+himself goes through the same check when he is down (read in the code, not run).
+
+**Test plan, 4 (torch).** The arrow must pass 50 to 80 units above the torch's base, where the flame would be. A flat shot from the same floor is
+probably too low, so stand higher with Z held (bottle on frame 2), or aim in first person (R on frame 1, bottle on frame 2).
+
+**Test plan, 5 (bronze).** Exactly the known trick, but it should work in more places, because the gap can be any size.
+
+## The cause, step by step
+
+All of this was read in the source and also happened in the runs.
+
+1. The spin creates the wave as its own object. `z_player.c:5487`, hit area each frame `z_en_m_thunder.c:368-400`
+2. On a hit the target stores "I was hit" and two addresses into the attacker, nothing else. `z_collision_check.c:1690-1693`
+3. On that same frame Link starts the bottle: the press sets the item (`z_player.c:4511-4554`), then two freeze flags are set (`z_player.c:7970`).
+4. Those flags stop whole groups of objects, boulders, torches, waterfalls and bosses among them. `z_actor.c:2662` The hit stays unread.
+5. The wave deletes itself because Link is now in an action. `z_en_m_thunder.c:396-398`, `z_actor.c:2610, 3656` The memory is not wiped. `__osMalloc.c:414`
+6. 76 frames into the action the bottle's content is created (`z_player.c:17911-17975`, list at 17921-17933) and gets the first gap that fits:
+   the wave's. Spring water has every damage bit set except three: `0xF7CFFFFF`. `z_obj_aqua.c:48`
+7. After 120 frames the flags clear (`z_player.c:4410`), the boulder runs, follows the old address and finds the powder keg bit.
+   `z_obj_hugebombiwa.c:312` It also checks that the "bomb" is within 250 units, and the water is.
+
+**When a hit survives the freeze** (run): enemies, props and bosses keep a hit made on the frame the action starts. Switches and background pieces run
+before Link, so they need the hit one frame *later*. Characters and item objects are not frozen and never keep it.
+
+**Is a table involved?** No. The sword damage table (`z_player.c:5627`) is read once when a swing starts, and its index is clamped first
+(`z_player_lib.c:1647-1655`), so it cannot run past the end. Nothing recalculates the wave's damage type after it is made.
+
+## Memory values that confirm it (US version)
+
+"Kept address" is what the target stored. Read the word it points to before and after the bottle.
+
+| Target | Kept address at | Hit waiting | Before | After the bottle |
+|---|---|---|---|---|
+| Giant boulder, spin + water | object +0x180 | +0x155, bit 0x02 | 01000000 | F7CFFFFF |
+| Waterfall, bubble + fish | object +0x180 | +0x155, bit 0x02 | 00010000 | 0C03FB9C |
+| Torch, arrow + fish | object +0x1CC (lit when +0x1DC is not 0) | +0x1A1, bit 0x02 | 00000020 | 0C03FB9C |
+| Knight, arrow + bugs | object +0x5D8 | +0x5CA, bit 0x02 | 00000020 | AE20034C |
+
+The kept address is the attacker's block +0x15C for the spin and +0x1C0 for an arrow or bubble. The memory list starts from `0x801F5100`.
+To see in advance whether a room is suitable, look for the first free gap of 0x280 bytes or more: it must also be at least 0x28C0 (fish) or
+0x37F0 (bugs). `0C03FB9C` contains the address of a US game function, so **the fish variants are predictions for the US version only**.
+
+## Ruled out
+
+- **Zora fins:** they hang in the air during a bottle or ocarina action and are never deleted (`z_en_boom.c:291`, and run). An earlier version of
+  this file claimed otherwise because of a simplified test fin.
+- **A fairy on Majora's Mask boulders:** it lands exactly on the old block, but the value read there is an animation counter. No keg bit.
+- **Bombs, hookshot, punches, sword blade:** bombs freeze too, items are blocked while the hookshot is out, the rest belong to Link himself.
+- **Goht dying in one hit:** the freeze resets the damage effect before he reads it.
+
+**The three findings in `audit/raw/c153.json`.** Finding 0 is right, with two additions: the hit must land on the frame the bottle starts, and the gap must be
+0x1D0 to 0xDCF bytes. Finding 6 (ice blocks) is a real pattern but one frame off and of no use, since they only accept fire. Finding 1 (Link cannot be
+pushed during an item action) is right as far as it goes (`z_player.c:12837`). Whether that lets him pass through things was not tested.
+
+## Limits
+
+- **Unknown without the game file:** how memory is laid out in the real rooms, so whether 2 to 5 get the gap they need; which rooms have these
+  targets within reach; whether other fish or bugs are loaded there.
+- The height the arrow or bubble leaves Link's hand was set by me (45, 60 and 40 units), because it comes from his drawn pose. Real hit frames may
+  differ by one.
+- The knight was a stand-in body around the game's own knight data and damage code, with the hit area placed by hand.
+- 5 to 8, the egg, princess and seahorse cells and the thawing were run with a simplified Link, not the real one. Its timing matches.
+
+Numbers: `harness-damage/results-full.txt` (real Link), `results.txt` (memory, targets, contents), `results-link.txt` (button timing).
+Run it again: `harness-damage/README.md`

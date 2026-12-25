@@ -1,0 +1,53 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Horse/z_en_horse.c",
+      "line": 3667,
+      "function": "EnHorse_MountDismount",
+      "bug_class": "state-desync",
+      "summary": "Epona obeys the pad whenever `actor.child != NULL`; nothing checks that Link is still in his riding action, and only the normal dismount clears `child` (z_player.c:13498). With items usable on horseback, `Player_Action_52` calls `Player_ActionHandler_13`, which starts the bottle, ocarina and mask actions with no riding check. Those end in the ordinary standing action (e.g. `Player_Action_67` -> `func_80839E74`, z_player.c:17773), while `PLAYER_STATE1_800000`, `actor.parent`, `rideActor` and `horse->child` all stay set.",
+      "trigger": "Get the 'any item on Epona' state: owl save while mounted, then reload. It works because the save keeps B = `ITEM_BOW`, file select re-enables the C buttons (z_file_choose_NES.c:2191), and `Interface_UpdateButtonsPart1` disables them only when B is not already a bow, bomb or bombchu. Then, mounted and standing still, drink a potion or milk from a C button; when Link finishes, move the stick. Playing the ocarina and cancelling, or toggling a mask, should do the same. Read from code, not run.",
+      "effect": "The stick still drives Epona while Link stays behind. Because `actor.parent` is set, Link gets no movement or gravity (z_player.c:12558) and `func_80834600` is never called (z_player.c:12614), so he hangs in place at saddle height and takes no hits. `rideActor` is cleared only when `parent` is NULL (z_player.c:12725) and the standing action runs `Player_ActionHandler_3`, which has no distance test, so pressing A should put him straight on Epona's back wherever she has gone.",
+      "confidence": 4,
+      "interest": 5,
+      "known_as": "Remote control Epona (the catalogue has the name only, cause unexplained); follows from Any Item Epona"
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Horse/z_en_horse.c",
+      "line": 3861,
+      "function": "EnHorse_UpdateBgCheckInfo",
+      "bug_class": "missing-check",
+      "summary": "The rule that Epona may only jump real jump fences (`ACTOR_BG_UMAJUMP`) runs only when `ENHORSE_FLAG_26` is set. That flag is set in one place, for spawn type `ENHORSE_8` with the song (line 786), and no spawn in the source uses `ENHORSE_8`. For the Epona the player rides the rule is dead, so any wall or ledge not marked horse-blocked is judged by measured height alone.",
+      "trigger": "Gallop squarely at a wall, crate, ledge or railing that is not a fence. By the code the accepted heights grow with speed, up to about 72 units above speed 13.8, which she reaches just after a carrot; the landing spot ahead must exist and be no more than 70 units lower. Not confirmed: that no scene file places an `ENHORSE_8` horse, and which walls in the game qualify.",
+      "effect": "Epona jumps scenery that was never meant to be jumped, which can carry Link past barriers or onto ledges. Useful as a search rule: every wall in a riding area that is under about 72 units, has a floor on top and lacks the horse-blocked mark is a candidate.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": "Possibly the Gorman Track fence jump"
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Horse/z_en_horse.c",
+      "line": 3521,
+      "function": "EnHorse_ObstructMovement",
+      "bug_class": "collision",
+      "summary": "In SCENE_KOEPONARACE (Gorman Track) the function does nothing unless `unk_1EC & 2` is set, and `EnHorse_CheckFloors` sets that bit only for status 3 (steep, horse-blocked or type 7 floor in front or behind). The other cases it detects still call it but are ignored there: water under the horse, no floor ahead or behind (status 1), and drops of more than 40 units.",
+      "trigger": "At Gorman Track, ride Epona at a ledge, a gap in the floor or water, inside or outside a race. In any other scene she is pushed back to `lastPos`. Not confirmed: whether the track has such an edge within reach, since no scene geometry was available.",
+      "effect": "She rides straight off edges and into water in this one scene, and a jump there is not cancelled over a drop, so she can land in places that the same jump could not reach elsewhere.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Horse/z_en_horse.c",
+      "line": 4425,
+      "function": "EnHorse_MountSideCheck",
+      "bug_class": "missing-check",
+      "summary": "Mounting tests only horizontal distance (75), height difference (30), facing and side, never a wall between Link and the horse. `Player_ActionHandler_3` then writes Link's position directly onto the horse (z_player.c:9354-9357). Dismounting does test walls on both sides (`func_80847A94`, z_player.c:13445).",
+      "trigger": "Park Epona beside a thin fence or wall, walk round to the other side (or have her on the far side already), stand within 75 units facing her flank and press A. Same finding as in L-speed-and-collision.json; repeated because the code is in this chunk. No specific useful wall confirmed.",
+      "effect": "Link passes through the fence or wall and gets off on the horse's side.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read lines 2364-4726 of z_en_horse.c in full (drawing code and the skin callback only skimmed), plus the mount, riding, dismount, talk, bottle, ocarina, damage, exit and update code in z_player.c, Interface_UpdateButtonsPart1 in z_parameter.c, z_bg_umajump.c, z_obj_um.c and z_en_horse_game_check.c. Left out: the head collider registered during draw, which stacks while paused (already in c022.json and marked @bug in the decomp). Checked and rejected: damage knocking Link off while mounted (skipped because actor.parent is set); ordinary cutscene actions while mounted (Player_Action_52 cancels them); dismounting during the Gorman race (blocked by ENHORSE_FLAG_25). Nothing was built or run, and no scene geometry was available."
+}

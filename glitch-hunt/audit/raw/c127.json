@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Po_Sisters/z_en_po_sisters.c",
+      "line": 739,
+      "function": "EnPoSisters_SpawnMegClones",
+      "bug_class": "missing-check",
+      "summary": "If any of Meg's three clones cannot be spawned, Meg kills herself and the clones during her own Init. The Ghost Hut owner (En_Gb2) knows a sister is beaten only by child->update == NULL (z_en_gb2.c:496-512), which is exactly what Actor_Kill leaves behind. In the last wave (unk_280 == 3) it therefore cannot tell a failed spawn from a win: it stops the timer and sets EVENTINF_46 without setting the two failure flags.",
+      "trigger": "In the Ghost Hut fight, beat Amy, Beth and Jo so that Meg is spawned at a moment when Meg herself fits but one of her clones does not. Actor_SpawnAsChildAndCutscene fails at 255 loaded actors or when ZeldaArena_Malloc finds no block of 0x398 bytes (z_actor.c:3505, 3524). No way for a player to fill the actor heap that far in this scene was found, and free heap there was not measured. Also not confirmed: Meg is freed before En_Gb2 looks at her on the next frame, so the test reads freed memory and works only if that block has not been reused.",
+      "effect": "The Meg fight ends as a win the moment it starts, which leads to the Ghost Hut reward (heart piece) without beating her. If Meg herself fails to spawn, child stays NULL, the win never comes and the round is lost on the timer.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_po_sisters.c, z_en_poh.c, z_en_pp.c. Drawing code was read only for state changes, because En_Pp spawns its body parts from its limb draw function. Read in part to check callers and guards: z_en_gb2.c (wave and win logic), z_actor.c (spawn, delete, update, freeze masks), z_arms_hook.c, the bottle catch table entry in z_player.c. Checked and rejected: Meg's clones outliving her with a stale parent (they reach the waiting state while she is still in her first death stage); the shared union of clone count, attack timer and invisible timer (always rewritten before it is read as another field); the Poe's soul after death; Hiploop frozen-death branch that returns early (EnPp_SetupDead clears that state first). Minor and not reported: every Hiploop fragment calls Effect_Destroy on effect index 0, which it does not own (cosmetic), and a Hiploop without a mask never switches its horn collider off (its quad is never placed). Nothing was built or run."
+}

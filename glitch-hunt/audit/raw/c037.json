@@ -1,0 +1,53 @@
+{
+  "findings": [
+    {
+      "file": "src/code/z_play_hireso.c",
+      "line": 1160,
+      "function": "BombersNotebook_Update",
+      "bug_class": "other",
+      "summary": "Opening the Bombers' Notebook allocates two large blocks from the actor heap (ZeldaArena_Malloc of scheduleDmaSegment at line 1160 and scheduleSegment at line 1164, about 0xB220 + 0x66D0 bytes, roughly 72 KB going by the asset XML offsets). Closing it in Play_Update (z_play.c:1070-1081) only resets flags and message state; nothing is freed until BombersNotebook_Destroy runs from Play_Destroy (z_play.c:388), and even that frees only the first block. __osMalloc is first-fit from the start of the arena, so the blocks land in the lowest holes big enough for them.",
+      "trigger": "Own the Bombers' Notebook, pause, go to the Quest page, press A on the notebook (z_kaleido_collect.c:852), wait for it to appear, close it and unpause. Then stay in the same scene and load rooms or spawn actors (bombs, arrows, drops, room changes). To use it for stale-reference setups, first unload a room or otherwise free a large contiguous region that held the target actor, then open the notebook. Not confirmed: free heap per scene, so which scenes run short, and whether any useful stale pointer falls inside the blocks. The code has no per-scene exemption.",
+      "effect": "About 72 KB of actor heap is lost for the rest of the scene. In a scene with little spare heap, Actor_Spawn returns NULL when an overlay or instance cannot be allocated (z_actor.c around 3473 and 3524), so enemies, obstacles, doors or projectiles could be missing. In any scene it is a player-chosen, one-press way to shift all later actor addresses and to overwrite recently freed actor memory with fixed ROM data. Leaving the scene resets it.",
+      "confidence": 4,
+      "interest": 4,
+      "known_as": ""
+    },
+    {
+      "file": "src/code/z_play.c",
+      "line": 705,
+      "function": "Play_UpdateTransition",
+      "bug_class": "state-desync",
+      "summary": "When a running transition ends, the code only asks whether transitionTrigger is still TRANS_TRIGGER_END, then copies whatever is in nextEntrance to save.entrance (line 716). The direction of the fade is not latched, so an actor that writes TRANS_TRIGGER_START during the fade-in of a freshly loaded scene makes the scene end as soon as that fade-in finishes, and a second writer during a fade-out replaces the destination while respawnFlag and nextCutsceneIndex can stay from the first. Writers without a transition check include DmChar08 func_80AAFB04 (z_dm_char08.c:357) and EnWallmas (z_en_wallmas.c:503).",
+      "trigger": "Have an unguarded actor fire while another transition is running. For DmChar08 (the turtle at Great Bay): be within 200 units horizontally and above y = 0 during a fade, for example a void-out or exit fade started just before. Not confirmed: that the turtle or a Wallmaster can be made to fire inside a fade in practice. Player exits and voids check func_8082DA90 (z_player.c:519), and dawn sets PLAYER_STATE1_200, which freezes the BG and ENEMY categories. The same missing latch was reported separately for z_en_holl.c:189 and z_demo.c:601.",
+      "effect": "The warp in progress goes to the second actor's destination, possibly with the first actor's respawn mode or cutscene layer, which could give a wrong position or wrong warp. In the fade-in case the scene is left with no fade-out.",
+      "confidence": 3,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/code/z_play.c",
+      "line": 2083,
+      "function": "Play_Init",
+      "bug_class": "state-desync",
+      "summary": "The new-day request is stored in two places: EVENTINF_TRIGGER_DAYTELOP and respawnFlag == -4 or -0x63. Play_Init clears the event flag only when respawnFlag still has one of those values, but respawnFlag is a shared field that any later warp writer overwrites. While the flag is left set, EnTest4_Init kills the day/night actor on every scene load (z_en_test4.c:339).",
+      "trigger": "Start the 6:00 AM reload on day 1 or 2 (z_en_test4.c:469), the scarecrow dance (z_en_kakasi.c:962) or a night-time Song of Double Time (z_en_test6.c:1089), and have something else write respawnFlag before the fade ends. I did not find a working writer. At dawn PLAYER_STATE1_200 freezes most actor categories (z_actor.c:2662), leaving mainly ITEMACTION and DOOR actors, held actors and actors parented to the player; those ITEMACTION warps put the player in a cutscene state, which stops dawn from starting. The telescope exit does not work because the dawn branch is skipped while the telescope is on. Dying clears the flag (z_game_over.c:59).",
+      "effect": "If reached: the 'Dawn of' screen and its day increase are skipped, and later scenes have no En_Test4, so no 6:00/18:00 handling and no moon crash started by that actor on the final day. It lasts until a later dawn-type reload, a death or a cycle reset clears the flag.",
+      "confidence": 2,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/code/z_play_hireso.c",
+      "line": 1120,
+      "function": "BombersNotebook_LoadFiles",
+      "bug_class": "missing-check",
+      "summary": "The loader checks scheduleDmaSegment for NULL (line 1113) but not scheduleSegment, whose ZeldaArena_Malloc at line 1164 can fail on its own. DmaMgr_RequestAsync (src/boot/z_std_dma.c:267) accepts the pointer unchecked, so the file is loaded to address 0.",
+      "trigger": "Open the notebook for the first time in a scene when the actor heap has a free block for the first allocation (about 45.6 KB) but no further block for the second (about 26.3 KB). Not confirmed: a scene and actor load that leaves the heap in that state.",
+      "effect": "Most likely a crash when the notebook opens, since schedule_static is a compressed segment and would be decompressed to a NULL pointer. If the first allocation fails instead, the notebook just never finishes loading and can be closed normally.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: src/code/z_path.c, z_pause.c, z_player_call.c, z_play.c. z_play_hireso.c: all logic read; its large display-list and event data tables were only skimmed. Callers and related code were read in part: z_en_test4.c, z_en_test6.c, z_en_kakasi.c, z_obj_roomtimer.c, z_en_wallmas.c, z_dm_char08.c, z_en_horse.c, z_actor.c, z_player.c exits and voids, z_parameter.c timers, z_game_over.c, z_std_dma.c, __osMalloc.c. Checked and rejected: minigameStatus surviving a warp, scene flags surviving Song of Time, fill-type transitions swallowing an exit, notebook cursor bounds, a stale notebook pointer in the next scene (BombersNotebook_Init zeroes the struct at the end of Play_Init), and the horseback archery start that sets no nextEntrance (no spawner in the source uses ENHORSE_10). Scene and room data are not extracted here, so actor placement and heap budgets could not be checked."
+}

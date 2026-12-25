@@ -1,0 +1,41 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_Arrow_Fire/z_arrow_fire.c",
+      "line": 195,
+      "function": "FireArrow_Fly",
+      "bug_class": "stale-pointer",
+      "summary": "The magic arrow effect actors delete themselves before the arrow that owns them: 10 frames after release when nothing was hit (z_arrow_fire.c:193-198, same code in z_arrow_ice.c:165-170 and z_arrow_light.c:161-166, because EnArrow's timer starts at 16 and is always < 34) or 32 frames after a hit (z_arrow_fire.c:155-158, z_arrow_ice.c:135-138). Nothing clears EnArrow's actor.child, and the arrow lives 16 frames in flight or 50 frames after bouncing off an actor. If a fire arrow (or an ice arrow that already bounced) then crosses a water surface, func_8088AA98 (z_en_arrow.c:356-358) calls Actor_Kill(this->actor.child) on freed heap memory.",
+      "trigger": "Case A: shoot a fire arrow at a shallow angle over deep water so that it meets the surface about 11 to 15 frames after release (Great Bay Coast, Zora Cape), without touching the sea bed in the same step. Case B: shoot a fire or ice arrow upward at an actor near water so that it bounces (func_8088A7D8 keeps velocity.y, sets a 50 frame timer) and drops into the water more than 33 frames after the hit. For a visible effect a new actor must be allocated in the freed ArrowFire (0x264 bytes) or ArrowIce (0x164 bytes) block before the splash. ArrowFire's block is big enough for EnBom (0x204), EnBox (0x224), DoorWarp1 (0x20C) or ItemBHeart (0x16C). Heap placement was not simulated, so which actor lands there is unconfirmed.",
+      "effect": "Actor_Kill writes draw = NULL and update = NULL and clears flag bit 0 at the freed address. If a new actor starts at exactly that address it is silently deleted; at another offset two words of some other allocation (actor data or overlay code) are zeroed, which can crash or change behaviour. If the block is still free nothing visible happens.",
+      "confidence": 5,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_Arms_Hook/z_arms_hook.c",
+      "line": 144,
+      "function": "ArmsHook_Shoot",
+      "bug_class": "state-desync",
+      "summary": "When the hook sticks to a hookable surface it sets timer = 1 and starts pulling Link (lines 269-279), but the attack quad is still submitted by that frame's draw because timer > 0 (line 322). On the next frame the actor-hit branch at line 144 only tests timer != 0 and AT_HIT, not whether Link is already being pulled (actor.child != NULL). It therefore re-attaches the hook to the enemy that was hit (line 151) without cancelling the pull or releasing the first attachment, whose HOOKSHOT_ATTACHED flag stays set if it was a dyna actor.",
+      "trigger": "Fire the hookshot at a hookable target or wooden surface while an actor with ACTOR_FLAG_HOOKSHOT_PULLS_ACTOR and a hookable collider (for example a Bubble, Real Bombchu, Poe or gold token) is within the last hook step, about 30 units, in front of the surface. The enemy must overlap the quad swept in the frame the hook lands and not have been hit one frame earlier. Read from code only: which rooms have a suitable enemy next to a target was not checked.",
+      "effect": "Lines 176-190 now pin the hook to the enemy while Link is still flying, so Link is reeled towards a light, moving enemy instead of the wall target, with no wall sweep during the flight. The hook lets go only if the enemy moves more than 50 units in one frame, dies, or clears its attached flag. This can end the flight at a place that is not a hookshot target.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_Arrow_Fire/z_arrow_fire.c",
+      "line": 136,
+      "function": "FireArrow_Hit",
+      "bug_class": "collision",
+      "summary": "The fire arrow blast has real attack quads (lines 160-163) whose size is the visual size, and that is scaled by distance from the camera (projectedW, lines 121-128 and 136), so the blast reaches about 250 units when the arrow lands 950 or more units away but only about 16 units up close. It uses damage bit 27 (0x08000000, line 45), which the usual 0xF7CFFFFF damage masks leave out. Wart's bubbles accept 0xFFFFFFFF (z_en_tanron2.c:92), so the blast hits them without a direct hit.",
+      "trigger": "In the Wart fight in Great Bay Temple, stand as far away as the room allows and shoot a fire arrow into Wart's bubble layer. For 19 frames the two crossed quads are submitted as attacks and are not limited to the nearest target. A search of actor collider tables found no other actor that accepts bit 27 with an active hit element; colliders built at run time were not all checked.",
+      "effect": "In func_80BB7578 (z_en_tanron2.c:450-452, block_18) any hit that is not the hookshot knocks an attached bubble off Wart. One distant fire arrow can therefore strip many bubbles at once, and a close shot strips few. How many quads actually overlap in play was not measured.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: all 13 assigned files, nothing skipped. Followed into z_en_arrow.c, z_player.c (hookshot, magic, Zora barrier, Goron roll), z_actor.c (kill, delete, room and half-day cleanup), z_parameter.c (magic state), z_en_dno.c (Deku Butler race), z_en_tk.c and z_en_tanron2.c to check callers and guards. Checked and rejected: Magic_Reset from an arrow effect cancelling another magic drain (all competing uses need MAGIC_STATE_IDLE first), hook deleted while Link is flying (item change, damage and cutscene start are blocked by PLAYER_STATE3_FLYING_WITH_HOOKSHOT), Deku Shrine door statics (the overlay is freed with the scene). The unswept last step of the hookshot flight is real but already reported in c006 and the L- files; the stale arrow child is also in c074, seen from the EnArrow side."
+}

@@ -1,0 +1,210 @@
+Shorten the table printed by harness/a_race.c: lines that differ only in the starting conditions are merged. cs = the area has a day-change scene, oc = Link owns the Ocarina of Time, inv = slowed clock. Offsets are game frames (20 per second) between
+the first event's scene change starting and the second event; the first event alone leaves the scene 22 frames after it starts.
+
+PAIR 6:00 AM | telescope B press in scene 2D, offsets -12..45: entrance 4C20 -> 4C20 designed day 1 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 0D, offsets -12..45: entrance 0E30 -> 0E30 designed day 1 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 3B, offsets -12..45: entrance 4080 -> 4080 designed day 1 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets -12..45: entrance A810 -> A810 designed day 1 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets -12..45: entrance 6800 -> 6800 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets -12..45: entrance 6A00 -> 6A00 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets -12..45: entrance 7000 -> 7000 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets -12..45: entrance 9E00 -> 9E00 designed day 1 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets -12..45: entrance D800 -> D800 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0, oc 0/1, inv 0/1
+BASE 6:00 AM | starts frame 21, scene leaves on frame 43 -> entrance 5400, Play_Init uses FFFF ((day card)) day 1 respawnFlag -4 daytelop 1 | when day 1, cs 1, oc 0/1, inv 0
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets -12..-1: entrance A810 -> A810 designed day 1 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 1, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets 0..45: entrance 8400 -> FFFF (day card) day 1 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 1, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets -12..-1: entrance 6800 -> 6800 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets 0..45: entrance 6800 -> FFFF (day card) day 1 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 1, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets -12..-1: entrance 6A00 -> 6A00 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets 0..45: entrance 6A00 -> FFFF (day card) day 1 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 1, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets -12..-1: entrance 7000 -> 7000 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets 0..45: entrance 7000 -> FFFF (day card) day 1 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 1, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets -12..-1: entrance 9E00 -> 9E00 designed day 1 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets 0..45: entrance 9E00 -> FFFF (day card) day 1 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 1, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets -12..-1: entrance D800 -> D800 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets 0..45: entrance D800 -> FFFF (day card) day 1 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 1, cs 1, oc 0/1, inv 0/1
+BASE 6:00 AM | starts frame 61, scene leaves on frame 83 -> entrance 5400, Play_Init uses FFFF ((day card)) day 1 respawnFlag -4 daytelop 1 | when day 1, cs 1, oc 0/1, inv 1
+PAIR 6:00 AM | telescope B press in scene 2D, offsets -12..45: entrance 4C20 -> 4C20 designed day 2 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 0D, offsets -12..45: entrance 0E30 -> 0E30 designed day 2 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 3B, offsets -12..45: entrance 4080 -> 4080 designed day 2 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets -12..45: entrance A810 -> A810 designed day 2 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets -12..45: entrance 6800 -> 6800 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets -12..45: entrance 6A00 -> 6A00 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets -12..45: entrance 7000 -> 7000 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets -12..45: entrance 9E00 -> 9E00 designed day 2 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets -12..45: entrance D800 -> D800 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0, oc 0/1, inv 0/1
+BASE 6:00 AM | starts frame 21, scene leaves on frame 43 -> entrance 5400, Play_Init uses FFFF ((day card)) day 2 respawnFlag -4 daytelop 1 | when day 2, cs 1, oc 0/1, inv 0
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets -12..-1: entrance A810 -> A810 designed day 2 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 2, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets 0..45: entrance 8400 -> FFFF (day card) day 2 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 2, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets -12..-1: entrance 6800 -> 6800 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets 0..45: entrance 6800 -> FFFF (day card) day 2 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 2, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets -12..-1: entrance 6A00 -> 6A00 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets 0..45: entrance 6A00 -> FFFF (day card) day 2 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 2, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets -12..-1: entrance 7000 -> 7000 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets 0..45: entrance 7000 -> FFFF (day card) day 2 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 2, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets -12..-1: entrance 9E00 -> 9E00 designed day 2 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets 0..45: entrance 9E00 -> FFFF (day card) day 2 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 2, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets -12..-1: entrance D800 -> D800 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets 0..45: entrance D800 -> FFFF (day card) day 2 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 2, cs 1, oc 0/1, inv 0/1
+BASE 6:00 AM | starts frame 61, scene leaves on frame 83 -> entrance 5400, Play_Init uses FFFF ((day card)) day 2 respawnFlag -4 daytelop 1 | when day 2, cs 1, oc 0/1, inv 1
+BASE 6:00 AM | starts frame 21, scene leaves on frame 43 -> entrance 54C0, Play_Init uses 54C0 (designed) day 4 respawnFlag 0 daytelop 0 | when day 3, cs 0/1, oc 0/1, inv 0
+PAIR 6:00 AM | telescope B press in scene 2D, offsets -12..-1: entrance 4C20 -> 4C20 designed day 3 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 2D, offsets 0..21: entrance 4C20 -> 4C20 designed day 4 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 2D, offsets 22..22: entrance 54C0 -> 54C0 designed day 4 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 2D, offsets 23..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 0D, offsets -12..45: entrance 0E30 -> 0E30 designed day 3 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 3B, offsets -12..-1: entrance 4080 -> 4080 designed day 3 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 3B, offsets 0..21: entrance 4080 -> 4080 designed day 4 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 3B, offsets 22..22: entrance 54C0 -> 54C0 designed day 4 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 3B, offsets 23..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets -12..-1: entrance A810 -> A810 designed day 3 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets 0..21: entrance A810 -> A810 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets 22..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets -12..-1: entrance 6800 -> 6800 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets 0..21: entrance 6800 -> 6800 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets 22..22: entrance 54C0 -> 54C0 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets 23..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets -12..-1: entrance 6A00 -> 6A00 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets 0..21: entrance 6A00 -> 6A00 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets 22..22: entrance 54C0 -> 54C0 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets 23..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets -12..-1: entrance 7000 -> 7000 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets 0..21: entrance 7000 -> 7000 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets 22..22: entrance 54C0 -> 54C0 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets 23..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets -12..-1: entrance 9E00 -> 9E00 designed day 3 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets 0..21: entrance 9E00 -> 9E00 designed day 4 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets 22..22: entrance 54C0 -> 54C0 designed day 4 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets 23..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets -12..-1: entrance D800 -> D800 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets 0..21: entrance D800 -> D800 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets 22..22: entrance 54C0 -> 54C0 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets 23..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0, oc 0/1, inv 0/1
+BASE 6:00 AM | starts frame 61, scene leaves on frame 83 -> entrance 54C0, Play_Init uses 54C0 (designed) day 4 respawnFlag 0 daytelop 0 | when day 3, cs 0/1, oc 0/1, inv 1
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets 0..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets 0..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets 0..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets 0..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets 0..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets 0..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 2D, offsets -12..45: entrance 4C20 -> 4C20 designed day 4 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 0D, offsets -12..45: entrance 0E30 -> 0E30 designed day 4 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | telescope B press in scene 3B, offsets -12..45: entrance 4080 -> 4080 designed day 4 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets -12..45: entrance A810 -> A810 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets -12..45: entrance 6800 -> 6800 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets -12..45: entrance 6A00 -> 6A00 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets -12..45: entrance 7000 -> 7000 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets -12..45: entrance 9E00 -> 9E00 designed day 4 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets -12..45: entrance D800 -> D800 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0, oc 0/1, inv 0/1
+BASE 6:00 AM | starts frame 21, scene leaves on frame 43 -> entrance 5400, Play_Init uses FFFF ((day card)) day 4 respawnFlag -4 daytelop 1 | when day 4, cs 1, oc 0/1, inv 0
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets -12..-1: entrance A810 -> A810 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 4, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 45, offsets 0..45: entrance 8400 -> FFFF (day card) day 4 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 4, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets -12..-1: entrance 6800 -> 6800 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 37, offsets 0..45: entrance 6800 -> FFFF (day card) day 4 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 4, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets -12..-1: entrance 6A00 -> 6A00 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 38, offsets 0..45: entrance 6A00 -> FFFF (day card) day 4 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 4, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets -12..-1: entrance 7000 -> 7000 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Link sinks in scene 3B, offsets 0..45: entrance 7000 -> FFFF (day card) day 4 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 4, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets -12..-1: entrance 9E00 -> 9E00 designed day 4 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | Deku Shrine door shuts in scene 52, offsets 0..45: entrance 9E00 -> FFFF (day card) day 4 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 4, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets -12..-1: entrance D800 -> D800 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 1, oc 0/1, inv 0/1
+PAIR 6:00 AM | room timer runs out in scene 6F, offsets 0..45: entrance D800 -> FFFF (day card) day 4 respawnFlag -4 dayTelopFlag 1 dayTelop 1 | when day 4, cs 1, oc 0/1, inv 0/1
+BASE 6:00 AM | starts frame 61, scene leaves on frame 83 -> entrance 5400, Play_Init uses FFFF ((day card)) day 4 respawnFlag -4 daytelop 1 | when day 4, cs 1, oc 0/1, inv 1
+PAIR midnight of day 3 | telescope B press in scene 2D, offsets -12..45: entrance 4C20 -> 4C20 designed day 1 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 0D, offsets -12..45: entrance 0E30 -> 0E30 designed day 1 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 3B, offsets -12..45: entrance 4080 -> 4080 designed day 1 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 45, offsets -12..45: entrance A810 -> A810 designed day 1 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 37, offsets -12..45: entrance 6800 -> 6800 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 38, offsets -12..45: entrance 6A00 -> 6A00 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 3B, offsets -12..45: entrance 7000 -> 7000 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Shrine door shuts in scene 52, offsets -12..45: entrance 9E00 -> 9E00 designed day 1 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | room timer runs out in scene 6F, offsets -12..45: entrance D800 -> D800 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 2D, offsets -12..45: entrance 4C20 -> 4C20 designed day 2 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 0D, offsets -12..45: entrance 0E30 -> 0E30 designed day 2 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 3B, offsets -12..45: entrance 4080 -> 4080 designed day 2 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 45, offsets -12..45: entrance A810 -> A810 designed day 2 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 37, offsets -12..45: entrance 6800 -> 6800 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 38, offsets -12..45: entrance 6A00 -> 6A00 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 3B, offsets -12..45: entrance 7000 -> 7000 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Shrine door shuts in scene 52, offsets -12..45: entrance 9E00 -> 9E00 designed day 2 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | room timer runs out in scene 6F, offsets -12..45: entrance D800 -> D800 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+BASE midnight of day 3 | starts frame 21, scene leaves on frame 43 -> entrance 5400, Play_Init uses 5402 (designed) day 3 respawnFlag 0 daytelop 0 | when day 3, cs 0/1, oc 0, inv 0
+PAIR midnight of day 3 | telescope B press in scene 2D, offsets -12..-1: entrance 4C20 -> 4C20 designed day 3 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 2D, offsets 0..45: entrance 5400 -> 5402 designed day 3 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 0D, offsets -12..45: entrance 0E30 -> 0E30 designed day 3 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 3B, offsets -12..-1: entrance 4080 -> 4080 designed day 3 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 3B, offsets 0..45: entrance D800 -> D802 designed day 3 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 45, offsets -12..-1: entrance A810 -> A810 designed day 3 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 45, offsets 0..45: entrance D800 -> D802 designed day 3 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 37, offsets -12..-1: entrance 6800 -> 6800 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 37, offsets 0..45: entrance D800 -> D802 designed day 3 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 38, offsets -12..-1: entrance 6A00 -> 6A00 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 38, offsets 0..45: entrance D800 -> D802 designed day 3 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 3B, offsets -12..-1: entrance 7000 -> 7000 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 3B, offsets 0..45: entrance D800 -> D802 designed day 3 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | Deku Shrine door shuts in scene 52, offsets -12..-1: entrance 9E00 -> 9E00 designed day 3 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | Deku Shrine door shuts in scene 52, offsets 0..45: entrance D800 -> D802 designed day 3 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0, inv 0/1
+PAIR midnight of day 3 | room timer runs out in scene 6F, offsets -12..-1: entrance D800 -> D800 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | room timer runs out in scene 6F, offsets 0..45: entrance D800 -> D802 designed day 3 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+BASE midnight of day 3 | starts frame 61, scene leaves on frame 83 -> entrance 5400, Play_Init uses 5402 (designed) day 3 respawnFlag 0 daytelop 0 | when day 3, cs 0/1, oc 0, inv 1
+PAIR midnight of day 3 | telescope B press in scene 2D, offsets -12..45: entrance 4C20 -> 4C20 designed day 3 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 1, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 3B, offsets -12..45: entrance 4080 -> 4080 designed day 3 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 45, offsets -12..45: entrance A810 -> A810 designed day 3 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 37, offsets -12..45: entrance 6800 -> 6800 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 38, offsets -12..45: entrance 6A00 -> 6A00 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 3B, offsets -12..45: entrance 7000 -> 7000 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 1, inv 0/1
+PAIR midnight of day 3 | Deku Shrine door shuts in scene 52, offsets -12..45: entrance 9E00 -> 9E00 designed day 3 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 1, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 2D, offsets -12..45: entrance 4C20 -> 4C20 designed day 4 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 0D, offsets -12..45: entrance 0E30 -> 0E30 designed day 4 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | telescope B press in scene 3B, offsets -12..45: entrance 4080 -> 4080 designed day 4 respawnFlag -2 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 45, offsets -12..45: entrance A810 -> A810 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 37, offsets -12..45: entrance 6800 -> 6800 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 38, offsets -12..45: entrance 6A00 -> 6A00 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Link sinks in scene 3B, offsets -12..45: entrance 7000 -> 7000 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | Deku Shrine door shuts in scene 52, offsets -12..45: entrance 9E00 -> 9E00 designed day 4 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR midnight of day 3 | room timer runs out in scene 6F, offsets -12..45: entrance D800 -> D800 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+BASE moon-crash timer 0:00 | starts frame 3, scene leaves on frame 24 -> entrance 54C0, Play_Init uses 54C0 (designed) day 4 respawnFlag 0 daytelop 0 | when day 1/2/3/4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 45, offsets -2..-1: entrance A810 -> A810 designed day 1 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 45, offsets 0..20: entrance A810 -> A810 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 1/2/3, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 45, offsets 21..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 1/2/3/4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 37, offsets -2..-1: entrance 6800 -> 6800 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 37, offsets 0..20: entrance 6800 -> 6800 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1/2/3, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 37, offsets 21..21: entrance 54C0 -> 54C0 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1/2/3/4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 37, offsets 22..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 1/2/3/4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 38, offsets -2..-1: entrance 6A00 -> 6A00 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 38, offsets 0..20: entrance 6A00 -> 6A00 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1/2/3, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 38, offsets 21..21: entrance 54C0 -> 54C0 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1/2/3/4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 38, offsets 22..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 1/2/3/4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 3B, offsets -2..-1: entrance 7000 -> 7000 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 3B, offsets 0..20: entrance 7000 -> 7000 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1/2/3, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 3B, offsets 21..21: entrance 54C0 -> 54C0 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1/2/3/4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 3B, offsets 22..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 1/2/3/4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Shrine door shuts in scene 52, offsets -2..-1: entrance 9E00 -> 9E00 designed day 1 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Shrine door shuts in scene 52, offsets 0..20: entrance 9E00 -> 9E00 designed day 4 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 1/2/3, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Shrine door shuts in scene 52, offsets 21..21: entrance 54C0 -> 54C0 designed day 4 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 1/2/3/4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Shrine door shuts in scene 52, offsets 22..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 1/2/3/4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | room timer runs out in scene 6F, offsets -2..-1: entrance D800 -> D800 designed day 1 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | room timer runs out in scene 6F, offsets 0..20: entrance D800 -> D800 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1/2/3, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | room timer runs out in scene 6F, offsets 21..21: entrance 54C0 -> 54C0 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 1/2/3/4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | room timer runs out in scene 6F, offsets 22..45: entrance 54C0 -> 54C0 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 1/2/3/4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 45, offsets -2..-1: entrance A810 -> A810 designed day 2 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 37, offsets -2..-1: entrance 6800 -> 6800 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 38, offsets -2..-1: entrance 6A00 -> 6A00 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 3B, offsets -2..-1: entrance 7000 -> 7000 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Shrine door shuts in scene 52, offsets -2..-1: entrance 9E00 -> 9E00 designed day 2 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | room timer runs out in scene 6F, offsets -2..-1: entrance D800 -> D800 designed day 2 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 2, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 45, offsets -2..-1: entrance A810 -> A810 designed day 3 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 37, offsets -2..-1: entrance 6800 -> 6800 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 38, offsets -2..-1: entrance 6A00 -> 6A00 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 3B, offsets -2..-1: entrance 7000 -> 7000 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Shrine door shuts in scene 52, offsets -2..-1: entrance 9E00 -> 9E00 designed day 3 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | room timer runs out in scene 6F, offsets -2..-1: entrance D800 -> D800 designed day 3 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 3, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 45, offsets -2..20: entrance A810 -> A810 designed day 4 respawnFlag 0 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 37, offsets -2..20: entrance 6800 -> 6800 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 38, offsets -2..20: entrance 6A00 -> 6A00 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Link sinks in scene 3B, offsets -2..20: entrance 7000 -> 7000 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | Deku Shrine door shuts in scene 52, offsets -2..20: entrance 9E00 -> 9E00 designed day 4 respawnFlag -1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+PAIR moon-crash timer 0:00 | room timer runs out in scene 6F, offsets -2..20: entrance D800 -> D800 designed day 4 respawnFlag 1 dayTelopFlag 0 dayTelop 0 | when day 4, cs 0/1, oc 0/1, inv 0/1
+
+1568 lines merged into 204
+SUMMARY simulated_histories=44256

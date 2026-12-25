@@ -1,0 +1,44 @@
+{
+ "c095-0": {
+  "novelty": "variant",
+  "known_as": "Powder Keg storage (MM Randomizer glitch list: throw the trial keg to the Hungry Goron, then soar away)",
+  "title": "Give a powder keg to the hungry Goron, leave, and it reappears in your hands.",
+  "note": "The trial keg version is documented, with its cause listed as unexplained; this lead explains it. What I have not seen documented is doing it with an ordinary keg, or changing form first so that human, Deku or Zora Link arrives carrying a keg. Checked against our catalogue and my own knowledge only. Test first: the change of form, since the code that hands the keg back never asks which form Link is in.",
+  "test": "Before feeding the hungry Goron, bring the trial keg to him as Goron, put it down beside him, take the mask off after he speaks, and leave by an exit or the Song of Soaring. See whether human Link arrives carrying the keg."
+ },
+ "c079-0": {
+  "novelty": "variant",
+  "known_as": "Stale Reference Manipulation (SRM)",
+  "title": "A Bombchu exploding in a frozen Link's hands leaves him holding something that no longer exists.",
+  "note": "The leftover pointer is the known family behind SRM, but I know of no documented setup that uses a held Bombchu with a freeze, and it needs no superslide, room change or nightfall. The Clock Town Stray Fairy is a better freeze than a ReDead because it lasts as long as her message stays open. The weak point is getting something lasting into the freed memory: a pot's drop would probably just be collected. Test first: whether the Bombchu goes off harmlessly in Link's hands while the fairy's text is open.",
+  "test": "In Laundry Pool or East Clock Town, pull out a Bombchu, walk into the Stray Fairy while holding it, and leave her message open until it explodes. Then close the message and see whether Link still acts as if he is carrying something, ideally with a pot or grass inside the blast."
+ },
+ "c116-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "Rupees grabbed before the Deku Playground game starts still count, so you could win instantly.",
+  "note": "Nothing in the catalogue covers this minigame and I know of no documented trick for it. The scoring flaw is certain from the code; the only open question is whether Deku Link can get on to a moving lift before the timed launch, since other items are disabled inside. Test first: whether you can step or hop off the edge on to a passing lift before paying.",
+  "test": "As Deku Link, enter the playground and, before paying, hop from the edge on to a passing lift and take one rupee. Then get back, pay, and see whether the game ends as a win after only five more."
+ },
+ "c129-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "Break free of a biting lily pad with the Hookshot out and Link flies without firing.",
+  "note": "The catalogue's Remote Hookshot also starts a pull from afar, but through a stored target and a bottle, not a grabbing enemy; no lily pad entry exists. The effect is short because the plant still spits Link out at the end of its current bite, even if he has moved away. Test first: whether there is any visible flight between breaking free and being spat out.",
+  "test": "With the Hookshot drawn but not fired, jump on to a man-eating lily pad and mash A and B to break free quickly. Watch whether Link goes into the Hookshot flying pose, drifts off, and is then spat out from a distance."
+ },
+ "c131-1": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "Bomb one Like Like while another has swallowed you, and the wrong one spits you out.",
+  "note": "The documented Like Like elevator uses one Like Like's normal spit; nothing covers two at once. The one that swallowed Link keeps dragging him for up to about five seconds after he is out. Main doubt is finding two close enough that a blast hits only one. Test first: whether Link is pulled back to the first Like Like after being thrown out.",
+  "test": "Find two Like Likes near each other, leave a bomb beside one, and let the other swallow you just before it goes off. See whether you pop out at the bombed one and are then dragged back to the first."
+ },
+ "c131-2": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "If a Like Like vanishes at nightfall while holding you, Link could be left stuck.",
+  "note": "No catalogue entry matches; the known nightfall trick (SRM via night transition pickup) concerns things Link carries, not enemies that hold him. It depends on a Like Like that is present only by day or only by night, which the code alone cannot show. Test first: simply find out whether any Like Like disappears at 18:00 or 6:00.",
+  "test": "Watch each Like Like you can reach outdoors as the clock passes 18:00. If one disappears, let it swallow you just before that moment, mash A, and see whether Link can still walk."
+ }
+}

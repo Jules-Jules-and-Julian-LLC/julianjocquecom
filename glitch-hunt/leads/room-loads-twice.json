@@ -1,0 +1,66 @@
+[
+ {
+  "name": "Load a room twice from a visible passage: loose heart pieces, small keys and stray fairies exist twice and all count",
+  "mechanism": "A visible En_Holl makes the far room current while Link still stands in the near one. If he leaves its box sideways (|x| > 150 while |z| < 150) nothing swaps back. Door_Ana then stores curRoom.num (the far room) with Link's position, and the grotto exit loads only that room. At the hall prevRoom.num is -1, so it calls Room_RequestNewRoom for the far room although it is already current; func_800BA798 keeps both sets because their room numbers match. Items read their 'taken' flag only in Init, so every copy is credited. Each step out of the 150-200 band and back in adds a copy. Returning to the near room without touching the hall gives the same state without a grotto.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Holl/z_en_holl.c:146-217 EnHoll_VisibleIdle",
+   "src/code/z_room.c:576-598 Room_RequestNewRoom",
+   "src/code/z_room.c:536-550 Room_SetupFirstRoom",
+   "src/code/z_room.c:655-667 Room_FinishRoomChange",
+   "src/code/z_actor.c:3277-3305 func_800BA798",
+   "src/overlays/actors/ovl_Door_Ana/z_door_ana.c:142",
+   "src/code/z_play.c:1899-1906 Play_SetupRespawnPoint",
+   "src/overlays/actors/ovl_player_actor/z_player.c:6370-6376 func_808354A4",
+   "src/code/z_en_item00.c:88-97,667-669",
+   "src/overlays/actors/ovl_En_Elforg/z_en_elforg.c:79-106,499"
+  ],
+  "steps": [
+   "Walk up to an opening filled with black until the black just begins to clear (under 100 units), do not go through",
+   "Run sideways along the wall until more than 150 units from its middle, then walk away",
+   "Drop into a grotto in the same area and leave it again, without nearing any opening from the front",
+   "Walk up to the opening again (second copy); back off to between 150 and 200 units and walk up again for each further copy",
+   "Go through and pick up every copy of the loose items in the same visit"
+  ],
+  "confirm": "Out of the grotto the area around Link is not drawn and its guards, enemies and doors are missing, while the area behind the opening is loaded. In the far room the item is handed over once per copy. Watch play->roomCtx.curRoom.num (far room) and prevRoom.num (-1), then two actors of the same id at the same position.",
+  "ran_natively": true,
+  "documented": "not in the catalogue; web not searched",
+  "value": 4,
+  "confidence": 4
+ },
+ {
+  "name": "Two openings in one area: the area Link stands in loads twice, no grotto needed",
+  "mechanism": "After leaving a visible hall sideways the far room is current although Link is in the near room A. A transparent hall or a hole of A compares A with the current room, finds them different and requests A while A's actors are still alive. Or a second visible hall of A, entered from its side so that its 150-200 band is skipped, leaves A current on its far side; turning back requests A again.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Holl/z_en_holl.c:219-248 EnHoll_TransparentIdle",
+   "src/overlays/actors/ovl_En_Holl/z_en_holl.c:182-208",
+   "src/code/z_room.c:576-598"
+  ],
+  "steps": [
+   "Leave a black opening sideways as above",
+   "Go to a second opening of the same area: a clear one or a hole in the floor doubles the area at once",
+   "For a second black one, enter it along the wall from its side, go through, turn round and come back"
+  ],
+  "confirm": "The loose items of the area Link started in are handed over twice.",
+  "ran_natively": true,
+  "documented": "not in the catalogue; web not searched",
+  "value": 3,
+  "confidence": 4
+ },
+ {
+  "name": "Stand in an area that is not loaded: its enemies, guards and locked doors do not exist",
+  "mechanism": "After the grotto (or after crossing without touching the hall) only the neighbouring room is loaded. Actor_SpawnTransitionActors creates doors only if one of their sides is a loaded room, so every door from Link's area to a third room is missing; its actors are missing too. Scene collision and exits still work.",
+  "code_refs": [
+   "src/code/z_actor.c:3599-3625 Actor_SpawnTransitionActors",
+   "src/code/z_room.c:536-550"
+  ],
+  "steps": [
+   "Do the first three steps of the trick",
+   "Walk through the doorway of a locked or barred door that leads to a third room"
+  ],
+  "confirm": "The door is not there. The room behind it is not loaded either.",
+  "ran_natively": true,
+  "documented": "not in the catalogue; web not searched",
+  "value": 2,
+  "confidence": 4
+ }
+]

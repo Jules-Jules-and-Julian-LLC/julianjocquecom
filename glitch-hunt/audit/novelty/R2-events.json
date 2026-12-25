@@ -1,0 +1,37 @@
+{
+  "c070-0": {
+    "novelty": "variant",
+    "known_as": "Time stop",
+    "title": "Jumping clean through a spot where Tatl stops you can freeze the clock and lock doors.",
+    "note": "The documented Time stop reaches a similar state by interrupting a bottle use; I know of no record of a Tatl message zone causing it, nor of the zero-hearts result. The only known trick at such a zone (Lost Woods Tatl text skip) goes around it, which would not trigger this. Which zones qualify is scene data, so test first: find one zone where Tatl forces her text, cross it in the air, and see whether the clock stops.",
+    "test": "In a cycle where Tatl has not yet spoken there, jump, backflip or hookshot across a place where she normally stops you, landing past it, then watch the clock and try to open a door or play the ocarina. If the clock is frozen, let an enemy take your last heart and see whether Link stays alive."
+  },
+  "c106-0": {
+    "novelty": "variant",
+    "known_as": "0th Day (and Milk Road boulder gone on 0th Day)",
+    "title": "Entering Romani Ranch on the 0th Day may win the alien fight instantly, bottle included.",
+    "note": "The 0th Day and the open Milk Road are documented; the alien defence resolving itself there is not, as far as I know. The deciding point is whether the clock really stays at 5:59, since one tick past 6:00 cancels the instant win. Test first: on the 0th Day, check the clock on Milk Road just before entering the ranch.",
+    "test": "Do the 0th Day glitch, go straight to Romani Ranch and walk in while the clock still says 5:59 AM. See whether the UFO scene plays and is followed at once by the victory fanfare and Romani's milk bottle."
+  },
+  "c106-3": {
+    "novelty": "variant",
+    "known_as": "Cutscene wrong warp (entering a loading zone as a cutscene starts; the ranch abduction is a listed example)",
+    "title": "Leaving the ranch exactly when the aliens give up keeps the win and skips the scenes.",
+    "note": "Crossing an exit as a cutscene starts is a known technique, listed for the failure scene at this ranch, but I know of no record of using it on the victory. The window is only two or three frames and the bottle is lost for that cycle. Test first: whether the flag stuck, by checking Cremia or Romani on day 2.",
+    "test": "With the ranch bottle already owned, defend the ranch on night 1 and step through the exit exactly when the clock reaches 5:15 AM. If no victory scene plays, return on day 2 and see whether Romani and Cremia behave as if the ranch was saved."
+  },
+  "c109-0": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "Masks given to the Moon children on one file still count on the next file.",
+    "note": "Nothing documented covers masks carried between files, but this is the same finding as c047-2 and c048-1, and there is no known way to use it: every ordinary way off the Moon either wipes the record or needs a reset. The most useful thing to look for is a glitch that leaves the Moon without the Song of Time and reaches an owl statue.",
+    "test": "Give some masks to the Moon children, leave the Moon by a glitch without playing the Song of Time, save at an owl statue and load another file without resetting. If the matching masks are hidden on that file's mask screen, the record carried over."
+  },
+  "c067-0": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "The Clock Tower ocarina can be taken before Skull Kid drops it, if reachable.",
+    "note": "The catalogued 'Ocarina from Skull Kid as human' uses the normal drop, so an early pickup is undocumented; but the hidden ocarina is probably too high and beside Skull Kid, where there is no footing, and the gain is seconds. Test first: whether any raised spot on the roof gives the ocarina.",
+    "test": "In the first cycle, reach the Clock Tower roof and, without hitting Skull Kid, stand on every raised edge or ledge near him and jump around directly below him. The get-item scene starting before he is hit would prove it."
+  }
+}

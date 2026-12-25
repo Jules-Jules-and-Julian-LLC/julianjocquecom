@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Fsn/z_en_fsn.c",
+      "line": 1048,
+      "function": "EnFsn_GiveItem",
+      "bug_class": "item-logic",
+      "summary": "When the player sells a bottle's contents, the bottle is emptied only after the rupees have been accepted, with Player_UpdateBottleHeld(play, GET_PLAYER(play), ITEM_BOTTLE, PLAYER_IA_BOTTLE_EMPTY). That call (src/code/z_player_lib.c:1504) goes to Inventory_UpdateBottleItem (src/code/z_parameter.c:3222), which overwrites the inventory slot of player->heldItemButton without checking that it holds the sold bottle, or any bottle. Player_ProcessItemButtons (src/overlays/actors/ovl_player_actor/z_player.c:3886) rewrites heldItemButton on any item button press in between.",
+      "trigger": "Curiosity Shop at night: show a filled bottle, accept the offer, and press a different C button in the gap between the text closing and Link accepting the rupees. By reading, the gap is about one frame: Player_Action_Idle processes item buttons before Player_ActionHandler_2 takes the offered item, in the same frame. A press that starts a held-item change may delay the get-item without undoing the new heldItemButton. NOT CONFIRMED from the code: that the C buttons are enabled and the main camera is active on that exact frame. The project's own catalogue describes this same result as a working glitch.",
+      "effect": "The item on the other C button becomes an extra empty bottle, and the sold bottle keeps its contents, so it can be sold again (Gold Dust, Chateau Romani and Big Poe pay 200 rupees each).",
+      "confidence": 5,
+      "interest": 3,
+      "known_as": "Bottle Duplication (Curiosity Shop method)"
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Fsn/z_en_fsn.c",
+      "line": 1214,
+      "function": "EnFsn_HandleCanPlayerBuyItem",
+      "bug_class": "item-logic",
+      "summary": "EnFsn_GetShopItemIds sets stolenItem1 = stolenItem2 = 0 as the 'none' value (line 369), but 0 is also a real shelf position. If only STOLEN_ITEM_2 is set and it sits at position 0, buying it matches 'stolenItem1 == cursorIndex' first, clears the already empty STOLEN_ITEM_1, and skips the else-if at line 1216 that should clear STOLEN_ITEM_2.",
+      "trigger": "Have both stolen-item slots filled, buy back item 1, leave, and return when no special item is on the shelf, so item 2 is at position 0. Buy it, leave, and return: it is for sale again. REACHABILITY IS DOUBTFUL: EnThiefbird_Init (src/overlays/actors/ovl_En_Thiefbird/z_en_thiefbird.c:175) removes Takkuri if STOLEN_ITEM_1 is set, and after one theft the bird only flees, so with a single bird slot 2 (line 286) seems never to be filled. Scene spawn data was not checked for a second Takkuri.",
+      "effect": "If slot 2 can be filled, the stolen item can be bought back on every visit. For a bottle, each purchase would fill another empty bottle slot.",
+      "confidence": 3,
+      "interest": 3,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_floormas.c, z_en_fr.c (its header comment says it is unused in game), z_en_fsn.c and the Floormaster and Curiosity Shop headers. Also read in part to check the findings: z_en_girla.c, z_en_thiefbird.c, z_player.c, z_player_lib.c, z_parameter.c, z_inventory.c, z_message.c and z_eventmgr.c. Nothing worth reporting in the Floormaster: a regrouping hand can pull a sibling off the player, but the player can still break free. Shop actor schedule and scene spawn data were not available."
+}

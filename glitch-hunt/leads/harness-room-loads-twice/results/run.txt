@@ -1,0 +1,202 @@
+# ./run.sh, 2026-12-25. Real game code in a MADE-UP scene, no game file involved.
+
+## twice control
+CONTROL: straight through the doorway
+  frame    5  start                                          Link (    0,  -0,  700)  current room  0, other room -1 | heart 0 key 0 fairy 0 chest 0 | front room: grotto 1, locked door 1 | actors 4
+  frame   97  at the doorway, 120 from the plane             Link (    0,  -0,  129)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  175  through it                                     Link (    0,   0, -390)  current room  1, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 6
+  frame  276  on the heart piece                             Link ( -392,   0, -694)  current room  1, other room -1 | heart 0 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 5
+  frame  364  on the key                                     Link (  -10,   0, -700)  current room  1, other room -1 | heart 0 key 0 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 4
+  frame  422  on the fairy                                   Link (  390,   0, -700)  current room  1, other room -1 | heart 0 key 0 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 4
+  loose items picked up:                         heart pieces 1, max health 3, small keys 1, stray fairies 1, text boxes 3
+  frame  678  in front of the chest                          Link (  801,   0, -835)  current room  1, other room -1 | heart 0 key 0 fairy 0 chest 1 | front room: grotto 0, locked door 0 | actors 3
+  frame 1074  everything collected                           Link (  800,   0, -829)  current room  1, other room -1 | heart 0 key 0 fairy 0 chest 1 | front room: grotto 0, locked door 0 | actors 4
+  RESULT, chest(s) opened as well:               heart pieces 2, max health 3, small keys 1, stray fairies 1, text boxes 4
+
+## twice repair
+SIDE EXIT ONLY: leave the doorway sideways, walk back to it from the front
+  frame    5  start                                          Link (    0,  -0,  700)  current room  0, other room -1 | heart 0 key 0 fairy 0 chest 0 | front room: grotto 1, locked door 1 | actors 4
+  frame   97  at the doorway, 120 from the plane             Link (    0,  -0,  129)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  142  sidestepped along the wall, 230 to the side    Link (  220,  -0,  120)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  185  walked away from the wall                      Link (  230,  -0,  390)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  225  in front of the doorway again                  Link (    9,  -0,  496)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  272  170 from the plane                             Link (    0,  -0,  180)  current room  0, other room -1 | heart 0 key 0 fairy 0 chest 0 | front room: grotto 1, locked door 1 | actors 4
+  frame  285  at the doorway, 120 from the plane             Link (    0,  -0,  130)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  364  through it                                     Link (    0,   0, -391)  current room  1, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 6
+  frame  465  on the heart piece                             Link ( -392,   0, -694)  current room  1, other room -1 | heart 0 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 5
+  frame  554  on the key                                     Link (   -9,   0, -700)  current room  1, other room -1 | heart 0 key 0 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 4
+  frame  611  on the fairy                                   Link (  390,   0, -700)  current room  1, other room -1 | heart 0 key 0 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 4
+  loose items picked up:                         heart pieces 1, max health 3, small keys 1, stray fairies 1, text boxes 3
+  frame  879  in front of the chest                          Link (  801,   0, -835)  current room  1, other room -1 | heart 0 key 0 fairy 0 chest 1 | front room: grotto 0, locked door 0 | actors 3
+  frame 1275  everything collected                           Link (  800,   0, -829)  current room  1, other room -1 | heart 0 key 0 fairy 0 chest 1 | front room: grotto 0, locked door 0 | actors 4
+  RESULT, chest(s) opened as well:               heart pieces 2, max health 3, small keys 1, stray fairies 1, text boxes 4
+
+## twice grotto 0
+GROTTO: up to the doorway, sidestep along the wall, into the grotto and out, through the doorway
+  frame    5  start                                          Link (    0,  -0,  700)  current room  0, other room -1 | heart 0 key 0 fairy 0 chest 0 | front room: grotto 1, locked door 1 | actors 4
+  frame   97  at the doorway, 120 from the plane             Link (    0,  -0,  129)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  105  8 frames later                                 Link (    0,  -0,  129)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  142  sidestepped along the wall, 230 to the side    Link (  220,  -0,  120)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  185  walked away from the wall                      Link (  230,  -0,  390)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  227  next to the grotto                             Link (  491,  -0,  496)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  252  falls into the grotto                          Link (  599,-142,  500)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+              the game remembers: come back to room 1 at (585, 0, 499)
+  frame  312  back out of the grotto                         Link (  585,  -0,  558)  current room  1, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 6
+  frame  390  in front of the doorway again                  Link (    9,  -0,  501)  current room  1, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 6
+  frame  442  at the doorway, 120 from the plane             Link (    0,  -0,  130)  current room  1, other room  1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 10
+  frame  450  8 frames later                                 Link (    0,  -0,  130)  current room  1, other room  1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 10
+  room buffer: older copy at 0x8097AE80, newer at 0x80982E80, file size 0x8000: 0 byte(s) of the older copy overwritten
+  frame  520  through it                                     Link (    0,   0, -390)  current room  1, other room -1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 10
+  frame  653  on the heart piece                             Link ( -393,   0, -694)  current room  1, other room -1 | heart 0 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 8
+  frame  773  on the key                                     Link (  -10,   0, -700)  current room  1, other room -1 | heart 0 key 0 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 6
+  frame  831  on the fairy                                   Link (  391,   0, -700)  current room  1, other room -1 | heart 0 key 0 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 6
+  loose items picked up:                         heart pieces 2, max health 3, small keys 2, stray fairies 2, text boxes 6
+  frame 1056  in front of the chest                          Link (  801,   0, -835)  current room  1, other room -1 | heart 0 key 0 fairy 0 chest 2 | front room: grotto 0, locked door 0 | actors 4
+  frame 1452  everything collected                           Link (  800,   0, -829)  current room  1, other room -1 | heart 0 key 0 fairy 0 chest 2 | front room: grotto 0, locked door 0 | actors 5
+  RESULT, chest(s) opened as well:               heart pieces 3, max health 3, small keys 2, stray fairies 2, text boxes 7
+
+## twice grotto 3
+GROTTO: up to the doorway, sidestep along the wall, into the grotto and out, through the doorway
+  frame    5  start                                          Link (    0,  -0,  700)  current room  0, other room -1 | heart 0 key 0 fairy 0 chest 0 | front room: grotto 1, locked door 1 | actors 4
+  frame   97  at the doorway, 120 from the plane             Link (    0,  -0,  129)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  105  8 frames later                                 Link (    0,  -0,  129)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  142  sidestepped along the wall, 230 to the side    Link (  220,  -0,  120)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  185  walked away from the wall                      Link (  230,  -0,  390)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  227  next to the grotto                             Link (  491,  -0,  496)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  252  falls into the grotto                          Link (  599,-142,  500)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+              the game remembers: come back to room 1 at (585, 0, 499)
+  frame  312  back out of the grotto                         Link (  585,  -0,  558)  current room  1, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 6
+  frame  390  in front of the doorway again                  Link (    9,  -0,  501)  current room  1, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 6
+  frame  442  at the doorway, 120 from the plane             Link (    0,  -0,  130)  current room  1, other room  1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 10
+  frame  450  8 frames later                                 Link (    0,  -0,  130)  current room  1, other room  1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 10
+  room buffer: older copy at 0x8097AE80, newer at 0x80982E80, file size 0x8000: 0 byte(s) of the older copy overwritten
+  frame  474  stepped back out                               Link (    0,  -0,  250)  current room  1, other room -1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 10
+  frame  501  at the doorway, 120 from the plane             Link (    0,  -0,  130)  current room  1, other room  1 | heart 3 key 3 fairy 3 chest 3 | front room: grotto 0, locked door 0 | actors 14
+  frame  509  and in again                                   Link (    0,  -0,  130)  current room  1, other room  1 | heart 3 key 3 fairy 3 chest 3 | front room: grotto 0, locked door 0 | actors 14
+  frame  533  stepped back out                               Link (    0,  -0,  250)  current room  1, other room -1 | heart 3 key 3 fairy 3 chest 3 | front room: grotto 0, locked door 0 | actors 14
+  frame  560  at the doorway, 120 from the plane             Link (    0,  -0,  130)  current room  1, other room  1 | heart 4 key 4 fairy 4 chest 4 | front room: grotto 0, locked door 0 | actors 18
+  frame  568  and in again                                   Link (    0,  -0,  130)  current room  1, other room  1 | heart 4 key 4 fairy 4 chest 4 | front room: grotto 0, locked door 0 | actors 18
+  frame  592  stepped back out                               Link (    0,  -0,  250)  current room  1, other room -1 | heart 4 key 4 fairy 4 chest 4 | front room: grotto 0, locked door 0 | actors 18
+  frame  619  at the doorway, 120 from the plane             Link (    0,  -0,  130)  current room  1, other room  1 | heart 5 key 5 fairy 5 chest 5 | front room: grotto 0, locked door 0 | actors 22
+  frame  627  and in again                                   Link (    0,  -0,  130)  current room  1, other room  1 | heart 5 key 5 fairy 5 chest 5 | front room: grotto 0, locked door 0 | actors 22
+  frame  697  through it                                     Link (    0,   0, -390)  current room  1, other room -1 | heart 5 key 5 fairy 5 chest 5 | front room: grotto 0, locked door 0 | actors 22
+  frame  923  on the heart piece                             Link ( -393,   0, -694)  current room  1, other room -1 | heart 0 key 5 fairy 5 chest 5 | front room: grotto 0, locked door 0 | actors 17
+  frame 1136  on the key                                     Link (  -10,   0, -700)  current room  1, other room -1 | heart 0 key 0 fairy 5 chest 5 | front room: grotto 0, locked door 0 | actors 12
+  frame 1194  on the fairy                                   Link (  391,   0, -700)  current room  1, other room -1 | heart 0 key 0 fairy 5 chest 5 | front room: grotto 0, locked door 0 | actors 12
+  loose items picked up:                         heart pieces 1, max health 4, small keys 5, stray fairies 5, text boxes 15
+  frame 1489  in front of the chest                          Link (  801,   0, -835)  current room  1, other room -1 | heart 0 key 0 fairy 0 chest 5 | front room: grotto 0, locked door 0 | actors 7
+  frame 1885  everything collected                           Link (  800,   0, -829)  current room  1, other room -1 | heart 0 key 0 fairy 0 chest 5 | front room: grotto 0, locked door 0 | actors 8
+  RESULT, chest(s) opened as well:               heart pieces 2, max health 4, small keys 5, stray fairies 5, text boxes 16
+
+## twice around 0
+AROUND THE HALL: through the doorway, back through an opening without a hall, to the doorway again
+  frame    5  start                                          Link (    0,  -0,  700)  current room  0, other room -1 | heart 0 key 0 fairy 0 chest 0 | front room: grotto 1, locked door 1 | actors 4
+  frame   97  at the doorway, 120 from the plane             Link (    0,  -0,  129)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  175  through it                                     Link (    0,   0, -390)  current room  1, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 6
+  frame  328  at the other opening                           Link ( 1191,   0, -400)  current room  1, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 6
+  frame  442  back in the front room, no hall touched        Link ( 1200,  -0,  489)  current room  1, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 6
+  frame  595  in front of the doorway                        Link (    9,  -0,  500)  current room  1, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 6
+  frame  646  at the doorway, 120 from the plane             Link (    0,  -0,  130)  current room  1, other room  1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 10
+  frame  654  8 frames later                                 Link (    0,  -0,  130)  current room  1, other room  1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 10
+  frame  725  through it                                     Link (    0,   0, -391)  current room  1, other room -1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 10
+  frame  857  on the heart piece                             Link ( -392,   0, -694)  current room  1, other room -1 | heart 0 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 8
+  frame  977  on the key                                     Link (   -9,   0, -700)  current room  1, other room -1 | heart 0 key 0 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 6
+  frame 1034  on the fairy                                   Link (  390,   0, -700)  current room  1, other room -1 | heart 0 key 0 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 6
+  loose items picked up:                         heart pieces 2, max health 3, small keys 2, stray fairies 2, text boxes 6
+  frame 1317  in front of the chest                          Link (  801,   0, -835)  current room  1, other room -1 | heart 0 key 0 fairy 0 chest 2 | front room: grotto 0, locked door 0 | actors 4
+  frame 1713  everything collected                           Link (  800,   0, -829)  current room  1, other room -1 | heart 0 key 0 fairy 0 chest 2 | front room: grotto 0, locked door 0 | actors 5
+  RESULT, chest(s) opened as well:               heart pieces 3, max health 3, small keys 2, stray fairies 2, text boxes 7
+
+## twice transparent
+VISIBLE HALL + TRANSPARENT HALL: up to the visible one, sidestep, over to the transparent one of the same room
+  frame    5  start                                          Link (    0,  -0,  700)  current room  0, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 7
+  frame   97  at the doorway, 120 from the plane             Link (    0,  -0,  129)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 7
+  frame  105  8 frames later                                 Link (    0,  -0,  129)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 7
+  frame  142  sidestepped along the wall, 230 to the side    Link (  220,  -0,  120)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 7
+  frame  185  walked away from the wall                      Link (  230,  -0,  390)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 7
+  frame  279  near the other doorway                         Link (  595,  -0,  992)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 7
+  frame  304  70 from its plane                              Link (  600,  -0, 1120)  current room  0, other room -1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 11
+  frame  312  8 frames later                                 Link (  600,  -0, 1120)  current room  0, other room -1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 11
+  frame  347  back into the room                             Link (  600,  -0,  909)  current room  0, other room -1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 11
+  frame  709  on the heart piece                             Link (-1791,   0,  701)  current room  0, other room -1 | heart 0 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 9
+  frame  828  on the key                                     Link (-1409,   0,  700)  current room  0, other room -1 | heart 0 key 0 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 7
+  frame  885  on the fairy                                   Link (-1010,   0,  700)  current room  0, other room -1 | heart 0 key 0 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 7
+  loose items picked up:                         heart pieces 2, max health 3, small keys 2, stray fairies 2, text boxes 6
+  frame 1136  in front of the chest                          Link ( -599,   0,  565)  current room  0, other room -1 | heart 0 key 0 fairy 0 chest 2 | front room: grotto 0, locked door 0 | actors 5
+  frame 1532  everything collected                           Link ( -600,   0,  571)  current room  0, other room -1 | heart 0 key 0 fairy 0 chest 2 | front room: grotto 0, locked door 0 | actors 6
+  RESULT, chest(s) opened as well:               heart pieces 3, max health 3, small keys 2, stray fairies 2, text boxes 7
+
+## twice twohalls
+TWO VISIBLE HALLS: up to the first, along the wall into the second from its side, through, turn round
+  frame    5  start                                          Link (    0,  -0,  700)  current room  0, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 7
+  frame   97  at the doorway, 120 from the plane             Link (    0,  -0,  129)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 7
+  frame  232  along the wall, in the second doorway          Link (  990,  -0,  120)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 7
+  frame  300  through the second doorway                     Link ( 1000,   0, -390)  current room  0, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 7
+              actors of that room (2) in memory: 0
+  frame  341  turned round, back in the doorway              Link ( 1000,   0, -130)  current room  0, other room  0 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 11
+  frame  349  8 frames later                                 Link ( 1000,   0, -130)  current room  0, other room  0 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 11
+  frame  419  back in the first room                         Link ( 1000,  -0,  390)  current room  0, other room -1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 11
+  frame  832  on the heart piece                             Link (-1790,   0,  699)  current room  0, other room -1 | heart 0 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 9
+  frame  950  on the key                                     Link (-1410,   0,  700)  current room  0, other room -1 | heart 0 key 0 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 7
+  frame 1008  on the fairy                                   Link (-1010,   0,  700)  current room  0, other room -1 | heart 0 key 0 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 7
+  loose items picked up:                         heart pieces 2, max health 3, small keys 2, stray fairies 2, text boxes 6
+  frame 1264  in front of the chest                          Link ( -599,   0,  565)  current room  0, other room -1 | heart 0 key 0 fairy 0 chest 2 | front room: grotto 0, locked door 0 | actors 5
+  frame 1660  everything collected                           Link ( -600,   0,  571)  current room  0, other room -1 | heart 0 key 0 fairy 0 chest 2 | front room: grotto 0, locked door 0 | actors 6
+  RESULT, chest(s) opened as well:               heart pieces 3, max health 3, small keys 2, stray fairies 2, text boxes 7
+
+## twice bigroom
+GROTTO: up to the doorway, sidestep along the wall, into the grotto and out, through the doorway
+  frame    5  start                                          Link (    0,  -0,  700)  current room  0, other room -1 | heart 0 key 0 fairy 0 chest 0 | front room: grotto 1, locked door 1 | actors 4
+  frame   97  at the doorway, 120 from the plane             Link (    0,  -0,  129)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  105  8 frames later                                 Link (    0,  -0,  129)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  142  sidestepped along the wall, 230 to the side    Link (  220,  -0,  120)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  185  walked away from the wall                      Link (  230,  -0,  390)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  227  next to the grotto                             Link (  491,  -0,  496)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+  frame  252  falls into the grotto                          Link (  599,-142,  500)  current room  1, other room  0 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 1, locked door 1 | actors 8
+              the game remembers: come back to room 1 at (585, 0, 499)
+  frame  312  back out of the grotto                         Link (  585,  -0,  558)  current room  1, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 6
+  frame  390  in front of the doorway again                  Link (    9,  -0,  501)  current room  1, other room -1 | heart 1 key 1 fairy 1 chest 1 | front room: grotto 0, locked door 0 | actors 6
+  frame  442  at the doorway, 120 from the plane             Link (    0,  -0,  130)  current room  1, other room  1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 10
+  frame  450  8 frames later                                 Link (    0,  -0,  130)  current room  1, other room  1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 10
+  room buffer: older copy at 0x8097AE80, newer at 0x80982E80, file size 0x20000: 1048 byte(s) of the older copy overwritten
+  frame  520  through it                                     Link (    0,   0, -390)  current room  1, other room -1 | heart 2 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 10
+  frame  653  on the heart piece                             Link ( -393,   0, -694)  current room  1, other room -1 | heart 0 key 2 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 8
+  frame  773  on the key                                     Link (  -10,   0, -700)  current room  1, other room -1 | heart 0 key 0 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 6
+  frame  831  on the fairy                                   Link (  391,   0, -700)  current room  1, other room -1 | heart 0 key 0 fairy 2 chest 2 | front room: grotto 0, locked door 0 | actors 6
+  loose items picked up:                         heart pieces 2, max health 3, small keys 2, stray fairies 2, text boxes 6
+  frame 1056  in front of the chest                          Link (  801,   0, -835)  current room  1, other room -1 | heart 0 key 0 fairy 0 chest 2 | front room: grotto 0, locked door 0 | actors 4
+  frame 1452  everything collected                           Link (  800,   0, -829)  current room  1, other room -1 | heart 0 key 0 fairy 0 chest 2 | front room: grotto 0, locked door 0 | actors 5
+  RESULT, chest(s) opened as well:               heart pieces 3, max health 3, small keys 2, stray fairies 2, text boxes 7
+
+## twice latency
+LOAD TIME: plain run through the doorway, the room file arrives after n frames
+  n =  1: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n =  2: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n =  3: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n =  4: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n =  5: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n =  6: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n =  7: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n =  8: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n =  9: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n = 10: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n = 11: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n = 12: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n = 13: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n = 14: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n = 15: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n = 16: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n = 17: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n = 18: current room 1, other room -1, heart 1 key 1 fairy 1 chest 1
+  n = 19: current room 1, other room -1, heart 0 key 0 fairy 0 chest 0
+  n = 20: current room 1, other room -1, heart 0 key 0 fairy 0 chest 0
+  n = 21: current room 1, other room -1, heart 0 key 0 fairy 0 chest 0
+  n = 22: current room 1, other room -1, heart 0 key 0 fairy 0 chest 0
+  n = 23: current room 1, other room -1, heart 0 key 0 fairy 0 chest 0
+  n = 24: current room 1, other room -1, heart 0 key 0 fairy 0 chest 0
+  n = 30: current room 1, other room -1, heart 0 key 0 fairy 0 chest 0
+  n = 36: current room 1, other room -1, heart 0 key 0 fairy 0 chest 0
+  n = 42: current room 0, other room  1, heart 1 key 1 fairy 1 chest 1
+  n = 48: current room 0, other room  1, heart 1 key 1 fairy 1 chest 1
+  n = 54: current room 0, other room  1, heart 1 key 1 fairy 1 chest 1
+  n = 60: current room 0, other room  1, heart 1 key 1 fairy 1 chest 1

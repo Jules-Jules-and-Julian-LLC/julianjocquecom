@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Rd/z_en_rd.c",
+   "line": 928,
+   "function": "EnRd_AttemptPlayerFreeze",
+   "bug_class": "missing-check",
+   "summary": "The ReDead/Gibdo gaze sets `player->actor.freezeTimer = 60` after testing only the yaw. The other freeze path, EnRd_WalkToPlayer (z_en_rd.c:659-660), first requires distance <= 150 and refuses when the player is dead, hanging/climbing (PLAYER_STATE1_2000/4000/200000 and others) or already grabbed. EnRd_Idle enters this action with no distance or player-state test when `isMourning` is set and `actor.parent` has just gone back to NULL, and while in the action EnRd_TurnTowardsPlayer swings torso and head (up to 0x495F + 0x256F) onto the player from any range.",
+   "trigger": "In a room with two or more ReDeads (types 5-7), kill one so the others walk to the corpse and mourn (EnRd_UpdateParentForOtherRedeads sets their parent). About 300 frames after its death animation the corpse starts to fade, alpha reaches 180 and the parent pointers are cleared; the mourners standing in EnRd_Idle then gaze. Be in mid-jump, on a ledge, or far across the room at that moment, still close enough for the ReDead to be updated, and without a Gibdo/Captain/Garo mask. Not confirmed: which rooms hold two ReDeads near a useful ledge or gap (scene data was not available).",
+   "effect": "Player's update is skipped for 60 frames (Actor_UpdateActor, z_actor.c:2634) in states the game normally protects, e.g. in mid-air or on a ledge, while bombs, platforms and other actors keep running. A timed, long-range freeze with no contact needed.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Rat/z_en_rat.c",
+   "line": 822,
+   "function": "EnRat_Update / EnRat_ChasePlayer",
+   "bug_class": "state-desync",
+   "summary": "While an overworld Real Bombchu is on the Hookshot (`hookedState` < 0) its action function still runs, so the 150-frame chase timer keeps falling. At 0 EnRat_Update calls EnRat_Explode, then EnRat_PostDetonation -> EnRat_SetupRevive moves it to home.pos, but ACTOR_FLAG_HOOKSHOT_ATTACHED is never cleared. ArmsHook_Shoot (z_arms_hook.c, 'Not pulling Player' branch) only checks `update != NULL` and that flag, so it goes on writing the hidden, reviving Bombchu's world.pos from the hook position. EnRat_Revive never puts it back at home.",
+   "trigger": "Let an overworld-type Real Bombchu chase you for just under 150 frames (it flashes fastest at the end), then hookshot it so the timer hits 0 while it is being reeled in. It explodes, and the invisible reviving actor is dragged along until the hook is within 50 units of its rest point at Link's hand. Not tested on a console; the timer must run out in the few frames of reeling, and the hook must be more than about 100 units out.",
+   "effect": "The Bombchu respawns once near where Link stood instead of at its nest, about 200 frames later. If that point is in mid-air, EnRat_IsTouchingSurface fails on its first Idle frame and it explodes there with no chase: a delayed bomb blast plus a random item drop at a place the player picked.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Rg/z_en_rg.c",
+   "line": 680,
+   "function": "func_80BF4FC4 / func_80BF43FC / func_80BF4964",
+   "bug_class": "oob-index",
+   "summary": "On landing, `unk_33C = func_80BF43FC(this)` can store -1 (no path segment of that floor zone contains the Goron's projection). The code guards only the `++`. func_80BF4964 then calls SubS_HasReachedPoint(path, -1) (z_en_rg.c:500) and reads `sp3C[this->unk_33C]` (z_en_rg.c:523), i.e. points[-1] and points[-2] in front of the racer's path.",
+   "trigger": "In the Goron race, knock a rival so it hits a wall head-on (|angle| < 0x1000 at speed >= 5, func_80BF45B4). It hops with velocity.y = 7, and on the GROUND_TOUCH frame it must stand on a race floor zone (exit index 4-18) but outside every path segment of that zone. Where on the track that is possible was not confirmed (no scene data).",
+   "effect": "That rival steers at a garbage point made from the bytes before its path, until the 'reached' test pushes the index back to 0 or it lands again. A rival can be sent off course for much of the race, which makes the race for the Gold Dust easier.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_rat.c, z_en_rd.c, z_en_recepgirl.c, z_en_rg.c, z_en_river_sound.c, apart from display-list drawing code (En_Rd limb/draw functions after its Update), file headers and part of the forward declarations. Checked against z_arms_hook.c, z_en_mt_tag.c (race logic), z_sub_s.c path helpers and z_actor.c. Nothing worth reporting in En_Recepgirl or En_River_Sound. No scene data was available, so actor placements are unconfirmed."
+}

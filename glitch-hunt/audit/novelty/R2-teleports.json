@@ -1,0 +1,44 @@
+{
+ "c109-1": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "A Garo's entrance drags Link to its own spot, across a gap or off a ledge",
+  "note": "Nothing in the catalogue covers this. The move is staged for the cutscene, but only the horizontal distance is checked and Link keeps his height. Walls still stop him. Test first whether any Garo in Ikana Canyon can be triggered from a ledge above it or from across the river.",
+  "test": "Wear the Garo's Mask on a ledge or river bank near a Garo spot, as far from it as the encounter still starts. See whether Link is carried over the edge when the Garo appears."
+ },
+ "c135-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "Repeated Goron pounds make the cursed spider man throw Link across the room",
+  "note": "Nothing in the catalogue describes it. Ocarina of Time has a closely related cursed spider actor, so the House of Skulltula is worth trying too. His model does not change, so it looks as if an invisible force throws Link. The numbers come from reading the code and a short calculation, not from a console. Test first whether Link is pushed from visibly further away after 20 pounds than after none.",
+  "test": "In the Swamp Spider House, stay well back from the hanging cursed man as Goron and ground-pound once every 8 seconds, 30 times (about 4 minutes). Then walk up to him and watch Link get thrown away as he drops."
+ },
+ "c068-0": {
+  "novelty": "variant",
+  "known_as": "Reaching Great Bay Temple without the Hookshot (hovers, or Zora clips with ice platforms) in the MM Randomizer glitched logic",
+  "title": "Swimming under the giant turtle might start the ride to Great Bay Temple",
+  "note": "Getting there without the Hookshot is already known through hovers and clips. The undocumented part is that the game never checks that Link is on the shell, so reaching the space under it could be enough. Test first whether Zora Link can swim beneath the middle of the shell at all.",
+  "test": "Wake the turtle in Zora Cape, dive as Zora and swim under the middle of its shell from several sides. If the ride starts, the Hookshot is not needed."
+ },
+ "c120-0": {
+  "novelty": "variant",
+  "known_as": "Deku Palace bean skip (reaches the same monkey by another route)",
+  "title": "The caged monkey may teach the Sonata to Deku Link from the front entrance",
+  "note": "The bean skip already reaches the cage early. Here the game does not check which door Link used, only where he stands. Test first which side of the cage lets Link stand closest to the monkey, because the zone is only 100 units and covers one half of the circle.",
+  "test": "As Deku Link, enter the king's chamber by the front door, press against each side of the cage facing the monkey and take out the pipes. If the lesson starts, the garden is skipped."
+ },
+ "c120-1": {
+  "novelty": "variant",
+  "known_as": "The game's own anti-cheat box behind the goal, described in the decompilation",
+  "title": "Crossing the wall behind the Goron Race goal would win in seconds",
+  "note": "The weak point is the size of the box: it guards the middle third of the goal's width and leaves both sides open. It is worthless without a way over the wall. Test first whether a roll, a bounce off a racer or a pound gets Goron Link onto that wall.",
+  "test": "Right after GO, turn towards the wall between the start and the goal and try to bounce or roll over it. If Link gets over, keep to the far left or right and roll through the goal."
+ },
+ "c120-2": {
+  "novelty": "variant",
+  "known_as": "Uninitialized checkpoint bug noted in the decompilation",
+  "title": "Standing off the track in the Goron Race may slow or speed up the racers",
+  "note": "The code bug is noted in the decompilation, but no source describes what a player would see. The racers already slow down when Link falls behind, so only a sudden change of speed counts as proof. Test first on a ledge or wall top right beside the racers.",
+  "test": "In the Goron Race, stay level with the other racers, then jump onto a ledge or edge beside the track. Watch whether all four suddenly crawl or shoot ahead."
+ }
+}

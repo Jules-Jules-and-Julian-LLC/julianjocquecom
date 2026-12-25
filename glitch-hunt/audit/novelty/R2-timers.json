@@ -1,0 +1,44 @@
+{
+  "c140-1": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "After dancing with the scarecrow until dawn, 6 PM becomes dawn, or crashes the moon early.",
+    "note": "The catalogue has The 4th Day, a scarecrow variant said to reach Day 0, Day Reset and 0th Day. All are about 6 AM, the telescope, or saving; none describes the dawn event firing at 6 PM. The cause is one missing step: the reload after the dance leaves the day/night watcher still waiting for 6 AM, and at 6 PM the signed clock difference overflows and looks like 6 AM. It only works if the shop has no camera cutscene at dawn, which is scene data I could not see. The special branch at z_en_test4.c:60-64 only makes sense for a scarecrow scene of that kind, which is indirect support. Dancing a second time in the day hides the bug, because it reloads the room. Test first: whether the Trading Post shows the full 'Dawn of' screen or just a small caption when 6 AM passes normally inside it. Small caption means the bug should work.",
+    "test": "On the second night, dance with the scarecrow in the Trading Post until dawn of the Final Day, then stay in the shop about 9 minutes until 6 PM and see if the moon falls. Quicker, in the Astral Observatory: dance at night, then play the Song of Double Time there by day."
+  },
+  "c036-0": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "A 'water cooled' or 'jinxed' message freezes minigame timers while Link keeps playing.",
+    "note": "The documented Time Stop comes from interrupting a bottle and changes the camera; nothing in the catalogue mentions message boxes stopping minigame timers. The most useful form is probably the hot water one, because it works in any form and the box only reacts to a new press of A, B or C-up: a button already held does not close it, so Zora Link can keep swimming with A held. The jinx form can be repeated but lasts only 60 seconds from the bite. Everything depends on whether the box waits for a button or fades by itself, which the source cannot show. Test that first, anywhere.",
+    "test": "Carry hot spring water until about 10 seconds before it cools, start any timed game such as the Beaver Brothers' race, and when the 'cooled' message appears keep moving without pressing A, B or C-up again. Watch whether the timer stands still."
+  },
+  "c036-1": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "Leaving the 'hot water cooled' message open stops the three-day clock while Link walks around.",
+    "note": "The effect resembles the documented Time Stop, but the cause is different (a missing entry in the list of messages that let time pass) and it should not affect the camera or cutscene triggers. The Razor Sword breaking message has the same omission. Opening the pause menu is blocked while the box is up, and changing area ends it. Test first whether the box stays open until a button is pressed; if it fades alone, the gain is only a few seconds.",
+    "test": "Let bottled hot spring water cool, then walk around for a minute without pressing A, B or C-up. Close the box and see whether the clock moved."
+  },
+  "c094-1": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "Shooting Honey and Darling during their Day 3 game pauses the 60-second timer.",
+    "note": "The catalogue has several Honey and Darling glitches, but they are about items on B, not the timer. Same cause as c036-0: any ordinary message box pauses the timer, and this one opens while Link still has control. The gain is modest because the game is not hard. How long the complaint stays up cannot be read from the source.",
+    "test": "On Day 3, start the archery game, shoot the couple in the middle, and watch whether the timer stops while you keep shooting targets."
+  },
+  "c126-0": {
+    "novelty": "new",
+    "known_as": "",
+    "title": "Owl saving and resetting after giving the postman Kafei's letter shortens his delivery by 100 minutes.",
+    "note": "The catalogue mentions the postman only for his counting game and the mailbox. The time he set out is kept in memory that is wiped at power-on, but his progress is saved. The wipe is confirmed at src/boot/idle.c:89. Real gain is about 75 seconds of waiting minus the time a reset takes, plus a later deadline for the Postman's Hat. Needs a version with owl saves (not Japanese N64). Test first whether East Clock Town has him waiting about 17 real seconds after the reload.",
+    "test": "On the Final Day after 6 PM, give the postman the Letter to Mama in the post office, save at the South Clock Town owl, press Reset and reload. Wait 25 game minutes, then look for him in East Clock Town with the hat."
+  },
+  "c027-0": {
+    "novelty": "variant",
+    "known_as": "The 4th Day (same family: the 6 AM check is missed)",
+    "title": "Leaving an area while a room loads at exactly 6 AM could skip the new day.",
+    "note": "The documented 4th Day misses the dawn check with the telescope; this misses it with a room load, and the day number does not go up, so the same day would repeat, or the Final Day would go on past the moon crash. The window is the length of one room load, a few frames, and both a room boundary and an exit or void must be reached within it. I found no such place. Most useful first step: look for a spot where a void or exit is within two or three steps of a room boundary.",
+    "test": "No practical console test yet. In an emulator, cross a room boundary next to an exit with the clock one tick before 6:00 AM on the Final Day, take the exit within the next few frames, and see if the moon crash is missing."
+  }
+}

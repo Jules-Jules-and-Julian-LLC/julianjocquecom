@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Fish2/z_en_fish2.c",
+      "line": 913,
+      "function": "func_80B2A498",
+      "bug_class": "item-logic",
+      "summary": "When a lab fish has eaten enough, func_80B2A498 spawns the heart piece (ACTOR_EN_COL_MAN, line 907) and clears all six feeding flags (WEEKEVENTREG_81_10 to 82_02, lines 913-918) straight away. The flag that says the heart piece was collected (WEEKEVENTREG_RECEIVED_MARINE_RESEARCH_LAB_FISH_HEART_PIECE) is set only later, in EnColMan_SetHeartPieceCollectedAndKill (src/overlays/actors/ovl_En_Col_Man/z_en_col_man.c:139-140), when the get-item text is in TEXT_STATE_DONE and is advanced. The item itself was already given when the text opened, so there is a window where the player has the piece but the game has not recorded it.",
+      "trigger": "Marine Research Lab: feed the fish until the heart piece appears, pick it up, then have the scene unload or the text end by some route other than advancing the finished text box. After that, feed the fish again. NOT CONFIRMED: no concrete way to end the scene or the text in that window was found, and whether a day transition can fire during the text was not checked. Leaving a first heart piece uncollected and spawning a second does not work alone, because the second one re-checks the flag every frame and turns into a recovery heart.",
+      "effect": "If the window can be hit, a second heart piece from the same fish. The flag is carried across cycles, so missing it would leave the reward repeatable.",
+      "confidence": 3,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Fish2/z_en_fish2.c",
+      "line": 449,
+      "function": "func_80B28C14",
+      "bug_class": "state-desync",
+      "summary": "When the idle fish notices food it switches action through func_80B29194 (line 421 or 443) and breaks out of the loop, but Actor_OfferTalk at line 449 still runs that frame. The player can accept that talk on the next frame, while the fish only reads the accepted talk in its idle action. The safety timer D_80B2B2EC (lines 740 and 826-828) only counts up if it is already nonzero, and nothing in the file ever makes it nonzero.",
+      "trigger": "Marine Research Lab: stand within 100 units of the tank, release a bottled fish into it, and press A to talk to the lab fish on the frame after it notices the food. From reading, the fish then waits for its cutscene actor (it queues in func_80B2A01C, line 805, and only then sets D_80B2B2E4 = 1 in func_80B2A094, line 821), that cutscene waits for the talk to end, and the talk text is only closed by the fish in func_80B2913C (line 457). NOT CONFIRMED: the end type of the talk text 0x24C (if the player can close it, there is no lock), and whether the player is free of the bottle-drop animation on the frame the fish is noticed. Not tested on console.",
+      "effect": "Possible softlock in the talk, needing a reset. No gain for the player was found.",
+      "confidence": 2,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_firefly.c, z_en_firefly2.c (an empty actor), z_en_fish.c, z_en_fish2.c and their headers. Also read in part to check the findings: z_en_col_man.c, z_en_mushi2.c, z_eventmgr.c, z_message.c, z_sram_NES.c and z_player.c. Nothing reportable found in the Keese, En_Firefly2 or En_Fish. Scene spawn data and message text were not available, so points that depend on them are marked as not confirmed."
+}

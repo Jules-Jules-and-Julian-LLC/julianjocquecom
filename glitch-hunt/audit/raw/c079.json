@@ -1,0 +1,17 @@
+{
+ "findings": [
+  {
+   "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Bom_Chu/z_en_bom_chu.c",
+   "line": 362,
+   "function": "EnBomChu_WaitForDeath",
+   "bug_class": "stale-pointer",
+   "summary": "A Bombchu counts down its fuse while Link still holds it, and `EnBomChu_Explode` (line 333) then `EnBomChu_WaitForDeath` kill it without clearing `player->heldActor`; the ordinary bomb does clear it through `func_80123590` (z_en_bom.c:382). The only fallback is the `heldActor->update == NULL` test at z_player.c:12895, inside `Player_Update`, which is skipped while `player->actor.freezeTimer` is nonzero. A ReDead or Gibdo stare sets that timer to 60 (`EnRd_AttemptPlayerFreeze`, z_en_rd.c) or 40 (`EnRd_WalkToPlayer`), so the Bombchu can be freed and its memory reused while Link still points at it.",
+   "trigger": "As human Link, pull out a Bombchu near a ReDead or Gibdo with a pot, crate or grass inside the blast, and keep holding it so that fewer than about 35 to 55 of its 120 frames remain when the stare lands. It explodes in Link's hands during the freeze; it is freed about two frames later, while the blast is still active. If the blast breaks a pot, the drop is an EnItem00 of 0x1A8 bytes, which is smaller than the Bombchu's 0x1E0, and `__osMalloc` is first fit, so it can land in the freed block. NOT confirmed: that no lower free block is taken first, which rooms have both an undead and a breakable, and that the enemy does not grab Link and end the freeze early.",
+   "effect": "When Link unfreezes, `heldActor->update` is non-NULL again, so the check passes and he is left holding whatever was allocated there (Stale Reference Manipulation). His carry and throw code then writes position, rotation, speed and `velocity.y` into that actor. If nothing reused the block, the pointer is dropped safely on his first update. The blast itself should not hurt him during the freeze, because his hurtbox is registered from his own update.",
+   "confidence": 3,
+   "interest": 4,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_bjt.c, z_en_boj_01.c to z_en_boj_05.c (empty stubs), z_en_bom_bowl_man.c, z_en_bom_chu.c, z_en_bombal.c, z_en_bombers.c, and z_en_bom.c except lines 640-821 (powder keg fuse drawing). The held-Bombchu finding shares its root cause with the c080 finding at z_en_bomjimb.c:817 but uses a different freeze. Checked and dropped: Toilet Hand Heart Piece flag, powder keg timer reuse, bombers code indices, balloon input lock."
+}

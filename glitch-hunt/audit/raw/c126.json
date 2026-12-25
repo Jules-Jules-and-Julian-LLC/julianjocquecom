@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Pm/z_en_pm.c",
+      "line": 1909,
+      "function": "EnPm_Init",
+      "bug_class": "state-desync",
+      "summary": "The postman's special delivery run on day 3 is timed as CURRENT_TIME - D_801F4E78 (z_en_pm.c:1838, z_kankyo.c:1752). D_801F4E78 is a plain global (z_kankyo.c:39) that is never saved, while the stage of the run is saved in WEEKEVENTREG_86_01, 85_80, 89_08 and 89_40. EnPm_Init rebuilds the stage from the flags (func_80AF7B40) and never restores the start time, so after a console reset the elapsed time equals the clock time since midnight.",
+      "trigger": "1) On day 3 after 18:00 give the Letter to Mama to the postman in the post office (sets 86_01). 2) Owl save. 3) Press reset or power cycle; letting the game return to the title screen by itself is not enough, because nothing on that path clears the global. 4) Load the owl save at any clock time that is not between 0:00 and 1:39. Environment_UpdatePostmanEvents then sees an elapsed time above 1:09 and above 1:39 and sets 85_80 and 89_08 on successive calls, and 89_40 follows 23 game minutes later. 5) Go to East Clock Town, where phase 3 (D_80AFB3FC) places the postman with the hat (result 29). Read from code only, not tested on a console. The same root cause is reported from the z_kankyo.c side in c027.",
+      "effect": "The delivery takes about 23 game minutes instead of about 2 hours 2 minutes. A letter handed over as late as about 4:30 am can still give the Postman's Hat before 5:00 am, when 90_01 ends the offer; without the reset the limit is about 2:55 am. The reverse also holds: loading between 0:00 and 1:09 am holds the run back until 1:09 am.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Pm/z_en_pm.c",
+      "line": 415,
+      "function": "func_80AF7BAC",
+      "bug_class": "timing",
+      "summary": "When Madame Aroma has the letter, WEEKEVENTREG_89_08 starts the 23-minute walk out of the Milk Bar, and D_801F4E78 must be restarted at the same moment. The postman does that only in his own update (lines 415-419), but the flag can also be set by Aroma's script (z_en_al.c:62). If Aroma updates after the postman in that frame, Environment_UpdatePostmanEvents runs at the end of the same frame with the old start time. The elapsed time is then at least 1:09, which passes the 0:23 test at z_kankyo.c:1755, so 89_40 (walk finished) is set at once.",
+      "trigger": "1) Day 3 night: give the Letter to Mama to the postman. 2) Be in the Milk Bar when he reaches the counter (1:09 to 1:39 after the hand-over, WEEKEVENTREG_85_80 set, 89_08 not set). 3) Talk to Madame Aroma, not to the postman, so that EnAl_GetMsgScript picks D_80BDFCBC (z_en_al.c:768-771), and read to the end. Needs En_Al to come after En_Pm in the NPC list. Actor_AddToCategory appends at the tail, so this depends on the order of the two in the scene's actor data, which is not in the tree. NOT confirmed. If the order is the other way round, nothing is skipped.",
+      "effect": "The postman's walk is skipped: he goes to phase 3 two frames later, disappears from the bar, and stands outside in East Clock Town with the Postman's Hat straight away. Saves up to 23 game minutes and moves the latest usable hand-over time later by the same amount.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_pm.c, z_en_po_composer.c, z_en_po_fusen.c, and En_Pm's scheduleScripts.schl. Limb and light drawing code was read only for state changes. Read in part to check callers and guards: z_msgevent.c, z_kankyo.c (letter and postman functions), z_en_al.c, z_en_pst.c and its schedule, z_en_mm3.c, z_actor.c (spawn, list order, freeze masks), z_play.c, z_message.c (owl save), z_sram_NES.c. Checked and rejected: En_Mm3 keeping the deleted postman as parent and treating it as an accepted item (its Init clears parent at z_en_mm3.c:105); depositing the Letter to Kafei while the postman stands at the box (the box makes no talk offer in those four minutes); the SET_WEEKEVENTREG used as a check at the end of the walk (same result either way); func_80AFA438 having no case 19 (the schedule never returns 19); a Poe Balloon counted twice by one hit; Sharp's song check. MsgEvent_SetCollectible being called with 0x84 is covered in c032. No scene or cutscene data is available, and nothing was built or run."
+}

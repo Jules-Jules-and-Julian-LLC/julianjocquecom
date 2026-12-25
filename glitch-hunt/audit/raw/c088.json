@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Elforg/z_en_elforg.c",
+   "line": 499,
+   "function": "EnElforg_FreeFloating",
+   "bug_class": "missing-check",
+   "summary": "The 'already collected' flag of a dungeon stray fairy is tested only once, in EnElforg_Init (lines 80-103). On pickup the code sets the flag and always runs strayFairies[dungeonSceneSharedIndex]++ (line 499) without looking whether the flag was already set, so two live fairies with the same flag count twice. A second live copy is possible because a fairy from a pot, crate or beehive is made with Actor_Spawn (z_en_item00.c:939), which gives it room = roomCtx.curRoom.num (Actor_SpawnAsChildAndCutscene in z_actor.c) and not the room of its container.",
+   "trigger": "Needs a dungeon place where a container with a stray fairy stands in room A near a visible hall (En_Holl type 0/4) to room B. (1) Stand on the A side less than 150 units from the hall's plane. Both rooms are loaded and curRoom is B, the far side (EnHoll_VisibleIdle, z_en_holl.c:182-208). (2) Break the container with a hit, not by lifting it. The fairy now belongs to room B. Do not touch it. (3) Cross to the B side and go past 150 units. Room A unloads, the fairy stays. (4) Step back inside 150 units. Room A loads again, and its container is back with a fairy because the collectible flag is still clear. (5) Break it again and collect both fairies. NOT confirmed: scene data is not in the repo, so I do not know whether any retail dungeon has such a container next to such a hall. An ordinary door alone does not work: the first fairy is deleted when room B unloads, before Link has control again. A same-room reload by En_Holl (Room_RequestNewRoom does not check for the current room) would also give the second copy.",
+   "effect": "One stray fairy counts as two or more of the 15 needed, so harder fairies could be skipped for a Great Fairy reward (EnElfgrp looks only at the counter). Carried pots have an explicit guard against dropping their content outside their home room (func_8092788C in z_obj_tsubo.c), so the developers seem to have known this kind of duplicate.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Encount3/z_en_encount3.c",
+   "line": 135,
+   "function": "EnEncount3_Update",
+   "bug_class": "state-desync",
+   "summary": "When Link gets more than 50 units outside the Garo's ring of fire, the spawner resets itself with func_809AD058, but it removes the Garo only if its health is above 0 (line 131), and it never clears unk14E (the live count) or sets the switch flag. A beaten Garo that is waiting to talk stays alive while its spawner is ready to spawn again. When that first Garo is deleted, EnJso_Destroy (z_en_jso.c:318-324) sets parent->child = NULL and lowers unk14E from 2 to 1, so the spawner loses its pointer to the second, living Garo.",
+   "trigger": "Beat the Garo while standing near the edge of the ring, then get more than 50 units past the ring before it starts talking. There are at least 30 frames in EnJso_Dead plus the fall-down animation. The fire does one small hit and knocks Link inward, so this may need a roll or a jump. For a second Garo, be back inside the ring radius with the Garo's Mask on for 30 frames while the first is still alive. The first one cannot start talking while Link is 60 or more units higher or lower (EnJso_FallDownAndTalk); it re-appears and falls again instead, which gives more time. Not confirmed: whether any Garo place has such a ledge, or whether there is enough time on flat ground.",
+   "effect": "Simple version: the Garo gives its hint but its switch flag is never set, so it can be fought again. Full version: two Garos at once, and leaving the ring no longer removes the second one. Line 151 copies this->child->colChkInfo onto itself even when child is NULL. If the compiler kept that access the game would crash on console, but the same line runs after every normal ring exit, so it probably does nothing.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Elf/z_en_elf.c",
+   "line": 1412,
+   "function": "func_8088FE64",
+   "bug_class": "missing-check",
+   "summary": "After Tatl's first-cycle hint texts (0x21D-0x223, 0x23F, 0x241-0x244) the next box is chosen by switch (CURRENT_DAY) with cases 1, 2 and 3 only and no default. QuestHint_GetTatlTextId (z_elf_message.c) filters out day 0 but not day 4, and CURRENT_DAY is day % 5, so 4 is a possible value. In that case neither Message_ContinueTextbox nor Message_CloseTextbox is called.",
+   "trigger": "Be on day 4 (Sram_IncrementDay lets the counter go from 3 to 4) on a file that does not have the Ocarina of Time yet, press C-Up to hear Tatl's hint, then press A. Not confirmed: that day 4 can be reached before the ocarina is recovered, and that these texts end in the 'event' state. The text data is not in the repo, but the case list only makes sense if they do.",
+   "effect": "The text box can never be closed, so Link stays in the talking state and the console must be reset. It is a trap for a first-cycle fourth-day route, not a gain.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_elf.c, z_en_elfbub.c, z_en_elfgrp.c, z_en_elforg.c, z_en_encount1.c, z_en_encount2.c, z_en_encount3.c. Drawing code was only glanced at. Followed into En_Jso, En_Box, Obj_Tsubo, En_Holl, z_en_item00.c, z_elf_message.c, z_room.c and the actor spawn, update and delete code. The parent and enemy pointers in En_Elforg were checked and look safe in normal play, because the actor category order lets the fairy see update == NULL before its owner is freed."
+}

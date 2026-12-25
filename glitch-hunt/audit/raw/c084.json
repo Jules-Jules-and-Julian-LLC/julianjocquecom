@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Dg/z_en_dg.c",
+      "line": 692,
+      "function": "EnDg_IdleMove",
+      "bug_class": "state-desync",
+      "summary": "On the frame Link lifts a dog, EnDg_TryPickUp (line 487 call, body 492-511) sets sIsAnyDogHeld, stores the dog in sSelectedRacetrackDogInfo and selects EnDg_Held, but the same function then overwrites actionFunc with EnDg_Fall because the ground flag is off (line 692). The flag is off on every pick-up, since Player_Action_37 clears it when it sets the parent (z_player.c:15917-15920). EnDg_Fall (line 977) never checks for a parent, and only EnDg_Held (lines 1250-1261) clears the held flag and resets the index to -1. EnDg_IdleBark has the same overwrite at line 716.",
+      "trigger": "At the Doggy Racetrack, as human Link, lift a dog that is walking or barking (not one sitting after a throw, which uses EnDg_Thrown). The dog normally recovers two frames later: it is treated as grounded if Link's hands are within about 11 units of the floor under it, returns to EnDg_IdleMove and is put back in EnDg_Held. If that floor test fails, for example with the dog on lower ground than Link, it stays in EnDg_Fall while carried. Then throw or drop it. The hand height on that animation frame and the slopes of the racetrack are not in the code I read, so I could not confirm how often the test fails.",
+      "effect": "After the throw the game still believes that dog is held. It skips the sitting pose, its body collision stays off (line 241), and Mamamu Yan starts the holding-a-dog conversation when Link bumps into her empty-handed (z_en_aob_01.c:1015-1035 and 575), so a bet can be placed on a dog that is not in Link's hands. Lifting and dropping a dog normally repairs it. No item or rupee gain found.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: ovl_En_Dekunuts/z_en_dekunuts.c, ovl_En_Demo_heishi/z_en_demo_heishi.c, ovl_En_Dg/z_en_dg.c and .h. Read except about lines 60-230 (profile, collider data, part of the damage table): ovl_En_Dinofos/z_en_dinofos.c, plus its .h in full. Supporting code read in part: z_player.c (carry and talk actions), z_actor.c (floor checks), z_en_aob_01.c. Nothing worth reporting in En_Dekunuts, En_Demo_heishi or En_Dinofos. Code reading only: nothing was built or run."
+}

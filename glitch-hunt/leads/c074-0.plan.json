@@ -1,0 +1,74 @@
+{
+ "start": "Deku Palace (SCENE_22DEKUCITY), room 2 (the garden with the Heart Piece; play + 0x186E0, s8, reads 2). Human Link with the bow and Ice Arrows on C-left, at least 2 arrows and 8 magic. No guard can see him. He stands so that something an arrow bounces off (a torch, not a wall) is 8 to 13 degrees above level from the bow and 200 to 700 units away, with water where the arrow comes down: 150 to 450 units from the target, back toward him, up to 67 degrees to either side (random). The positions of torches and water were not available, so the exact spot has to be found first.",
+ "units": "Game frames, 20 per second. Frame 0 of each shot is the first frame with C released. Magic state, room number and pointers are read once per game frame.",
+ "inputs": [
+  {
+   "step": 1,
+   "hold": "Z and C-left, facing the target",
+   "frames": 19,
+   "until": "player.heldActor is an arrow (id 0x00F) whose child is an Arrow_Ice (id 0x07E)",
+   "note": "19 frames in the native run from an empty hand"
+  },
+  {
+   "step": 2,
+   "hold": "Z only (this releases C-left and shoots)",
+   "frames": 38,
+   "until": "gSaveContext.magicState is 0 again",
+   "note": "native run: hit on frame 4, magic state 0 on frame 37"
+  },
+  {
+   "step": 3,
+   "hold": "Z and C-left again",
+   "frames": 12,
+   "until": "the first arrow has met water and the held arrow's child has update == 0",
+   "note": "must start after magicState is 0 and before the splash; C pressed earlier gives an error buzz and has to be pressed again"
+  },
+  {
+   "step": 4,
+   "hold": "Z and C-left, stick sideways toward a loading plane into room 0",
+   "frames": 72,
+   "until": "play.roomCtx.curRoom.num == 0 and play.roomCtx.status == 0",
+   "note": "72 frames for 496 units in the native run; no upper limit; do not press A at a door"
+  },
+  {
+   "step": 5,
+   "hold": "Z only (shoots the second arrow at a target in room 0 with water below)",
+   "frames": 60,
+   "note": "any splash within 50 frames after the hit will do; an Ice Arrow that goes straight into water does not count"
+  },
+  {
+   "step": 6,
+   "hold": "stick toward the entrance of the other garden (room 1)",
+   "frames": 200
+  }
+ ],
+ "watch": [
+  {
+   "address": "player + 0x34C (heldActor), then that actor + 0x124 (child)",
+   "read": "note the child address of arrow 1 as X; compare with the child of arrow 2 when it appears",
+   "expect": "arrow 2's child is also X (73% of simulated heap states for this room). If not, change something first (break a pot or crate, or re-enter the room)"
+  },
+  {
+   "address": "X + 0x138 (update)",
+   "expect": "0 on the frame arrow 1 meets water, while arrow 2 + 0x124 still reads X"
+  },
+  {
+   "address": "X + 0x000 (s16 actor id) after step 4",
+   "expect": "0x018, a loading plane (55% of simulated heap states)"
+  },
+  {
+   "address": "gSaveContext + 0x3F28 (s16 magicState)",
+   "expect": "back to 0 when the first ice burst ends"
+  },
+  {
+   "field": "play.transitionActors.list[n].id for the planes with rooms 0 and 1",
+   "expect": "negative while a plane exists; one of them turns positive when arrow 2 meets water"
+  },
+  {
+   "address": "play + 0x186E0 (s8, roomCtx.curRoom.num)",
+   "expect": "stays 0 while Link walks into the other garden"
+  }
+ ],
+ "success": "After step 5 one transition entry for rooms 0 and 1 has a positive id and no En_Holl actor stands at its position, and in step 6 Link walks past that position with the room number still 0 and none of room 1's guards (id 0x17A) in the actor lists.",
+ "basis": "The chain was run natively with stick and buttons only in made-up rooms ('./build/arrow held', part d5, in harness-c074-0), with a control. Frame counts are from that run. The percentages come from a heap simulation on room lists transcribed by hand by Project Oceanside. Geometry, water and target positions of the real Deku Palace were not available. Offsets are from the decomp headers."
+}

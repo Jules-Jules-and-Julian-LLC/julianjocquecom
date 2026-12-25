@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Raf/z_en_raf.c",
+      "line": 326,
+      "function": "EnRaf_Idle",
+      "bug_class": "state-desync",
+      "summary": "The Carnivorous Lily Pad sets player->actor.parent to itself when it grabs Link, but mashing free (Player_Action_72, z_player.c:18053-18055) only clears PLAYER_STATE2_80. The parent stays set until frame 10 of the spit animation (498). Player_UpdateUpperBody (z_player.c:4681) treats any parent as 'the hookshot is pulling Link', so with the hookshot in hand it starts Player_Action_HookshotFly with no target.",
+      "trigger": "In human form, run and jump onto a lily pad with the hookshot drawn but not fired (a grab is refused only while the hook is out, func_801240DC). Mash A or B to get free: the counter starts at 50 and needs 100, so about 10 presses, fewer with stick rotation. The effect lasts until the current chew animation ends and the spit reaches frame 10. Drawing the hookshot after breaking free should also work. Not confirmed on console, and the length of the chew animation was not checked.",
+      "effect": "Hookshot flight starts and ends again every few frames, because the unfired hook is still Link's child (func_80831124). Each flight frame adds the velocity Link had when he was grabbed, since func_80844784 is skipped while a parent is set (z_player.c:12556), and lowers him by up to 20 units toward the floor (18847-18858). Over water he should sink without starting to swim (8970), and hits are ignored (12614). The lily then still freezes him and spits him out, however far away he is; its 2 points of chew damage (an eighth of a heart) also apply unless he is mid-flight at that moment.",
+      "confidence": 3,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Raf/z_en_raf.c",
+      "line": 468,
+      "function": "EnRaf_Chew",
+      "bug_class": "missing-check",
+      "summary": "For a Goron the lily writes player->av2.actionVar2 = 1000 and parent = NULL after the fifth chew (465-469) without checking that Link is still held. The normal branch does check PLAYER_STATE2_80 (450). The 1000 is meant to end the grab action, whose counter needs 100, but it lands in whatever action Link is in by then.",
+      "trigger": "As Goron Link, stand on a Carnivorous Lily Pad and mash free before the fifth chew. The counter starts at 0 and needs 100, so about 20 A or B presses, fewer with stick rotation. Then stand still until the pad explodes.",
+      "effect": "In the idle action the value acts as the fall-stun timer (z_player.c:14362-14382), so Link shakes in place and ignores all input for up to 1000 frames unless something hits him. If he is swinging an empty bottle instead, Player_Action_68 indexes the two-entry table D_8085D200 with 1000 (z_player.c:17817), an out-of-bounds read of the catch timing. Whether a catch could then follow, which would load a garbage animation pointer, was not confirmed.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_raf.c, z_en_rail_skb.c, z_en_railgibud.c. Skipped: includes, prototypes, some damage-table rows, animation tables and a few lines of limb-scale drawing in En_Raf. Also read to check callers: the grab, escape, hookshot, idle, bottle and update code in z_player.c, z_arms_hook.c, z_obj_hakaisi.c, and the freeze, culling and category code in z_actor.c. Overlap: raw/L-player-movers.json already describes the Goron branch of the second finding, and raw/c012.json covers the lily changing to the ENEMY category after eating a bomb, so that is not repeated here. Nothing useful found in En_Rail_Skb or En_Railgibud. Source reading only; nothing was run."
+}

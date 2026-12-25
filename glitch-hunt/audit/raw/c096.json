@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Ginko_Man/z_en_ginko_man.c",
+      "line": 569,
+      "function": "EnGinkoMan_BankAward2",
+      "bug_class": "state-desync",
+      "summary": "The bank's 200-rupee wallet is handed out in EnGinkoMan_BankAward (line 547), but WEEKEVENTREG_RECEIVED_BANK_WALLET_UPGRADE is only set one conversation later, when the follow-up talk offer is accepted in EnGinkoMan_BankAward2 (lines 567-569). The item offered is computed as GI_WALLET_ADULT + CUR_UPG_VALUE(UPG_WALLET), so if the flag is still clear the next time the 200 reward triggers, the bank offers the wallet after the one the player now owns: the Giant's Wallet. The flag that marks the 200 reward as used in this cycle, WEEKEVENTREG_59_40 (set at line 171), is not persistent, while the wallet flag is (z_sram_NES.c:90).",
+      "trigger": "1. Bring the bank from under 200 to 200 or more and receive the Adult's Wallet. 2. Get out of the item-get state without the teller's follow-up talk starting. 3. Leave, play the Song of Time, and cross 200 again: the balance must first be taken below 200, since the test at line 169 needs previousBankValue < 200. NOT CONFIRMED: step 2. Normally Player_Action_65 (z_player.c:17587-17596) starts that talk by itself, because the teller re-offers it every frame within 500 units with PLAYER_IA_MINUS1. The one opening I see in the code is a second actor making an ordinary talk offer from closer than the teller when the item text closes: Actor_OfferTalkExchange (z_actor.c:2063-2072) lets the nearer actor replace talkActor and exchangeItemAction, and var_a2 is then false. I could not tell from the source whether any talkable actor in West Clock Town can stand closer to Link than the teller.",
+      "effect": "The Giant's Wallet comes from the bank in the next cycle for 200 rupees, without the Oceanside Spider House. If the flag is missed again with the Giant's Wallet owned, the offer becomes GI 0x0A, past the wallets.",
+      "confidence": 2,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_GirlA/z_en_girla.c",
+      "line": 230,
+      "function": "EnGirlA_CanBuyArrows (same test in every EnGirlA_CanBuy* function)",
+      "bug_class": "missing-check",
+      "summary": "All shop affordability tests compare the displayed playerData.rupees with the price and ignore gSaveContext.rupeeAccumulator, the pending charge that Rupees_ChangeBy adds to (z_parameter.c:3431). A charge drains at 10 per frame while it is -50 or lower and then 1 per frame, and any debt left when rupees reach 0 is thrown away (z_parameter.c:6965-6980). The bank deposit test has the same gap (z_en_ginko_man.c:361), although its long dialogue probably outlasts the drain.",
+      "trigger": "In a shop run by En_Ossan, buy an item that takes the no-fanfare route (CANBUY_RESULT_SUCCESS_2, z_en_ossan.c:1032-1038), such as arrows, bombs or a potion with a spare empty bottle. Mash through the thank-you text and the item description, then confirm the same item again while the rupee counter is still counting down. The second purchase passes if the counter still shows at least the price. Example for a 40-rupee item: if the menus take N frames, about 40 + N rupees are enough instead of 80. NOT CONFIRMED: the minimum N. It has to be shorter than the drain of the first charge, about 40 frames for 40 rupees, and two text boxes plus the choice box are in between.",
+      "effect": "Two purchases for less than their combined price; the unpaid part is dropped when the wallet hits 0. The saving is a few dozen rupees at most per attempt.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_gg.c, z_en_gg2.c, z_en_giant.c, z_en_ginko_man.c, z_en_girla.c. Only glanced at pure drawing code (the En_Gg particle draw functions, limb draw callbacks) and animation tables. Followed out of the chunk: Actor_OfferGetItem, Actor_OfferTalkExchange, Player_Action_65, func_808482E0, Player_ActionHandler_2, the rupee counter in Interface_Update, the persistent week event table, the actor freeze masks, and parts of En_Ossan, En_Trt, En_Fsn and En_Sth.\n\nChecked and not reported: (1) Bank piece of heart (line 582): the flag is set on the same button press that closes the item text, and NPCs keep updating in that state, so I found no gap. (2) Bank withdrawal: fee and wallet capacity tests hold; the lagging rupee count can only lose rupees there. (3) The free Blue Potion test in EnGirlA_CanBuyPotionBlue skips the price check, but En_Trt handles the free potion on a separate path (z_en_trt.c:758-774). (4) The bomb bag parameter mismatch marked @bug in EnGirlA_BuyBombBag is not reached through the shopkeepers I read, which use the fanfare route for bomb bags. (5) En_Gg and En_Gg2: Darmani's distance tests are horizontal only and WEEKEVENTREG_19_80 is set just by playing the Song of Healing nearby, but I found no use for either. (6) En_Giant: cutscene-driven, all table indices in range."
+}

@@ -15,6 +15,7 @@ You need a US or European copy (the code only offers owl saves from the US versi
 
 - **File 2**, in the second slot: 200 or more rupees in the bank, the Adult's or Giant's Wallet, and an empty wallet.
 - **File 1**, in the first slot: either empty, or a file whose last save was the Song of Time.
+- **The owl statue** in South Clock Town already awake in file 2 (struck once with the sword, in any earlier cycle).
 
 1. In file 2, withdraw everything your wallet can hold. 200 rupees take 10 seconds to count, 500 take 25.
 2. Go straight to the owl statue in South Clock Town. The counter keeps climbing in text boxes, in menus and through doors.

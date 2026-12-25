@@ -1,0 +1,20 @@
+[
+ {
+  "file": "src/code/sys_math3d.c",
+  "line": 1044,
+  "function": "Math3D_TriChkPointParaYImpl",
+  "bug_class": "collision",
+  "summary": "The point-in-triangle test accepts a point when all three edge determinants are `<= detMax` (or all `>= -detMax`). Each determinant is edge length times perpendicular distance, so with `detMax` = 300.0f a triangle is treated as extending 300/edgeLength units past every edge, limited only by the bounding-box pre-check `Math3D_CirSquareVsTriSquareZX` (+`chkDist`). `Math3D_TriChkPointParaXImpl` (line 1243) and `Math3D_TriChkPointParaZImpl` (line 1359) have the same logic; the 300.0f callers are at lines 1088, 1115, 1144, 1279, 1292, 1321, 1399, 1412 and 1442.",
+  "trigger": "Stand or move next to a non-axis-aligned (diagonal) edge of a short-edged collision triangle. The 300 tolerance is used for static and dyna walls (`CollisionPoly_CheckXIntersectApprox` / `CollisionPoly_CheckZIntersectApprox`), ceilings (`CollisionPoly_CheckYIntersectApprox2`) and dynapoly floors (`CollisionPoly_CheckYIntersectApprox1`, z_bgcheck.c:3213). Static floors use the exact `detMax` 0.0f variant (z_bgcheck.c:367), so behaviour differs between scene floors and actor platforms.",
+  "effect": "Moving-platform floors, walls and ceilings exist in thin air past their diagonal edges; the shorter the edge, the larger the phantom area. A re-implementation of the test on a 16-sided platform of radius 100 (rim edge 39 units) still found the floor 4 units past the rim, where the exact test stops at 1 unit. Very small triangles (edges under roughly 17 units) effectively collide as their whole bounding box. Link can stand off the rim of round or angled dynapoly platforms and is blocked by invisible wall slivers above slanted wall tops.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c009",
+  "idx": 0,
+  "real": true,
+  "reachable": 3,
+  "score": 2,
+  "why": "Confirmed. sys_math3d.c:1044-1054 accepts the point when all three determinants are <= detMax (or >= -detMax), and a determinant is edge length times perpendicular distance, so 300.0f allows an overhang of 300/edgeLength outside an edge. The only upstream clamp is the bounding-box test Math3D_CirSquareVsTriSquareZX (sys_math3d.c:1031, +chkDist). Callers verified: static walls z_bgcheck.c:767 and 855, static ceilings 923, dyna floors 3213, dyna walls 3448 and 3526, dyna ceilings 3656. Static floors use the detMax 0.0f variant (z_bgcheck.c:352-368) and line tests use 0.0f (z_bgcheck.c:434-442). It is always active, but the effect is small: about 3 units past a 100-unit edge, and never outside the triangle's bounding box plus chkDist. This is a tolerance rather than a new exploit; no specific useful platform or wall was identified. The lead's 16-sided platform simulation was not re-run."
+ }
+]

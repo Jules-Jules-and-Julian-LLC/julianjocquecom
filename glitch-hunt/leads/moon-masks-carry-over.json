@@ -1,27 +1,21 @@
 [
  {
-  "name": "Masks given on the moon count in the next file: Fierce Deity's Mask for a file without masks",
-  "mechanism": "gSaveContext.masksGivenOnMoon (0x48CA) lies outside both save formats and is cleared only at boot and by Sram_SaveEndOfCycle. Game over, No, title, file select and load leave it alone, and the Majora child (func_8096A184) only tests that 20 masks were given.",
+  "name": "Masks given on the moon would count in the next file, but no way from the moon to file select is known",
+  "mechanism": "gSaveContext.masksGivenOnMoon (0x48CA) lies outside both save formats and is cleared only at boot and by Sram_SaveEndOfCycle, and the Majora child (func_8096A184) only tests that 20 masks were given. So the count would survive a trip through title, file select and load. The trip itself is missing: death reloads the same area and never opens the continue question (8 native runs), the question's code is unreachable, and an owl save needs a Song of Time first, which clears the count.",
   "code_refs": [
    "src/overlays/actors/ovl_En_Js/z_en_js.c:378-407 EnJs_TakeMask",
-   "src/overlays/actors/ovl_En_Js/z_en_js.c:275-311 func_80968E38",
    "src/overlays/actors/ovl_En_Js/z_en_js.c:875-886 func_8096A184",
-   "src/overlays/actors/ovl_En_Js/z_en_js.c:127-129",
    "src/code/z_sram_NES.c:478-485",
-   "src/code/z_sram_NES.c:1896-1913 Sram_SaveSpecialNewDay",
-   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:3421-3423",
-   "src/overlays/gamestates/ovl_opening/z_opening.c:21"
+   "src/code/title_setup.c:57",
+   "src/code/z_game_over.c GameOver_Update",
+   "src/code/z_play.c:1931 func_80169F78",
+   "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c:3178, 3421-3423 (unreachable)"
   ],
-  "steps": [
-   "File A on the moon: give all 20 masks (1, 2, 3 and 4 to the tree children, the same again at the end of each maze)",
-   "Without a Song of Time or a reset, die and answer No to continuing",
-   "At file select open file B, which has four boss remains and the Oath to Order (an owl save on the last night is quickest)",
-   "Without playing the Song of Time go to the moon and talk to the child in Majora's Mask as human Link"
-  ],
-  "confirm": "He gives file B the Fierce Deity's Mask. Finish the game with file B to keep it. Quick test: give one mask, die, No, open another file that owns it: the mask is missing from its mask screen. Watch gSaveContext.masksGivenOnMoon (0x48CA, 27 bytes).",
+  "steps": [],
+  "confirm": "Nothing to try on a console. An earlier version of this lead said to die and answer No; that question never appears.",
   "ran_natively": true,
   "documented": "not in the catalogue (about 300 entries); web not searched",
-  "value": 4,
+  "value": 1,
   "confidence": 5
  }
 ]

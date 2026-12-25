@@ -1,0 +1,17 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Egol/z_en_egol.c",
+   "line": 1218,
+   "function": "EnEgol_Update",
+   "bug_class": "state-desync",
+   "summary": "The side-punch check at the top of `EnEgol_Update` excludes only PUNCH, RETREAT and actions >= DYING. It can therefore fire during EYEGORE_ACTION_DAMAGED, including after the killing hit and while `actionFunc` is `EnEgol_StartDeathCutscene`, which leaves `action` at DAMAGED. `EnEgol_SetupPunch` then replaces the damaged/death action, and `EnEgol_Punch` ends in `EnEgol_SetupWalk` without looking at health; death is only started from `EnEgol_Damaged` at the end of its animation.",
+   "trigger": "Land the last hit on an Eyegore's open eye, then stand within 100 units of it, more than 0x1888 (about 35 degrees) off its front and not in the 90-degree cone behind it, before the damage animation ends or before the queued death cutscene starts. Read from code only; not tested.",
+   "effect": "The Eyegore punches and walks on with 0 health instead of dying, so its switch flag is not set until it is made vulnerable and hit again. If the punch came after the death set-up, it also can no longer be targeted and keeps ACTOR_FLAG_FREEZE_EXCEPTION. Mostly a time loss to avoid; no skip found.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: En_Dt, En_Dy_Extra, En_Egblock, En_Egol; draw code and collider/animation tables only skimmed. En_Dt: checked the couple's mask meeting, the heart piece hand-over, the final-night switch and time freezing during text; no reachable flaw found. A resolved meeting with the reward not yet taken would hang on the final night, but I found no way for the player to get into that state. En_Egblock is marked unused in its source."
+}

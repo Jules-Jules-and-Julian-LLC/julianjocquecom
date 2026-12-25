@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Knight/z_en_knight.c",
+   "line": 1413,
+   "function": "EnKnight_Stunned",
+   "bug_class": "state-desync",
+   "summary": "A stunned knight sets the static sTargetKnight = this while timers[1] is 2..22 and only clears it if it is still in EnKnight_Stunned at timers[1] == 1 (1414-1420). UpdateDamage (3057) can replace that action from 15 frames after the stun, when invincibilityTimer runs out, and EnKnight_SetupKnightCaptainsHatCS (2375) can replace it at any time, so the pointer is left set. The other knight is then sent to EnKnight_LookAtOther by EnKnight_Update (3692) every time it sets canRetreat, and that action (1824) only ends when sTargetKnight == NULL.",
+   "trigger": "First phase of the Igos du Ikana fight, both knights up. 1) Stun knight A with a Deku Nut, Zora boomerang fin, Deku spin, Zora barrier or Ice Arrow (body hit, not shield). 2) Land a damaging hit other than an Ice Arrow (sword, normal arrow...) on A so that it registers 15 to 28 game frames after the stun (about 0.75 to 1.4 s); it must not bring A to 0 health. A goes to its recoil and never clears the pointer. Alternative: start the Captain's Hat scene while A is 8 to 28 frames into a stun. Traced in code only, not run.",
+   "effect": "Knight B drops into an idle stare at A as soon as its current move ends and stays there: LookAtOther never sets canRetreat, so B does not attack, block, jump back or retreat, but its body still takes damage. After each hit it recoils and goes back to staring. It lasts until a later stun on either knight runs its full 30 frames, or a knight falls (cleared 30 frames after the fall) or dies. A practical way to take one of the two knights out of the fight.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Knight/z_en_knight.c",
+   "line": 2271,
+   "function": "EnKnight_IgosStandCS",
+   "bug_class": "cutscene",
+   "summary": "Igos's manual scenes (IgosStandCS 2271, CaptainsHatCS 2432) and the curtain-burning scene (ovl_Boss_06/z_boss_06.c Boss06_CurtainBurningCutscene) only wait for CutsceneManager_GetCurrentCsId() == CS_ID_NONE, which a manual scene never changes. The only other guard is Boss06_UpdateDamage testing sIgosInstance->subCamId == 0, but subCamId is assigned one frame after EnKnight_SetupIgosStandCS / SetupCaptainsHatCS. In that one frame both scenes get accepted. The curtain scene ends with func_80169AFC (z_play.c:1773), which clears every sub camera, and Igos then resumes and calls Play_SetCameraAtEye with his own, now NULL, camera (z_play.c:1679 has no NULL check).",
+   "trigger": "Have a Fire Arrow hit a curtain that is still up on the exact frame Igos leaves his throne state: 1) burn one curtain, drop both knights and finish the second with the Mirror Shield light, 2) both knights must have vanished, 50 frames after the last one is lit, 3) the arrow must register on the second curtain on the frame Igos sets up his standing scene. The Captain's Hat scene gives the same window. Update order Igos, knights, curtains comes from Actor_AddToCategory appending at the tail. It is a one-frame window; not run.",
+   "effect": "Both scenes run at once; Igos is frozen during the curtain scene, then writes through a NULL camera pointer when it ends, which should crash a console. No useful outcome found, reported mainly as a hazard and as an example of manual scenes not locking each other out.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read lines 1-2264 of z_en_knight.c in full (damage tables and collider inits included), plus z_en_knight.h, the logic of z_boss_06.c up to its draw function, and the player, camera and actor-list code they touch. Checked and dropped: the Captain's Hat scene writes the player's position 130 units from Igos with no check of its own (2432 on), but the player's own update still runs a wall line test from its last position with FLAG_1 set, so no clip is shown; sSpawnIndex & 3 on 3-entry tables cannot pass index 2 because the overlay is reloaded with the scene. The stale acHitElem kill on fallen knights is already in leads/damage-overwrite.md and is not repeated."
+}

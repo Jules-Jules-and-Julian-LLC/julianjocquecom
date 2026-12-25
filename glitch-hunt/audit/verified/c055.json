@@ -1,0 +1,20 @@
+[
+ {
+  "file": "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c",
+  "line": 332,
+  "function": "func_8088AA98",
+  "bug_class": "missing-check",
+  "summary": "The ice platform is placed where the arrow's last step, extended as an infinite line, meets the water plane: the ratio (sp50 - home.pos.y) / sp44.y is never limited to 0..1 and the result is never checked against the waterbox. Waterboxes have no bottom, so an arrow that enters a waterbox's X/Z rectangle from the side while already below its surface level still passes the test. BgIcefloe_Grow (z_bg_icefloe.c:93-111) does not check for water either; only func_80AC4C34 does, 20 frames later. A second hole in the same code: if the arrow's last step is exactly level (sp44.y == 0), the block that turns sp44 into a position is skipped, so the platform is spawned at the raw step vector, i.e. at height 0 within 225 units of the world origin.",
+  "trigger": "In a room with object_icefloe loaded, shoot an ice arrow from beside a body of water and below its surface level, so that one of its per-frame positions (225 units apart) falls inside the waterbox rectangle before it hits geometry. This needs a room where the rectangle reaches past the pool's walls or over lower ground, which could not be confirmed without scene data.",
+  "effect": "The platform appears far from the arrow, ignoring walls. In a Python model of this code, a shot from 40 units under the surface level aimed 2 degrees up puts it about 700 units ahead of the arrow, and 2 degrees down puts it about 1,150 units behind the shooter. With no water there it is a solid mid-air platform for about 70 frames (20 growing, 50 melting, paused in cutscene mode); over another waterbox it snaps to that surface.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c055",
+  "idx": 1,
+  "real": true,
+  "reachable": 2,
+  "score": 3,
+  "why": "The code is as described. The only conditions are 'inside the X/Z rectangle' and 'arrow below the surface' plus the not-yet-in-water flag (z_en_arrow.c:322-324), and BgCheck_GetWaterSurface has no depth test (z_bgcheck.c:4371-4430; its own comment says water has effectively infinite depth). home.pos is last frame's position (EnArrow_Update copies prevPos into it at the end), so sp44 is one 225-unit step and the ratio is unbounded. The spawn at line 348 has no line-of-sight or water check, and BgIcefloe_Init loads solid collision at once. For the level-shot case, sp44 is only rewritten inside `if (sp44.y != 0.0f)`, yet it is used afterwards for ripples and the platform. An exactly level flight is not guaranteed to be possible, since a held arrow's rotation comes from the hand matrix (z_player_lib.c:3857). What keeps this at 2: the shooter must stand outside the rectangle, lower than its surface, with a clear path into it, in a room that has the ice object. No scene data is available to show such a room."
+ }
+]

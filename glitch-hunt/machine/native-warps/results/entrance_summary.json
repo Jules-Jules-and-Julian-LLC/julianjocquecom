@@ -10,14 +10,25 @@
  "entrance_scenes": 110,
  "scene_max": 113,
  "objects": 558,
+ "out_of_table_scene_ids": [
+  {
+   "scene_id": 128,
+   "values_leading_here": 10105,
+   "gSceneTable_row_addr": "801C44A0",
+   "row_bytes": "13024102130241021302410213034102",
+   "vromStart": "13024102",
+   "vromEnd": "13024102",
+   "byte_zeroed_by_unk_D_write": "801C44AD in sIkanaCanyonEntrance3+1"
+  }
+ ],
  "designed_entrances": 790,
  "stats": {
   "DESIGNED/RESOLVES": 790,
   "LAYER_OOB/RESOLVES": 6474,
   "NULL_TABLE/TLB_MISS": 4096,
   "SCENE_OOB/ADDR_ERR": 512,
-  "SCENE_OOB/NEEDS_RAM": 5632,
-  "SCENE_OOB/TLB_MISS": 3072,
+  "SCENE_OOB/NEEDS_RAM": 4096,
+  "SCENE_OOB/TLB_MISS": 4608,
   "SPAWN_OOB/CART_ROM": 1104,
   "SPAWN_OOB/NEEDS_RAM": 192,
   "SPAWN_OOB/OPEN_BUS": 288,

@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/gamestates/ovl_daytelop/z_daytelop.c",
+      "line": 184,
+      "function": "DayTelop_Draw",
+      "bug_class": "oob-index",
+      "summary": "The 'hours remain' picture is chosen with sHoursLeftTextures[CURRENT_DAY - 1] whenever save.day < 9, but that table has only 3 entries (lines 123-127), while the two 'Dawn of' tables beside it have 4 (lines 105-121). On day 4 it reads entry 3, past the end, and hands that word to the graphics chip as a texture address. sNightOfTextIds and sDawnOfTextIds in src/overlays/actors/ovl_En_Test4/z_en_test4.c:47-49 are also 3 entries long and are indexed the same way (lines 53 and 59).",
+      "trigger": "1) Reach day 4: be looking through the telescope when day 3 night turns to 6:00 AM, where EnTest4_HandleDayNightSwapFromInit (z_en_test4.c:56-59) calls Sram_IncrementDay with no day-3 check. 2) Stay on day 4 until the next 6:00 AM in a scene that shows the 'Dawn of' screen, or skip to dawn with the scarecrow or the Song of Double Time. Sram_IncrementDay (src/code/z_sram_NES.c:655) stops counting at day 4, so every later dawn repeats it. Not confirmed: what word follows the table in the real US overlay, and that nothing else ends day 4 before its first dawn.",
+      "effect": "By the code, the title reads 'Dawn of a New Day' with a garbage or blank strip where the hours should be, and the same overrun picks a wrong text id for the day/night title card. A crash is possible if the stray word is a bad address, but this was not checked.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": "4th Day (side effect of the documented glitch; the overrun itself is not described in the local catalog)"
+    }
+  ],
+  "coverage": "Read the logic of every file in the chunk: z_view.c, z_vimode.c, z_vismono.c, z_viszbuf.c, z_vr_box.c, z_vr_box_draw.c, the transition overlays (triforce, wipe1, wipe3, wipe4, wipe5) and z_daytelop.c. Only partly seen, because they are pure drawing code: z_viscvg.c, the first part of z_visfbuf.c, and z_vr_box.c about lines 30-200 (skybox vertex and face building). The big data tables were skipped. Callers read for the day-4 case: z_en_test4.c, z_sram_NES.c Sram_IncrementDay, z_play.c Play_Init, and the time skips in z_en_kakasi.c and z_en_test6.c. Nothing was run; all of this comes from reading."
+}

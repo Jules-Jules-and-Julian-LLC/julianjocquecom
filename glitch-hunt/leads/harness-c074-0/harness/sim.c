@@ -88,7 +88,7 @@ void Sim_LoadScene(Mesh* m) {
     memset(gSaveContext.save.saveInfo.equips.buttonItems, ITEM_NONE, sizeof(gSaveContext.save.saveInfo.equips.buttonItems));
     BUTTON_ITEM_EQUIP(0, EQUIP_SLOT_B) = ITEM_SWORD_KOKIRI;
     ZeldaArena_Init(gZeldaHeap, SIM_ZHEAP_SIZE); Glue_InitActors();
-    play->actorCtx.halfDaysBit = HALFDAYBIT_DAY1_DAY; gSaveContext.save.day = 1; gSaveContext.save.time = CLOCK_TIME(12, 0);
+    play->actorCtx.halfDaysBit = HALFDAYBIT_DAY1_DAWN; gSaveContext.save.day = 1; gSaveContext.save.time = CLOCK_TIME(12, 0);
     CollisionCheck_InitContext(play, &play->colChkCtx);
     AnimTaskQueue_Reset(&play->animTaskQueue);
     BgCheck_Allocate(&play->colCtx, play, &m->h);

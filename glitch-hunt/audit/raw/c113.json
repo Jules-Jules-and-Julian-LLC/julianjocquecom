@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Kendo_Js/z_en_kendo_js.c",
+      "line": 697,
+      "function": "EnKendoJs_AwaitFinalMessage",
+      "bug_class": "state-desync",
+      "summary": "The Swordsman's School Heart Piece is given in EnKendoJs_AwardPrize (line 682), but WEEKEVENTREG_RECEIVED_SWORDSMANS_SCHOOL_HEART_PIECE is set only later, when the swordsman's follow-up talk is accepted (lines 695-697). The player's get-item code calls Item_Give when the item text box opens (z_player.c:13647) and starts the follow-up talk only after that box closes (z_player.c:17587-17596), so for the whole item text box the piece is owned and not recorded. The Keaton quiz does it the safe way round and sets its flag as soon as the item is accepted (z_en_kitan.c:187-190).",
+      "trigger": "1) Score 30 in the expert course. 2) Close text 0x272D and receive the Heart Piece. 3) Leave the scene or start a cutscene before the swordsman's next line opens. Step 3 is the missing part: no way to do it was found. The clock does not run while a text box is open or in cutscene mode (z_kankyo.c:1203-1217), PLAYER_STATE1_20 blanks the controller input until the talk starts (z_player.c:12902), and the follow-up talk is started by the player code itself with no button press. It would need some outside trick that forces a scene change or drops the talk offer during the item text.",
+      "effect": "If the sequence is interrupted, the flag stays clear and a later perfect expert course gives another Heart Piece instead of a red rupee. If only the talk offer is lost while the scene stays loaded, the likely result is a softlock, because input stays blanked and the offer at line 705 does not carry the auto-accept flag.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_kendo_js.c (except the limb-draw code at the end), z_en_kgy.c, z_en_kitan.c. Read for context: most of z_en_maruta.c (the training logs), z_en_kbt.c, part of z_en_kusa2.c (Keaton grass), and the talk, get-item, item-exchange, minigame and clock code in z_actor.c, z_player.c, z_player_lib.c, z_parameter.c, z_play.c and z_kankyo.c.\n\nChecked and not reported:\n- Kgy (Gabora): the finished sword is given at line 840 and the smithy flags are cleared only when the next text (0xC51 or 0xC53) is dismissed (line 848). Same shape as the reported finding, no interruption found, and a second copy of a sword the player already has gains nothing.\n- Kgy: the gold dust flag (bit 4) is set when the dust is shown (line 570), before the bottle is emptied and the sword is taken. No exit was found between those steps, and the whole field is cleared at the end of a cycle (z_sram_NES.c:466). func_80123810 sets heldItemButton to the button pressed, so the right bottle is emptied.\n- Kgy: form, sword and day are checked again before the order is taken (func_80B41460).\n- Kendo_Js: leaving in the middle of the expert course is cleaned up (Destroy clears the week event flag, z_play.c:718 ends the minigame). No leftover isSlashingLog value was found that reaches the expert course and adds points. Two logs cut in the same frame score as one, which only hurts the player.\n- Kitan: the question bit set and answer counter are reset on every start or end of the quiz, the random index is 0 to 29, and the prize flag is set before the item is actually added."
+}

@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Dnh/z_en_dnh.c",
+      "line": 187,
+      "function": "func_80A50F38 (MsgScript D_80A5138C)",
+      "bug_class": "item-logic",
+      "summary": "Koume's boat archery script gives the heart piece at line 184 but sets the received flag WEEKEVENTREG_26_40 only at line 190, after a second forced talk (MSCRIPT_CMD_AUTOTALK, line 187). That talk is offered with PLAYER_IA_NONE, so Player_Action_65 (z_player.c, about 17567-17600) first returns Link to idle, and on that frame item use (Player_ActionHandler_0, first in sActionHandlerListIdle) is checked before the talk. Same flaw as the z_en_dnh.c:187 entry in c071.json; the file belongs to this chunk and I re-checked the order here.",
+      "trigger": "Woodfall Temple cleared this cycle, Koume saved, human Link, ocarina on a C button, Song of Soaring known and an owl statue activated. Win the boat archery above the stored record. When the heart piece text closes, press the ocarina C button on Link's first idle frame (1 frame; later if the piece completes a heart, because the refill must finish first). Play the Song of Soaring and leave. The kiosk's restriction entry allows Soaring but blocks Double Time and Storms. Return, pay 10 rupees and beat the new record (z_en_tru_mt.c:348): the check at line 140 still sees no flag. Not run on console or emulator.",
+      "effect": "Another heart piece for each record-beating win in the same cycle. EVENTINF_35 and 37 also stay set after the dodge, because the script clears them only at its end.",
+      "confidence": 4,
+      "interest": 4,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Dnh/z_en_dnh.c",
+      "line": 42,
+      "function": "func_80A50F38 (MsgScript D_80A51250)",
+      "bug_class": "timing",
+      "summary": "The script that gives the Pictograph Box (line 39) has the same gap: a second forced talk at line 42 must run before the script sets WEEKEVENTREG_25_10 (line 50) and calls func_80A50D40 (line 246), which halts Link and starts the swamp cruise. An item used on Link's first idle frame is handled before that talk.",
+      "trigger": "Koume saved, Woodfall Temple not cleared this cycle, and no Pictograph Box yet on this file. Take the box, then press the ocarina C button on Link's first idle frame after its text closes (1 frame), and leave the room with the Song of Soaring (needs the song and an owl statue) or the Song of Time. Just putting the ocarina away does not help, because the talk is offered again as soon as Link is idle. Not run on console or emulator.",
+      "effect": "Link keeps the box and skips the forced cruise for now. If he talks to Koume again she sees the box and sends him on the cruise normally. This only helps a route that does not need the boat, and a route that has Soaring this early is already out of the usual order.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: ovl_En_Dnb/z_en_dnb.c, ovl_En_Dnh/z_en_dnh.c, ovl_En_Dnk/z_en_dnk.c, ovl_En_Dnp/z_en_dnp.c, ovl_En_Dnq/z_en_dnq.c. Read except about lines 60-150 (animation table, collider data, small light and angle helpers): ovl_En_Dno/z_en_dno.c. Supporting code read in part: z_msgevent.c, z_player.c, z_parameter.c, z_en_tru_mt.c, z_bg_crace_movebg.c. Looked at and left out: the Deku King yaw test without ABS, a possible one-frame talk to the Deku Princess before her cutscene, and the Butler setting WEEKEVENTREG_93_02 before handing over the Mask of Scents, which can only lose the reward. Code reading only: nothing was built or run."
+}

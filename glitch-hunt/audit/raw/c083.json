@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "/home/user/zeldaret/mm/src/overlays/actors/ovl_En_Dekubaba/z_en_dekubaba.c",
+      "line": 875,
+      "function": "EnDekubaba_PrunedSomersaultDie",
+      "bug_class": "missing-check",
+      "summary": "A severed Deku Baba head finishes dying only when `BGCHECKFLAG_GROUND_TOUCH` is set. There is no `floorHeight == BGCHECK_Y_MIN` escape like the ones in `EnCrow_Damaged` (z_en_crow.c:349) and Gomess (z_en_death.c:1043). The actor leaves ACTORCAT_ENEMY only in `EnDekubaba_SetupDeadStickDrop` (line 1045), so a head that never lands stays counted as a living enemy.",
+      "trigger": "Cut the stem of a Deku Baba so that the head flies off over a place with no floor below it. Not confirmed: that any Deku Baba in the game stands close enough to such a void, or that one is in a room whose clear check counts it, because placement is scene data.",
+      "effect": "The head falls until its height is clamped, never drops its stick or nuts and is never removed until the room unloads. In a room that must be cleared of enemies, the clear would not happen until Link leaves and returns.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read all actor logic in z_en_daiku2.c, z_en_death.c and z_en_dekubaba.c. Skipped only drawing code (z_en_dekubaba.c 1291-1388) and model/animation tables. Also read z_en_minideath.c 60-420 and the hookshot code in z_arms_hook.c for context. Looked at and dropped: EnDeath_Init dereferences a bat's child even if that bat failed to spawn (z_en_death.c:257-271), with no player route found; a ground shock can release a frozen Deku Baba early without clearing its ice effect (z_en_dekubaba.c:1141-1147), which looked cosmetic, and what sets the shock value was not traced."
+}

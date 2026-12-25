@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Gk/z_en_gk.c",
+      "line": 295,
+      "function": "func_80B50854",
+      "bug_class": "missing-check",
+      "summary": "The reaction of the Goron Elder's son to the full Goron Lullaby tests only the player's form, ocarinaMode == OCARINA_MODE_EVENT and lastPlayedSong. The matching handler for the Lullaby Intro, func_80B51410 (line 547), requires xzDistToPlayer < 100. The crying son is also given ACTOR_FLAG_UPDATE_CULLING_DISABLED and ACTOR_FLAG_UPDATE_DURING_OCARINA (lines 1107-1108), so distance and camera direction never stop the test from running.",
+      "trigger": "In a cycle where the son has not been calmed yet, with the full Goron Lullaby already learned, enter the Goron Shrine as Goron Link and play the full song anywhere his actor is loaded, for example near the entrance or on another floor of the same room. NOT CONFIRMED: the room layout and his position are scene data that is not in the source tree, so I could not check how far away this works in practice.",
+      "effect": "His switch flag is set at once, he falls asleep, and WEEKEVENTREG_CALMED_GORON_ELDERS_SON is set when his animation ends (line 946), without walking up to him. This is a small time save in later cycles; it does not teach the song or skip the first visit.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_gk.c, z_en_gm.c and Gorman's schedule script (scheduleScripts.schl). Only glanced at limb draw callbacks, animation and texture tables. Followed out of the chunk: z_en_mt_tag.c (race manager, race end and event flags), Play_SetRespawnData, the Song of Double Time reload in z_en_test6.c, Item_Give for bottle contents, Environment_UpdateTime, the ocarina mode code in z_message.c, and z_en_door.c.\n\nChecked and not reported: (1) Repeating the Goron Race prize by reloading the scene: func_80B52340 pays out whenever save.entrance is GORON_RACETRACK spawn 2 and EVENTINF_11 is set, and that flag stays set after the prize. It does not work with a void-out, death or the Song of Double Time, because Play_SetRespawnData (z_play.c:1889) resets the spawn index to 0. Any other way to reload the scene at spawn 2 would give repeat Gold Dust. (2) The race bottle flag is set on the frame the item is accepted (line 1018), so there is no gap. (3) After a lost race, text 0xE93 leads to 0xE89 (line 978) without the empty-bottle test made at lines 203 and 214. A win with no empty bottle would make Item_Give write Gold Dust over bottle slot 1, but I found no moment to fill the bottle in between, and it would only cost the player a bottle's contents. (4) func_8094E69C line 630 uses || where && is needed, so a NULL child would be dereferenced and crash the game. The child is the Milk Bar owner En_Tab, which Gorman's placement already requires, so I found no way to make it NULL. (5) func_8094FAC4 line 1211 would divide by zero if Gorman started a walk in its last few time units. The clock is stopped during his talks and cutscenes, so I found no way to line that up. (6) Gorman holding doors open through openTimer (line 1584): the schedule doors have no collision mesh of their own in z_en_door.c, so an open door gives no path through."
+}

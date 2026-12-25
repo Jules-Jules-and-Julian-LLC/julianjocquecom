@@ -203,3 +203,9 @@ entries rest on search-engine summaries of these pages plus the decomp.
 - **Item Recovery (equip swap)**: hover a trade item such as the priority mail (Letter to Mama), switch menu page, hand it over, then a first-try equip swap
   puts it back on C although it has left the inventory. Main use is duplicating Zora Eggs; the same letter can be given to a second person.
   Source: https://zeldaspeedruns.com/mm/tech/equip-swap (seen through a search summary). The first pass missed it.
+- **Actor Cloning (room duplication, RD)**: get into the space of the previous room (hovering past the opening, or round a black loading plane) and come back in
+  through its loading trigger, or pass a black plane the same way several times. The room loads again and everything in it exists twice. In Ocarina of Time
+  players take extra copies of certain Heart Pieces and Gold Skulltulas this way. ZeldaSpeedRuns says it is possible in both games. Copies vanish when Link
+  enters another room normally, falls out of bounds or leaves the area. Found by glitch hunters around 2009 to 2010.
+  Sources: https://www.zeldaspeedruns.com/oot/tech/actor-cloning, https://www.zeldaspeedruns.com/oot/generalknowledge/zelda-64-engine,
+  https://www.zeldadungeon.net/?p=1966 (all seen through search summaries). The first pass missed it.

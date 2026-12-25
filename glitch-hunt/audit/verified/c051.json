@@ -1,0 +1,20 @@
+[
+ {
+  "chunk": "c051",
+  "idx": 1,
+  "file": "src/code/z_sram_NES.c",
+  "line": 1298,
+  "function": "Sram_OpenSave",
+  "bug_class": "oob-index",
+  "summary": "`gSaveContext.save.entrance = sOwlWarpEntrances[gSaveContext.save.owlWarpId]` has no range check: the table has 10 entries, while z_obj_warpstone.c:147 stores `params & 0xF` (0-15) when the player saves at a statue. On US the table is at 0x801C6A58, so id 15 reads 0x801C6A76, the alignment padding after `sOcarinaButtonIndexBufPos`, giving 0x0000 = `ENTRANCE(MAYORS_RESIDENCE, 0)`. This is the documented Mayor's Warp (hidden owl save), and a duplicate of L-transitions-3. Added side effect: that arrival is not expected to use the owl start mode, so isOwlSave stays set in play, and a later Song of Time then writes a main save that is normally rejected at the next boot (see c044-3).",
+  "trigger": "US or later build (the owl save prompt is compiled only for `MM_VERSION >= N64_US`). Open the hidden statue, talk to it, choose to save and quit, then load that file. This needs the statue's id to be 15 and the statue to be close enough to talk to; neither can be checked without scene data.",
+  "effect": "The file should load inside the Mayor's Residence in Clock Town at the saved time of day, not at the statue, and without a crash: a one-way trip to town without the Song of Soaring, possibly inside the building outside opening hours. Ids 10, 11 and 13 also read 0; id 12 reads `sMessageStartFrameCount` and id 14 reads `sOcarinaButtonIndexBufPos`.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "Mayor's Warp / 0th Day (hidden owl save)",
+  "real": true,
+  "reachable": 2,
+  "score": 6,
+  "why": "Confirmed. The table has OWL_WARP_MAX - 1 = 10 entries (z_sram_NES.c:1215-1226, z64scene.h:555-566), the id is masked only to 0-15 (z_obj_warpstone.h:29), and nothing clamps it between z_obj_warpstone.c:147 and z_sram_NES.c:1298. Addresses: D_801C6A58 is followed by sMessageStartFrameCount at 0x801C6A70 and D_801C6A74 (tools/disasm/n64-us/variables.txt:1079-1081). sMessageStartFrameCount is a u8 and sOcarinaButtonIndexBufPos an s16 (z_message.c:26-27), so 0x801C6A72 and 0x801C6A76 are padding and read 0; ids 10 and 11 read the table's own tail padding. Entrance 0x0000 is sMayorsResidenceEntrance0 (z_scene_table.c:25). Not checked: the hidden statue's id and position (scene data), though the documented result, the Mayor's Residence, fits an id of 10, 11, 13 or 15. Documented in the local catalogue as '0th Day' and 'Mayor's warps', so the score is only its value if it were new."
+ }
+]

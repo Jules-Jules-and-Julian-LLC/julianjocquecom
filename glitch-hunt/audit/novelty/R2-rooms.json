@@ -1,0 +1,58 @@
+{
+ "c037-0": {
+  "novelty": "variant",
+  "known_as": "Actor heap manipulation (the groundwork for Stale Reference Manipulation)",
+  "title": "Opening the Bombers' Notebook once uses up memory until you leave the area.",
+  "note": "Arranging the actor heap is a documented technique, and the decompilers already mark that one block is never freed, but I know of no setup that uses the notebook as a one-press way to fill about 72 KB. Useful for memory setups because it overwrites freed space with fixed picture data. Test first: open and close the notebook before a known carry-type stale reference setup and see whether the result changes.",
+  "test": "In a crowded area, open and close the Bombers' Notebook from the pause menu, then throw bombs, shoot arrows and move between rooms. Watch for enemies, bombs or items that fail to appear, and compare with a run where the notebook was not opened."
+ },
+ "c037-1": {
+  "novelty": "known",
+  "known_as": "The 4th Day glitch (same missing latch, through the telescope)",
+  "title": "A second warp triggered during a fade replaces where the first one was taking you.",
+  "note": "This is the general cause behind the documented 4th Day glitch, where leaving the telescope overwrites the moon crash. The turtle and Wallmaster routes in the lead do not look reachable. Most useful next step: look for other things that can still act while the screen fades, not these two.",
+  "test": "On the final night look through the Observatory telescope until 6:00 AM and press B as the screen starts to turn white; the moon crash is replaced by a normal exit."
+ },
+ "c101-0": {
+  "novelty": "variant",
+  "known_as": "Going around a loading plane so that a room does not load (general Zelda 64 technique)",
+  "title": "Slipping sideways out of a dark doorway can leave the next room empty or doubled.",
+  "note": "Avoiding a loading plane is an old idea in both N64 games. What I believe is undocumented is that stepping half through one hall breaks the next one, and that turning back can then load the same room twice with two of every enemy and item. Everything depends on finding a dark fading doorway with open floor beside it, or enough height to pass over it. Test first in the Swamp Spider House, whose doorways I remember as this type, though I could not confirm that. Ikana Canyon and the Lost Woods are the scenes the code itself names.",
+  "test": "Step into a doorway that fades in from black until the next room shows, step back and slide along the wall instead of straight out, then go through a different dark doorway. See whether the room there is missing, then turn back and look for doubled enemies."
+ },
+ "c056-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "Leaving a flipping room in Stone Tower Temple right after shooting the switch leaves it flipped.",
+  "note": "Known Stone Tower tricks flip the whole temple or skip light arrows; none I know separates the rotating room's saved state from what is on screen. The possible prize is getting out of bounds on the way back in. Test first whether A on the door is accepted before the room starts to shake, and extend the gap by shooting while the block is still falling.",
+  "test": "In the rotating block room of Stone Tower Temple, stand at a sliding door, shoot a light arrow at the sun switch and press A on the door before the shaking starts. Come back through the same door and see whether the room is upside down."
+ },
+ "c140-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "Skipping the Inverted Song of Time cutscene uses up a little memory every time.",
+  "note": "No catalogue entry covers this leak, though its main use is the known practice of arranging actor memory. Each skip costs about 800 bytes until the area is left, so it is a fine, repeatable nudge next to the notebook's single large one. Filling the memory by this alone would need a great many repeats. Test first: count how many skips change the result of a known stale reference setup.",
+  "test": "Play the Inverted Song of Time and press A about two to three seconds into the cutscene so it whites out early. Repeat many times without leaving a crowded area, then see whether bombs, arrows or dropped items stop appearing."
+ },
+ "c081-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "A chest opened during an unrelated cutscene could give its item while staying shut.",
+  "note": "Get Item Manipulation changes what a chest gives, but nothing I know leaves the chest itself closed. No place is known where this can be done, so it is a lead for someone who can keep a stray cutscene running, not a trick to try blind. Test first: find any cutscene during which Link can still walk up to a big chest.",
+  "test": "Where a camera shot plays while Link can still move near a big chest, press A on the chest during the shot. See whether the lid stays shut while the item is given, then leave at once and return."
+ },
+ "c137-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "A spider house pot broken from the next doorway might give its gold token twice.",
+  "note": "I know of no documented token duplication in Majora's Mask. It would let a player reach 30 tokens without finding every spider. It needs a dark fading doorway, not a door, with a spider pot, crate or beehive in view. Test first in the Swamp Spider House: my memory is that its rooms join through such doorways, but the repo cannot confirm it. The first token must be taken before stepping fully out of the doorway, so bring the Hookshot.",
+  "test": "In the Swamp Spider House, stand in a doorway, break a spider pot in the room behind you with an arrow and kill the spider, but leave the token. Go through, come back into the doorway, and see whether the pot has returned with the first token still there."
+ },
+ "c088-0": {
+  "novelty": "new",
+  "known_as": "",
+  "title": "A stray fairy pot broken from the next doorway might give the same fairy twice.",
+  "note": "No documented glitch I know duplicates stray fairies. The code would allow it, but it needs an open dark doorway beside a fairy pot, crate or beehive in a temple, and I know of none; doors do not work. Test first: walk each temple looking only for passages that fade in from black without a door. If none exist, this is dead.",
+  "test": "In a temple passage without a door, stand in it, break a fairy pot in the room behind you with an arrow and do not touch the fairy. Go through and come back into the passage, then see whether the pot has returned beside the first fairy."
+ }
+}

@@ -1,0 +1,38 @@
+[
+ {
+  "file": "src/overlays/actors/ovl_Boss_06/z_boss_06.c",
+  "line": 182,
+  "function": "Boss06_UpdateDamage",
+  "bug_class": "stale-pointer",
+  "summary": "`sIgosInstance` is set once in `Boss06_Init` (line 153) and never cleared. `EnKnight_Dead` (z_en_knight.c:1662) deletes Igos and both knights but not the curtains, and an unburnt curtain keeps its collider on (line 414), so line 182 reads `sIgosInstance->subCamId` (+0x68A) from freed heap. If that still reads 0, `Boss06_CurtainBurningCutscene` writes 1 to +0x151 (line 223), increments the byte at +0x154 (line 257) and writes 0 to +0x151 (line 351) in whatever now occupies the block.",
+  "trigger": "Burn only one curtain during the fight (one beam should be enough for the Mirror Shield), beat Igos, and stay in the throne room for at least 30 frames after the Elegy cutscene so Igos is deleted. Allocate actors so a chosen one covers Igos's old block, then shoot the second curtain with a fire arrow. Computed from decomp sizes, not tested: the freed hole is the 0xE670-byte En_Knight overlay followed by Igos. Each bomb blast adds a 0x2E84-byte `EnClearTag` for 70 frames, and the first also loads its 0x5F80 overlay, so three bombs going off close together already reach over Igos's block. This assumes the Elegy cutscene does not reload the scene, which could not be checked without the ROM.",
+  "effect": "The curtain cutscene plays as normal while it changes two bytes at fixed offsets in a live actor or loaded overlay: one is 1 for about 160 frames and then 0, the other goes up by 1. This is a possible heap write for stale reference manipulation, or a crash. No useful target has been identified yet. With nothing allocated over the block it is harmless.",
+  "confidence": 4,
+  "interest": 4,
+  "known_as": "",
+  "chunk": "c061",
+  "idx": 0,
+  "real": true,
+  "reachable": 2,
+  "score": 4,
+  "why": "The stale pointer is real. sIgosInstance in z_boss_06.c has one writer (line 153), and EnKnight_Dead kills only Igos and the two knights (z_en_knight.c:1662-1667); Actor_Delete frees the memory (z_actor.c:3683) and does nothing to children, so both curtains outlive their parent. Boss06_CurtainClosed keeps calling Boss06_UpdateDamage and registering the collider. __osFree does not wipe the block, so subCamId keeps its last value, which is 0 (SUB_CAM_ID_DONE) after his own cutscenes, and a fire arrow is accepted. Struct offsets check out: inCurtainCutscene 0x151, roomLightingState 0x154, subCamId 0x68A (z_en_knight.h), and EnClearTag is 0x2E84. The one other access, setting subAction at csFrameCount 75, is safe because it first looks for Igos in the boss list. Limits: whatever covers the block must hold 0 in the two bytes at +0x68A or the shot does nothing; the writes are fixed values at fixed offsets; and Igos starts a scripted cutscene when he dies (z_en_knight.c:1647-1648), and if that ends in a scene reload the whole idea is dead. That last point stays unverified."
+ },
+ {
+  "file": "src/overlays/actors/ovl_Boss_05/z_boss_05.c",
+  "line": 782,
+  "function": "Boss05_LilyPadWithHead_Move",
+  "bug_class": "state-desync",
+  "summary": "The pad's `shape.rot.x` drives its DynaPoly collision and is only returned to 0 at lines 674-676, inside this function. When the stem is hit (one hit is enough) or the head is killed, the pad switches to `Boss05_LilyPad_Idle` at its current angle, and that function never touches `shape.rot.x`. A pad detached while flipped or rotating back therefore stays tilted, vertical or upside down until the room reloads.",
+  "trigger": "Stand within 40 units of the pad's centre for more than 30 frames so it flips. It stays flipped for about 30 frames, then eases back by 1/20 of the remaining angle per frame: about 88 degrees after 14 frames, 58 after 22, 39 after 30 and 23 after 40. Hit the stem or head (Zora fins or barrier, arrow, Hookshot, explosive) on the frame with the wanted angle.",
+  "effect": "A player-chosen permanent ramp, wall or raised edge in rooms with Bio Babas (Great Bay Temple), which may give height or push Link into a wall, or may leave a pad that can no longer be stood on. Which rooms benefit depends on actor placement and the pad mesh, which could not be checked without the ROM.",
+  "confidence": 5,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c061",
+  "idx": 1,
+  "real": true,
+  "reachable": 2,
+  "score": 3,
+  "why": "Confirmed. The only writes to a lily pad's shape.rot.x are lines 675 and 726, both in Boss05_LilyPadWithHead_Move; 1053 and 1076 belong to the walking head and 1278 to fragments. The detach branch (from line 778) changes params, action and category but not the rotation, Boss05_LilyPad_Idle changes only lilyPadRotX/Y, which are used for drawing, and Boss05_Update never resets it. The pad's draw code even applies shape.rot.x (line 1641), so the model shows the same tilt as its collision. No check stops a hit during the flip: UpdateDamage runs at the end of every Move frame whatever the attack state (line 777). Correction to the lead: a stem hit always detaches the head, but a head hit detaches it only when it kills (2 health, lines 489-499); a weaker head hit ends the flip early and gives 15 frames of protection. Reachable in ordinary play with a few seconds to act, but Link has just been dumped in the water, and no useful spot is known."
+ }
+]

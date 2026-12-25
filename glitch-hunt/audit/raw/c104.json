@@ -1,0 +1,17 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Horse_Game_Check/z_en_horse_game_check.c",
+   "line": 325,
+   "function": "func_808F8FAC",
+   "bug_class": "missing-check",
+   "summary": "The Gorman race accepts the player's finish after only three ordered 2D boxes (x -1825..-237 / z -2867..-1987, then x 1564..3395 / z -1665..-200, then x -22..2005 / z 3869..5368, lines 325-341) plus touching the finish floor (lines 343-353). Height, direction, the fences and the track between the boxes are never tested.",
+   "trigger": "During the Gorman race, ride or jump Epona off the marked track and cut straight between the three boxes, then cross the finish. NOT confirmed: whether the fence and wall collision leaves any gap that makes this shorter than the track. That is scene data, which was not available here.",
+   "effect": "If a gap exists, the race is won (race state 2, which leads to the Garo's Mask or milk prize) with a shortcut the game cannot detect.",
+   "confidence": 2,
+   "interest": 2,
+   "known_as": "possibly related to the documented 'Gorman track fence jump'; not shown to be the same"
+  }
+ ],
+ "coverage": "Read in full: z_en_horse_game_check.c, z_en_horse_link_child.c (actor not used in MM), z_en_hs2.c, z_en_ig.c, z_en_hs.c, z_en_ik.c. Rejected leads: (1) Grog (z_en_hs.c:234) repeats his Bunny Hood / red rupee reward whenever curSpawn == 1, but Play_SetRespawnData (z_play.c:1889) always stores spawn 0, so dying or voiding out does not repeat it. (2) Dismounting mid-race is blocked by ENHORSE_FLAG_25. (3) A possible division by zero in func_80BF1FA8 (z_en_ig.c) has no route found. (4) No stale pointer or cutscene skip found in the Iron Knuckle. All by code reading; nothing was run."
+}

@@ -1,0 +1,41 @@
+{
+  "findings": [
+    {
+      "file": "src/code/z_player_lib.c",
+      "line": 1505,
+      "function": "Player_UpdateBottleHeld",
+      "bug_class": "item-logic",
+      "summary": "Calls Inventory_UpdateBottleItem(play, itemId, player->heldItemButton) without checking that this button still holds a bottle; z_parameter.c:3222 then overwrites inventory.items[] for that slot and the C button item. heldItemButton is changed by any C press (z_player.c:3886), even before Player_UseItem decides whether the item can be used. Two callers empty the bottle only after a later get-item is accepted: EnFsn_GiveItem (z_en_fsn.c:1048) and EnTrt_PayForMushroom (z_en_trt.c:383).",
+      "trigger": "Show a filled bottle to the Curiosity Shop man and accept the sale (or show Kotake a mushroom when she pays a red rupee for it). When the text closes, press a different C button (left, down or right) on the first free frame: z_player.c:12908 masks only A, B and C-up during the textbox cooldown, and Player_UpdateUpperBody (z_player.c:5386) handles C items before the get-item handler. Read from the code only; the exact frame window was not tested.",
+      "effect": "The item on the other C button is replaced by an empty bottle, the original bottle keeps its contents, and the payment is still given. The Kotake version may be undocumented; it is also reported in chunk c143.",
+      "confidence": 5,
+      "interest": 5,
+      "known_as": "Bottle Duplication (Curiosity Shop method)"
+    },
+    {
+      "file": "src/code/z_player_lib.c",
+      "line": 717,
+      "function": "func_80123590",
+      "bug_class": "stale-pointer",
+      "summary": "Clears the player's references to an actor being removed only if PLAYER_STATE1_CARRYING_ACTOR is set and heldActor == actor. During a pickup the flag is already set (z_player.c:9549) but heldActor is not assigned until animation frame 4 (Player_Action_37, z_player.c:15916) or later (Player_Action_38, z_player.c:15939), so interactRangeActor is left pointing at the actor. Actor_KillAllOnHalfDayChange (z_actor.c:3310) then calls Actor_Delete directly on undrawn actors, which frees the memory without setting update to NULL, so the check at z_player.c:12891 may not catch it.",
+      "trigger": "Start picking up an actor that does not exist in the next half-day so that 6:00 falls between the start of the pickup and the frame where heldActor is set, with that actor not drawn (off camera). If it is drawn, Actor_Kill sets update to NULL and the reference is dropped. Which objects and camera angles meet this was not confirmed, and neither was what the freed block holds when the check runs.",
+      "effect": "Link ends up holding a freed actor. Its position and angle are then written into whatever is allocated at that address, which is the starting point for SRM.",
+      "confidence": 4,
+      "interest": 5,
+      "known_as": "SRM via night transition pickup"
+    },
+    {
+      "file": "src/code/z_player_lib.c",
+      "line": 749,
+      "function": "Player_GetItemOnButton",
+      "bug_class": "item-logic",
+      "summary": "For B it returns Inventory_GetBtnBItem's value unchecked. With an empty B slot that value is the current B do-action number (z_inventory.c:493), and it is remapped to ITEM_F0/F1/F2 only while currentMask is Blast, Bremen or Kamaro and the action matches; any other action number is returned as an item id and reaches Player_UseItem (z_player.c:3887).",
+      "trigger": "Have an empty B slot for the current form while a B do-action label is shown that is not one of the three mask pairs, then press B. How to empty B on a transformed form was not traced here; the same flaw is reported in chunks c001 and c026.",
+      "effect": "B uses the item whose id equals the do-action number, for example DIVE 0x07 = Bombchu, including items the player does not own.",
+      "confidence": 5,
+      "interest": 4,
+      "known_as": "Weird B"
+    }
+  ],
+  "coverage": "src/code/z_player_lib.c lines 1-2156 read in full. Display-list, model and animation tables and pure drawing code were read only for side effects; branches for versions other than N64 US were skipped. Callers were checked by reading and grep; nothing was run in the game."
+}

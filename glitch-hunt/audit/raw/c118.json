@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Minifrog/z_en_minifrog.c",
+      "line": 542,
+      "function": "EnMinifrog_YellowFrogDialog",
+      "bug_class": "state-desync",
+      "summary": "The frog choir records WEEKEVENTREG_RECEIVED_FROG_CHOIR_HEART_PIECE when text 0xD7C is advanced (line 542), one text box before the Heart Piece is offered at all. The offer itself (EnMinifrog_GetFrogHP, line 487) uses an xz range of 10000 but a height range of only 50, while the conversation that leads to it can be started with a height difference of up to 160 (Actor_OfferTalk 160.0f, line 585). Actor_OfferGetItem (src/code/z_actor.c:2245) refuses silently when the height is out of range, and EnMinifrog_GetFrogHP then repeats the offer every frame with no timeout while the player has full control.",
+      "trigger": "1) Return all four frogs and talk to the conductor frog in Mountain Village wearing Don Gero's Mask, standing within 150 units horizontally but more than 50 units above or below it. 2) Watch the choir and close the last text box. 3) The offer fails, so Link is free to walk; the Heart Piece is delivered from anywhere within 10000 units on the first frame his height is within 50 units of the frog and he is in an action that accepts items. 4) Leaving the scene before that loses the Heart Piece, because the flag is already set. NOT confirmed: that the spring Mountain Village geometry has a standing spot within 150 units horizontally and more than 50 units off in height, which needs scene collision data that is not in this tree. Holding a bomb, climbing, hanging or jumping also makes Actor_OfferGetItem refuse, but only while that state lasts.",
+      "effect": "A pending get-item that follows Link around the village and fires at a height he chooses (a delayed get-item setup), or, if he leaves first, a Heart Piece that is marked as received but was never given. No duplicate is possible, since the flag comes first.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full for logic: z_en_ma_yts.c, z_en_maruta.c, z_en_minideath.c, z_en_minifrog.c, and z_en_mag.c lines 1-620. Skipped: the rest of z_en_mag.c (978 lines, title logo drawing), animation, collider and damage tables. Followed callers into z_en_kendo_js.c (whole file from line 100), parts of z_en_death.c, z_actor.c, z_parameter.c. Checked and rejected: sShapesAfterMeleeWeaponAnimations has 34 entries and PLAYER_MWA_MAX is 34, so no out-of-range index; practice logs pick their cut shape and score from the player's current sword animation instead of the hit, but C buttons are disabled during the course and 30 points already needs ten jump slashes, so nothing is gained; Gomess bats check parent->update before the parent is freed; the choir's missing-frog test still catches a missing frog that sings last, because EnMinifrog_CheckChoirSuccess tests the pointer again 30 frames later."
+}

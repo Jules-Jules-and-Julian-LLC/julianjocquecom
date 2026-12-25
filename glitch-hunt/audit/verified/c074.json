@@ -1,0 +1,38 @@
+[
+ {
+  "file": "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c",
+  "line": 531,
+  "function": "func_8088ACE0",
+  "bug_class": "stale-pointer",
+  "summary": "An arrow that skewers a carriable enemy keeps a raw pointer to it in `unk_264` (line 442) and each flight frame only checks `unk_264->update != NULL` before writing `world.pos` (539-547) and clearing a flag bit (544, 551, 182). Off-screen actors removed by a room change (z_actor.c:3287) or a half-day change (3320) go straight to `Actor_Delete`, which frees them without clearing `update`, so the check still passes on freed or reused memory. In the 18:00 case the arrow must have left the bow more than 4 frames earlier, so that `unk_D57` is 0 and it pauses during the cutscene.",
+  "trigger": "Shoot a flying enemy the arrow can carry (En_Crow, En_Bat, En_Firefly and similar) and have it deleted while off camera before the 16-frame flight ends. (1) Time the shot so the clock reaches 18:00 mid-flight in a scene that plays the day/night cutscene: the arrow freezes for about 60 frames, the old half-day actors are freed and the new ones spawned in the same call, then the arrow resumes. (2) Shoot, then open a door or cross a room-change plane; anything allocated during the remaining flight frames can take the slot.",
+  "effect": "The arrow keeps writing three aim-controlled floats to +0x24..+0x2F of whatever now occupies the slot. A new actor starting at that address is dragged along the arrow's path; otherwise unrelated data is overwritten. This is stale-reference corruption using only the bow. Which carriable enemies are day-only is scene data and is not in the repo.",
+  "confidence": 4,
+  "interest": 4,
+  "known_as": "",
+  "chunk": "c074",
+  "idx": 1,
+  "real": true,
+  "reachable": 2,
+  "score": 5,
+  "why": "Confirmed. EnArrow stores the raw actor pointer (z_en_arrow.c:442) and checks only unk_264->update != NULL (532) before writing world.pos and flags (539-551). Actor_Delete frees without clearing update (z_actor.c:3656-3693), and both func_800BA798 (3287) and Actor_KillAllOnHalfDayChange (3320) call it directly when !isDrawn. If the target was on screen, Actor_Kill clears update and the arrow is safe, so the target must be off camera. The arrow inherits room -1 (3555, player 11122) and halfDaysBits ALL, so it survives. For 18:00, EnTest4 sets PLAYER_STATE1_200 (z_en_test4.c:476). A normal, fire, ice or light arrow runs only while unk_D57 != 0 or the player is not in blocking CS mode (EnArrow_Update), and the frozen player stops counting unk_D57 down. So the arrow really does pause for the 60 frames, but only if unk_D57 had already reached 0 (4 frames after the shot); otherwise it flies on and expires. Then Actor_SpawnSetupActors frees the old half-day actors and spawns the new ones in one call (2554-2572), before the arrow next updates. A struck Guay stays alive in EnCrow_Damaged while attached, so the pointer is still held. Which carriable enemies are day-only is scene data and could not be checked. The effect is limited to position and flag writes, for at most the few flight frames left."
+ },
+ {
+  "file": "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c",
+  "line": 329,
+  "function": "func_8088AA98",
+  "bug_class": "missing-check",
+  "summary": "The ice platform position is interpolated between the arrow's previous and current position, assuming the previous one was above water. If the arrow is released already under the surface, world.pos equals home.pos on the first flight frame, so sp44 is (0,0,0), the sp44.y != 0 branch is skipped, and line 348 spawns ACTOR_BG_ICEFLOE at the world origin. If the arrow enters a water box from the side below its surface height, the ratio at line 332 is not limited to 0..1, so the platform is placed where the aim line would reach water height, far ahead or behind the player.",
+  "trigger": "Origin case: as human Link, stand in the deepest water that does not start swimming (limit 32 units, ageProperties->unk_2C, against a 40-unit ceiling check height), so the drawn bow is under the surface, and release an ice arrow. Extrapolation case: shoot an ice arrow from a spot lower than a water surface but outside that water box, into its x,z range (water boxes have no bottom). The aim angle then sets the distance.",
+  "effect": "A solid platform appears at the scene origin, or in mid-air or past a wall along the aim line at water height. BgIcefloe accepts any position: about 70 frames of solid footing without water, about 350 with water below, where it snaps to that surface. The height of the bow hand and any useful room need an in-game test, because skeleton and scene data are not in the repo.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c074",
+  "idx": 2,
+  "real": true,
+  "reachable": 2,
+  "score": 4,
+  "why": "The logic is confirmed. EnArrow_Update copies prevPos to home.pos at the end of each update. On release func_8088A594 only sets speeds and does not move, so on the first flight frame world.pos == home.pos when func_8088AA98 runs, before Actor_MoveWithGravity. Math_Vec3f_Diff then gives (0,0,0), the sp44.y != 0 branch is skipped (z_en_arrow.c:329-339), and line 348 spawns ACTOR_BG_ICEFLOE at sp44, the world origin. Nothing else sets BGCHECKFLAG_WATER on the arrow. The interpolation ratio at 332 is indeed unclamped, and water boxes have no bottom (z_bgcheck.c:4371-4402). BgIcefloe_Init accepts any position and melts after about 70 frames without water below. The weak point is the setup: human Link starts swimming at depth 32 (unk_2C, z_player.c:1149, 8973) and the arrow is held near his drawn hand (z_player_lib.c:3743), so the hand must be under 32 units above his feet. That cannot be settled without the animation data. The sideways entry needs a spot lower than a neighbouring water surface."
+ }
+]

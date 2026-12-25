@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Suttari/z_en_suttari.c",
+      "line": 1265,
+      "function": "func_80BAD380",
+      "bug_class": "state-desync",
+      "summary": "When Sakon reaches the end of his escape path (unk1F4[1] == -0x63), this function calls EnSuttari_TriggerTransition (line 190) with ENTRANCE(NORTH_CLOCK_TOWN, 7) on every following frame. It never checks play->transitionTrigger or transitionMode, so it overwrites nextEntrance of a transition the player has already started.",
+      "trigger": "First night, North Clock Town, after Sakon robs the bomb shop lady: let him run his path and walk into an area exit just before he reaches the end, so the exit's fade is still running when unk1F4[1] becomes -0x63. Not confirmed: whether an exit can be reached at that moment in practice, since I had no path or scene data. Source reading only, nothing was run.",
+      "effect": "The player's exit is replaced by the bomb shop lady cutscene in North Clock Town. No benefit was found beyond the redirected exit.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read z_en_sth.c, z_en_sth2.c, z_en_stone_heishi.c, z_en_stop_heishi.c, z_en_stream.c and z_en_suttari.c in full, apart from includes, profile, collider, damage and animation tables at the file heads and pure drawing code. Looked at and dropped: (1) func_80BABA90 (z_en_suttari.c:636-663) leaves the path index at -0x63 and later calls read points[-99], but the only effect found is an odd walking direction for Sakon; (2) func_80BACEE0 (1127-1149) runs player detection even when the schedule gives no result, which could only hurt the player, and Sakon's position then is unknown; (3) the search balls write through a pointer to Sakon's playerDetected and could outlive him, but the timing looks unreachable; (4) the gate guard in z_en_stop_heishi.c has no collider while talking and ignores height in his distance test, but no way past him was confirmed; (5) spider house rewards in z_en_sth.c set their flags before giving the item, so they cannot be duplicated; (6) z_en_stone_heishi.c, z_en_sth2.c and z_en_stream.c gave nothing."
+}

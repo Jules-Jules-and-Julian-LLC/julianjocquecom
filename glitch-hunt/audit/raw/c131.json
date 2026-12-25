@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Ruppecrow/z_en_ruppecrow.c",
+   "line": 248,
+   "function": "EnRuppecrow_UpdateRupees",
+   "bug_class": "stale-pointer",
+   "summary": "The song Guay keeps all 20 spawned rupees in `rupees[]` and never clears an entry. Every frame it does `if ((rupee != NULL) && (rupee->unk152 == 0)) Actor_Kill(&rupee->actor)`, with no test that the rupee still exists. Each rupee is deleted once unk152 reaches 0 (z_en_item00.c:363 and :471; it is set to 60 at spawn, or 15 on pickup), so soon every entry points at freed heap. From then on, whenever the s16 at +0x152 from an old rupee address is 0, that block gets draw = NULL, update = NULL and a flag bit cleared, each frame. For an actor allocated at the same address with a SkelAnime at +0x144, +0x152 is the low half of `startFrame`, normally 0.",
+   "trigger": "Termina Field: play Sonata, Goron Lullaby or New Wave near the circling Guay (EnRuppecrow_CheckPlayedMatchingSong) and let it drop all 20 rupees. The stale pointers stay live until it despawns (y > 1000 or more than 2000 away). To keep them for the whole visit, kill it after the last rupee: EnRuppecrow_FlyWhileDroppingRupees has set gravity = 0 (line 545, marked @bug in the decomp), so EnRuppecrow_FallToDespawn does not reach the ground and does not delete it. Then spawn or load actors into the freed 0x1A8-byte blocks. The exact heap layout, and which actors land there, was not worked out.",
+   "effect": "Newly spawned actors vanish at once (Actor_Kill). When the old address falls inside a larger actor or an overlay, two words of zero and one cleared flag bit are written into it every frame: a repeated, positioned null write in Termina Field with no held-actor SRM setup.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "Termina Field Guay Glitch (the decomp @bug note names it for the gravity = 0 part; whether the stale rupee kills are documented is not confirmed)"
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Rr/z_en_rr.c",
+   "line": 299,
+   "function": "func_808FA4F4 / func_808FB1C0",
+   "bug_class": "missing-check",
+   "summary": "func_808FA4F4 (the Like Like's release) tests only `player->stateFlags2 & PLAYER_STATE2_80`, meaning 'grabbed by anyone', not `player->actor.parent == &this->actor`. func_808FAA94 calls it on every damaging hit. So hitting Like Like B while Like Like A holds Link makes B release him: parent = NULL and knockback damage queued by func_800B8D50. A is not told: func_808FB1C0 and func_808FB2C0 (lines 633-669) never check that the player is still grabbed, and keep writing player->av2.actionVar2 = 0 and stepping world.pos toward A's mouth at 30 units/frame per axis for the rest of a 100 + 10 frame timer. En_Wdhand (z_en_wdhand.c:740) does the parent check that is missing here.",
+   "trigger": "Stand between two Like Likes with a bomb, Bombchu or Powder Keg about to go off beside B, and let A swallow you. When the blast hits B you are thrown out of A: with parent NULL, func_80834600 -> func_80833B18 -> func_8082DE50 clears PLAYER_STATE2_80. Move or act while A keeps pulling. Not confirmed: where two Like Likes stand close enough (scene data was not available).",
+   "effect": "B, not A, takes the Hero's Shield (if worn as human Link) and does the damage. For up to about 110 frames Link is out of the grabbed action yet is dragged by A, and the counter actionVar2 of whatever action he is in is forced to 0 each frame, which can stall or repeat that action's phases. A's own final spit-out is skipped because the grabbed flag is already clear.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Rr/z_en_rr.c",
+   "line": 165,
+   "function": "EnRr_Destroy",
+   "bug_class": "stale-pointer",
+   "summary": "func_808FAC80 sets `player->actor.parent = &this->actor` when a Like Like swallows Link, and in this actor only func_808FA4F4 clears it. EnRr_Destroy does not, so a Like Like deleted while holding Link leaves player->actor.parent pointing at freed memory. Actor_KillAllOnHalfDayChange (z_actor.c:3310) deletes actors by half-day bit and calls only func_80123590, which handles carried actors, not grabbers. The 18:00 change in EnTest4_HandleEvents (z_en_test4.c:411) is not blocked by being swallowed, because Player_InCsMode does not test PLAYER_STATE2_80.",
+   "trigger": "Be swallowed by a Like Like that exists by day but not at night as the clock passes 18:00, so it is deleted during the roughly 110-frame hold (the switch itself takes about 60 frames, so it must start early in the hold). With nothing resetting actionVar2 you can then mash out of Player_Action_72. The open question is whether any Like Like is placed with day-only half-day bits; that is scene data and could not be checked here. If none is, this cannot be reached this way.",
+   "effect": "Link is free with a non-NULL parent. Player's update then skips func_80844784 (normal movement) and func_80834600 (damage, crush and void handling), and the deep-water check is off. If the Hookshot is in hand, Player_UpdateUpperBody (z_player.c:4680) starts Player_Action_HookshotFly with no hook attached, moving by the stored velocity. Could be a softlock or an uncontrolled flight.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_rr.c, z_en_rsn.c, z_en_ruppecrow.c, z_en_rz.c and z_en_ru.c. Skipped: En_Rr body drawing except where it sets unk_228. Checked against z_en_item00.c, z_player.c (grab, damage, parent checks), z_actor.c and z_en_test4.c. En_Rsn and En_Ru have no gameplay logic. En_Rz sets the heart-piece flag at the start of the dance cutscene, before the item is offered, but no way to use that was found. No scene data was available, so actor placements are unconfirmed."
+}

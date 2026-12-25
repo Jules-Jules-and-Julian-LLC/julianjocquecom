@@ -1,0 +1,43 @@
+== Link shoots a crystal switch 12 degrees above level, turns right and runs through a loading plane 280 units away (all input is stick and buttons)
+  frame   0  Link x    0.0  room 0  arrow y    44.0 | flame's address: Arrow_Fire
+  frame  10  Link x   50.2  room 0  arrow y   416.5 | flame's address: Arrow_Fire
+  frame  20  Link x  132.8  room 0  arrow y   624.1 | flame's address: Arrow_Fire
+  frame  30  Link x  215.2  room 0  arrow y   606.8 | flame's address: Arrow_Fire
+  frame  40  Link x  297.8  room 0  arrow y   364.4 | flame's address: free
+  frame  44  Link x  330.8  room 1 (loading)  arrow y   204.5 | flame's address: free
+  frame  47  Link x  355.5  room 1  arrow y    60.9 | flame's address: En_Holl
+  frame  50  Link x  380.2  room 1  arrow y  -103.0 MEETS WATER | flame's address: free
+  frame  51  Link x  388.5  room 1  arrow y  -162.1 | flame's address: free
+  frame  60  Link x  462.8  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame  70  Link x  545.2  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame  80  Link x  627.8  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame  90  Link x  710.2  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame 100  Link x  792.8  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame 110  Link x  875.2  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame 120  Link x  957.8  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame 130  Link x 1040.2  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame 140  Link x 1122.8  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame 150  Link x 1205.2  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame 160  Link x 1287.8  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame 170  Link x 1370.2  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame 180  Link x 1452.8  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame 190  Link x 1535.2  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame 200  Link x 1617.8  room 1  arrow y  -352.9 (gone) | flame's address: free
+  frame 210  Link x 1700.2  room 1  arrow y  -352.9 (gone) | flame's address: free
+  -> next loading plane deleted on frame 50. Link keeps running to x = 1774, past where it stood (x = 730): room number still 1, guards of room 2 present: 0
+  control (arrow forgets the flame): deleted no; at x = 1774 room number 2, guards of room 2 present: 1
+
+== same, but the next room has one enemy (same kind as one on this side) and no other loading plane: enemy deleted on frame 50, room counts as cleared: yes
+  control: deleted no, room counts as cleared: no
+
+== does it matter which room the water is listed for? (same run)
+  water listed for all rooms    : next plane deleted: yes
+  water listed for the new room : next plane deleted: yes
+  water listed for the old room : next plane deleted: no
+
+== how far from the plane he may stand when he lets go of the arrow (X = next plane deleted), by frames the room takes to load
+  distance:     50  75 100 125 150 175 200 225 250 275 300 325 350 375 400 425 450 475
+  0 frames  :    .   .   .   .   .   .   .   X   X   X   X   .   .   .   .   .   .   .
+  3 frames  :    .   .   .   .   .   .   X   X   X   X   .   .   .   .   .   .   .   .
+  6 frames  :    .   .   .   .   .   X   X   X   X   .   .   .   .   .   .   .   .   .
+  9 frames  :    .   .   .   .   X   X   X   X   .   .   .   .   .   .   .   .   .   .

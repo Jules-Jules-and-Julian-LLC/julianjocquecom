@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Fu/z_en_fu.c",
+   "line": 130,
+   "function": "func_809616E0",
+   "bug_class": "state-desync",
+   "summary": "On day 3 the Honey & Darling target spawner makes only the odd-indexed targets if the player is Deku Link at that moment (spA0, lines 130-144) and stores the reduced count in unk_54C. It first runs from EnFu_Init, when the room loads, and the first round reuses those targets: with unk_546 == 0, func_80962A10 (lines 670-674) skips the respawn and only sets unk_546 = 1. The form is read again, separately, for the prize and day flags (func_80963630, lines 922-961), so a human round can be played against the Deku target set.",
+   "trigger": "Win day 1 and day 2 as human. On day 3 enter the shop as Deku Link, take the mask off inside, talk to the couple as human, pay and play the first round with the bow. The scene uses RESTRICTIONS_INDOORS, which does not restrict masks, so transforming inside is allowed. A second round respawns the full set as human, so after a loss leave and re-enter as Deku. Do not shoot a target as Deku before the game starts: that sets unk_546 = 1 (z_en_fu_mato.c:370-371) and forces a respawn. Not confirmed: the number of path points (scene data is not in the repository); not played.",
+   "effect": "The human day 3 game needs only about half the targets, yet the win counts as the normal human win: Piece of Heart if days 1 and 2 were won, and WEEKEVENTREG_22_40.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Fu/z_en_fu.c",
+   "line": 799,
+   "function": "func_80962F4C",
+   "bug_class": "timing",
+   "summary": "Hitting the couple during the minigame calls Message_StartTextbox(0x288B) without putting the player in a talk state. The interface timers pause while any message is open unless its id is 0x1BB2-0x1BB6 (src/code/z_parameter.c:5684-5688), and the paused time is credited back when it closes (lines 5691-5701). So the 60 second timer appears to stop while the player, targets and platform keep updating, and every new hit restarts the box.",
+   "trigger": "Day 3: during the round, shoot Honey and Darling, then keep shooting targets while the text box is up, and hit them again when it closes. Day 1: a bombchu touching them does the same (func_80961D10, lines 254-268). Day 2 has no such trigger. Player_ProcessItemButtons and Player_GetItemOnButton have no check for an open message, so shooting should stay possible. Not confirmed: how long box 0x288B stays up, whether A or B closes it early (the text is not in the repository), and it was not played.",
+   "effect": "The minigame clock can be paused repeatedly, which weakens or removes the 60 second limit. The platform speed-ups tied to the remaining time (lines 788-796) are delayed too.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Fu_Mato/z_en_fu_mato.c",
+   "line": 363,
+   "function": "func_80ACF04C",
+   "bug_class": "missing-check",
+   "summary": "In the day 1 bombchu game (unk_542 == 2) a target counts as hit on any OC1_HIT and never looks at collider.base.oc, unlike the couple's own check, which tests for ACTOR_EN_BOM_CHU (z_en_fu.c:259-264). The target collider is OC1_TYPE_ALL, so the player's body should score too. The end-of-round test (z_en_fu.c:802-830) decides win or loss only by unk_548 < unk_54C, even when the round ends because the player left the platform.",
+   "trigger": "Day 1: leave one target near the platform edge, then jump off into it. The contact should count, and if it is the last target the round is a win although the player fell off. Not confirmed: whether any day 1 target is within reach of a jump (positions are scene data); not played.",
+   "effect": "A target can be scored without a bombchu, and the last one could be taken by a jump that would otherwise lose the round.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_fu.c, z_en_fu_kago.c, z_en_fu_mato.c, z_en_fz.c, z_en_gakufu.c, z_en_gamelupy.c. Drawing code only skimmed; headers and data tables read only where needed. Also checked the relevant parts of z_parameter.c (timers, buttons, scene restrictions), z_message.c, z_player.c (item use, get-item, talk), z_en_bom.c, z_bg_fu_kaiten.c and z_bg_fu_mizu.c. Source reading only, nothing was run. Nothing worth reporting in En_Fz, En_Gakufu, En_Gamelupy or En_Fu_Kago. The Honey & Darling heart piece is offered (z_en_fu.c:906) before its flag is set one talk later (z_en_fu.c:928), but no way to break that automatic talk was found, so it is not listed."
+}

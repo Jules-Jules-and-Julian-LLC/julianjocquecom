@@ -1,0 +1,41 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_parameter.c",
+   "line": 1846,
+   "function": "Interface_UpdateButtonsPart2",
+   "bug_class": "state-desync",
+   "summary": "While PLAYER_STATE3_1000000 (Deku glide) is set and Deku Nuts are owned, this writes ITEM_DEKU_NUT into BUTTON_ITEM_EQUIP(CUR_FORM, B) without checking that the save form is Deku. func_80834600 (src/overlays/actors/ovl_player_actor/z_player.c:6047-6062) voids the player for a crush, FLOOR_TYPE_9 or STATE2_80000000, calls func_808345C8 (z_player.c:6032, playerForm = HUMAN) and sets haltAllActors, but does not end the glide; Player_HandleExitsAndVoids (z_player.c:6432, 6511) and the death path (12599) do end it first. Interface_Update still runs under haltAllActors (src/code/z_play.c:1002, 1026), so CUR_FORM is now 0 and the nuts replace the sword in the saved human/Fierce Deity B slot.",
+   "trigger": "Own the Deku Mask and Deku Nuts. Launch from a Deku Flower and be in the open-flower glide when the void in func_80834600 fires: glide over a FLOOR_TYPE_9 polygon (sPlayerFloorType is read from the floor below at any height, z_player.c:11869), or be crushed while still rising. Ordinary pits and death do not work. NOT CONFIRMED: which scenes have FLOOR_TYPE_9 under a glide path (collision data not checked). A crush while falling usually sets the GROUND flag too, so Player_Action_94 lands and clears the glide in the same frame.",
+   "effect": "Human Link respawns with Deku Nuts on B instead of the sword, and it is saved. No code read here puts the sword back on its own. On a later death z_game_over.c:39-50 finds a non-sword on B and, with buttonStatus 0, writes ITEM_NONE, giving a blank human B (the setup state for Weird B).",
+   "confidence": 3,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_parameter.c",
+   "line": 1947,
+   "function": "Interface_UpdateButtonsPart2",
+   "bug_class": "state-desync",
+   "summary": "buttonStatus[B] is both the enabled flag and the only copy of the real B item while Part1 (2247-2262) has put BOW/BOMB/BOMBCHU on B. The climbing (1947), ledge-hang (1953) and underwater (1885) branches write BTN_DISABLED (0xFF) there without first restoring B. The next normal frame copies 0xFF back to B as ITEM_NONE (1992) although the sword is still equipped. If the stored value is 0 instead, the unrestricted path repairs it to the sword, but the B-restricted path (2029) copies it straight in as ITEM_OCARINA_OF_TIME.",
+   "trigger": "The temporary-B condition in Part1 (2208-2210: riding, WEEKEVENTREG_08_01, or bButtonAmmoPlusOne >= 2) must end on a frame when Link is already climbing, hanging or underwater. NOT CONFIRMED, no clean route found: Romani's balloon game (z_en_ma4.c:744-803) ends with Link still mounted and reloads the ranch about 50 frames later, and a normal dismount (Player_Action_53, z_player.c:16795) appears to pass through the normal branch first. Leaving a horse or a minigame abnormally is the case to test.",
+   "effect": "Blank B on human Link with a sword still owned, kept in the save, or Ocarina on B in a B-restricted scene.",
+   "confidence": 3,
+   "interest": 3,
+   "known_as": "Possibly the code behind Blank B via Epona Storage / Cremia's carriage ride and Ocarina on B after Koume's archery (link not confirmed)"
+  },
+  {
+   "file": "src/code/z_parameter.c",
+   "line": 840,
+   "function": "Interface_StartTimer",
+   "bug_class": "state-desync",
+   "summary": "sEnvTimerActive is one static shared by every timer. Interface_StartTimer clears it whichever timer starts, and the countdown expiry in Interface_DrawTimers (5959-5963) kills Link if it is set, whichever timer expired. Interface_DrawTimers also handles only the lowest-numbered running timer, so a MOON_CRASH (3) or MINIGAME_2 (4) timer keeps the heat/drowning timer (ENV_HAZARD, 5) from being processed.",
+   "trigger": "Be on a heat or drowning timer when a room or minigame countdown starts (for example Obj_Roomtimer, z_obj_roomtimer.c:53): the hazard timer then expires harmlessly and is started again. In the other order, enter the heat or water after the countdown has started: the hazard start (7159) sets the flag, so the other countdown reaching 0 kills Link. NOT CONFIRMED: that any room in the game combines a countdown with a hot room or free underwater swimming.",
+   "effect": "Extra time in a hot or underwater room while another timer runs, or an unexpected death when that other timer expires.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "src/code/z_parameter.c 1-2528 read in full; the vertex and texture-rectangle drawing helpers in that range were read only quickly. Also read parts of the rest of the file (timers, Interface_Update, pictograph, Interface_Init/Destroy) and the relevant callers in z_player.c, z_play.c, z_game_over.c, z_en_ma4.c, z_en_fu.c, z_bg_ingate.c, z_obj_roomtimer.c and z_dm_stk.c. Reading only: nothing was run and scene collision data was not checked. Considered and left out: EVENTINF_41 (swamp cruise) is not cleared by z_game_over.c, which zeroes only eventInf[0..3], but no way to end the cruise early was found."
+}

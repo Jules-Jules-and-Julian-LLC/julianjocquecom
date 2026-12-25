@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_Dm_Char08/z_dm_char08.c",
+      "line": 310,
+      "function": "func_80AAF8F4",
+      "bug_class": "missing-check",
+      "summary": "Once awake in Zora Cape, the giant turtle starts the ride to Great Bay Temple when the player is within 200 units sideways, with no test of height and no test that the player is standing on it. The matching check for the ride back, func_80AAFB04 (line 358), uses the same 200 units but also requires the player's y to be above 0. After one frame in range the turtle switches for good to func_80AAFA18 (line 323), which keeps queueing the ride cutscene and never checks the distance again.",
+      "trigger": "Zora Cape, turtle awake (after the New Wave Bossa Nova). Instead of getting on its back, swim up to or under it until within 200 units sideways of its centre, which settles near x -6400, z 1750 (lines 316-318). One frame is enough. Not confirmed: that the shell's collision or the shore lets a swimmer get that close, since the turtle's collision shape is in the game file and was not looked up. CutsceneManager_Queue and CutsceneManager_IsNext (src/code/z_eventmgr.c) have no player-state check of their own.",
+      "effect": "The ride to Great Bay Temple would start from the water, so the player would not need to get onto the turtle (the game's hint text at line 400 says to use the Hookshot). It would skip that step, and possibly the Hookshot itself.",
+      "confidence": 3,
+      "interest": 4,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_Dm_Hina/z_dm_hina.c",
+      "line": 56,
+      "function": "func_80A1F470",
+      "bug_class": "state-desync",
+      "summary": "The floating boss remains decide they have been taken when the player is in any get-item state (PLAYER_STATE1_400) within 80 units sideways; they never check which item it is. The real remains are offered separately by the warp, func_808B9CE8 in src/overlays/actors/ovl_Door_Warp1/z_door_warp1.c (about line 557, 30 units). When the text box closes, the prop starts a manual cutscene with its own camera (lines 71-81) and enters func_80A1F63C, which has no way out of its own.",
+      "trigger": "After a boss, pick up the Heart Container while within 80 units of the floating remains, then close the text. The heart has a 30-unit range (z_item_b_heart.c:72), so it must lie within about 110 units of the warp. By their spawn code Odolwa, Goht and Twinmold are too far. Gyorg's live defeat is the only fit: the heart appears at his final x/z and the warp at (0, 200) (src/overlays/actors/ovl_Boss_03/z_boss_03.c:1623-1626). Not confirmed: that Gyorg can end that close to the warp, or whether the player can still walk to the remains once the camera is taken.",
+      "effect": "The remains-taken scene (rising remains, white light, room no longer drawn) would play without the remains being given. The result is either a softlock or, if the player can still move into the warp's range, a strange but working pickup.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: the logic of Dm_Char08, Dm_Char09, Dm_Gm, Dm_Hina, Dm_Nb, Dm_Opstage, Dm_Ravine, Dm_Sa and Dm_Statue. Skipped: animation tables and pure drawing code. Also read for the checks: z_eventmgr.c, Door_Warp1's remains code, Item_B_Heart, and the heart and warp spawn code of the four bosses. The turtle's missing running-transition check on the ride back (func_80AAFB04) is already in c037 and L-transitions, so it is not repeated here. Nothing was run; collision shapes in the game file were not looked up."
+}

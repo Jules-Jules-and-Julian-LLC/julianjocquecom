@@ -1,0 +1,41 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c",
+      "line": 3520,
+      "function": "KaleidoScope_Update",
+      "bug_class": "missing-check",
+      "summary": "PAUSE_STATE_OWL_WARP_CONFIRM sets `play->msgCtx.ocarinaMode = sCursorPointsToOcarinaModes[pauseCtx->cursorPoint[PAUSE_WORLD_MAP]]` without checking `worldMapPoints[cursorPoint]` or `owlActivationFlags`. `cursorPoint[PAUSE_WORLD_MAP]` is shared by two enums: the normal map stores a REGION_* value (include/z64scene.h:538-550) and the soaring map reads it as an OWL_WARP_* value. func_800F4A10 (src/code/z_kaleido_setup.c:59-64) reseeds it only from owl bits 0-9, while z_message.c:5778-5792 opens the soaring map if any of the 16 `owlActivationFlags` bits is set, and z_en_test7.c:666-667 does not check activation either.",
+      "trigger": "Have the Song of Soaring and activate only an owl statue whose id is outside 0-9 (the hidden owl; its id comes from actor params, which could not be checked in src). Pause, put the world-map cursor on a visited region with number N, unpause, and play Soaring in the same scene (PauseContext is zeroed on scene load). On the soaring map press A, then A on Yes. Do not move the stick: the cursor loops at z_kaleido_map.c:965-980 never exit when none of the ten points is set, so the game freezes.",
+      "effect": "Link soars to an owl he never activated. By table order: cursor on Great Bay goes to Great Bay Coast, Zora Hall to Zora Cape, Romani Ranch to Snowhead, Deku Palace to Mountain Village, Woodfall to South Clock Town, Clock Town to Milk Road, Snowhead to Woodfall, Ikana Graveyard to Southern Swamp, Ikana Canyon to Ikana Canyon, Goron Village to Stone Tower.",
+      "confidence": 5,
+      "interest": 5,
+      "known_as": "Index Warp"
+    },
+    {
+      "file": "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c",
+      "line": 3567,
+      "function": "KaleidoScope_Update",
+      "bug_class": "state-desync",
+      "summary": "Closing the soaring map (PAUSE_STATE_OWL_WARP_6) restores `cursorPoint[PAUSE_WORLD_MAP] = unk_2CA` but not `cursorSpecialPos`, which PAUSE_STATE_OWL_WARP_3 forced to 0 (line 3488). If the saved index was -1 or 11 (left by pushing past the map edge in KaleidoScope_UpdateWorldMapCursor, z_kaleido_map.c about 843-993), the game now treats an out-of-range index as a normal cursor position, and the next push moves it one step further out. The index is later used unchecked at lines 3461 and 3520 and in the owl-name lookup (z_message.c:2202, z_message_nes.c:287).",
+      "trigger": "Within one scene: pause on the Map page, push the world-map cursor past the left or right edge, unpause, play Soaring, close the soaring map with B, then pause again and push the same way. Each cycle should move the stored index one step further (-1, -2, ... or 11, 12, ...). This also happens with ordinary statues active, because the old index is restored on exit; using the drifted index for a warp needs only the hidden owl active, as in the first finding. Read from source only; the number of cycles for a useful value was not worked out.",
+      "effect": "The player gains step-by-step control of an index into the ocarina-mode table and the destination-name table, in place of the fixed values -1 to 11. That selects out-of-bounds data for the warp mode and for the name copied into the text box. This is probably what the many-plays-of-Soaring set-up for the text overflow relies on, but that link is an inference, not confirmed.",
+      "confidence": 4,
+      "interest": 4,
+      "known_as": "Index Warp Text Overflow (debug menu) (link inferred)"
+    },
+    {
+      "file": "src/overlays/kaleido_scope/ovl_kaleido_scope/z_kaleido_scope_NES.c",
+      "line": 3520,
+      "function": "KaleidoScope_Update",
+      "bug_class": "oob-index",
+      "summary": "`sCursorPointsToOcarinaModes` (line 2809) has 10 entries, but the cursor can hold 10 (REGION_STONE_TOWER), 11 (REGION_MAX) or -1 (REGION_NONE). Index 10 should read the static declared next, `sUnpausedHudVisibility` (line 2817), which is 0 after the overlay loads and is not set on the soaring path, so `ocarinaMode` becomes OCARINA_MODE_NONE. Player_Action_63 (z_player.c:17439-17532) has no exit for that value.",
+      "trigger": "Same set-up as Index Warp (only the hidden owl active), but leave the world-map cursor on Stone Tower, or pushed off either edge, before playing Soaring and confirming. The value at index 10 is inferred from declaration order. The zero values at 11 and -1 rely on the US data layout noted for chunk c051 and were not checked again here.",
+      "effect": "The soaring map closes but no warp starts, and Link stays in the ocarina-playing action until the console is reset. Mainly a hazard for Index Warp.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": "Index Warp out-of-index softlock"
+    }
+  ],
+  "coverage": "Read in full: all 3748 lines of z_kaleido_scope_NES.c. The drawing code and vertex tables were only skimmed for index use. Supporting code was read only where needed: z_kaleido_setup.c, z_message.c, z_message_nes.c, z_kaleido_map.c (world-map cursor), z_kaleido_item.c and z_kaleido_collect.c (cursor code), z_kaleido_prompt.c, z_game_over.c, z_kaleido_scope_call.c, z_play.c 930-1260, z_parameter.c (button and HUD updates), z_player.c Player_Action_63, z_en_test7.c, sys_cmpdma.c, z64pause_menu.h. Static reading only; nothing was built or run. No setter outside kaleido was found for the save-prompt and in-menu game-over states, so they look unreachable and their flaws are not reported. All three findings concern documented glitches or their likely mechanism; no clearly new exploitable flaw was found in this file. Checked and left out as harmless: Start pressed with C or a page switch on the same frame, item descriptions over a 0xFF text box, mashing A through the warp confirm, and B briefly becoming item 0 when pausing on Epona without a sword."
+}

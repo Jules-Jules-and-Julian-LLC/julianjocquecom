@@ -1,0 +1,24 @@
+Koume, full health
+  press on frame           +1   +2   +3   +4   +5   +6   +7   +8   +9   +10  +11  +12  +13  +14 
+  ocarina on C             talk talk talk OCA  talk talk talk talk talk talk talk talk talk talk
+  ocarina on C, R held     talk talk talk OCA  talk talk talk talk talk talk talk talk talk talk
+  empty bottle on C        talk talk talk talk talk talk talk talk talk talk talk talk talk talk
+  bunny hood on C          talk talk talk talk talk talk talk talk talk talk talk talk talk talk
+  goron mask on C          talk talk talk none talk talk talk talk talk talk talk talk talk talk
+  START                    talk talk talk MENU talk talk talk talk talk talk talk talk talk talk
+  START, R held            talk talk talk MENU MENU talk talk talk talk talk talk talk talk talk
+  A                        talk talk talk talk talk talk talk talk talk talk talk talk talk talk
+  B                        talk talk talk talk talk talk talk talk talk talk talk talk talk talk
+  ocarina put away again with B: the talk caught Link in 2 of 2 cases
+Koume, one heart missing
+  press on frame           +1   +2   +3   +4   +5   +6   +7   +8   +9   +10  +11  +12  +13  +14 
+  ocarina on C             talk talk talk talk talk talk OCA  talk talk talk talk talk talk talk
+  ocarina on C, R held     talk talk talk talk talk talk OCA  talk talk talk talk talk talk talk
+  empty bottle on C        talk talk talk talk talk talk talk talk talk talk talk talk talk talk
+  bunny hood on C          talk talk talk talk talk talk talk talk talk talk talk talk talk talk
+  goron mask on C          talk talk talk talk talk talk none talk talk talk talk talk talk talk
+  START                    talk talk talk talk talk talk MENU talk talk talk talk talk talk talk
+  START, R held            talk talk talk talk talk talk MENU MENU talk talk talk talk talk talk
+  A                        talk talk talk talk talk talk talk talk talk talk talk talk talk talk
+  B                        talk talk talk talk talk talk talk talk talk talk talk talk talk talk
+  ocarina put away again with B: the talk caught Link in 2 of 2 cases

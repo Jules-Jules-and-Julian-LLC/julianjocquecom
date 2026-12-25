@@ -1,1 +1,186 @@
-[]
+[
+ {
+  "name": "Giant boulders: spin + spring water (the known trick)",
+  "mechanism": "The spin wave hits the boulder on the frame the bottle action starts. The boulder is frozen before it reacts, the wave is deleted, and the poured water takes its memory block. The boulder then follows its stale address and reads 0xF7CFFFFF, which includes the powder keg bit. The gap the wave sat in must be 0x1D0 to 0xDCF bytes.",
+  "code_refs": [
+   "src/code/z_collision_check.c:1690-1693 (target keeps the address of the attack, not a copy)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:7970 (bottle action sets the freeze flags)",
+   "src/code/z_actor.c:2662 (which groups freeze)",
+   "src/boot/libc64/__osMalloc.c:414 (freed memory is not cleared)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:17911-17975 (content created 76 frames in)",
+   "src/overlays/actors/ovl_En_M_Thunder/z_en_m_thunder.c:368-400",
+   "src/overlays/actors/ovl_Obj_Aqua/z_obj_aqua.c:48",
+   "src/overlays/actors/ovl_Obj_Hugebombiwa/z_obj_hugebombiwa.c:305-320"
+  ],
+  "steps": [
+   "Use a one-handed sword, spring water in a bottle on C, and stand so the spin wave reaches the boulder.",
+   "Hold B to charge, but let go before full charge.",
+   "Press the bottle 14, 15 or 16 frames after letting go of B (quick spin: 14 or 15 frames after the wave appears).",
+   "Wait for the pouring to finish."
+  ],
+  "confirm": "Boulder object +0x180 holds an address; the word there is 01000000 after the hit and F7CFFFFF after the pour. The boulder breaks one frame after the action ends.",
+  "ran_natively": "true: with the real Link, wave, memory, water and boulder code, driven by buttons only. Quick spin works on frames 14 and 15, partly charged spin on 14 to 16, no other frame from 0 to 22. Boulder broken on frame 135. Controls that did nothing: no bottle, empty bottle, large memory gap, big spin, Great Fairy's Sword.",
+  "documented": "yes",
+  "value": 9,
+  "confidence": 5
+ },
+ {
+  "name": "Great Bay waterfalls freeze and thaw without Ice or Fire Arrows: Deku bubble + bottled fish",
+  "mechanism": "The bubble is deleted on the frame it hits. The fish's program code is loaded onto its block, and the waterfall reads the instruction word 0x0C03FB9C as a damage type. It has both the fire bit (0x800) and the ice bit (0x1000). Needs a gap of 0x28C0 bytes or more and no other fish loaded. US version only, because the word contains a function address.",
+  "code_refs": [
+   "src/code/z_collision_check.c:1690-1693 (target keeps the address of the attack, not a copy)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:7970 (bottle action sets the freeze flags)",
+   "src/code/z_actor.c:2662 (which groups freeze)",
+   "src/boot/libc64/__osMalloc.c:414 (freed memory is not cleared)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:17911-17975 (content created 76 frames in)",
+   "src/overlays/actors/ovl_Bg_Dblue_Waterfall/z_bg_dblue_waterfall.c:420, 426",
+   "src/overlays/actors/ovl_En_Arrow/z_en_arrow.c:591-594"
+  ],
+  "steps": [
+   "Be Deku Link with magic and a fish in a bottle on C, in a freshly entered room.",
+   "Stand 60 to 100 units from a waterfall, facing it, holding Z.",
+   "Hold B for 16 frames, then let go.",
+   "Press the bottle on the 4th frame after letting go, the frame the bubble pops.",
+   "Wait until the action ends, about 6 seconds."
+  ],
+  "confirm": "Waterfall object +0x180 holds an address; the word there is 00010000 after the hit and 0C03FB9C after the fish. The waterfall's switch flag flips.",
+  "ran_natively": "true: with the real Link, bubble, memory and waterfall code the flowing waterfall froze and set its switch flag on exactly one bottle frame per distance (60 to 300 units). Control: spring water instead of a fish did nothing. Thawing was run with a simplified Link. Memory layout of the real rooms is unknown.",
+  "documented": "no (not in known-a.json or known-b.json)",
+  "value": 7,
+  "confidence": 3
+ },
+ {
+  "name": "Igos' knights die without light: plain arrow + bottled bugs",
+  "mechanism": "The arrow bounces off the fallen knight and is deleted 51 frames later. The bugs' program code is loaded onto its block and the knight reads 0xAE20034C, which contains the light ray bit (0x200000) he needs to die. A Zora egg (0x8FA4005C) or the Deku Princess (0xAFA60020) work too, and so does a Deku bubble instead of the arrow. Needs a gap of 0x37F0 bytes or more for bugs.",
+  "code_refs": [
+   "src/code/z_collision_check.c:1690-1693 (target keeps the address of the attack, not a copy)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:7970 (bottle action sets the freeze flags)",
+   "src/code/z_actor.c:2662 (which groups freeze)",
+   "src/boot/libc64/__osMalloc.c:414 (freed memory is not cleared)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:17911-17975 (content created 76 frames in)",
+   "src/overlays/actors/ovl_En_Knight/z_en_knight.c:3155-3179, 3763",
+   "src/overlays/actors/ovl_player_actor/z_player.c:4314"
+  ],
+  "steps": [
+   "Put bugs in a bottle on C and the bow on another C button.",
+   "Knock a knight down and wait half a second.",
+   "Hold Z and shoot him with a plain arrow from about 100 units.",
+   "Press the bottle 2 frames after letting go of the bow button.",
+   "Wait until the action ends. He should die."
+  ],
+  "confirm": "Knight object +0x5D8 holds an address; the word there is 00000020 after the hit and AE20034C after the bugs. The knight's action pointer (+0x420) changes to EnKnight_Die.",
+  "ran_natively": "true: with the real Link, arrow and memory and the knight's real damage function, he died with the bottle on frame 2 and on no other frame from 0 to 8. Control: a fish instead of bugs did nothing. The knight's body was a stand-in around his real hit data. Igos himself uses the same check (read only).",
+  "documented": "no (not in known-a.json or known-b.json)",
+  "value": 7,
+  "confidence": 3
+ },
+ {
+  "name": "Torches light without fire: plain arrow + bottled fish",
+  "mechanism": "Same as the waterfall: the torch reads the fish's instruction word 0x0C03FB9C, which contains the fire bit (0x800). A bottled seahorse (0x0C04DACC) works too. US version only.",
+  "code_refs": [
+   "src/code/z_collision_check.c:1690-1693 (target keeps the address of the attack, not a copy)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:7970 (bottle action sets the freeze flags)",
+   "src/code/z_actor.c:2662 (which groups freeze)",
+   "src/boot/libc64/__osMalloc.c:414 (freed memory is not cleared)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:17911-17975 (content created 76 frames in)",
+   "src/overlays/actors/ovl_Obj_Syokudai/z_obj_syokudai.c:194-232"
+  ],
+  "steps": [
+   "Put a fish in a bottle on C and the bow on another C button, in a room without other fish.",
+   "Aim so the arrow passes 50 to 80 units above the torch's base.",
+   "With Z held: let go, then press the bottle 2 frames later. In first person: let go, press R 1 frame later and the bottle 2 frames later.",
+   "Wait until the action ends. The torch should light."
+  ],
+  "confirm": "Torch object +0x1CC holds an address; the word there is 00000020 after the hit and 0C03FB9C after the fish. +0x1DC becomes non-zero.",
+  "ran_natively": "true: with the real Link, arrow, memory and torch code the torch lit with the bottle on frame 2 up to 220 units and frame 3 from 280 to 460. Control: spring water instead of a fish did nothing. The arrow's launch height was set by hand.",
+  "documented": "no (not in known-a.json or known-b.json)",
+  "value": 5,
+  "confidence": 3
+ },
+ {
+  "name": "Bronze boulders without Goron punches: spin + spring water, or plain arrow + bugs",
+  "mechanism": "The bronze boulder breaks at once on the powder keg bit and does not check the distance. So it accepts the water itself (F7CFFFFF) and also the water's program code (0xAFB20034), which removes the gap-size limit of the known trick. Arrow or bubble + bugs, egg or princess also works in gaps of 0x37F0 bytes or more.",
+  "code_refs": [
+   "src/code/z_collision_check.c:1690-1693 (target keeps the address of the attack, not a copy)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:7970 (bottle action sets the freeze flags)",
+   "src/code/z_actor.c:2662 (which groups freeze)",
+   "src/boot/libc64/__osMalloc.c:414 (freed memory is not cleared)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:17911-17975 (content created 76 frames in)",
+   "src/overlays/actors/ovl_Obj_Hamishi/z_obj_hamishi.c:213-220"
+  ],
+  "steps": [
+   "Do the known trick next to a bronze boulder: partly charged spin, spring water 14 to 16 frames after letting go of B.",
+   "Wait for the pouring to finish. The boulder should break."
+  ],
+  "confirm": "Boulder object +0x180 holds an address; the word there is 01000000 after the hit, then F7CFFFFF or AFB20034.",
+  "ran_natively": "true: with the real wave, memory, water and boulder code and a simplified Link it broke in every gap size tried from 0x1D0 to 0x2000 and at the open end of memory. Nothing poured: did not break.",
+  "documented": "no (not in known-a.json or known-b.json)",
+  "value": 5,
+  "confidence": 4
+ },
+ {
+  "name": "Large snowballs and ordinary boulders: spin + spring water",
+  "mechanism": "Same as the known trick. Ordinary boulders need the 0x1D0 to 0xDCF gap. Large snowballs accept keg, fire and several other bits, so arrow + fish, bugs, egg, princess or seahorse work on them too.",
+  "code_refs": [
+   "src/code/z_collision_check.c:1690-1693 (target keeps the address of the attack, not a copy)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:7970 (bottle action sets the freeze flags)",
+   "src/code/z_actor.c:2662 (which groups freeze)",
+   "src/boot/libc64/__osMalloc.c:414 (freed memory is not cleared)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:17911-17975 (content created 76 frames in)",
+   "src/overlays/actors/ovl_Obj_Bombiwa/z_obj_bombiwa.c:107-138",
+   "src/overlays/actors/ovl_Obj_Snowball/z_obj_snowball.c:535"
+  ],
+  "steps": [
+   "Do the known trick next to the boulder or snowball."
+  ],
+  "confirm": "The object breaks one frame after the action ends.",
+  "ran_natively": "true: ordinary boulders types 0 and 1 broke with spin + water, large snowballs with arrow or bubble + the listed contents, all with a simplified Link. Nothing released: never.",
+  "documented": "no (not in known-a.json or known-b.json)",
+  "value": 3,
+  "confidence": 4
+ },
+ {
+  "name": "Torches in the Ikana area: plain arrow + Elegy of Emptiness instead of a bottle",
+  "mechanism": "The song freezes targets like a bottle does. With a statue of the same form already out, the program code of the statue's effect lands on the arrow's block and the torch reads 0x3C073E4C, which contains the fire bit. The gap only has to be 0x520 bytes or more. The game allows the statue only in the Ikana area (z_message.c:4696-4702), so this cannot be used on the Great Bay waterfalls.",
+  "code_refs": [
+   "src/code/z_collision_check.c:1690-1693 (target keeps the address of the attack, not a copy)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:7970 (bottle action sets the freeze flags)",
+   "src/code/z_actor.c:2662 (which groups freeze)",
+   "src/boot/libc64/__osMalloc.c:414 (freed memory is not cleared)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:17911-17975 (content created 76 frames in)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:17513, 18754",
+   "src/code/z_message.c:4696-4702 (where the statue is allowed)"
+  ],
+  "steps": [
+   "In the Ikana area, place an Elegy statue first.",
+   "Shoot a plain arrow through the place where an unlit torch's flame would be.",
+   "Start the ocarina on the hit frame (one frame earlier where the ocarina has its own camera).",
+   "Play the Elegy again. The torch should light when the song's action ends."
+  ],
+  "confirm": "Torch object +0x1CC holds an address; the word there becomes 3C073E4C.",
+  "ran_natively": "true, but only with a simplified Link: the torch lit with the second statue's effect. The waterfalls reacted too, but the song has no effect there in the game. Starting the ocarina on the right frame with the real Link was not run.",
+  "documented": "no (not in known-a.json or known-b.json)",
+  "value": 2,
+  "confidence": 2
+ },
+ {
+  "name": "Gyorg: Fierce Deity beam + water or fairy",
+  "mechanism": "The beam leaves the same kind of block as the spin wave, and a stunned Gyorg reads a much larger damage value from it.",
+  "code_refs": [
+   "src/code/z_collision_check.c:1690-1693 (target keeps the address of the attack, not a copy)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:7970 (bottle action sets the freeze flags)",
+   "src/code/z_actor.c:2662 (which groups freeze)",
+   "src/boot/libc64/__osMalloc.c:414 (freed memory is not cleared)",
+   "src/overlays/actors/ovl_player_actor/z_player.c:17911-17975 (content created 76 frames in)",
+   "src/overlays/actors/ovl_Boss_03/z_boss_03.c:1849-1933"
+  ],
+  "steps": [
+   "Hit a stunned Gyorg with a sword beam, start the bottle on the hit frame."
+  ],
+  "confirm": "Gyorg object +0x410 holds an address; the word there changes from 02000000.",
+  "ran_natively": "true, but only as a rough check: a hand-made beam object and a stand-in body around his real damage function. No practical gain, because the Fierce Deity already kills him quickly.",
+  "documented": "no (not in known-a.json or known-b.json)",
+  "value": 1,
+  "confidence": 2
+ }
+]

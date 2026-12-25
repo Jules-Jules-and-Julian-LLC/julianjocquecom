@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Bigslime/z_en_bigslime.c",
+      "line": 2624,
+      "function": "EnBigslime_ApplyDamageEffectGekko",
+      "bug_class": "timing",
+      "summary": "A non-lethal ice arrow sets stunTimer = 2 (EnBigslime_GekkoFreeze, line 914) and leaves gekkoCollider AC_ON, while every other damaging hit turns AC off at once in EnBigslime_SetupDamageGekko (line 2173). While frozen, only the damage types in mask 0xDB0B3 are ignored. Explosives (bit 3), Goron punch (bit 8), sword (bit 9) and fire arrow (bit 11) are not in that mask, so a hit on the next frame is applied as a second full hit in the same exposed phase.",
+      "trigger": "Gekko and Mad Jelly in Great Bay Temple. After the jelly shatters and the Gekko lands, hit it with an ice arrow and have a bomb explosion or sword swing connect on the very next frame. StunGekko runs once on the hit frame, so the window is one frame. A blast that already overlaps the Gekko on the arrow's frame merges into one hit (CollisionCheck keeps the larger damage). Not tested on console.",
+      "effect": "Two damage instances in one exposed phase. The Gekko has 10 health; ice arrow and bomb do 2 each, so a cycle does 4 instead of 2 and can save whole jelly phases. That only matches the 4 damage of a single light arrow, so it matters mainly before light arrows.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Bigslime/z_en_bigslime.c",
+      "line": 2593,
+      "function": "EnBigslime_ApplyDamageEffectBigslime",
+      "bug_class": "state-desync",
+      "summary": "An ice hit is accepted while the jelly is in EnBigslime_CutsceneGrabPlayer. EnBigslime_SetPlayerParams frees Link, but EnBigslime_SetupFreeze stores CutsceneGrabPlayer in actionFuncStored (line 1860) and never calls EnBigslime_EndCutscene. If the ice is not broken, EnBigslime_SetTargetVtxFromPreFrozen (line 880) resumes the grab with no check that Link is still held: it writes player->av2.actionVar2 = 0 (line 1532) and drags player->actor.world.pos to the jelly (lines 1542-1545) every frame.",
+      "trigger": "Aim the bow with an ice arrow using Z-target (first-person view refuses the grab, z_player.c:21067) and release it on the same frame the falling jelly grabs Link. By frame order the arrow then connects one frame after PlayCutscene has started the grab; an arrow released a frame earlier is discarded at line 2795. Then leave the frozen jelly alone for its 40 + 80 frames. The one-frame timing comes from reading the code and was not tested.",
+      "effect": "Link walks free while the grab camera is still active. When the jelly thaws he is pulled across the room into it with no collision check, punched and thrown, while his own action is not the grabbed one. Breaking the ice first ends the cutscene cleanly. No skip found.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_bigslime.c lines 185-2900 (init, all action functions, damage, effects and both update functions), its struct header, and z_en_bji_01.c from line 40. Skipped: vertex and triangle tables, and drawing code after line 2900. Also read: En_Arrow, z_eventmgr.c update order, Obj_Moon_Stone, Actor_ChangeFocus. Checked and rejected: (a) the shared timer union in the jelly: freezeTimer/meltCounter are a separate union from squishFlatTimer/riseCounter, so thawing resumes with correct values; (b) nut, hookshot-type and Zora barrier stuns on the exposed Gekko do 0 damage, so they cannot chain damage; (c) stale AT_HIT when a squish starts: SetAT resets it before the first test; (d) Shikashi calling Actor_ChangeFocus after the player closed the Moon's Tear text early: that function requires ACTOR_FLAG_TALK on the player, so it does nothing; (e) Shikashi's telescope respawn data: the exit path in z_player.c rewrites RESPAWN_MODE_DOWN. No finding in En_Bji_01."
+}

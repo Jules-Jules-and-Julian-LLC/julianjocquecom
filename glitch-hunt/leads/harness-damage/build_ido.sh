@@ -13,5 +13,5 @@ for a in Obj_Aqua En_Elf En_Fish En_Mushi2 En_Ot En_Dnp En_Zoraegg En_Torch2 Eff
     -Ibuild/stubinc -I$MM/include -I$MM/include/libc -I$MM/src -I$MM -o build/ido/$a.o build/ido/$a.c > build/ido/$a.log 2>&1
   rm build/ido/$a.c
 done
-python3 gen_ovl_bytes.py > build/ovl_bytes.h
+python3 gen_ovl_bytes.py "$MM" > build/ovl_bytes.h
 python3 overlay_words.py "$MM"

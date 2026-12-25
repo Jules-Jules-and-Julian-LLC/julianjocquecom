@@ -1,0 +1,31 @@
+== (a) straight shot, 3 degrees down
+  release = frame 0; hit frame -1; flame deleted 10, freed 11; arrow gone 16
+  new actor created on frame:    9 10 11 12 13 14 15 16
+  water met on frame  4 ( 694 units away, surface    14):   .  .  .  .  .  .  .  .
+  water met on frame  5 ( 919 units away, surface     2):   .  .  .  .  .  .  .  .
+  water met on frame  6 (1143 units away, surface    -8):   .  .  .  .  .  .  .  .
+  water met on frame  7 (1368 units away, surface   -20):   .  .  .  .  .  .  .  .
+  water met on frame  8 (1593 units away, surface   -32):   -  .  .  .  .  .  .  .
+  water met on frame  9 (1818 units away, surface   -44):   -  -  .  .  .  .  .  .
+  water met on frame 10 (2042 units away, surface   -55):   -  -  -  .  .  .  .  .
+  water met on frame 11 (2267 units away, surface   -67):   -  -  -  .  .  .  .  .
+  water met on frame 12 (2492 units away, surface   -80):   -  -  -  X  .  .  .  .
+  water met on frame 13 (2716 units away, surface   -93):   -  -  -  X  X  .  .  .
+  water met on frame 14 (2941 units away, surface  -107):   -  -  -  X  X  X  .  .
+  water met on frame 15 (3166 units away, surface  -121):   -  -  -  X  X  X  X  .
+  water met on frame 16 (3390 units away, surface  -136):   ?  ?  ?  ?  ?  ?  ?  ?
+  X = the new actor was deleted; . = it sat at the flame's address and survived; - = it got other memory
+
+== (b) arrow bounces off a crystal switch (12 degrees up, 600 units away) and falls
+  release = frame 0; hit frame 4; flame deleted 36, freed 37; arrow gone 54
+  new actor created on frame:   34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54
+  water met on frame 46 ( 422 units away, surface   134):   -  -  -  -  X  X  X  X  X  X  X  X  X  .  .  .  .  .  .  .  .
+  water met on frame 47 ( 416 units away, surface    85):   -  -  -  -  X  X  X  X  X  X  X  X  X  X  .  .  .  .  .  .  .
+  water met on frame 48 ( 409 units away, surface    34):   -  -  -  -  X  X  X  X  X  X  X  X  X  X  X  .  .  .  .  .  .
+  water met on frame 49 ( 403 units away, surface   -18):   -  -  -  -  X  X  X  X  X  X  X  X  X  X  X  X  .  .  .  .  .
+  water met on frame 50 ( 397 units away, surface   -74):   -  -  -  -  X  X  X  X  X  X  X  X  X  X  X  X  X  .  .  .  .
+  water met on frame 51 ( 391 units away, surface  -132):   -  -  -  -  X  X  X  X  X  X  X  X  X  X  X  X  X  X  .  .  .
+  water met on frame 52 ( 385 units away, surface  -192):   -  -  -  -  X  X  X  X  X  X  X  X  X  X  X  X  X  X  X  .  .
+  water met on frame 53 ( 379 units away, surface  -255):   -  -  -  -  X  X  X  X  X  X  X  X  X  X  X  X  X  X  X  X  .
+  water met on frame 54 ( 372 units away, surface  -319):   -  -  -  -  X  X  X  X  X  X  X  X  X  X  X  X  X  X  X  X  X
+  X = the new actor was deleted; . = it sat at the flame's address and survived; - = it got other memory

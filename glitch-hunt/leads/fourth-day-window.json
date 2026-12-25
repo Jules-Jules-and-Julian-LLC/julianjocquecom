@@ -1,0 +1,26 @@
+[
+ {
+  "name": "4th Day window: a change of destination in the 22 frames after 6:00 on the last morning replaces the moon crash (telescope B; possibly Deku Link sinking)",
+  "mechanism": "At 6:00 on day 3 Interface_StartMoonCrash sets day 4 and starts a 22-frame fade to the crash scene. The telescope code and Deku Link's sinking in four areas do not check for a running scene change, so they overwrite the destination while day 4 stays set. Sinking needs an area without a sunrise scene, otherwise Link is frozen at 6:00.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Test4/z_en_test4.c:440-444",
+   "src/code/z_parameter.c:5612-5624 Interface_StartMoonCrash",
+   "src/overlays/actors/ovl_player_actor/z_player.c:8626-8646 (telescope B), 8978-8996 (Deku Link sinks)",
+   "src/code/z_play.c:1918-1926 func_80169EFC, 703-714",
+   "src/code/z_kankyo.c:1203-1207",
+   "src/overlays/actors/ovl_Dm_Stk/z_dm_stk.c:1867-1878",
+   "src/overlays/actors/ovl_En_Weather_Tag/z_en_weather_tag.c:492-501"
+  ],
+  "steps": [
+   "Last night: look through the Astral Observatory telescope shortly before 6:00 and keep looking",
+   "The moment the picture starts to turn white, press B once (one second)",
+   "New variant: on night 1 or 2 check that no black 'Dawn of the ... Day' screen comes up at Great Bay Coast at 6:00",
+   "On the last night hop out over the water there as Deku Link so that he sinks within the second after 6:00"
+  ],
+  "confirm": "No moon crash: Link is back in the Observatory, or at the start of Great Bay Coast, on day 4. Watch gSaveContext.save.day (4) and nextEntrance (54C0 replaced by 4C20 or 6800).",
+  "ran_natively": true,
+  "documented": "telescope trick known as '4th Day' (cause given there does not match the run); exact window and the Deku Link variant not in the catalogue; web not searched",
+  "value": 2,
+  "confidence": 4
+ }
+]

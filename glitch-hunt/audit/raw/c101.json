@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Holl/z_en_holl.c",
+      "line": 203,
+      "function": "EnHoll_VisibleIdle",
+      "bug_class": "state-desync",
+      "summary": "A visible loading hall (type 0) requests the far room when the player is within 150 units of its centre plane, and drops the old room only while the player is inside the same box at 150 to 200 units (lines 177-189). If the player leaves the box another way (through a side, above y+200 or below its bottom), Room_FinishRoomChange never runs and roomCtx.prevRoom.num stays >= 0. Any other visible hall then takes the else branch at line 203: it never requests its own room, and because curRoom.num != this->actor.room it calls EnHoll_ChangeRooms every frame, swapping the two old rooms back and forth. The branch assumes that prevRoom is the room this hall wants and does not check it. On the way out, lines 183-188 finish the change with whichever wrong room is current.",
+      "trigger": "1) In a scene joined by type 0 halls, walk to within 150 units of a hall's centre plane so the second room loads. 2) Leave the hall's box sideways (more than 150 units off centre, 280 in SCENE_IKANA) or upwards (more than 200 units above it), not through its 150 to 200 unit exit band. 3) Go through a different type 0 hall. A second route in the code: a type 0 hall kills itself when the current half-day is not in its bitmask (lines 152-159), so standing in such a hall when day turns to night, or the reverse, leaves both rooms loaded in the same way. NOT confirmed: which halls have enough open space beside or above them, and which use a bitmask other than 'every night'. That is ROM scene data. The wider special case for SCENE_IKANA (lines 173-176) suggests the box size mattered there. Ikana Canyon and the Lost Woods (SCENE_26SARUNOMORI) are the two scenes this code names, so test those first.",
+      "effect": "The player walks into an area whose room was never loaded. Scene collision is still there, but the room's geometry, actors and objects are missing, and the wrong room's actors stay alive. That could let the player walk past enemies or obstacles that are room actors. The state lasts until another hall, door or scene load requests the right room.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Hint_Skb/z_en_hint_skb.c",
+      "line": 619,
+      "function": "func_80C20D64",
+      "bug_class": "state-desync",
+      "summary": "While the player wears the Captain's Hat, the Oceanside Spider House stalchild offers to talk each frame in func_80C2077C (line 434). Later in the same update, func_80C20D64 sees that the hat is off, sets textId to 0 and switches the stalchild to its attack state, but the talk offer it just made is not withdrawn. If the player accepts that offer on the next frame, Player_StartTalking opens no text box because textId is 0 (Player_SetupTalk, z_player.c:7316), and the stalchild is in a state that never checks Actor_TalkOfferAccepted. Player_Action_Talk ends only when a text box reaches TEXT_STATE_CLOSING (z_player.c:16064). Player has a guard for a mask changed on the same frame as the talk (sSavedCurrentMask, z_player.c:8076-8082), but it does not cover this order.",
+      "trigger": "1) Go to the Oceanside Spider House as human Link with the Captain's Hat on a C button and wear it. 2) Stand within 100 units of a stalchild so that 'Speak' shows. 3) Press the C button to take the hat off and press A exactly one frame later. This was worked out from the source and not tested on a console.",
+      "effect": "Link stays in the talking pose with no text box. The stalchild keeps updating (it is ACTORCAT_NPC, which PLAYER_STATE1_TALKING does not freeze) and swings at him, but damage is not processed while PLAYER_STATE1_20000000 is set (z_player.c:12592), so its hits do not free him. I found no way out except a reset, so this looks like a softlock. It is a run hazard and a clue to look for the same ordering in other mask-dependent talkers, not a useful trick by itself.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_hint_skb.c, z_en_hit_tag.c, z_en_holl.c with z_en_holl.h, and z_en_honotrap.c. Drawing code and the damage and animation tables were only glanced at. Also read for context: z_room.c (room request and finish), the transition-actor, freeze-mask and delete code in z_actor.c, z_en_test4.c, and the player's talk, damage and mask code. Room and scene data are not in the tree, so hall positions are unknown.\n\nChecked and not reported:\n- Halls do not update while PLAYER_STATE1_200 is set (z_en_holl.c:313), but the player is frozen by the same flag (sCategoryFreezeMasks in z_actor.c), so it cannot be used to run through a hall.\n- Transparent halls follow the camera instead of the player during scripted cutscenes (z_en_holl.c:221-227), so a camera passing a hall could load the wrong room. I found no cutscene a player can start that does this.\n- Hit Tag kills itself without setting the switch flag it checks at Init (z_en_hit_tag.c:58, 73-82), so nothing in this actor stops its 3 green rupees from coming back after a reload. The gain is too small to list.\n- Honotrap: the child and parent pointers are cleared when the other actor dies, and the flame states time out. I found nothing useful.\n- Hint stalchild: it ignores hits and water while talking, but that is reset when the talk ends."
+}

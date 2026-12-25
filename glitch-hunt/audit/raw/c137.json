@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Sw/z_en_sw.c",
+      "line": 1043,
+      "function": "func_808DAEB4",
+      "bug_class": "missing-check",
+      "summary": "A dying Gold Skulltula spawns its token (ACTOR_EN_SI) with its own params, and EnSi_GiveToken (src/overlays/actors/ovl_En_Si/z_en_si.c:99) sets the treasure flag and always calls Item_Give(ITEM_SKULL_TOKEN) without checking whether that flag is already set; EnSi_Init does not check it either. The flag is only tested when the skulltula or its container is asked to spawn (func_808D9968 at z_en_sw.c:492, func_809275C0 in z_obj_tsubo.c:105). A skulltula from a pot is made with Actor_Spawn (z_obj_tsubo.c:143), so it and its token take curRoom (z_actor.c:3554-3559) and not the pot's room.",
+      "trigger": "In a spider house, stand in an open room transition (En_Holl) while both rooms are loaded and curRoom is already room B, and break a skulltula pot that belongs to room A with a ranged hit. Kill the skulltula but do not take the token. Finish the change to room B so room A unloads: func_800BA798 (z_actor.c:3277) keeps the token because its room is B. Go back so room A reloads: the flag is still unset, so the pot returns with a second skulltula. Kill it and collect both tokens before any reload. Not confirmed: the repo has no scene data, so I could not check that either spider house has an open En_Holl passage (rather than a door) with a skulltula container in range, or that the first token stays reachable. Source reading only, nothing was run.",
+      "effect": "Two tokens are counted for one treasure flag, so the count can reach 30 with one skulltula skipped for each duplicate, giving the Mask of Truth or the ocean house reward early.",
+      "confidence": 2,
+      "interest": 4,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read z_en_sw.c, z_en_syateki_crow.c, z_en_syateki_dekunuts.c and z_en_syateki_man.c in full, apart from includes, profile, collider, damage and animation tables at the file heads and pure drawing code. Cross-checked z_en_si.c, the En_Sw spawners, En_Holl, room kill code, minigame timers and ammo, and En_Time_Tag. Looked at and dropped: (1) town gallery, a blue Octorok's 250 penalty toggles sModFromLosingTime before timerCurTimes is updated (z_en_syateki_man.c:1367-1383), but the wave check also needs octorokState >= SG_OCTO_STATE_INITIAL, which is not true at the moment it could fire early; (2) town gallery closing-time branch (794-814) does not clear PLAYER_STATE1_20 or end the minigame as the swamp one does (432-440), but the kickout transition resets both; (3) swamp reward sets the quiver flag instead of the heart piece flag when the quiver is already level 3 (886-909), but that needs both gallery quiver flags, which persist across cycles; (4) timer underflow from blue Octoroks is not reachable (at most 6750 of 7500 lost)."
+}

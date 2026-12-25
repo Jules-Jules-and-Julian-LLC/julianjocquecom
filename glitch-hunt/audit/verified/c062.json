@@ -1,0 +1,20 @@
+[
+ {
+  "file": "src/overlays/actors/ovl_Boss_07/z_boss_07.c",
+  "line": 901,
+  "function": "Boss07_Init (sIncarnationBodyJntSphElementsInit)",
+  "bug_class": "collision",
+  "summary": "Element [2] of sIncarnationBodyJntSphElementsInit has ACELEM_ON, but no limb maps to MAJORAS_INCARNATION_COLLIDER_BODYPART_ROOM_ORIGIN in sIncarnationLimbToColliderBodyParts, so Boss07_SetColliderSphere (its only positioner, called at line 5120) never touches it and its worldSphere stays at (0,0,0), radius 0, for the whole phase. Math3D_SphVsSphOverlapCenterDist has no zero-radius rejection (the sphere-vs-cylinder version does), so an explosion sphere covering the room origin counts as a hit on Incarnation wherever it is standing.",
+  "trigger": "During the Majora's Incarnation phase, set off a bomb, Bombchu or Blast Mask within 100 units of the centre of the arena floor, or a Powder Keg within 200. All four use EnBom's explosion sphere, the only relevant player sphere attack a grep turned up. The Blast Mask explosion is centred on Link's focus position, so he has to stand almost on the centre.",
+  "effect": "Incarnation, which normally sprints around and is hard to hit, is stunned for 150 frames from anywhere in the room (Boss07_Incarnation_UpdateDamage, line 4790). Another explosion there at least 15 frames later, while it is still stunned or in its damaged animation, deals 2 of its 30 health for a bomb. A Powder Keg deals only 1, because DMG_ENTRY(4, ...) at line 522 selects the 0.25 multiplier. A comment in z_boss_07.h notes that this collider is stuck at the origin, but not that explosions can hit it.",
+  "confidence": 5,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c062",
+  "idx": 0,
+  "real": true,
+  "reachable": 3,
+  "score": 3,
+  "why": "Every link in the chain checks out. The limb table (z_boss_07.c:4985-5010) never names ROOM_ORIGIN, and the decomp authors say the same in z_boss_07.h:135-141. Collider_SetJntSphElementDim copies only the model sphere, so worldSphere keeps its zeroed default (z_collision_check.c:267-289). Element 2 has ACELEM_ON and mask 0xF7CEFFFE, which includes the explosive (0x8) and keg (0x80000000) bits used by EnBom (z_en_bom.c:73 and 100). CollisionCheck_AC_JntSphVsJntSph (z_collision_check.c:1732-1782) does not reject a zero radius, and Math3D_SphVsSphOverlapCenterDist only needs overlap > 0.008 (sys_math3d.c:2166-2182). EnBom's radius is 100, or 200 for a keg (z_en_bom.c:325). Boss07_Incarnation_UpdateDamage reacts to a hit on any element with no distance test and stuns for 150 frames. Easy to do on purpose or by accident with a bomb at the centre. It assumes the arena floor's centre is near the origin, as the decomp's 'room origin' wording suggests. Value is modest: it makes a short phase of the final boss easier but skips nothing, and other attacks already stun it."
+ }
+]

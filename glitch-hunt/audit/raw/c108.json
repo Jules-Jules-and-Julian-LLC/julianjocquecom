@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Jg/z_en_jg.c",
+   "line": 926,
+   "function": "EnJg_CheckIfTalkingToPlayerAndHandleFreezeTimer",
+   "bug_class": "state-desync",
+   "summary": "The Goron Elder only picks his opening line for the player's current form (line 927) while this->action == EN_JG_ACTION_FIRST_THAW, and only the very first talk (textId 0xDAC, line 914) sets that value. EnJg_Freeze sets action to EN_JG_ACTION_FROZEN_OR_NON_FIRST_THAW (line 563) and EnJg_FrozenIdle never restores it, so after he freezes a second time in one visit textId is stuck at its last value. The branch that teaches the Lullaby Intro (lines 499-525) tests only that text id and weekEventReg 24_80, not the form.",
+   "trigger": "(1) Thaw the elder and talk once so he starts walking. (2) As Goron, stand within 100 units so textId becomes 0xDB6 or 0xDBC; no talk is needed. (3) Wait about 1000 frames without talking until he freezes again. (4) Change to human, Deku or Zora and thaw him again (second hot spring water, or a fire arrow). (5) Talk to him. The Goron Child must have been talked to (24_80, which survives the Song of Time) and neither lullaby song may be owned. NOT confirmed: how the lesson cutscene script behaves with a non-Goron player.",
+   "effect": "He treats any form as Darmani, sets 24_10, and starts the Lullaby Intro lesson with Link in the wrong form. The Goron Mask is still needed for step 2, so this is mainly a wrong-form cutscene, not a skip of the mask.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Jg/z_en_jg.c",
+   "line": 578,
+   "function": "EnJg_FrozenIdle",
+   "bug_class": "stale-pointer",
+   "summary": "The elder learns that his ice block is gone only by reading this->icePoly->update == NULL during the one frame between Actor_Kill and Actor_Delete. The ice is ACTORCAT_ITEMACTION, whose freeze mask is only PLAYER_STATE1_2, while the elder is ACTORCAT_NPC, which also stops on PLAYER_STATE1_DEAD and PLAYER_STATE1_200 (sCategoryFreezeMasks, src/code/z_actor.c:2662-2680). If the ice finishes melting while only the NPC list is frozen, icePoly is left pointing at freed heap memory and is read every frame after that. The spawn results at lines 555 and 566 are also not checked for NULL.",
+   "trigger": "Melt the elder's ice (melting takes 40 frames, func_80931EEC in z_obj_ice_poly.c) so that it ends during the dusk change at 18:00, when EnTest4 holds PLAYER_STATE1_200 for about 60 frames (z_en_test4.c:476-566), or while Link is in the dead state before a fairy revives him. Other actors must then be allocated over the freed block. NOT confirmed: that the elder's scenes have the in-place dusk cutscene, and that the block is reused before the elder updates again; if it is not reused, the freed memory still reads NULL and he thaws normally.",
+   "effect": "The elder stays in the frozen state with no ice around him and answers 'frozen solid' until the scene is reloaded. The pointer is only read, so this does not give a memory write.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_invisible_ruppe.c, z_en_ishi.c, z_en_ja.c, z_en_jc_mato.c, z_en_jg.c, and z_en_invadepoh_demo.c (its forward declarations only skimmed). Skipped: the schedule script included by z_en_ja.c. Also checked z_obj_ice_poly.c, z_actor.c update, delete and category code, and the EnTest4 day change. Looked at and rejected: Actor_Kill(NULL) in EnInvadepohDemo_Cow_Destroy (actors are appended to their list, so the cow is destroyed before its tail), and sIshiItemDrops indices 6 and 7 (level params only, not player controlled). Scene data is not in the repo."
+}

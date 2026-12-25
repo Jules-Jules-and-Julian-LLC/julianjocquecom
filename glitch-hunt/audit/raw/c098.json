@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Go/z_en_go.c",
+      "line": 2489,
+      "function": "EnGo_Thaw",
+      "bug_class": "state-desync",
+      "summary": "When the frozen Goron at the Mountain Village grave finishes thawing, EnGo_Thaw forces the gravemaker (this->actor.child) back to EnGo_Idle (lines 2485-2490) without checking whether he is in EnGo_Talk. His msgScriptPos is only reset when his own script reaches its end (line 2796 and MsgEvent_RunScript), so it stays in the middle. Nothing stops the thaw from starting during his dialogue: EnGo_AwaitThaw calls EnGo_ChangeCutscene (line 1688), which stops CS_ID_GLOBAL_TALK and then starts the thaw cutscene over the open text box.",
+      "trigger": "1) Mountain Village in winter, other Goron still frozen (WEEKEVENTREG_TALKED_THAWED_GRAVEYARD_GORON not set). 2) As human, stand within 64 units of the gravemaker, facing the frozen Goron and not locked on, and release a fire arrow at him. 3) Press A to talk to the gravemaker within the few frames between the release and the start of the thaw cutscene (arrow flight, plus about 2 to 3 frames for the hit to be read and the cutscene queue to turn). 4) Leave his text box open for the roughly 50 frames the ice takes to melt. NOT confirmed: that the talk action can be taken this soon after a shot, the cutscene priority against the talk cutscene (scene data), and the end type of his texts (message data is not in the tree). Pouring hot spring water looks too slow because of the pour animation.",
+      "effect": "The gravemaker stops running his script while his text box is up. If that box waits for the actor (likely, since the script continues it with MSCRIPT_CMD_CONTINUE_TEXT) nobody advances it and the game softlocks; the thawed Goron's automatic talk offer cannot rescue it because Actor_OfferTalkExchange refuses while the player is talking. If the box does close, the next talk resumes at the old script position, on an AWAIT_TEXT with no text box, which would also hang. A softlock, with no gain found.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_go.c and z_en_go.h, all message scripts included; the drawing functions near the end were only glanced at. Also read for context: z_msgevent.c (main commands and the runner), z_eventmgr.c, SubS_Offer, Actor_OfferTalkExchange, Actor_OfferGetItem, the player's talk code, z_bg_tobira01.c, z_obj_aqua.c, z_en_arrow.c (timers only). Scene, cutscene and message data are not in the tree.\n\nChecked and not reported:\n- Powder Keg trial: the 'keg given' flag WEEKEVENTREG_19_01 is set only after the text that follows the cutscene, but the script hands out replacement trial kegs anyway while the boulder is unbroken, so dodging the text gains nothing.\n- Buying a keg takes the 100 rupees before the item is offered; leaving in between only loses rupees.\n- Automatic talk of the thawed Goron (SUBS_OFFER_MODE_AUTO) has no distance limit, so he starts talking from anywhere in the area once the player is in a state that can talk. No use found.\n- Gatekeeper: the shrine flag, the snowball path and the day 3 ice state all restart cleanly; the Goron pound on the door plate can overlap his dialogue but only opens the same door.\n- Array indices (graveyard subtype, animation tables, effect tables, cue ids) come only from scene or cutscene data or are bounded."
+}

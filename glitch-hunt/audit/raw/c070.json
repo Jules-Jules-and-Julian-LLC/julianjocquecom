@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_Elf_Msg/z_elf_msg.c",
+      "line": 123,
+      "function": "func_8092E284",
+      "bug_class": "cutscene",
+      "summary": "A forced Tatl message zone (negative tatlTextId and home.rot.x < 0) starts its own cutscene with CutsceneManager_Start as soon as it is next, without checking that Link accepted the talk, and nothing in the actor ever stops it. If actor.csId is CS_ID_NONE it is replaced by CS_ID_GLOBAL_TALK, whose length is -1 (z_eventmgr.c:30), so it never times out; the only normal stop is Player_Action_Talk (z_player.c:16071), which is never reached if Link leaves the zone without talking. Same code in z_elf_msg3.c:121 (func_80A2CF7C) and z_elf_msg4.c:125 (func_80AFD668).",
+      "trigger": "Cross a forced Tatl zone without being able to talk for at least two frames inside it and until out of it. Player_ActionHandler_Talk refuses a Link who is off the ground, not swimming and not riding (z_player.c:8030). So jump, sidehop or fly by Deku flower through the edge of the zone and land outside it. A normal roll does not work, because Player_Action_26 also calls the talk handler. Frame 1 inside queues GLOBAL_TALK; on frame 2 the player updates first and cannot talk, then the zone actor starts the cutscene. If Link lands inside the zone the text still opens and closing it cleans up. Not confirmed: which scenes place these actors with home.rot.x < 0, how large each zone is, and which carry a scene csId instead, because scene data is not in the checkout.",
+      "effect": "sCutsceneMgr.csId stays CS_ID_GLOBAL_TALK until the scene is left or something else stops that id, while Link moves freely with the normal camera. From the code: the clock stops (z_kankyo.c:1211 needs GetCurrentCsId() == CS_ID_NONE); no other managed cutscene is ever marked next (z_eventmgr.c CutsceneManager_Update), so actors that wait on CutsceneManager_IsNext with a real id do not start their cutscene; doors, A-button talk and the ocarina are refused where they need IsNext (z_player.c:6805, 8043, 7924); and at 0 health the death action does not start if the scene has a death csId (z_player.c:12598). If the zone has a scene csId with no time limit, the camera would stay on that cutscene view instead. It is the documented Time stop state reached with no bottle, and it also skips the Tatl text.",
+      "confidence": 4,
+      "interest": 5,
+      "known_as": "Time stop (same end state; this cause is not in the catalog)"
+    },
+    {
+      "file": "src/overlays/actors/ovl_Door_Warp1/z_door_warp1.c",
+      "line": 674,
+      "function": "func_808BA10C",
+      "bug_class": "state-desync",
+      "summary": "When new remains are taken from any boss other than Odolwa, the warp sets WEEKEVENTREG_ENTERED_WOODFALL_TEMPLE_PRISON. According to the comment at line 733 that flag is what skips the entrance cutscene of ENTRANCE(WOODFALL_TEMPLE, 1), and it is kept across cycles (z_sram_NES.c:87). The code assumes Woodfall was always finished first.",
+      "trigger": "With a route that reaches Goht, Gyorg or Twinmold before Odolwa, take that boss's remains and let the warp send Link to the Giants' Chamber. Later beat Odolwa and arrive at the Deku Princess's room. The flag has no reader in the C source (it is attached in scene data, which is not in the checkout), so the skip rests on the decompilers' comment.",
+      "effect": "The first-visit cutscene of the princess's room should already count as seen, so an out-of-order route saves that cutscene. No item or access is gained.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: ovl_Door_Spiral, ovl_Door_Warp1, ovl_Eff_Change, Eff_Dust, Eff_Kamejima_Wave, Eff_Lastday, Eff_Stk, Eff_Zoraband, ovl_Elf_Msg, Elf_Msg2, Elf_Msg3, Elf_Msg4, Elf_Msg5, Elf_Msg6; draw code only skimmed. Also read: z_eventmgr.c (most), ovl_Dm_Hina logic, ovl_Item_B_Heart, the talk/tatl parts of ovl_En_Elf and z_player.c, parts of ovl_En_Test6 and ovl_Boss_03. Checked and rejected: (1) DmHina func_80A1F470 starts the remains cutscene on ANY get-item within 80 units of the warp, which would lock Link in a manual cutscene, but no reachable item was found: heart containers sit 150 or more away at Twinmold, over 300 at Goht, over 220 on one axis at Odolwa, and in a 20000-run simulation of Gyorg's bouncing corpse never closer than about 165. (2) Song of Double Time is not restricted in boss rooms after the warp appears, but no gain was found. (3) tatl->elfMsg is a raw pointer but is stale for one frame at most. Note on L-cutscenes.json z_door_warp1.c:608: the 110-frame window with full control looks wrong. Player_Action_65 (z_player.c:17578-17585) puts Link straight into PLAYER_CSACTION_93 when the remains text closes, and DmHina starts a manual cutscene 2 frames later, so no song can be played there in the normal flow."
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "file": "src/overlays/actors/ovl_Bg_Spdweb/z_bg_spdweb.c",
+  "line": 330,
+  "function": "func_809CE4C8",
+  "bug_class": "other",
+  "summary": "The floor web launches Link at `unk_164 * 0.7f`, where `unk_164 = 2*sqrt(player->fallDistance)` less 0.8 per update (6.4 in total by launch), with no upper limit. With human gravity of -1.0 and the 1.5x movement scale, any drop over roughly 400 units comes back up higher than it started. Line 331 then stores `fallStartHeight` as only `SQ(unk_164)*0.15`, about 42% of the real apex, and line 329 skips the on-web check entirely once `unk_161` is set.",
+  "trigger": "Drop onto an unburnt floor web (params & 0xFF == 0) from a high ledge as human, Zora or Deku. A Goron pound on the web always counts as a 300-unit fall (sp3A = 300), so it needs no height at all. Keep speedXZ at 3 or below when the web throws you, otherwise the auto-jump in func_8083827C replaces the launch speed.",
+  "effect": "Calculated apex above the launch point: 397 units for a 400 drop, 520 for 500, 899 for 800, plus a little more because the web surface is above rest height at launch. A Goron pound gives about 195 units (Goron gravity is -1.4). This could reach ledges above the drop point, and the next landing is measured as a much shorter fall, so fall damage is reduced or avoided. Bounces do not build on each other, because the recorded height shrinks each time. The numbers come from re-running the arithmetic, not the game. Which rooms have a floor web under a tall drop is unknown, because no scene data is available.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "chunk": "c057",
+  "idx": 0,
+  "real": true,
+  "reachable": 2,
+  "score": 3,
+  "why": "The arithmetic holds. unk_164 = 2*sqrt(fall) has no cap (z_bg_spdweb.c:307-309), eight 0.8 reductions happen before unk_162 reaches 4, and velocity.y = unk_164 * 0.7 (line 330) is integrated with a 1.5x scale (z_actor.c:1212-1215) and gravity REG(68)/100 (z_player.c:9031), so the apex is about 1.47 * fall minus a fixed loss and passes the drop height at about 400. A 300 pound gives 19.8 launch speed and about 195 units as Goron. No clamp was found in the player code; PLAYER_STATE1_20 only blanks input and resets fallStartHeight (z_player.c:12902-12905). I also checked whether other attacks trigger the free 300: they do not, because the web's hit mask is 0xC00, which is Goron pound and fire arrow only, and fire burns it. Two limits: the first landing from 400 or more still goes through the normal fall-damage test (z_player.c:7025) unless the web's floor type cancels it, and a bouncy web is plainly intended, so the only flaw is the missing cap. It matters only where a floor web lies under a 400+ drop, which cannot be checked here."
+ }
+]

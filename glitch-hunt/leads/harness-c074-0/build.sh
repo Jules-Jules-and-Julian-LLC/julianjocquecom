@@ -25,6 +25,7 @@ REAL="$REAL src/code/z_lib.c src/code/sys_math.c src/code/sys_math3d.c src/code/
  src/code/listalloc.c src/code/z_inventory.c src/code/z_player_call.c src/code/z_skin_matrix.c src/code/object_table.c src/code/gfxalloc.c
  src/boot/libc64/math64.c src/boot/libc64/qrand.c src/libultra/gu/sins.c src/libultra/gu/coss.c src/libultra/gu/sinf.c src/libultra/gu/cosf.c"
 [ -f $B/assets.c ] || { python3 $HERE/tools/gen_assets.py $MM $B; python3 $HERE/tools/gen_icon_headers.py $MM $B/stubinc; }
+python3 $HERE/tools/gen_ovl_assets.py $MM $B ovl_Arrow_Fire ovl_Arrow_Ice ovl_En_Holl ovl_En_Bom
 python3 $HERE/tools/gen_overlays.py $MM $HERE/../../machine/heap/data/actors.txt $B/overlays.inc
 cd $MM
 for f in $REAL; do
@@ -44,4 +45,5 @@ python3 $HERE/tools/autostub.py $MM $B/stubs.c $OBJS $B/o/assets.o $B/o/glue.o $
 gcc -m32 -w -O1 -fno-pic -fno-pie -c $B/stubs.c -o $B/o/stubs.o
 # linked at 0x0C000000 so native pointers never sit in a memory segment the menu code re-points (0x02-0x0A)
 gcc -m32 -no-pie ${SAN:+-fsanitize=address} -Wl,-Ttext-segment=0x0C000000 -o $B/arrow $OBJS $B/o/arrow.o $B/o/assets.o $B/o/glue.o $B/o/sim.o $B/o/stubs.o $B/stubinc/assets.ld -lm
+gcc -O2 -w -DHERE="\"$HERE\"" -o $B/second_arrow $HERE/tools/second_arrow.c   # 64-bit helper, heap simulation only
 echo "built $B/arrow"

@@ -1,0 +1,53 @@
+{
+  "findings": [
+    {
+      "file": "src/code/z_parameter.c",
+      "line": 5684,
+      "function": "Interface_DrawTimers",
+      "bug_class": "timing",
+      "summary": "Every on-screen timer (minigame, timed room, Clock Tower rooftop countdown) is paused whenever a textbox is open, except texts 0x1BB2-0x1BB6 (5684-5688), on the assumption that Link is frozen while text shows. Two boxes are opened with no talk actor and no player lock, so Link keeps full control: 0xF7, the 'jinxed, cannot draw the sword' box, opened by pressing B while jinxTimer != 0 (z_player.c:3880-3884), and 0xFA, the 'hot spring water cooled' box (z_parameter.c:6180). Player_Update (z_player.c:12899-12914) does not look at the message state, so he can walk, climb and use C items while the timer stands still. When the box closes, the time spent is added to timerPausedOsTimes (5691-5700).",
+      "trigger": "Jinx route: let a Blue Bubble with its flame lit bite Link (z_en_bb.c:553-555, 1200 player updates, about 60 seconds). The jinx is kept in gSaveContext, so it survives loading zones. Go to a timed section as human Link with a sword on B, for example the Treasure Chest Shop maze (45 s, z_en_takaraya.c:302), a timed enemy room (z_obj_roomtimer.c:53) or the Clock Tower rooftop (300 s, z_dm_stk.c:1097). Press B: the box opens and the timer freezes. Move, but do not press A, B or C-up, which advance the text. When it closes, press B again to reopen it, for as long as the jinx lasts. Hot water route: carry hot spring water that runs out during the timed section. It fires once per bottle, but works in any form and with no sword. Not confirmed: whether boxes 0xF7 and 0xFA wait for a button or fade by themselves (the text data is not in the repository), whether B still holds the sword in each minigame, and whether a Blue Bubble is close enough to each place to arrive within the 60 seconds.",
+      "effect": "A minigame or room countdown is stopped while Link carries on playing, repeatedly in the jinx case. That gives extra time in the Treasure Chest Shop, timed rooms and on the rooftop, and lower times in count-up games. Traced in code only, not run.",
+      "confidence": 4,
+      "interest": 4,
+      "known_as": ""
+    },
+    {
+      "file": "src/code/z_parameter.c",
+      "line": 6180,
+      "function": "Interface_UpdateBottleTimers",
+      "bug_class": "timing",
+      "summary": "When hot spring water cools, the game opens textbox 0xFA with no talk actor and without freezing Link. Environment_UpdateTime (z_kankyo.c:1203-1207) only advances the three-day clock if no message is open or the text is on a short exception list. The jinx box 0xF7 is on that list, but 0xFA is not, so the clock stops while Link moves freely. The razor sword break box 0xF9 (z_player.c:10465-10466) has the same omission.",
+      "trigger": "Bottle hot spring water, wait 60 unpaused seconds, and when the 'cooled' box appears keep moving without pressing A, B or C-up. Alternatively wear out the Razor Sword and act while its message is up. Not confirmed: whether these boxes stay until a button is pressed or fade by themselves. If they fade, the gain is only a few seconds. The text data is not in the repository.",
+      "effect": "The in-game clock stands still while Link walks, climbs or uses C items, until the box closes or he changes area. On-screen timers stop too (previous finding). This is a different cause from the documented 'Time stop' glitch, which also changes the camera and blocks cutscene triggers.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/code/z_parameter.c",
+      "line": 6921,
+      "function": "Interface_Update",
+      "bug_class": "state-desync",
+      "summary": "The gradual refill adds 4 health every frame while healthAccumulator != 0 and never checks whether health is already 0. Death is only noticed by polling health == 0 (z_player.c:12596-12598), and new damage is applied later in the same player update by func_80834600 (z_player.c:12615). A lethal hit during a refill therefore sets health to 0, Interface_Update raises it to 4 later in the same frame, and the next poll does not see a dead player.",
+      "trigger": "Touch a fairy while missing more than about 8 hearts. It gives 8 hearts at once and then sets healthAccumulator to 0xA0 (z_en_elf.c:747), which runs for 40 frames with Link free to move. Take a hit that would kill him during those frames, on the ground or swimming. The refill is cancelled when health reaches maximum, so it needs a large heart capacity and low health. Potions and item textboxes do not help, because Link is locked or protected while they refill. Not run or timed in the game.",
+      "effect": "Link survives any single hit for up to 40 frames and is left with a quarter heart that keeps rising. Because the lethal branch returns before knockback and invincibility are set, he may also pass through the hit without being thrown.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    },
+    {
+      "file": "src/code/z_parameter.c",
+      "line": 6157,
+      "function": "Interface_UpdateBottleTimers",
+      "bug_class": "state-desync",
+      "summary": "Hot spring water timers are stored as absolute console clock values (bottleTimerStartOsTimes and bottleTimerPausedOsTimes), and these fields lie inside the block copied by an owl save. Loading an owl save never rebases or clears them; file select only clears timerStates (z_file_choose_NES.c:2175). Elapsed time is computed as unsigned now - paused - start (6157-6158).",
+      "trigger": "Carry hot spring water, make an owl save, then power off or reset and load it. If the console clock is lower than the saved start + paused value, the subtraction wraps to a huge number and the water goes cold at once. If the player waits at the title screen until the clock is just past that value, elapsed time is near zero and the water has its full 60 seconds again. Not confirmed on hardware: whether the clock restarts from zero on a reset as it does on power-up.",
+      "effect": "Hot spring water either cools immediately after loading an owl save, or gets its full minute back, depending on how long the console has been on. The refreshed minute could help carry hot water further, but it costs a reset and a wait.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Paths are relative to /home/user/zeldaret/mm. Read src/code/z_parameter.c lines 4937-7404, except about lines 5557-5594 (drawing of the 'perfect' letters), which I only partly saw. Also read, only the parts needed: the rest of z_parameter.c around 805-895, 2255-2500, 2890-2935, 3205-3275, 3400-3432 and 4040-4300, plus the relevant functions in z_player.c, z_player_lib.c, z_message.c, z_kankyo.c, z_sram_NES.c, z_file_choose_NES.c, z_inventory.c, En_Elf, En_Bb, En_Takaraya, Obj_Roomtimer, Dm_Stk, En_Lift_Nuts and the other minigame actors that start timers. Nothing was built or run; all findings come from reading the code. Looked at and left out: (1) dekuPlaygroundHighScores[CURRENT_DAY - 1] has no range check and would hit pictoFlags0 on day 4, but the playground attendant has no dialogue branch for days other than 1-3, so I found no way to start the game then. (2) sEnvTimerActive is set even when a lower-numbered timer hides the drowning or hot-room timer, so a minigame countdown running out could kill Link, but I found no place where both timers run together. (3) rupeeAccumulator leaking between files is already reported by c044 and c046-c048. (4) Interface_StartMoonCrash setting day 4 is the known 4th Day glitch, already reported. (5) Out-of-range reads of the perfect-letter, rupee and score digits only affect drawing."
+}

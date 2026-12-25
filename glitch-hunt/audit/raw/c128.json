@@ -1,0 +1,41 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Racedog/z_en_racedog.c",
+      "line": 593,
+      "function": "EnRacedog_CheckForFinish",
+      "bug_class": "state-desync",
+      "summary": "The bet dog's index and its finishing place are stored in the same bits of gSaveContext.eventInf[0] (include/z64save.h:1730-1737). The place is written only when the bet dog itself crosses the line (593-595), but EnAob01_Race_IsRaceOver (z_en_aob_01.c:752) also ends the race once 10 dogs have finished and a 500-frame timer (set at z_en_aob_01.c:1121) has run out. EnAob01_AfterRace_GiveRaceResult (z_en_aob_01.c:850) then reads the dog's index as its place.",
+      "trigger": "At the Doggy Racetrack, bet on the white dog with index 1 (or the blue dog, index 2). That dog must still be running when the 500 frames after the tenth finisher are up. One way is that it misses the finish area and needs another lap: currentPoint wraps to 0 (410-411) while raceStatus stays AFTER_POINT_11. Another is that it gets stuck on a wall. Not confirmed that this happens in play: base speeds only range from 4.0 to 6.0, so an ordinary slow dog should not fall 500 frames behind, and the player has no known way to block a dog.",
+      "effect": "Index 1 is paid as 1st place (triple the bet) and index 2 as 2nd place (double). Indexes 3 to 5 return the bet; 0 and 6 to 13 count as a loss. A payout of 150 or more also leads to the Heart Piece the first time.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Racedog/z_en_racedog.c",
+      "line": 651,
+      "function": "EnRacedog_IsOverFinishLine",
+      "bug_class": "collision",
+      "summary": "The finish test multiplies the front-line cross product with three others and only rejects results below zero. A dog standing exactly on the endless line through the two front points gives a product of 0 in all three tests, so it counts as inside the finish area anywhere on the track. The decomp already marks this with an @bug comment (645-648).",
+      "trigger": "Any dog whose float position lands exactly on that line while its raceStatus is AFTER_POINT_11, meaning after track point 11 (567-568, 585). The player cannot steer this, so it is pure chance. How far from the real finish the line crosses the track after point 11 was not checked, because the path data is not in the source tree.",
+      "effect": "The dog is recorded as finished early, which can hand the bet dog a better place than it earned, or a rival a place ahead of it.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Pst/z_en_pst.c",
+      "line": 248,
+      "function": "D_80B2C3B8 (postbox script for the Postman's Hat)",
+      "bug_class": "flag-range",
+      "summary": "After giving the reward, the script runs SET_COLLECTIBLE with the get-item number of that reward: 0x000C for the Heart Piece (248) and 0x0001 for the green rupee (253). MsgEvent_SetCollectible (z_msgevent.c:435) passes it to Flags_SetCollectible (z_actor.c:886), which accepts any value from 1 to 0x7F as a collectible flag of the current scene. Unrelated pickups that use flag 12 or 1 in that scene are therefore marked as taken.",
+      "trigger": "Use a postbox while wearing the Postman's Hat, in South, North or East Clock Town. The first use sets flag 12 in that scene, and every later use sets flag 1. Not confirmed: whether any pickup, pot or crate in those scenes uses these flag numbers, since scene data is not in the source tree.",
+      "effect": "A pickup in the same scene with collectible flag 12 or 1 would not appear until the flags reset. This can only remove items, not create them.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_pr.c, z_en_pr2.c, z_en_prz.c, z_en_pst.c, z_en_racedog.c. Skipped: includes, prototypes, some damage-table rows, animation tables and drawing code. Also read to check callers: the race-start, race-over and result parts of z_en_aob_01.c, the script commands in z_msgevent.c, the flag functions in z_actor.c, the spawner z_en_encount1.c and the postbox timing code in z_kankyo.c. Checked and dropped: the Letter to Kafei timing is safe, because the 'postman checked this box' flags are set from the clock in Environment_UpdateCheckedPostboxes and do not depend on the postman being loaded. The postbox gives its Heart Piece before setting WEEKEVENTREG_81_08 (246-251), but no way to leave during that text was found. Nothing useful found in En_Pr, En_Pr2 or En_Prz. Source reading only; nothing was run."
+}

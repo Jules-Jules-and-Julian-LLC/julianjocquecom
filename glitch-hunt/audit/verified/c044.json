@@ -1,0 +1,38 @@
+[
+ {
+  "chunk": "c044",
+  "idx": 3,
+  "file": "src/code/z_sram_NES.c",
+  "line": 1343,
+  "function": "func_8014546C",
+  "bug_class": "state-desync",
+  "summary": "With isOwlSave stuck on, Song of Time writes the 0x3CA0-byte owl image into the file's MAIN slot, checksummed over 0x3CA0 bytes (line 1341), while the boot check covers only sizeof(Save) = 0x100C (line 1436). The two agree whenever bytes 0x100C-0x3C9F sum to 0 mod 65536. Boot then accepts the file, copies it over the backup (1526-1532), and an ordinary save permanently carries isOwlSave = 1. If they do not agree, both copies are rejected and the file is blanked, which fits the documented 'extra owl statue erases the save'. Added condition: the flag is cleared by any arrival that uses the owl start mode, so the player must not use the Song of Soaring between loading the statue save and playing the Song of Time.",
+  "trigger": "Simplest recipe: save at the hidden statue (id 15), reset and load it (flag now stuck). Then play Song of Time normally and reset, with that extra region all zero: 0 rupees, bombs, nuts, sticks and arrows, no photo and no Hot Spring Water timer in that power-on or in the loaded save, and no Blast Mask cooldown. It also works with Owl Save Storage at a normal statue; if file select then offers the half-finished owl save, load it once and reset again.",
+  "effect": "The file looks normal, but Sram_OpenSave takes the owl branch from the main slot. Every load opens at that statue (or Mayor's Residence for id 15, the Moon for id 14) on Day 0, 5:59, instead of South Clock Town. func_80147314 erases only the owl pages, so it repeats on every reset until an ordinary Song of Time save replaces it, and a moon crash turns the flag back on from the file (line 1179). It also predicts that the extra statue's known save erasure should not happen with empty pockets. Predicted from the code, NOT tested; the native-warps harness could check it.",
+  "confidence": 4,
+  "interest": 4,
+  "known_as": "",
+  "real": true,
+  "reachable": 2,
+  "score": 6,
+  "why": "Could not refute; every step holds in the code. Flag sticks: Sram_OpenSave leaves isOwlSave = 1 (func_80147314 sets it back, z_sram_NES.c:2010), and in play the only clear I found is Player_StartMode_Owl (z_player.c:10972-10977), which spawn 0 of the Mayor's Residence would use only if its scene data asks for the owl start mode (not checkable here). Sram_SaveEndOfCycle (z_sram_NES.c:422-653) does not touch the flag or owlWarpId. Song of Time then takes the owl branch: checksum over 0x3CA0 (1341), copy of 0x3CA0 (1343), and MSGMODE_NEW_CYCLE_0 (z_message.c:6014-6031) writes 0x80 pages from the file's main page, so the backup half gets bytes 0x2000 onward and is never valid. Boot recomputes over gFlashSaveSizes = 0x100C (377-386, 1436); equal only if the rest sums to 0. That region is eventInf, unk_1014, bButtonStatus, jinxTimer, rupeeAccumulator, bottle timers and the photo. SaveEndOfCycle zeroes eventInf, then sets the lost-rupees, bombs, nuts, sticks and arrows bits from what the player carries (the block after 'eventInf[i] = 0'), which is exactly the lead's list; it also zeroes unk_1014, jinx and the accumulator, but not the photo buffer or the bottle timer values. If it passes, 1526-1532 rebuilds the backup and Sram_OpenSave (1240-1256, 1297-1298) loads it as an owl save with day 0 and time 5:59. Side support: while the flag is on, Play_Update runs the owl-save status routine (z_play.c:1055), which after 2 seconds reloads 0x3CA0 bytes from flash; that matches the documented 0th Day behaviour of an earlier item state coming back after 41 frames. The 0th Day itself is documented (local catalogue); a file that keeps opening that way is not listed there. Nothing was run, the statue's id is scene data, and whether the hidden statue can be reached and used without another glitch was not checked."
+ },
+ {
+  "chunk": "c044",
+  "idx": 6,
+  "file": "src/code/z_sram_NES.c",
+  "line": 1256,
+  "function": "Sram_OpenSave",
+  "bug_class": "uninitialized",
+  "summary": "Loading an ordinary save copies only 0x100C bytes, but file select used gSaveContext as scratch space and leaves File 2's 0x3CA0-byte owl save in it (1534-1648). rupeeAccumulator, jinxTimer, bottle timers and the photo are never cleared on load, and Sram_InitSave does not clear them for a new file either. Copying an owl save also loads those bytes (func_80147414), and Erase leaves them in place, so within one file-select visit the direction can also be File 1 to File 2. Same bug as c047-0 and c046-0; only the Copy and Erase route is new here.",
+  "trigger": "Owl-save on File 2 while the rupee counter is still counting up, reset, then open File 1's ordinary save or create a new File 1. By code reading, File 1 can also be the donor: Copy it to slot 2, Erase slot 2, then start a new file there in the same file-select visit.",
+  "effect": "The uncollected rupees (up to the wallet limit) or a jinx move to the other file, and even a brand-new game can start with up to 99 rupees. It repeats because the donor owl save is not used up. The slot 2 to slot 1 case was reproduced natively (machine/native-warps, B2) and is also reported by c046, c047 and c048; the Copy and Erase route is untested.",
+  "confidence": 5,
+  "interest": 3,
+  "known_as": "",
+  "real": true,
+  "reachable": 3,
+  "score": 4,
+  "why": "Confirmed. Sram_OpenSave copies gFlashSaveSizes = 0x100C for a non-owl file and then clears only eventInf from the extra block (z_sram_NES.c:1256, 1266-1269); FileSelect_LoadGame (z_file_choose_NES.c:2156-2203) resets none of the rest; Interface_Update pays the counter out each frame (z_parameter.c:6953-6981). I also followed the Copy and Erase route, which the lead left untested, and found no guard: Sram_CopySave (1700) calls func_80147414, which loads the full 0x3CA0 bytes of the source owl save, and afterwards copies only sizeof(Save) over it; Sram_EraseSave (1683-1696) calls func_80147314, which writes the context out without clearing it, then zeroes only sizeof(Save) and marks the owl slot empty; Sram_InitSave goes through Sram_InitNewSave and Sram_ResetSave, which touch only the Save struct (plus nextCutsceneIndex); and func_801457CC, which would refill the block, runs only when file select starts (z_file_choose_NES.c:2415). So a new file in slot 2 opened in the same visit should inherit File 1's pending rupees. That part is read from code, not run. Trivial to do from the menu, but the gain is small, hence the same score as c047-0."
+ }
+]

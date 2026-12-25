@@ -1,0 +1,17 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Bat/z_en_bat.c",
+   "line": 265,
+   "function": "EnBat_SetupDiveAttack",
+   "bug_class": "state-desync",
+   "summary": "sNumberAttacking (line 123) is a file static that counts diving Bad Bats and blocks new dives at 3 (line 255). It is lowered only when a dive ends (EnBat_DiveAttack) or the bat is hit (EnBat_UpdateDamage). EnBat_Destroy (line 173) does not lower it and EnBat_Init does not reset it, so a bat removed in mid-dive by a room change (func_800BA798, z_actor.c:3277) or a half-day change leaks one slot for as long as the En_Bat overlay stays loaded.",
+   "trigger": "Let bats dive at you, then go through a door or room plane into another room that also has bats before their dive ends (up to 300 frames). The new room's bats load before the old ones are deleted, so the overlay and its counter survive (Actor_FreeOverlay frees it only at zero loaded instances). After three leaked dives no bat attacks any more. Not confirmed: which neighbouring rooms both contain En_Bat, since actor placement is not in the repo.",
+   "effect": "Bad Bats stay in their idle flight and never dive at the player until the overlay is unloaded (a moment with no bat loaded, or a scene change). A small safety gain in bat rooms.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_bal.c, z_en_bat.c, z_en_bb.c, z_en_bba_01.c, z_en_bbfall.c, z_en_bee.c, z_en_bh.c. Skipped or only glanced at: limb and flame drawing code, collider and damage tables. En_Bba_01 is marked unused in its own file header. Seen but too minor to list: if the last two graveyard bats die on the same frame, each still finds the other in the enemy list (EnBat_Die, SubS_FindActor does not test update), so the switch flag is never set. Checked and rejected: Tingle re-queues his balloon cutscene every frame after it starts (the waiting list is cleared every frame in z_play.c:1514), the Tingle map purchase (player is frozen until the item arrives, the map flag is set before the item), talking to Tingle on the frame he starts to inflate (no offer is made at timer 300), bees spawned during a cutscene changing category."
+}

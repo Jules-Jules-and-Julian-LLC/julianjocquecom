@@ -1,0 +1,20 @@
+[
+ {
+  "chunk": "L-player-movers",
+  "idx": 2,
+  "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+  "line": 11684,
+  "function": "Player_ProcessSceneCollision",
+  "bug_class": "collision",
+  "summary": "While Deku Link burrows into a flower (Player_Action_93, z_player.c:18919) scene collision runs with floor flags 4|10|800 only (11684-11685), so there is no wall or ceiling check. func_80844784 keeps adding pushedSpeed, windSpeed and scene wind (12294-12302 and below) until PLAYER_STATE3_100 is set, which happens on the 8th run of the action, so about 7 movement steps are exposed, plus 1-2 more at launch (unk_ABC back above -1500). Flower entry zeroes speedXZ/speed only (func_80836DC0, 6979-6990), not pushedSpeed or windSpeed. A push of 15 or 20 decaying by 2 per frame moves him about 75-95 or 125-155 units (x1.5 movement scale), more than the 60-100 first stated. Actor-to-actor pushes do not contribute, because the player's OC collider is not registered in this action (12811).",
+  "trigger": "As Deku Link, enter a flower near a wall while carrying wind (Obj_Wind; stronger for Deku and slow to fade) or a push (for example 15-20 units from a shield-blocked boss hit, a bumper or a slope).",
+  "effect": "Link slides through walls or an arena boundary while underground, roughly 60-100 units from a push and more in strong wind, and can launch on the far side if there is floor. Whether a flower stands close enough to a wall and a wind or push source could not be checked (no scene data).",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "real": true,
+  "reachable": 2,
+  "score": 2,
+  "why": "Confirmed in code. Flags: z_player.c:11684. Push/wind gate: 12294-12298 lists no Action_93 exclusion except PLAYER_STATE3_100, which Action_93 sets only once unk_ABC < -1500 (end of the function); starting from unk_B48=-2000 (6989) this is the 8th run. Decay: 12589. For dyna flowers there is only a 1 unit/frame XZ pull to the centre in phase 1, too weak to stop it. Not confirmed: any place where a flower, a wall within about 100 units and a push or wind source coincide; actor placement is not in the repo. Boss_01 does set pushedSpeed 15/20 on sword/kick hits (z_boss_01.c:1972, 1980), Obj_Boyo 30 (z_obj_boyo.c:96). He must also still be standing on the flower when A is accepted, with the push already running, so the window is a few frames. Low value: likely only an arena escape."
+ }
+]

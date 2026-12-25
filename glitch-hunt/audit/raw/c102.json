@@ -1,0 +1,41 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Horse/z_en_horse.c",
+      "line": 752,
+      "function": "EnHorse_Init",
+      "bug_class": "missing-check",
+      "summary": "If the scene did not already load Epona's object, her init calls `Object_SpawnPersistent(&play->objectCtx, OBJECT_HORSE_LINK_CHILD)` (z_scene.c:15). That function never compares with `objectCtx->spaceEnd` or the 35-slot limit, and neither does the room object list that loads after it (`Scene_CommandObjectList` / `func_8012F73C`, z_scene.c:139 and 299), so every room object is pushed up by the size of Epona's. `Play_SpawnScene` allocates the scene file first (z_play.c:1596) and `Object_InitContext` takes the next tail allocation (z_play.c:1580, z_scene.c:65). Tail allocations go downward, so the scene file lies directly above the object space and is the first thing an overflow overwrites.",
+      "trigger": "Get Epona into a scene that was not budgeted for her through the `gHorseIsMounted` branch of `Horse_SpawnOverworld` (z_horse.c:124), which has no scene whitelist: owl save while mounted, reload, play the Song of Soaring; or finding 2 below. Then leave by an exit. Not confirmed: the object sizes, and so which scenes overflow (space is 1380 KB, more in Clock Town, Milk Bar and Termina Field), and where the exit list sits in each scene file.",
+      "effect": "Scene file data (header, exit list, spawn, path and environment lists, depending on the file) is replaced by bytes of the last room objects, while `play->setupExitList` still points there. Exits then lead to unrelated entrances or crash. It explains why the result depends on the scene, on the room last loaded, and on the game version, and gives a way to predict it: overflow = (persistent + room object sizes + Epona) - space size.",
+      "confidence": 4,
+      "interest": 4,
+      "known_as": "Epona wrong warp (the catalogue lists the cause as not traced); probably also the Epona crashes in Great Bay Temple, Ikana Canyon and Stock Pot Inn"
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Horse/z_en_horse.c",
+      "line": 806,
+      "function": "EnHorse_Init",
+      "bug_class": "missing-check",
+      "summary": "Before Epona's Song is learned, `Horse_SpawnOverworld` places her in Romani Ranch (SCENE_F01) with type `ENHORSE_1`, and init gives that type only `ENHORSE_FLAG_7`: neither `ENHORSE_UNRIDEABLE` nor `ENHORSE_CANT_JUMP`. Neither `EnHorse_MountSideCheck` (line 4422) nor `Player_ActionHandler_3` (z_player.c:9304) asks for `QUEST_SONG_EPONA`, so only the fences keep Link off her. Riding out sets `gHorseIsMounted = true` (z_player.c:6457), but the next scene spawns a horse only if the song is owned (z_horse.c:124), so Link arrives on foot and the flag stays set with no dismount to clear it.",
+      "trigger": "As human Link without the song, get within 75 units (horizontal) and 30 units (height) of the penned Epona, facing her side, and press A; no wall is tested in between, so standing against the fence may be enough. Ride her out of a ranch exit. Then learn Epona's Song in that same session and change scene. Not confirmed: whether the pen lets Link get within 75 units (she stands at -1420, 257, -1285; no scene geometry was available), whether she can jump or walk out of the pen (its fences are BG_UMAJUMP objects), and whether the flag survives to the lesson, which is itself at the ranch. The flag is cleared by any real dismount, the Gorman race, the alien defence, the cycle reset and the day 3 change.",
+      "effect": "An unintended early ride within the ranch, and a stored 'mounted' flag. Once the song is learned, the next scene load should place Link on Epona in whatever scene it is, interiors and warps included, without the owl save that the known method needs. The learning scene itself ends in scene loads, so the mount may show up right there.",
+      "confidence": 3,
+      "interest": 4,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Horse/z_en_horse.c",
+      "line": 1755,
+      "function": "EnHorse_LowJump",
+      "bug_class": "collision",
+      "summary": "While jumping, each frame replaces `actor.floorHeight` with the next floor below it when that is less than 120 units lower (same in `EnHorse_HighJump`, line 1853). The end-of-jump test then uses the lower floor: past frame 17 the animation stops (`playSpeed = 0`) when she is 90 or more above it, and landing needs `pos.y < floorHeight - velocity.y + 80`. The normal floor check meanwhile keeps her on the upper floor, so with a second floor about 85 to 120 units below the jump never ends.",
+      "trigger": "Jump so that she comes down on a surface that has another floor polygon roughly 85 to 120 units beneath it, such as a bridge, a ledge over ground, or a raised platform. Read from code only; no such place was confirmed because no scene geometry was available.",
+      "effect": "She slides along the upper floor still flagged `ENHORSE_JUMPING`: speed held at 12 or 13 or more, no steering or braking, the forward wall look-ahead skipped (line 3797) and the ledge limit relaxed from 40 to 200 units (line 3548 onward). It ends when she reaches single-layer ground or hits something. She does not fall through the upper floor.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read lines 1-2423 of z_en_horse.c in full (animation and collider tables only skimmed), plus z_en_horse.h, all of z_horse.c, and the parts of z_player.c, z_scene.c, z_play.c, z_actor.c, TwoHeadArena.c, z_en_in.c, z_obj_um.c, z_bg_umajump.c and z_en_horse_game_check.c that these paths use. Checked and rejected: cue tables and sResetNoInput (no player-controlled index out of range), clipping down through the upper floor on landing (she is snapped back up). Nothing was built or run, and no scene geometry was available."
+}

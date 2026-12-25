@@ -1,0 +1,18 @@
+CYCLE 1, day 3, 8 PM, Milk Bar
+  she takes the letter (letter still there: no) and gives item text 0x6F (Chateau Romani bottle)
+  while the item text is up:                     heart pieces 0/4, hearts 3, rupees 40, bottles 1 | "already given" mark: not set
+    +0   A closes the item text. Link: holding up the item  box: closing
+    +1   start: Link holding up the item  box closing         forced talk waiting=0 camera=item scene | press - | end: Link holding up the item
+    +2   start: Link holding up the item  box closing (last)  forced talk waiting=0 camera=item scene | press - | end: Link holding up the item
+    +3   start: Link holding up the item  box -               forced talk waiting=1 camera=item scene | press - | end: Link idle
+    +4   start: Link idle                 box -               forced talk waiting=1 camera=normal | press - | end: Link turning to talk
+  -> she speaks
+  after her talk:                                heart pieces 0/4, hearts 3, rupees 40, bottles 1 | "already given" mark: SET
+    song accepted: Time; after 110 frames the new cycle is being written
+  Song of Time played: day is now 3, leaving to entrance 0x1C00
+  after the real cycle reset:                    heart pieces 0/4, hearts 3, rupees 0, bottles 1 | "already given" mark: SET
+CYCLE 2, day 3, 8 PM, Milk Bar
+  she takes the letter (letter still there: no) and gives item text 0x5 (other)
+  while the item text is up:                     heart pieces 0/4, hearts 3, rupees 50, bottles 1 | "already given" mark: SET
+  -> she speaks
+  after her talk:                                heart pieces 0/4, hearts 3, rupees 50, bottles 1 | "already given" mark: SET

@@ -1,0 +1,41 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Gs/z_en_gs.c",
+      "line": 407,
+      "function": "func_809985B8",
+      "bug_class": "collision",
+      "summary": "When a large gossip stone (params ENGS_1) accepts a form song, the code adds a fixed 160-unit vector along the stone's facing direction to the player's position (lines 405-408) and copies the result into prevPos, so no wall test covers the move. The vector is relative to where the player already stands, not to the stone. The song is accepted from any side within 100 units horizontally and 100 vertically (func_80997D38, Actor_OfferOcarinaInteraction in src/code/z_actor.c:2154, which has no facing test).",
+      "trigger": "1) Go to one of the grottos with a large gossip stone. 2) As Deku, Goron or Zora, stand up to 100 units from it, as far out in front (or front and to the side) as the song is still accepted. 3) Play that form's song: Sonata of Awakening, Goron Lullaby or New Wave Bossa Nova. When the stone's cutscene starts, Link is moved 160 units further in the stone's facing direction, ending up to about 260 units in front of it. It can be repeated: the move happens every time the song is played. NOT confirmed: the grotto's size and the stone's position and angle, which are scene data and not in the tree. The move only clips if there is a wall within that distance.",
+      "effect": "Link is teleported 160 units through whatever is in between. If a wall is close enough he lands inside or behind it, out of bounds, during a cutscene. What that gives is unknown; the likely result is falling and being put back at the entrance, unless another room or an exit surface lies there.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Gs/z_en_gs.c",
+      "line": 510,
+      "function": "func_8099874C",
+      "bug_class": "item-logic",
+      "summary": "When all four stones match, the reward code first sets the song's rupee flag (WEEKEVENTREG_77_08, 77_10 or 77_20) and getItemId = GI_RUPEE_SILVER (lines 483-503), and then, if the Heart Piece was never received, overwrites getItemId with GI_HEART_PIECE (lines 508-511). The rupee flag stays set although the rupee was never handed out. Both flags are also set before the item is offered (func_809989B4, line 527).",
+      "trigger": "In a file without this Heart Piece, set all four large gossip stones to the same colour with one form's song: only the Heart Piece is given. Then play the same song on all four again: nothing. With the Heart Piece already owned, the same work gives a silver rupee per song, up to three per cycle, because the 77_xx flags are not in the persistent list and unk_EA0 is cleared by Sram_SaveEndOfCycle (src/code/z_sram_NES.c:627).",
+      "effect": "The first completed song costs the player a silver rupee (100 rupees) for that cycle. For routing: the two other songs still pay 100 rupees each in the same cycle, and all three pay in later cycles.",
+      "confidence": 5,
+      "interest": 2,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Gs/z_en_gs.c",
+      "line": 566,
+      "function": "func_80998A48",
+      "bug_class": "state-desync",
+      "summary": "About a second after a gossip stone other than type ENGS_0 is hit with a sword or Deku Stick, it opens text box 0x20D2 with Message_StartTextbox(play, 0x20D2, NULL). The only guards are that no cutscene is running and no text is open at that instant (lines 563-564). The player is not put into the talk state, so the box is up while Link has full control, and any actor that polls Message_GetState sees this box's state as if it were its own.",
+      "trigger": "Hit a gossip stone of type 1, 2 or 3 with the sword and walk away or start another action before the wobble ends; the box opens while Link is free. Not confirmed: which stones outside the grottos have these types, whether another actor that reads the text state is close enough to be reached, and how this text closes (scene and message data are not in the tree).",
+      "effect": "An open text box with a movable Link. By itself it only shows the time. It would matter only if an actor nearby takes the open or closing box for its own; no such case was found.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_goroiwa.c, z_en_grasshopper.c, z_en_gs.c and their headers. The debris, dust and drawing functions were read quickly. Also read for context: the ocarina, talk and get-item offers in z_actor.c, SubS_StartCutscene, z_eventmgr.c, the player's ocarina start and end code, Sram_SaveEndOfCycle, z_en_encount1.c. Scene data and message text are not in the tree.\n\nChecked and not reported:\n- Boulders (En_Goroiwa): the direction change on a hit always swaps the current and next path point, so the index stays in range; the range test on home.rot.y in Init can never be true, but the value is scene data. Boulders have no colliders outside the camera's view volume, but that volume reaches 160 units behind the camera, so no practical way to use it was found.\n- Dragonflies (En_Grasshopper): the duplicate slot index in Init only changes speed slightly; the circling, banking and bouncing states cannot be reached. They never lower spawnActiveCount of their spawner (En_Encount1), unlike Wallmasters and Skullfish, so a spawner stops for good after its maximum; no gain.\n- Gossip stones: talk and ocarina offers are only made in the idle state and clear a pending hit, so a stone cannot be talked to while it takes off; the fairy songs are protected by a switch flag set in the same frame."
+}

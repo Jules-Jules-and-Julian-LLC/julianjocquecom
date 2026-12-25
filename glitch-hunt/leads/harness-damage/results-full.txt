@@ -1,0 +1,168 @@
+sizes and offsets here / on the console: wave 0x1C4/0x1C4 hit data +0x15C/0x15C, water 0x19C/0x19C, arrow 0x278/0x27C hit data +0x1C0/0x1C0, boulder's kept address +0x180/0x180
+
+=== KNOWN TRICK: Link, Kokiri Sword quick spin, giant boulder 100 units away ===
+spring water
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:WORKS 15:WORKS 16:- 17:- 18:- 19:- 20:- 
+  pressed on frame 14:
+    frame  14  hit; the target keeps address heap+0x90DC = attacker+0x15C, value there 0x01000000
+    frame  14  bottle action starts (Link's flags 0x30000000), hit waiting: yes
+    frame  15  attacker deleted, its block is free
+    frame  90  bottle content made at heap+0x8F80, its program at heap+0x92C0; old block was heap+0x8F80; kept address now holds 0xF7CFFFFF
+    frame 134  action over, target runs again
+    frame 135  RESULT: it works (boulder broken)
+
+hot spring water
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:WORKS 15:WORKS 16:- 17:- 18:- 19:- 20:- 
+  pressed on frame 14:
+    frame  14  hit; the target keeps address heap+0x90DC = attacker+0x15C, value there 0x01000000
+    frame  14  bottle action starts (Link's flags 0x30000000), hit waiting: yes
+    frame  15  attacker deleted, its block is free
+    frame  90  bottle content made at heap+0x8F80, its program at heap+0x92C0; old block was heap+0x8F80; kept address now holds 0xF7CFFFFF
+    frame 134  action over, target runs again
+    frame 135  RESULT: it works (boulder broken)
+
+control: empty bottle
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:- 15:- 16:- 17:- 18:- 19:- 20:- 
+  pressed on frame 14:
+    frame  16  attacker deleted, its block is free
+    RESULT: nothing happens
+
+control: spring water, but the wave sits in the big free area at the end of memory
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:- 15:- 16:- 17:- 18:- 19:- 20:- 
+  pressed on frame 14:
+    frame  14  hit; the target keeps address heap+0x90DC = attacker+0x15C, value there 0x01000000
+    frame  14  bottle action starts (Link's flags 0x30000000), hit waiting: yes
+    frame  15  attacker deleted, its block is free
+    frame  90  bottle content made at heap+0x9D60, its program at heap+0x8F80; old block was heap+0x8F80; kept address now holds 0xAFB20034
+    frame 134  action over, target runs again
+    RESULT: nothing happens
+
+=== OTHER SPINS: spring water, giant boulder 100 units away, 0x300 gap ===
+quick spin, Gilded Sword
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:WORKS 15:WORKS 16:- 17:- 18:- 19:- 20:- 21:- 22:- 
+
+quick spin, Great Fairy's Sword
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:- 15:- 16:- 17:- 18:- 19:- 20:- 21:- 22:- 
+
+quick spin, Kokiri Sword with the Great Spin upgrade
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:WORKS 15:WORKS 16:- 17:- 18:- 19:- 20:- 21:- 22:- 
+
+quick spin, Great Fairy's Sword with the Great Spin upgrade
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:- 15:- 16:- 17:- 18:- 19:- 20:- 21:- 22:- 
+
+charged, B held 14 frames, no spin
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:- 15:- 16:- 17:- 18:- 19:- 20:- 21:- 22:- 
+
+charged, B held 22 frames, small spin
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:WORKS 15:WORKS 16:WORKS 17:- 18:- 19:- 20:- 21:- 22:- 
+
+charged, B held 30 frames, small spin
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:WORKS 15:WORKS 16:WORKS 17:- 18:- 19:- 20:- 21:- 22:- 
+
+charged, B held 38 frames, small spin
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:WORKS 15:WORKS 16:WORKS 17:- 18:- 19:- 20:- 21:- 22:- 
+
+charged, B held 46 frames, small spin
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:WORKS 15:WORKS 16:WORKS 17:- 18:- 19:- 20:- 21:- 22:- 
+
+charged, B held 54 frames, Great Spin upgrade, big spin
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:- 15:- 16:- 17:- 18:- 19:- 20:- 21:- 22:- 
+
+charged, B held 62 frames, Great Spin upgrade, big spin
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:- 15:- 16:- 17:- 18:- 19:- 20:- 21:- 22:- 
+
+charged, B held 70 frames, Great Spin upgrade, big spin
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 13:- 14:- 15:- 16:- 17:- 18:- 19:- 20:- 21:- 22:- 
+
+=== SISTER 1: Link, plain arrow, unlit torch 100 units away ===
+a fish
+  bottle pressed on frame: result never:- 1:- 2:WORKS 3:- 4:- 5:- 6:- 7:- 8:- 
+  pressed on frame 2:
+    frame   2  hit; the target keeps address heap+0x76A0 = attacker+0x1C0, value there 0x00000020
+    frame   2  bottle action starts (Link's flags 0x30028008), hit waiting: yes
+    frame  53  attacker deleted, its block is free
+    frame  78  bottle content made at heap+0x9DB0, its program at heap+0x74E0; old block was heap+0x74E0; kept address now holds 0x0C03FB9C
+    frame 122  RESULT: it works (torch lit)
+
+control: spring water instead of a fish
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 
+  pressed on frame 2:
+    frame   2  hit; the target keeps address heap+0x76A0 = attacker+0x1C0, value there 0x00000020
+    frame   2  bottle action starts (Link's flags 0x30028008), hit waiting: yes
+    frame  53  attacker deleted, its block is free
+    frame  78  bottle content made at heap+0x82C0, its program at heap+0x74E0; old block was heap+0x74E0; kept address now holds 0x00000000
+    frame 122  action over, target runs again
+    RESULT: nothing happens
+
+(aiming in first person: yes)
+a fish, aimed in first person without Z
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 
+  pressed on frame 1:
+    frame  53  attacker deleted, its block is free
+    RESULT: nothing happens
+
+first person, leave the view with another button, then press the bottle (fish, torch):
+  A, torch 100 units away: [A on frame 1, bottle on frame 2] WORKS
+  A, torch 250 units away: [A on frame 1, bottle on frame 2] WORKS
+  R, torch 100 units away: [R on frame 1, bottle on frame 2] WORKS
+  R, torch 250 units away: [R on frame 1, bottle on frame 2] WORKS
+  Z, torch 100 units away: [Z on frame 1, bottle on frame 2] WORKS
+  Z, torch 250 units away: [Z on frame 1, bottle on frame 2] WORKS
+
+height of the arrow above the ground -> result (bottle pressed on frame 2): 20:- 30:- 40:- 50:WORKS 60:WORKS 70:WORKS 80:WORKS 90:- 100:- 110:- 120:- 
+
+=== SISTER 3: Link, plain arrow, fallen Igos knight 100 units away ===
+bugs
+  bottle pressed on frame: result never:- 1:- 2:WORKS 3:- 4:- 5:- 6:- 7:- 8:- 
+  pressed on frame 2:
+    frame   2  hit; the target keeps address heap+0x6E70 = attacker+0x1C0, value there 0x00000020
+    frame   2  bottle action starts (Link's flags 0x30028008), hit waiting: yes
+    frame  53  attacker deleted, its block is free
+    frame  78  bottle content made at heap+0xA4B0, its program at heap+0x6CB0; old block was heap+0x6CB0; kept address now holds 0xAE20034C
+    frame 122  RESULT: it works (the knight dies)
+
+control: a fish instead of bugs
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 
+  pressed on frame 2:
+    frame   2  hit; the target keeps address heap+0x6E70 = attacker+0x1C0, value there 0x00000020
+    frame   2  bottle action starts (Link's flags 0x30028008), hit waiting: yes
+    frame  53  attacker deleted, its block is free
+    frame  78  bottle content made at heap+0x9580, its program at heap+0x6CB0; old block was heap+0x6CB0; kept address now holds 0x0C03FB9C
+    frame 122  action over, target runs again
+    RESULT: nothing happens
+
+=== SISTER 2: Deku Link, bubble, flowing Great Bay waterfall 100 units away ===
+a fish
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:WORKS 9:- 10:- 11:- 12:- 
+  pressed on frame 8:
+    frame   8  hit; the target keeps address heap+0x7A60 = attacker+0x1C0, value there 0x00010000
+    frame   8  bottle action starts (Link's flags 0x30028008), hit waiting: yes
+    frame   9  attacker deleted, its block is free
+    frame  84  bottle content made at heap+0xA170, its program at heap+0x78A0; old block was heap+0x78A0; kept address now holds 0x0C03FB9C
+    frame 128  action over, target runs again
+    frame 129  RESULT: it works (waterfall freezes, its switch flag is set)
+
+control: spring water instead of a fish
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 
+  pressed on frame 8:
+    frame   8  hit; the target keeps address heap+0x7A60 = attacker+0x1C0, value there 0x00010000
+    frame   8  bottle action starts (Link's flags 0x30028008), hit waiting: yes
+    frame   9  attacker deleted, its block is free
+    frame  84  bottle content made at heap+0x8680, its program at heap+0x78A0; old block was heap+0x78A0; kept address now holds 0x00000000
+    frame 128  action over, target runs again
+    RESULT: nothing happens
+
+a fish, aimed in first person without Z
+  bottle pressed on frame: result never:- 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 11:- 12:- 
+  pressed on frame 7:
+    frame   8  hit; the target keeps address heap+0x7A60 = attacker+0x1C0, value there 0x00010000
+    frame   9  attacker deleted, its block is free
+    RESULT: nothing happens
+
+=== DISTANCE (Z held): the bottle frames that work ===
+plain arrow + fish at a torch:  40:f2 100:f2 160:f2 220:f2 280:f3 340:f3 400:f3 460:f3 520: 580: 640:
+Deku bubble blown for 6 frames + fish at a waterfall:  no bubble
+Deku bubble blown for 16 frames + fish at a waterfall:  60:f4 100:f4 140:f6 180:f9 220:f11 260:f13 300:f15
+Deku bubble blown for 26 frames + fish at a waterfall:  60:f6 100:f5 140:f10 180:f13 220:f16 260:f18 300:f21
+Deku bubble blown for 36 frames + fish at a waterfall:  60:f8 100:f7 140:f12 180:f16 220:f19 260:f22 300:f24
+Deku bubble blown for 46 frames + fish at a waterfall:  60:f10 100:f9 140:f14 180:f18 220:f21 260:f24 300:

@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Ssh/z_en_ssh.c",
+   "line": 285,
+   "function": "EnSsh_SetColliderScale / EnSsh_UpdateColliderScale",
+   "bug_class": "collision",
+   "summary": "EnSsh_SetColliderScale multiplies the colliders' current radius, height and yShift (lines 285-309) instead of setting them from base values, and EnSsh_UpdateColliderScale (line 839) calls it at the start and at the end of every spin. For the cursed man (scale 0.75) each spin multiplies the radius by 0.75*2.0 and then by 0.75, a net growth of 1.125 with s16 truncation, while height and yShift shrink to 0. Nothing resets them until the actor is reloaded. The three OC cylinders used to push the player (EnSsh_SetCylinderOC, line 614) belong to a MASS_IMMOVABLE actor, so CollisionCheck_SetOCvsOC (z_collision_check.c:3016) moves the player by the whole overlap in one frame.",
+   "trigger": "1) Enter the Swamp Spider House with fewer than 30 tokens, in the room with the hanging cursed man. 2) As Goron, ground-pound anywhere in that room: play->actorCtx.unk2 = 4 (z_player.c:19437) and EnSsh_CollisionCheck (line 583) stuns him with no distance test. 3) Wait about 150 frames (120 stunned, 30 spinning; EnSsh_Damaged sets spinTimer = 30 when the stun ends, line 327). That is one growth step. Hitting his back also works. 4) Repeat, staying more than 160 units away so he stays up and does not touch you. By hand calculation with the truncation, the resting radius goes 15 at the start, 40 after 10 spins, 121 after 20, 378 after 30, 1218 after 40 (about 5 minutes at 20 updates per second). 5) Walk within 160 units so he drops; when the flat disc reaches the player's body height the player is pushed out to the disc's edge. Not run on a console or emulator. Not confirmed: the room layout, his hanging height, and that his resting height (about 45 units above the floor) overlaps short forms while standing; taller forms or a jump should reach it.",
+   "effect": "The player is thrown radially by up to hundreds of units in one frame, in a direction chosen by where they stand relative to the spider, and is pushed again on every frame they overlap. The wall check does line-test the move, but only at 26.8 units above the player's feet (z_player.c:11708), so low or raised obstacles, gaps and wall seams are candidates for clips or skips inside the Swamp Spider House. No specific clip was verified. If the push happens during a spin, or after finding 2, it also costs half a heart.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Ssh/z_en_ssh.c",
+   "line": 516,
+   "function": "EnSsh_CheckHitPlayer",
+   "bug_class": "int-overflow",
+   "summary": "hitCount is a u8 (z_en_ssh.h). EnSsh_CheckHitPlayer returns early only when hitCount and spinTimer are both 0, so touching the spider during a spin with hitCount == 0 still reaches `this->hitCount--` at line 516 and wraps it to 255. From then on the early return is dead and every touch counts as a hit.",
+   "trigger": "In the Swamp Spider House, stun the cursed man with a Goron ground pound (this does not raise hitCount, line 583), wait for the 120-frame stun to end, and touch him during the 30-frame spin that follows. Read from the code only, not run.",
+   "effect": "For about 255 further touches he damages the player on contact (8 health units, half a heart) with a fixed knockback (4.0 away, 6.0 up, line 514) and starts another spin each time, although he was never struck. Each of those spins is also one more growth step for finding 1, at about 31 frames per step instead of 150, and the grown collider can re-hit the player by itself. A repeatable damage boost and a faster set-up for finding 1.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_sob1.c (1744 lines; cursor, prompt and limb drawing only skimmed), z_en_ssh.c (973), z_en_st.c (963). For En_Ssh also checked CollisionCheck_SetOCvsOC, Math3D_CylVsCylOverlapCenterDist, Actor_UpdatePos, BgCheck_CheckWallImpl, the player's cylinder set-up and wall check, and every writer of actorCtx.unk2. En_Sob1 (shops): cursor index, item pointers, purchase and talk hand-offs checked, nothing reportable; the item cost and restock functions live in En_GirlA, which is not in this chunk. En_St: nothing beyond ordinary contact knockback."
+}

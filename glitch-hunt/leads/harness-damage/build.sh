@@ -9,18 +9,21 @@ B=build
 mkdir -p $B/stubinc/text
 [ -d $B/stubinc/assets ] || python3 gen_headers.py "$MM" $B/stubinc
 for h in message_data message_data_staff; do echo "/* empty stand-in: message text needs the ROM */" > $B/stubinc/text/$h.h; done
+mkdir -p $B/stubinc/assets/overlays/ovl_Oceff_Wipe5
+echo 'Vtx gOceff5Vtx[22]; Gfx gOceff5DL[8]; AnimatedMaterial gOceff5TexAnim[1];' > $B/stubinc/assets/overlays/ovl_Oceff_Wipe5/ovl_Oceff_Wipe5.c
 CC="mips-linux-gnu-gcc -EB -mabi=32 -march=mips32r2 -mno-abicalls -fno-pic -G0 -funsigned-char -fno-builtin -fno-stack-protector -fno-strict-aliasing -fwrapv -fno-common -fno-inline -std=gnu99 -g -O1 -w"
 DEF="-D_LANGUAGE_C -DNON_MATCHING -DF3DEX_GBI_2 -DF3DEX_GBI_PL -DGBI_DOWHILE -D_MIPS_SZLONG=32 -DMM_VERSION=N64_US -include $MM/include/versions.h"
 INC="-I$B/stubinc -I$MM/include -I$MM/include/libc -I$MM/src -I$MM"
 A=src/overlays/actors
 SRC="src/boot/libc64/__osMalloc.c src/code/z_malloc.c src/code/z_collision_check.c src/code/z_actor.c src/code/z_lib.c
- src/code/sys_math3d.c src/code/z_skelanime.c src/code/z_player_lib.c
+ src/code/sys_math3d.c src/code/sys_matrix.c src/code/z_skelanime.c src/code/z_player_lib.c
  $A/ovl_En_M_Thunder/z_en_m_thunder.c $A/ovl_Obj_Aqua/z_obj_aqua.c $A/ovl_En_Elf/z_en_elf.c $A/ovl_En_Boom/z_en_boom.c
  $A/ovl_En_Arrow/z_en_arrow.c $A/ovl_En_Fish/z_en_fish.c $A/ovl_En_Mushi2/z_en_mushi2.c $A/ovl_En_Ot/z_en_ot.c
  $A/ovl_En_Dnp/z_en_dnp.c $A/ovl_En_Zoraegg/z_en_zoraegg.c $A/ovl_En_Torch2/z_en_torch2.c $A/ovl_Eff_Change/z_eff_change.c
  $A/ovl_Obj_Hugebombiwa/z_obj_hugebombiwa.c $A/ovl_Obj_Hamishi/z_obj_hamishi.c $A/ovl_Obj_Bombiwa/z_obj_bombiwa.c
  $A/ovl_Obj_Snowball/z_obj_snowball.c $A/ovl_Boss_Hakugin/z_boss_hakugin.c $A/ovl_Boss_03/z_boss_03.c
- $A/ovl_En_Knight/z_en_knight.c $A/ovl_Bg_Dblue_Waterfall/z_bg_dblue_waterfall.c $A/ovl_Obj_Syokudai/z_obj_syokudai.c"
+ $A/ovl_En_Knight/z_en_knight.c $A/ovl_Bg_Dblue_Waterfall/z_bg_dblue_waterfall.c $A/ovl_Obj_Syokudai/z_obj_syokudai.c
+ $A/ovl_Oceff_Wipe5/z_oceff_wipe5.c"
 OBJS=""
 for s in $SRC; do
   o=$B/$(basename $s .c).o; OBJS="$OBJS $o"

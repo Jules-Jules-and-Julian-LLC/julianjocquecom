@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 330" role="img" aria-label="Side view: Link's magic arrow bounces off a target and falls into water while he runs into the next room. At the splash, the opening ahead of him is deleted and the room behind it stays empty" font-family="'Courier Prime','Courier New',monospace" font-size="15" fill="currentColor">
+<path d="M14 224H60V292H172V224H640" fill="none" stroke="currentColor" stroke-width="3"/>
+<path d="M60 244q9-7 18 0t18 0 18 0 18 0 18 0 22 0" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M34 178l11 17-11 17-11-17z" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<path d="M222 186L52 194" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<path d="M50 188C66 110 104 96 116 232" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 6"/><path d="M117 242l-6-11h11z"/>
+<circle cx="232" cy="180" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M232 189V210M232 210L224 224M232 210L240 224M232 196L218 190" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M254 206H438" stroke="currentColor" stroke-width="2"/><path d="M448 206l-11-5v10z"/>
+<path d="M346 92V224" stroke="currentColor" stroke-width="2"/>
+<rect x="480" y="92" width="14" height="132" fill="var(--mark)" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 5"/>
+<path d="M474 144l26 26M500 144l-26 26" stroke="currentColor" stroke-width="3"/>
+<g fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 5"><circle cx="572" cy="172" r="12"/><path d="M572 184V206M572 206L562 224M572 206L582 224"/></g>
+<text x="14" y="82">1. Shoot a target</text>
+<text x="256" y="256">2. Run into the next room</text>
+<text x="14" y="318">3. The arrow splashes</text>
+<text x="404" y="56">4. The opening ahead</text><text x="431" y="74">is deleted</text>
+<text x="514" y="112">nobody</text><text x="514" y="130">loads here</text>
+</svg>

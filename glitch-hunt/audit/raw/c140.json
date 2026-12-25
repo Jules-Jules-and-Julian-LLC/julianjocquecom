@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_Test6/z_en_test6.c",
+      "line": 677,
+      "function": "EnTest6_InvertedSoTCutscene",
+      "bug_class": "other",
+      "summary": "Skipping the Inverted Song of Time cutscene leaks a heap block. At timer == 90 the actor allocates invSoTParticles (64 Vec3f = 0x300 bytes, line 519); the only ZeldaArena_Free is in the timer == 10 branch (line 596). The A/B skip (lines 675-678) raises screenFillAlpha to 20 while timer is still 22 to 41 and then forces timer = 1 (lines 673-674), so timer == 10 never happens, and neither EnTest6_StopInvertedSoTCutscene (449) nor EnTest6_Destroy (374) frees the buffer.",
+      "trigger": "Play the Inverted Song of Time anywhere it is allowed and choose yes. While the cutscene timer is between 60 and 41 (about 40 to 60 frames after it starts) press A or B once; the screen fades to white and the cutscene ends early. Each skipped cutscene leaves 0x300 bytes plus a 0x10 node in the actor heap until the scene is reloaded. Repeat as often as wanted, since the song toggles between slow and normal. Read from the code only: not run, and the number of repeats needed to fill the heap of a given scene was not worked out.",
+      "effect": "A repeatable, player-controlled permanent allocation of fixed size. It shifts where later actors land (useful for stale-pointer heap setups without changing rooms) and, repeated enough, should make actor spawns fail because ZeldaArena_Malloc returns NULL.",
+      "confidence": 5,
+      "interest": 4,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Test4/z_en_test4.c",
+      "line": 60,
+      "function": "EnTest4_HandleDayNightSwapFromInit",
+      "bug_class": "state-desync",
+      "summary": "When a scene is loaded at exactly 6:00 and its En_Test4 has no day-change cutscene (csId NONE), EnTest4_Init sets daytimeIndex = NIGHT and this function's else branch only advances time to 6:01 and switches to EnTest4_HandleEvents; nothing flips the index to DAY, unlike the in-scene path (end of the transition block in EnTest4_HandleEvents). HandleEvents then keeps waiting for 6:00, and because it compares signs of s16 differences, (s16)(18:00 - 6:00) = -32768 makes the dawn branch fire at 18:00 instead of the night branch.",
+      "trigger": "Dance with the scarecrow at night (z_en_kakasi.c:956-963 sets time = 6:00, a respawn in the same scene and EVENTINF_TRIGGER_DAYTELOP; z_daytelop.c reloads Play at exactly 6:00). Then stay in that same scene until 18:00, or play the Song of Double Time there, which sets 18:00 and does not reload a scene without the transition cutscene. NOT confirmed: that the Trading Post (SCENE_8ITEMSHOP) or Astral Observatory (SCENE_TENMON_DAI) has an En_Test4 with csId NONE. That is scene data, which is not in the repository; if both have the cutscene, this route does not work. Leaving the scene resets the index.",
+      "effect": "At 18:00 on day 1 or 2 the game runs Sram_IncrementDay, sets 6:00 and shows the Dawn text, so the whole night is skipped and the day counter advances. On day 3 Interface_StartMoonCrash runs at 6 PM, 12 hours early.",
+      "confidence": 3,
+      "interest": 3,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_test3.c (Kafei) with its schedule script, z_en_test4.c, z_en_test5.c, z_en_test6.c. Also read for the checks: z_daytelop.c update, Environment_UpdateTime, the scarecrow time-skip code, the ocarina player action, the Song of Double Time and Inverted Song of Time message handling, Sram_IncrementDay, Interface_StartMoonCrash. Skipped or skimmed: model and animation tables and drawing code. Nothing was run; both findings rest on reading the code. Checked and dropped: OCARINA_MODE_APPLY_DOUBLE_SOT staying set after the song in scenes without the transition cutscene (the staff display resets it before the player action reads it, no effect found); Song of Double Time respawn position (func_80841A50 stores the entry point only on scene or room entry, so it is a normal return to the entrance; the Link-at-origin part is already in L-player-movers); the same index inversion through cutsceneTrigger (window of about one frame, no route found); a way past 6:00 without En_Test4 noticing (none found). Kafei's WEEKEVENTREG_KAFEI_ENTRUSTED_LINK is set only after the follow-up talk; whether the player can leave between the reveal cutscene and that talk was not settled."
+}

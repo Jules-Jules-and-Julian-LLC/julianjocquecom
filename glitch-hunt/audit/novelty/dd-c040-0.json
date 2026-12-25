@@ -1,0 +1,9 @@
+{
+  "c040-0": {
+    "confirmed": true,
+    "novelty": "variant",
+    "known_as": "Actor Cloning",
+    "title": "Step sideways out of a black opening, use a grotto, and the next area loads twice: two heart pieces, both count",
+    "note": "The core glitch is known: ZeldaSpeedRuns describes 'actor cloning' for both N64 Zelda games. What we add, not found described, is a way to do it without hovering (sideways out of the opening, then a grotto), and a run of the game's own code in a made-up scene that credited every copy of a loose heart piece, small key and stray fairy: two of each, then five after three more steps out and in. No real place is confirmed; that needs the game file."
+  }
+}

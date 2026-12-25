@@ -1,0 +1,4 @@
+{
+  "findings": [],
+  "coverage": "Read z_en_invadepoh.c lines 2748-5494 in full plus z_en_invadepoh.h, including the drawing code. Nothing was built or run. Nothing here was worth reporting. Checked and rejected: the reward Romani sets RECEIVED_ALIENS_BOTTLE as soon as the get-item starts, so there is no item-before-flag gap; the night 3 Romani uses the Cremia pointer without a NULL check (line 4788), but Romani is removed slightly before Cremia and no reachable bad case was found; the dog's missing-target case is covered by its jump set-up; some path reads go one point past the end but only affect a facing angle; the abductor alien, cow and abducted Romani types appear to be cutscene-only or unused. The two findings about the reward scene are filed under c106 because their cause is in the invasion handler."
+}

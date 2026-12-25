@@ -20,7 +20,7 @@ En_Fish     36/36 functions at their US addresses
    +0x02C z                          00000000 nop                         as float 0
    +0x15C dmgFlags (wave/fins/hook)  44814000 mtc1 at,$f8                 bit31(keg)=0 fire=0 ice=0 light=0 bomb=0 punch/pound=0
    +0x160 effect,damage              3C014140 lui at,0x4140               damage byte=1
-   +0x1C0 dmgFlags (arrow)           0C000000 jal 0 <func_8091D630>       bit31(keg)=0 fire=0 ice=0 light=0 bomb=0 punch/pound=0  (relocated: R_MIPS_26)
+   +0x1C0 dmgFlags (arrow)           0C03FB9C jal 0 <func_8091D630>       bit31(keg)=0 fire=1 ice=1 light=1 bomb=1 punch/pound=1  (call to Math_ScaledStepToS, fixed US address)
    +0x1C4 effect,damage (arrow)      86060270 lh a2,624(s0)               damage byte=6
 En_Mushi2   52/52 functions at their US addresses
    +0x024 ac->world.pos.x            46085400 add.s $f16,$f10,$f8         as float 8725
@@ -36,7 +36,7 @@ En_Ot       51/51 functions at their US addresses
    +0x02C z                          AFB10024 sw s1,36(sp)                as float -3.22e-10
    +0x15C dmgFlags (wave/fins/hook)  2401FFF6 li at,-10                   bit31(keg)=0 fire=1 ice=1 light=1 bomb=0 punch/pound=1
    +0x160 effect,damage              AE0F0004 sw t7,4(s0)                 damage byte=15
-   +0x1C0 dmgFlags (arrow)           0C000000 jal 0 <func_80B5B2E0>       bit31(keg)=0 fire=0 ice=0 light=0 bomb=0 punch/pound=0  (relocated: R_MIPS_26)
+   +0x1C0 dmgFlags (arrow)           0C04DACC jal 0 <func_80B5B2E0>       bit31(keg)=0 fire=1 ice=1 light=0 bomb=1 punch/pound=0  (call to SkelAnime_InitFlex, fixed US address)
    +0x1C4 effect,damage (arrow)      8FA40084 lw a0,132(sp)               damage byte=164
 En_Dnp      21/21 functions at their US addresses
    +0x024 ac->world.pos.x            54410018 bnel v0,at,88 <func_80B3CA20+0x88>  as float 3.316e+12
@@ -67,6 +67,6 @@ Eff_Change  6/6 functions at their US addresses
    +0x028 y                          AE0E01C8 sw t6,456(s0)               as float -3.229e-11
    +0x02C z                          AE0F013C sw t7,316(s0)               as float -3.252e-11
    +0x15C dmgFlags (wave/fins/hook)  3C0141A0 lui at,0x41a0               bit31(keg)=0 fire=0 ice=0 light=0 bomb=0 punch/pound=1
-   +0x160 effect,damage              0C000000 jal 0 <EffChange_Init>      damage byte=0  (relocated: R_MIPS_26)
+   +0x160 effect,damage              0C02D9C3 jal 0 <EffChange_Init>      damage byte=2  (call to Actor_Kill, fixed US address)
    +0x1C0 dmgFlags (arrow)           3C073E4C lui a3,0x3e4c               bit31(keg)=0 fire=1 ice=1 light=1 bomb=1 punch/pound=1
    +0x1C4 effect,damage (arrow)      920201C1 lbu v0,449(s0)              damage byte=2

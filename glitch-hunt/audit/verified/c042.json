@@ -1,0 +1,38 @@
+[
+ {
+  "chunk": "c042",
+  "idx": 0,
+  "file": "src/code/z_skelanime.c",
+  "line": 1222,
+  "function": "AnimTask_ActorMovement",
+  "bug_class": "collision",
+  "summary": "Root-motion displacement is added straight to `actor->world.pos` inside `AnimTaskQueue_Update`, which Play_Update runs at z_play.c:1027, after `Actor_UpdateAll` (z_play.c:1003) and so after the actor's own collision check for that frame. On the next frame Actor_UpdateActor copies `prevPos = world.pos` (z_actor.c:2626) before the update, so the animation-driven move is never covered by the prevPos-to-pos line test in BgCheck_CheckWallImpl; only the sphere push-out and the floor raycast from the already-moved position can catch it. This is a property of the engine, not a glitch with a setup: it only matters when one frame of root motion exceeds Link's wall radius, and no such animation was identified.",
+  "trigger": "Be in any Player action that sets `skelAnime.movementFlags & ANIM_FLAG_ENABLE_MOVEMENT` (queued at z_player.c:12703: ledge climbs, door opens, mounting, grabs, cutscene anims) next to a thin or one-sided wall. It needs a single frame whose root delta times `actor->scale` times `diffScale` carries the centre past the wall plane, e.g. the one-frame jump on an animation swap where `Player_AnimReplace_Setup` leaves `prevTransl` at the old animation's root. I did not find a specific setup.",
+  "effect": "Link (or an NPC using `AnimTaskQueue_AddActorMovement`: EnHy door walkers, EnGm, EnTru) is moved through wall collision by animation root motion with no continuous collision test, which would be a clip. This looks like the engine-level reason animation-driven clips are possible at all.",
+  "confidence": 4,
+  "interest": 3,
+  "known_as": "",
+  "real": true,
+  "reachable": 1,
+  "score": 3,
+  "why": "The ordering holds and I found no compensating check. Actor_UpdateAll is at z_play.c:1003 and AnimTaskQueue_Update at 1027; z_actor.c:2626 overwrites prevPos at the start of the next update; Player_ProcessSceneCollision (z_player.c:11650-11708) passes only prevPos and world.pos to Actor_UpdateBgCheckInfo; and BgCheck_CheckWallImpl (z_bgcheck.c:1895) builds both of its line tests from posPrev, so the animation step is invisible to them. The callers listed are right (z_player.c:12703, z_en_hy_code.c:193, z_en_gm.c:1471 and 1508, z_en_tru.c:1092). The animation-swap case is also right in principle: Player_AnimReplace_Setup sets prevTransl to the current joint root when no movement flags were set before and neither ANIM_FLAG_200 nor ANIM_FLAG_100 is passed (z_player.c:1968-1976). Against its value: a step smaller than the wall radius is still caught by the sphere test on the next frame, the door actions 35 and 36 switch wall checks off on purpose anyway (z_player.c:11674-11678), and the root deltas are ROM animation data that is not in this repo, so whether any single frame is big enough could not be checked. Rated reachable 1 because no setup is known, not because one was ruled out."
+ },
+ {
+  "chunk": "c042",
+  "idx": 1,
+  "file": "src/code/z_skelanime.c",
+  "line": 1038,
+  "function": "AnimTaskQueue_AddLoadPlayerFrame",
+  "bug_class": "oob-index",
+  "summary": "The ROM offset for a Player animation frame is `linkAnimSegment + (sizeof(Vec3s)*limbCount+2)*frame` with no check of `frame` against the animation's `frameCount`. PlayerAnimation_Loop and PlayerAnimation_Once wrap `curFrame` by the stored `animLength` only once, and PlayerAnimation_Change accepts any `startFrame`. Correction: no caller was found that is shown to go out of range, and nothing in the code links this to the Weirdshot. The one ordinary path that can leave frame and animation mismatched is Player_InitItemActionWithAnim (z_player.c:3010), which swaps `skelAnime.animation` to another weapon-type variant while keeping the old curFrame and animLength; if the variants differ in length, a few frames of the wrong pose would be read. The lengths are ROM data.",
+  "trigger": "Get a Player skelAnime (`skelAnime` or `skelAnimeUpper`) to hold a `curFrame`/`startFrame` outside its current animation. Candidate sources in z_player.c: `Player_Action_52` assigns `skelAnime.animation` directly and copies `curFrame = rideActor->curFrame` every frame while riding (line 16675); any state with `|playSpeed*updateRate| > animLength`; any `PlayerAnimation_Change` given a start frame from a longer animation. I did not confirm that any of these goes out of range in practice.",
+  "effect": "Garbage pose for Link: limb rotations taken from unrelated animations, which would move the hookshot/arrow origin and hand positions, and with movement flags on would feed a garbage root translation into world position. This may be the mechanism behind the Weirdshot family, but I could not confirm that from this chunk. Far out-of-range frames crash the game.",
+  "confidence": 3,
+  "interest": 3,
+  "known_as": "",
+  "real": true,
+  "reachable": 1,
+  "score": 2,
+  "why": "The missing check is real (z_skelanime.c:1026-1041, wrap at 1355-1366), but the evidence for harm is thin. I went through the PlayerAnimation_Change calls in z_player.c: start frames are 0, the animation's own last frame, or small constants for one fixed animation (4 at 16822, 7 at 19401, 8 at 5549, 9 at 11217, 99 at 10658); the exceptions are the arg2 parameter at 6945, whose callers I did not trace, and a debug register at 20784. So the 'start frame from a longer animation' case was not found. In Player_Action_52 the rider's animation is reassigned whenever the horse's animIndex changes (z_player.c:16634-16661), so curFrame comes from the paired horse animation; it overruns only if the rider clip is shorter than the horse clip, which is ROM data. Player_Action_5 starts its walk loop at frame 0 (8713-8716) before it forces animLength (14444). Left open: Player_InitItemActionWithAnim (z_player.c:2993-3012), reached from item use at 4615. The Weirdshot link is speculation: the local catalogue describes it as a displaced first-person camera after an explosion. The likely worst case in normal play is a brief wrong pose."
+ }
+]

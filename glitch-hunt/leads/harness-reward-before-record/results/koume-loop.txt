@@ -1,0 +1,71 @@
+RIDE 1
+  desk talk: ride started=yes (goes to entrance 0xC60), rupees now 40, 'record beaten' flag: not set
+  ride ends with 21 points: record is now 21, 'record beaten' flag: SET
+  the desk hands over item text 0xC (heart piece)
+  while the item text is up:                     heart pieces 1/4, hearts 3, rupees 40, bottles 0 | "already given" mark: not set
+  -> the ocarina came out before Koume could speak
+  leaving to entrance 0xCA0
+  afterwards:                                    heart pieces 1/4, hearts 3, rupees 40, bottles 0 | "already given" mark: not set
+RIDE 2
+  desk talk: ride started=yes (goes to entrance 0xC60), rupees now 30, 'record beaten' flag: not set
+  ride ends with 22 points: record is now 22, 'record beaten' flag: SET
+  the desk hands over item text 0xC5 (heart piece)
+  while the item text is up:                     heart pieces 2/4, hearts 3, rupees 30, bottles 0 | "already given" mark: not set
+  -> the ocarina came out before Koume could speak
+  leaving to entrance 0xCA0
+  afterwards:                                    heart pieces 2/4, hearts 3, rupees 30, bottles 0 | "already given" mark: not set
+RIDE 3
+  desk talk: ride started=yes (goes to entrance 0xC60), rupees now 20, 'record beaten' flag: not set
+  ride ends with 23 points: record is now 23, 'record beaten' flag: SET
+  the desk hands over item text 0xC6 (heart piece)
+  while the item text is up:                     heart pieces 3/4, hearts 3, rupees 20, bottles 0 | "already given" mark: not set
+  -> the ocarina came out before Koume could speak
+  leaving to entrance 0xCA0
+  afterwards:                                    heart pieces 3/4, hearts 3, rupees 20, bottles 0 | "already given" mark: not set
+RIDE 4
+  desk talk: ride started=yes (goes to entrance 0xC60), rupees now 10, 'record beaten' flag: not set
+  ride ends with 24 points: record is now 24, 'record beaten' flag: SET
+  the desk hands over item text 0xC7 (heart piece)
+  while the item text is up:                     heart pieces 0/4, hearts 4, rupees 10, bottles 0 | "already given" mark: not set
+  -> the ocarina came out before Koume could speak
+  leaving to entrance 0xCA0
+  afterwards:                                    heart pieces 0/4, hearts 4, rupees 10, bottles 0 | "already given" mark: not set
+RIDE 5
+  desk talk: ride started=yes (goes to entrance 0xC60), rupees now 0, 'record beaten' flag: not set
+  ride ends with 25 points: record is now 25, 'record beaten' flag: SET
+  the desk hands over item text 0xC (heart piece)
+  while the item text is up:                     heart pieces 1/4, hearts 4, rupees 0, bottles 0 | "already given" mark: not set
+  -> the ocarina came out before Koume could speak
+  leaving to entrance 0xCA0
+  afterwards:                                    heart pieces 1/4, hearts 4, rupees 0, bottles 0 | "already given" mark: not set
+RIDE 6
+  desk talk: ride started=NO (goes to entrance 0x0), rupees now 0, 'record beaten' flag: SET
+  ride ends with 26 points: record is now 26, 'record beaten' flag: SET
+  the desk hands over item text 0xC5 (heart piece)
+  while the item text is up:                     heart pieces 2/4, hearts 4, rupees 0, bottles 0 | "already given" mark: not set
+  -> the ocarina came out before Koume could speak
+  leaving to entrance 0xCA0
+  afterwards:                                    heart pieces 2/4, hearts 4, rupees 0, bottles 0 | "already given" mark: not set
+RIDE 7
+  desk talk: ride started=NO (goes to entrance 0x0), rupees now 0, 'record beaten' flag: SET
+  ride ends with 27 points: record is now 27, 'record beaten' flag: SET
+  the desk hands over item text 0xC6 (heart piece)
+  while the item text is up:                     heart pieces 3/4, hearts 4, rupees 0, bottles 0 | "already given" mark: not set
+  -> the ocarina came out before Koume could speak
+  leaving to entrance 0xCA0
+  afterwards:                                    heart pieces 3/4, hearts 4, rupees 0, bottles 0 | "already given" mark: not set
+RIDE 8
+  desk talk: ride started=NO (goes to entrance 0x0), rupees now 0, 'record beaten' flag: SET
+  ride ends with 28 points: record is now 28, 'record beaten' flag: SET
+  the desk hands over item text 0xC7 (heart piece)
+  while the item text is up:                     heart pieces 0/4, hearts 5, rupees 0, bottles 0 | "already given" mark: not set
+  -> the ocarina came out before Koume could speak
+  leaving to entrance 0xCA0
+  afterwards:                                    heart pieces 0/4, hearts 5, rupees 0, bottles 0 | "already given" mark: not set
+RIDE 9
+  desk talk: ride started=NO (goes to entrance 0x0), rupees now 0, 'record beaten' flag: SET
+  ride ends with 29 points: record is now 29, 'record beaten' flag: SET
+  the desk hands over item text 0xC (heart piece)
+  while the item text is up:                     heart pieces 1/4, hearts 5, rupees 0, bottles 0 | "already given" mark: not set
+  -> Koume speaks
+  afterwards:                                    heart pieces 1/4, hearts 5, rupees 0, bottles 0 | "already given" mark: SET

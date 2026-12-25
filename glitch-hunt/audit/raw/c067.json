@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_Dm_Char02/z_dm_char02.c",
+      "line": 153,
+      "function": "DmChar02_Update",
+      "bug_class": "missing-check",
+      "summary": "The Ocarina of Time on the Clock Tower roof is a live pickup from the moment it is spawned: DmChar02_Update calls Actor_OfferGetItem (30 units sideways, 80 units up or down) every frame, with no test that Skull Kid has been hit or has dropped it. Only the drawing is held back until the ocarina is low (DmChar02_Draw, line 177: cutscene idle and y below 100). Skull Kid's own 'has been hit' state (hasBeenHit, src/overlays/actors/ovl_Dm_Stk/z_dm_stk.c:1780) is never consulted.",
+      "trigger": "First cycle, Clock Tower roof, no ocarina yet: before hitting Skull Kid, stand or land within 30 units sideways and 80 units in height of the invisible ocarina. The pickup is taken by Player_ActionHandler_2 (z_player.c:9450), which I saw called from action lists used on the ground and not from plain falling, so some footing is probably needed. Not confirmed: where the ocarina sits before it is dropped. Its spawn point and cutscene path are in the game file, not the source, and the y < 100 drawing test hints that it starts at 100 or higher, which may be just out of reach from the floor.",
+      "effect": "If it can be reached, the player gets the ocarina without hitting Skull Kid and without the drop cutscene, and closing the text box starts the normal Song of Time memory scene (z_player.c:13675-13683). If the spawn point is too high, there is no effect.",
+      "confidence": 2,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_Dm_Char01/z_dm_char01.c",
+      "line": 181,
+      "function": "func_80AA8698",
+      "bug_class": "state-desync",
+      "summary": "WEEKEVENTREG_20_01, the flag that says Woodfall Temple has risen, is set as soon as the Sonata is recognised. The rising cutscene is only queued one step later, in func_80AA884C (lines 187-196), and starts only when the cutscene manager grants it. On the next load the actors trust the flag alone, so the temple is already up.",
+      "trigger": "Deku form on the Woodfall song platform (x within 40 of centre, z between 1000 and 1078): play the Sonata, then leave the scene before the queued cutscene starts, for example with a void-out or another cutscene that wins the queue. Not confirmed: any practical way to leave in that gap, which is normally only a few frames.",
+      "effect": "The temple would be raised on reload with its cutscene skipped. This saves time at most; it does not give the temple without the song.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: the logic of Dm_Char00 to Dm_Char07 (init, action functions, update, cutscene cue handling and draw conditions). Skipped: animation tables and pure drawing code. Also read where needed: Actor_OfferGetItem, the player's get-item code, Dm_Stk's Clock Tower states and the cutscene manager. The mask gifts in Dm_Char03 and Dm_Char05 and the collision switches in Dm_Char01 were checked and nothing usable was found. Nothing was run; positions stored in the game file were not looked up."
+}

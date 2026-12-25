@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Door/z_en_door.c",
+   "line": 486,
+   "function": "EnDoor_Idle",
+   "bug_class": "missing-check",
+   "summary": "`sDoorIsMilkBarMember` (line 430) is one overlay-wide static shared by every En_Door. It is set to true when the Milk Bar door's 'you are a member' text (0x1821) is accepted (458-460) and nothing in the source ever clears it. Line 486 uses it to skip the whole |y|<20, |x|<20, |z|<50 range test, for every door and not only the Milk Bar's, so each usable door in the scene then only needs a facing angle under 0x3000. `Player_Door_Knob` (z_player.c:6712) checks no distance either and writes Link's x/z to the door through `func_80835BF8` (6547); y is left alone. It then raycasts the floor behind the door and takes that exit.",
+   "trigger": "East Clock Town, 22:00 to 05:00, as human wearing Romani's Mask with a shield. (1) Press A at the Milk Bar door; the flag is set as the text opens. (2) The door normally opens by itself after the text (PLAYER_DOORTYPE_PROXIMITY, 546). By reading, hold R as the text closes: in `sActionHandlerListIdle` (z_player.c) handler 11 (shield) runs before handler 1 (doors). (3) Still shielding, press the mask's C button to take it off. The schedule then returns 0x22 instead of 0x21, so the door no longer pulls Link in. (4) Go anywhere in the scene, face opposite to a door's front (or along it from behind its plane) and press A. If several doors match, the last one updated wins. Doors closed by schedule only show their text, from any distance. Alternatives to (2)-(3): the C button on the first free frame, or starting the talk on the last frame before 05:00. Not confirmed on a console: the R/C step, and the door angles and update order (scene data is not in the repo).",
+   "effect": "Link is teleported to and through a door from any distance and height in East Clock Town. The Stock Pot Inn's upper door has a schedule that always returns none, so it should be enterable at night from the ground without the Room Key. A door used from behind its plane puts Link 22 units behind it at his current height, a possible out-of-bounds clip. The flag lasts until the scene is left: the overlay is ALLOCTYPE_PERMANENT, but `Actor_InitContext` resets `loadedRamAddr`, so it is loaded afresh in the next scene.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Dodongo/z_en_dodongo.c",
+   "line": 541,
+   "function": "func_80877278",
+   "bug_class": "stale-pointer",
+   "summary": "When a Dodongo swallows a bomb it stores it in `actor.child` and sets the bomb's `freezeTimer = 30000`. Only `func_80877E60` (the eating action) refreshes or kills that bomb. In `EnDodongo_Update` the body collider is registered for AC just before the swallow test in the same frame, so `EnDodongo_UpdateDamage` can process a hit on the next frame, switch to the damaged, stunned, frozen or dead action, and abandon the bomb while it is still frozen.",
+   "trigger": "Get a normal bomb into a Dodongo's mouth point (within 20/10/20 units, not during its fire breath) and land a damaging or stunning body hit, such as an arrow or Deku Nut, that registers on the exact frame the swallow starts. A one-frame window. Read from code only; not tested.",
+   "effect": "The bomb hangs in the air with its update frozen for up to 30000 frames. It still counts in the EXPLOSIVES list, which limits Link to 3 bombs (z_player.c:4558-4562), and it keeps its actor memory while the room is loaded, which may be of use for heap set-ups. No direct skip found.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: En_Dns, En_Dodongo, En_Door (with its header and scheduleScripts.schl), En_Door_Etc, En_Dragon, En_Drs, En_Ds2n; draw code and collider/animation tables only skimmed. Also followed into z_player.c (knob doors, talk end, action handler order, grab), z_actor.c (overlay loading, transition actors, freeze masks), z_kankyo.c (time), z_eventmgr.c and Bg_Sinkai_Kabe. En_Dragon's unguarded player grab (z_en_dragon.c:550) is real but already reported in c006, so it is not repeated. Not reported because scene data is missing: En_Door_Etc kills an En_Door whose transition entry becomes spawnable again at the next room change, and En_Dragon's static death counter `sNumPythonsDead` would only matter if the pythons can respawn without the overlay reloading."
+}

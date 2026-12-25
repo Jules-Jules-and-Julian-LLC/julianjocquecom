@@ -1,0 +1,17 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Az/z_en_az.c",
+   "line": 183,
+   "function": "func_80A94B98",
+   "bug_class": "missing-check",
+   "summary": "The Beaver Race finish check walks the ACTORCAT_MISC list looking for uncollected race rings. It tests ring != NULL in the if, but then runs misc = ring->dyna.actor.next (line 183) even when SubS_FindActor returned NULL. That read is only avoided when the last En_Twig in the list has next == NULL. Actor_AddToCategory (z_actor.c:3370-3393) appends at the tail, and dropped items (En_Item00) and Deku Nut bursts (En_M_Fire1) are also ACTORCAT_MISC, so one of them alive behind the last En_Twig makes the next search return NULL and the code reads address 0x12C.",
+   "trigger": "Win a beaver race (all rings collected, so the loop never breaks early) and touch the finish floor (func_80A97F9C, line 1650) while any En_Item00 spawned after scene load, such as a heart, rupee or magic drop, still exists in Waterfall Rapids. Missing a ring avoids it, because the loop then returns early. Not confirmed: that something in the race area drops an item during a race (actor placement is not in the repo). That a normal win does not crash implies the scene holds a decorative En_Twig (param type 2) as the last MISC actor; this is inferred, not seen.",
+   "effect": "Load from an unmapped address on the frame of the win, so the game should crash instead of going to the reward scene. No useful corruption was found; mainly a run-killer to know about.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_az.c (drawing part only glanced at), z_en_baba.c, z_en_baguo.c, z_en_baisen.c. Also followed into z_en_twig.c (race rings), z_en_dt.c (mayor, partner of En_Baisen), part of z_en_suttari.c, z_eventmgr.c and the SubS helpers. Skipped: limb drawing, animation tables. Checked and rejected: beaver race flags 24_01/24_04 (cleared again on every way into a race or a refusal), bottle and heart piece (flag is set before the item, not after), race timer left running on exit (stopped in EnAz_Destroy), Bomb Shop Lady talk versus knock-over frame (she is simply knocked over again), Blast Mask given twice (inventory check), Baisen and Mutoh deleted on the third night while the mayor still points at them (the mayor changes state and no longer uses the pointers), Nejiron hit while burrowing (only explodes late)."
+}

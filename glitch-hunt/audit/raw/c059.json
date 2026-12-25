@@ -1,0 +1,29 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_Boss_02/z_boss_02.c",
+   "line": 2237,
+   "function": "func_809DEAC4",
+   "bug_class": "cutscene",
+   "summary": "The Twinmold death cutscene (state 100) only checks CutsceneManager_GetCurrentCsId(), not giantsMaskCsState, and Boss02_HandleGiantsMaskCutscene (line 1683) does not check unk_1D20, so both can start in the same handler update and share this->subCamId. The mask cutscene ends first (line 1815): it clears every sub camera, sets subCamId to SUB_CAM_ID_DONE (0) and stops the manual cutscene. The death sequence later calls func_80169AFC(play, this->subCamId, 0) at line 2286 with id 0, which is CAM_ID_MAIN: Play_ClearCamera sets cameraPtrs[0] to NULL, and the following Camera_ChangeStatus writes through that NULL pointer (z_play.c:1773-1787).",
+   "trigger": "Get the killing hit on a Twinmold to register on the exact frame the Giant's Mask is put on: press the mask button while a normal arrow or bomb blast is about to land on the tail. By update order (red, handler, blue) the red one must die on the same frame PLAYER_STATE1_100 is set, the blue one on the frame before. It is a one-frame window. The mask can only be put on when magicState is idle and magic is not empty, so an elemental arrow may block it. Worked out from the code only, not tested.",
+   "effect": "Link gets control back after the mask cutscene while the Twinmold is still dying. 30 frames after the corpse lands, the game writes through a NULL camera pointer, which should crash a real console before the Heart Container and warp appear. Mostly a hazard for a mask-on kill rather than a skip.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Boss_02/z_boss_02.c",
+   "line": 1139,
+   "function": "func_809DBFB4",
+   "bug_class": "stale-pointer",
+   "summary": "The damage loop (line 1113) runs over both weak spots, head and tail, and does not stop after the first hit; the invincibility timer unk_0154 is tested only before the loop. Two weak spots hit in one frame therefore subtract colChkInfo.damage twice. If the first subtraction kills, line 1140 sets this->actor.child to NULL, and the second pass calls Actor_Kill(this->actor.child) on NULL, which writes to actor->draw with no check (z_actor.c:1128).",
+   "trigger": "As giant Link (the head is only tested in giant mode, line 1108), hit one Twinmold's head and tail in the same frame. One attack collider marks only one element of a sphere set (z_collision_check.c:2416), so the two sword quads must each touch a different end, which needs the worm curled up close to Link. How often that can happen was not confirmed.",
+   "effect": "A double hit takes the damage twice inside one invincibility period, which shortens the fight. If it happens on the killing blow, the game writes to a NULL actor and should crash on console.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_boss_02.c (all 2329 lines; collider tables, damage tables and draw functions only checked for size and side effects) and z_boss_02.h. Also read for checking: the Giant's Mask code in z_player.c, its magic use and button rules in z_parameter.c, camera functions in z_play.c, actor update order and freeze masks in z_actor.c, and quad-versus-sphere collision. Checked and dropped: running out of magic during the death cutscene (item buttons and the magic drain are both off while it runs), and talking to Tatl to delay the death cutscene (the boss category is frozen while talking)."
+}

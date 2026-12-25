@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Geg/z_en_geg.c",
+   "line": 275,
+   "function": "func_80BB18FC",
+   "bug_class": "state-desync",
+   "summary": "While he waits, the hungry Goron who gives Don Gero's Mask takes any bomb or powder keg on the ground within 150 units and 5 units of height as his child and writes actor->parent = himself, and never clears it. En_Bom treats any parent as 'being carried' (z_en_bom.c:203-207), so the keg enters EnBom_WaitForRelease, which copies its fuse into gSaveContext.powderKegTimer every frame (z_en_bom.c:316-319). Player code puts a keg in the player's hands at the next scene load whenever powderKegTimer is not 0 (z_player.c:11334-11338), with no check of form or of who was holding it.",
+   "trigger": "Before he has been fed (WEEKEVENTREG_61_01 unset), as Goron set a powder keg down on level ground near him. He talks once about it (text 0xD64), during which the keg's fuse should pause (z_en_bom.c:462). The keg stays parented to him and can no longer be picked up. Before the rest of the fuse runs out (200 frames for a normal keg, 2400 for the one from the keg trial, z_en_go.c:1989), change form if wanted and leave by an exit or the Song of Soaring. Not played. Not confirmed: that the short fuse leaves enough time, and that a warp-song arrival keeps the spawned keg in hand; the spawn code also needs Tatl to be present.",
+   "effect": "The keg left behind appears in the player's hands in the next scene with its remaining fuse. This would give human, Deku or Zora Link a powder keg to carry, and carry a lit keg through a Song of Soaring warp. It is not a duplicate: the old keg is unloaded, and the new spawn takes another one from the stock if any is left (z_player.c:3442).",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Ge2/z_en_ge2.c",
+   "line": 480,
+   "function": "EnGe2_PatrolDuties",
+   "bug_class": "missing-check",
+   "summary": "A pirate guard that spots the player itself first checks GERUDO_PURPLE_GET_EXIT != GERUDO_PURPLE_EXIT_NONE (line 493). The branch at line 480, taken when someone else has already set PLAYER_CSACTION_26, has no such check and leads through EnGe2_SetupCharge and EnGe2_Charge to EnGe2_ThrowPlayerOut (lines 369-377), which reads setupExitList[exit]. For a guard with exit 0x1F that reads entry 31, probably past the end of the scene's exit list. Two catchers with different exits can also overwrite each other's play->nextEntrance, since each only tests that it differs from its own.",
+   "trigger": "Get spotted by Aveil or another guard while a second patrolling guard has no exit or a different one. The second guard must turn to the player and run its own timer (50 frames) before the first transition finishes, so it should already face the player. Not confirmed: whether any patrolling guard in the retail scenes has exit 0x1F or a different exit from its neighbours, because the spawn lists are not in the repository.",
+   "effect": "The player would be thrown out to another guard's exit, or to a garbage entrance number read past the exit list (wrong warp or crash).",
+   "confidence": 2,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Gb2/z_en_gb2.c",
+   "line": 648,
+   "function": "func_80B10924",
+   "bug_class": "item-logic",
+   "summary": "When the Spirit House heart piece has already been received, the owner offers GI_RUPEE_PURPLE and, once it is accepted, also calls Rupees_ChangeBy(50). The get-item entry gives ITEM_RUPEE_PURPLE through Item_Give, which adds the rupee's value by itself (src/code/z_parameter.c:2856-2857), so the prize is paid twice.",
+   "trigger": "In a cycle after the one where the heart piece was won, beat the Poe Sisters in the Spirit House again and take the purple rupee. Not played.",
+   "effect": "The purple rupee is worth 100 rupees instead of 50. Once per cycle, because WEEKEVENTREG_54_80 then removes the owner.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Geg/z_en_geg.c",
+   "line": 495,
+   "function": "func_80BB221C",
+   "bug_class": "state-desync",
+   "summary": "Actor_TalkOfferAccepted clears the actor's talk flag as a side effect, but each branch then also needs its own bit in unk_230 (4 for food or explosive at line 470, 8 for a normal talk at lines 495 and 504), and entering one branch first clears the other's bit (lines 469 and 493). If the state changes between the offer and its acceptance, the talk is used up and no text box opens. Player_Action_Talk leaves only on TEXT_STATE_CLOSING (z_player.c:16064), and new offers are refused while the player's ACTOR_FLAG_TALK is set (src/code/z_actor.c:2063). The canyon guard has the same pattern when the mask changes (z_en_gb2.c:700-743).",
+   "trigger": "After his first conversation, throw a bomb so that it lands within 150 units of the Goron, lock on to him and press A so that the talk is accepted on the exact frame the bomb first counts as grounded (explosives update after the player and before NPCs). A one-frame window; not played.",
+   "effect": "The player should be left in the talk state with no text box and no way out: a softlock until reset. No useful escape was found.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_gb2.c, z_en_ge1.c, z_en_ge2.c, z_en_ge3.c, z_en_geg.c. Drawing code only skimmed; headers and data tables read only where needed. Also checked the relevant parts of z_en_bom.c, z_en_mm.c, z_en_po_sisters.c, z_play.c (transitions), z_parameter.c, z_actor.c (talk offers, halted categories), z_sram_NES.c and z_player.c (talk, get-item, explosive and spawn code). Source reading only, nothing was run. Nothing worth reporting in En_Ge1 or En_Ge3."
+}

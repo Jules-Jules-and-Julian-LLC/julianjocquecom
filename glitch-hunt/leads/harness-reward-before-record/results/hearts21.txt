@@ -1,0 +1,5 @@
+file with 20 hearts and 0/4 pieces, four more pieces from Koume:
+  piece handed over:                             heart pieces 1/4, hearts 20, rupees 40, bottles 0 | "already given" mark: not set
+  piece handed over:                             heart pieces 2/4, hearts 20, rupees 40, bottles 0 | "already given" mark: not set
+  piece handed over:                             heart pieces 3/4, hearts 20, rupees 40, bottles 0 | "already given" mark: not set
+  piece handed over:                             heart pieces 0/4, hearts 21, rupees 40, bottles 0 | "already given" mark: not set

@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/overlays/actors/ovl_En_M_Thunder/z_en_m_thunder.c",
+      "line": 297,
+      "function": "EnMThunder_Charge",
+      "bug_class": "state-desync",
+      "summary": "PLAYER_STATE2_20000 means 'release the spin', but func_80840CD4 (z_player.c:10769) also sets it when Player_StartCsAction interrupts a charge, without choosing a spin animation. player->meleeWeaponAnimation is then still the earlier slash, so the meleeWeaponAnimation < PLAYER_MWA_SPIN_ATTACK_1H test turns the charge into EnMThunder_SwordBeam_Attack. Unlike EnMThunder_Init (line 171 area), this path does not set DMG_SWORD_BEAM, damage 3 or scaleTarget 12, so the projectile keeps the spin attack's damage flags (0x01000000) and damage.",
+      "trigger": "1. As human Link with magic, slash and keep holding B until the charge passes the first stage (unk_B08 > 0.15). 2. While still holding B, have an actor cutscene that gives Link a csAction (CutsceneManager_StartWithPlayerCs) begin, for example a bomb laid earlier that hits a switch. The csAction must be set before Link's update in that frame, i.e. by a SWITCH or BG actor (or late in the previous frame by a MISC or BOSS actor). If an EXPLOSIVE, NPC, ENEMY or PROP actor sets it, the thunder actor runs first with Play_InCsMode true and kills itself. NOT confirmed: a specific room where the beam reaches something useful.",
+      "effect": "A spin-attack hitbox flies out of Link at 80 units per frame for about 20 frames (about 1600 units), without Fierce Deity and at normal spin magic cost. EnMThunder_SwordBeam_Attack has no Play_InCsMode kill, so it keeps going during the cutscene. It could hit distant objects that react to a spin attack while Link is locked in the cutscene; enemies may be frozen at that time, but switches, BG actors and props still update.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": ""
+    },
+    {
+      "file": "src/overlays/actors/ovl_En_Look_Nuts/z_en_look_nuts.c",
+      "line": 355,
+      "function": "EnLookNuts_Update",
+      "bug_class": "stale-pointer",
+      "summary": "The Deku Palace guard passes the raw address &this->isPlayerDetected to EffectSsSolderSrchBall_Spawn. EffectSsSolderSrchBall_Update (z_eff_ss_solder_srch_ball.c:84 and 88) writes true through it with no check that the guard still exists. Room_FinishRoomChange deletes the old room's actors through func_800BA798, and I found no code that clears soft-sprite effects there (EffectSs_InitInfo is only called at scene start, z_play.c:2183).",
+      "trigger": "1. Be near a guard while its vision balls are being emitted, without the Stone Mask. 2. Cross a room transition so the guard is freed while a ball is alive (its life is about 10 frames). 3. A surviving ball comes within 40 units horizontally and 80 vertically of Link after the guard is gone. NOT confirmed: that the palace layout puts a guard close enough to a room transition for this window, or what is allocated at that address afterwards.",
+      "effect": "The 16-bit value 1 is written at offset 0x222 of the freed guard's memory. This is harmless if the block is still free, or changes one halfword of whatever actor was loaded there.",
+      "confidence": 3,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: z_en_look_nuts.c, z_en_m_fire1.c, z_en_m_thunder.c, z_en_ma4.c, z_en_ma_yto.c. Draw functions were only skimmed. Also read the matching parts of z_player.c, z_eventmgr.c, z_parameter.c (magic), z_horse.c, z_play.c and z_room.c. Checked and dropped: Ma4 balloon game started as a non-human (Play_SetRespawnData zeroes the spawn index, so that entrance is not reached); Cremia's reward is given before WEEKEVENTREG_14_01 is set (no way found to leave between the two); MThunder sDamages index range; Magic_Reset in EnMThunder_Destroy."
+}

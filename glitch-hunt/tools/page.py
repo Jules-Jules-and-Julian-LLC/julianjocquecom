@@ -52,7 +52,7 @@ for p in sorted(glob.glob(R("leads/*.json"))):
             known_as="", note=strip(flat(v.get("ran_natively"))) if ran and not ran.startswith("false") else "", confirmed=ran.startswith("true"), doc=n if n in docs else ""))
 order = {"new": 0, "variant": 0, "": 1, "known": 2}
 out.sort(key=lambda l: (-l["score"], order.get(l["novelty"], 1), -l["confirmed"]))
-total = len(load("audit/chunks.json", []))
+total = len([c for c in load("audit/chunks.json", []) if not c.get("skip")])  # c043 is compiled only into the Japanese game
 raw = {os.path.basename(p)[:-5] for p in glob.glob(R("audit/raw/c*.json"))}
 allraw = sum(len(json.load(open(p))["findings"]) for p in glob.glob(R("audit/raw/*.json")))
 isnew = [l for l in out if l["novelty"] in ("new", "variant")]

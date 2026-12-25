@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "file": "src/code/z_parameter.c",
+      "line": 3223,
+      "function": "Inventory_UpdateBottleItem",
+      "bug_class": "oob-index",
+      "summary": "Writes `inventory.items[GET_CUR_FORM_BTN_SLOT(btn)]` with no range check, so a C button whose slot is SLOT_NONE (0xFF) makes it write items[0xFF] (SaveInfo+0x14B, the switch0 low byte of unused scene 4) instead of a bottle. `Player_UpdateBottleHeld` (z_player_lib.c:1505) passes the remembered `player->heldItemButton` unchecked, and the pause menu sets the old button to ITEM_NONE/SLOT_NONE when its item is moved to an empty C button (z_kaleido_item.c, the 'swap if already equipped' branches, about 798-925). The late emptying calls are z_en_fsn.c:1048 (Curiosity Shop) and z_en_trt.c:383 (Kotake).",
+      "trigger": "Have a bottle with sellable contents (e.g. Gold Dust) on one C button and leave another C button empty. Show the bottle to the Curiosity Shop man and accept his offer. About 4 frames after the last A press Link is free for one frame (two if R is held) before the get-item starts: press START there, move the bottle to the EMPTY C button, unpause. The shop pays and then empties the old button, whose slot is now 0xFF. Same idea with Kotake when she buys a repeat mushroom. Not confirmed: the project's stale-cursor harness result shows START accepted in that frame at both shops, but it was run with another item put on the button, not with the button left empty; nothing was tried in the game.",
+      "effect": "Link is paid and the real bottle stays full, so the sale can be repeated. Unlike the documented method no inventory item is overwritten. The old C button also becomes a usable phantom empty bottle that has no inventory slot; it can catch things (Player_Action_68 only checks the button item) but is not seen by Inventory_HasEmptyBottle. The stray write lands in an unused scene's flags and looks harmless.",
+      "confidence": 4,
+      "interest": 3,
+      "known_as": "Bottle Duplication (Curiosity Shop method) - same cause, empty-button variant"
+    },
+    {
+      "file": "src/code/z_parameter.c",
+      "line": 3243,
+      "function": "Inventory_ConsumeFairy",
+      "bug_class": "state-desync",
+      "summary": "The function first requires ITEM_FAIRY in a real bottle slot, but then picks the C button to empty by item id alone and writes ITEM_BOTTLE to that button's slot (lines 3243-3251), never checking that the slot is the one holding the fairy. If the first C button showing a fairy is bound to a wrong slot or to SLOT_NONE, the real fairy is not used up. Only caller: z_player.c:4651 (death revive). Already noted in this project as variant 9 of leads/stale-cursor.md.",
+      "trigger": "Make a phantom empty bottle on a C button (see the Inventory_UpdateBottleItem finding), swing it to catch a fairy, and keep a second, real fairy in a normal bottle that is either not equipped or is on a C button further right (the loop goes left, down, right and stops at the first match). Then die. Not confirmed: the version with the 0xFF slot was only read in the code; the project's harness ran a mis-bound-slot version, and nothing was tried in the game.",
+      "effect": "Link is revived, the phantom fairy turns back into an empty phantom bottle and the real fairy stays in its bottle. The phantom can be refilled with another fairy, so the real one works as a permanent licence for revives. If the button is bound to a real non-bottle slot, that item is overwritten with an empty bottle instead.",
+      "confidence": 4,
+      "interest": 2,
+      "known_as": ""
+    }
+  ],
+  "coverage": "Read in full: src/code/z_parameter.c lines 2469-4996 (minigame and button setup, Item_Give, Item_CheckObtainability, Inventory_*, health/rupee/magic code, HUD and clock drawing). The clock drawing that continues past 4996 was not read. Read in part to check callers and guards: z_player.c, z_player_lib.c, z_inventory.c, z_game_over.c, z_sram_NES.c, z_kaleido_item.c, and the giver or shop actors En_Fsn, En_GirlA, En_Trt, En_Trt2, En_In, En_Cow, En_Gk, En_Tsn, En_Akindonuts, En_Kgy, En_Kbt, En_Thiefbird. Checked and dropped: Item_Give overwriting bottle slot 1 when no bottle is empty (the givers checked all test Inventory_HasEmptyBottle first); INV_CONTENT with ITEM_BOMB_BAG_20 or ITEM_QUIVER_30 (no route found); Item_Give putting a sword on the current form's B button (the Curiosity Shop only sells when Player_GetMask is NONE, and Takkuri and the smithy check for human form); the Item_CheckObtainability bomb-range typo (no useful effect found); Magic_Reset leaving lensActive set (no new route found; the ocarina-effect route is in c160). All by reading code; nothing was built or run for this chunk."
+}

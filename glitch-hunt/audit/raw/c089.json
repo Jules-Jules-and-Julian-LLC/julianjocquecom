@@ -1,0 +1,17 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_En_Famos/z_en_famos.c",
+   "line": 546,
+   "function": "EnFamos_Attack",
+   "bug_class": "state-desync",
+   "summary": "When a Death Armos ends its dive, the ground shockwave collider is switched on (collider2 AT_ON, line 546) in every case. It is switched off only in EnFamos_FinishAttack (line 591) and EnFamos_DeathSlam (line 660), which run only after a real floor hit. If the dive ends because there is no floor, or the floor has property 12 or 13, the code goes straight to EnFamos_SetupAttackRebound and the shockwave stays on.",
+   "trigger": "The Armos must start its attack over normal floor (EnFamos_Chase checks that) and be over a type 12/13 floor or no floor when EnFamos_Attack runs. Its body collider is still active during the shake animation (EnFamos_AttackAim), so it might be pushed over an edge, or the floor could be a moving platform. Not confirmed: how far Link can push an actor of mass 250, and whether an Armos in Inverted Stone Tower Temple hovers near such an edge.",
+   "effect": "The Armos keeps an invisible damaging disc (radius 70, height 10) at floor height below itself while it hovers and chases, until its next dive that hits real floor. That is a repeatable source of damage away from the enemy's body, for example for a damage boost.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Read in full: z_en_encount4.c, z_en_ending_hero.c, hero2, hero5 and hero6 (hero3 and hero4 by diff against hero2: only names, object and animation differ), z_en_estone.c, z_en_fall.c, z_en_fall2.c, z_en_famos.c, z_en_fg.c, z_en_fire_rock.c. Skipped only drawing code and vertex alpha tables. Followed into En_Skb, En_Bsb, Bg_Fire_Wall and En_Test. The Stalchild counters in the Captain Keeta chase, the fire wall parent pointer and the Death Armos crater pointer were checked and gave nothing a player could clearly use. The ending heroes have no player interaction, and En_Fire_Rock is empty."
+}
