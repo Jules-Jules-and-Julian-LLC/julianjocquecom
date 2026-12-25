@@ -95,8 +95,7 @@ with anything. Either another scene is meant or an order of events is missing he
 | Start during the title demo's scene change | refused, and it clears the number | read |
 | A number surviving file select, or an old one carried through ordinary exits | nothing leaves one pending; loading an area clears it | read |
 | Skipping the dawn card to repeat a day | no timing kept the old day | run |
-
-Not examined: dying on a blue warp while it is starting. That would load the boss room's return point plus 1 to 3.
+| Dying on a blue warp while it starts (would add 1 to 3 to the boss room's return point) | the warp only takes Link outside cutscene mode, and a dying Link counts as in it (`z_door_warp1.c:359, 459, 617`; `z_player_lib.c:647-651`). Once it holds him, no death can start (`z_player.c:12590-12598`) | read |
 
 ## The entrance table (A-1 to A-4, A-7)
 
