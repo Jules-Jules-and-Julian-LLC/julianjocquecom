@@ -6,5 +6,5 @@
  "setup_by_memory": "Link's start next to the Ikana doorway. The walk in the Woods is buttons from the entrance. For the last check only, Link was lifted through a wall by memory.",
  "buttons": "Stick only.",
  "differs_from_writeup": "The code does what the find says: when Link was lifted past the wall by memory with both rooms loaded, the next doorway (to room 3) never loaded its room and he ended with room 0 only. But the maps close it. In the real floor maps all 29 visible doorways have floor only well inside their box, and none has floor above it. The second route (a doorway that vanishes when the half-day changes) is closed too: read in the code, its list changes only at 06:00, and then the area is loaded anew.",
- "extra": "Only worth another look for someone who can already get through walls (out of bounds) in the Woods of Mystery or Ikana Canyon."
+ "extra": "The same broken state can be had another way: `room-loads-twice.json` (somebody else's test) deleted a black opening in the Southern Swamp with an Ice Arrow. Leaving one sideways stays closed, except for someone who is already through a wall."
 }

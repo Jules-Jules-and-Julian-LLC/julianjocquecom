@@ -1,4 +1,47 @@
 {
+ "epona-fences": {
+  "caption": "Epona jumps the gate she always refuses",
+  "poster": 10.1,
+  "parts": [
+   [
+    0.2,
+    4.0,
+    1,
+    "Straight at the shut gate: she refuses",
+    "epona-fences-refuses"
+   ],
+   [
+    17.2,
+    21.2,
+    4,
+    "So go up the grass bank on the right"
+   ],
+   [
+    21.2,
+    25.0,
+    1,
+    "Down the bank, slanted, one carrot: she jumps"
+   ],
+   [
+    23.55,
+    24.13,
+    0.2,
+    "Down the bank, slanted, one carrot: she jumps"
+   ],
+   [
+    24.42,
+    24.68,
+    0.2,
+    "She lands on the far side"
+   ],
+   [
+    26.6,
+    31.0,
+    1,
+    "Out of the ranch: Link arrives on Milk Road"
+   ]
+  ]
+ },
  "stale-cursor-2": {
   "caption": "Kotake turns any item into an empty bottle",
   "poster": 6.6,
@@ -705,5 +748,253 @@
    ]
   ],
   "hold": 1.0
+ },
+ "reward-before-record": {
+  "caption": "Koume pays her heart piece again and again",
+  "poster": 17.0,
+  "parts": [
+   [
+    17.0,
+    63.0,
+    16,
+    "Koume's boat ride: hit her target 20 times"
+   ],
+   [
+    117.3,
+    118.6,
+    1,
+    "Koume's boat ride: hit her target 20 times"
+   ],
+   [
+    119.6,
+    121.2,
+    1,
+    "The first heart piece"
+   ],
+   [
+    121.2,
+    124.2,
+    1,
+    "Close the text, ocarina 0.2 seconds later. She never notes that she has paid"
+   ],
+   [
+    124.2,
+    163.0,
+    16,
+    "Song of Soaring to get out, then walk back in"
+   ],
+   [
+    178.0,
+    225.0,
+    16,
+    "Second ride"
+   ],
+   [
+    280.4,
+    283.2,
+    1,
+    "The second heart piece, and the ocarina again"
+   ],
+   [
+    341.0,
+    384.0,
+    16,
+    "Third ride"
+   ],
+   [
+    440.6,
+    442.0,
+    1,
+    "The third heart piece on the same afternoon"
+   ]
+  ],
+  "hold": 1.0
+ },
+ "stale-cursor-8": {
+  "caption": "A fairy revives Link and no fairy is used up",
+  "clip": "stale-cursor-8-menu",
+  "poster": 15.5,
+  "parts": [
+   [
+    0.0,
+    2.2,
+    1,
+    "One fairy in a bottle. Leave the menu cursor on the empty Light Arrow slot"
+   ],
+   [
+    3.0,
+    12.0,
+    8,
+    "Beneath the Well: catch a second fairy"
+   ],
+   [
+    12.2,
+    14.4,
+    1,
+    "Beneath the Well: catch a second fairy"
+   ],
+   [
+    14.4,
+    16.4,
+    1,
+    "START, then stick up and C-Left together"
+   ],
+   [
+    16.4,
+    45.6,
+    16,
+    "Now let bombs take the last heart"
+   ],
+   [
+    45.8,
+    47.4,
+    1,
+    "Now let bombs take the last heart"
+   ],
+   [
+    47.4,
+    55.0,
+    4,
+    "A fairy revives Link"
+   ],
+   [
+    57.0,
+    59.8,
+    1,
+    "Both fairies are still there, and Link has a new empty bottle"
+   ]
+  ],
+  "hold": 1.0
+ },
+ "damage-overwrite": {
+  "caption": "A waterfall frozen without Ice Arrows",
+  "poster": 12.2,
+  "parts": [
+   [
+    7.0,
+    19.0,
+    8,
+    "Great Bay Temple, central room. Walk out of the room and in again"
+   ],
+   [
+    20.0,
+    34.2,
+    8,
+    "As Deku Link to the north waterfall"
+   ],
+   [
+    34.4,
+    36.55,
+    1,
+    "Hold Z, hold B: blow a bubble at the waterfall"
+   ],
+   [
+    36.55,
+    38.4,
+    1,
+    "Let go of B, press A, and open the bottled fish 0.25 seconds after B"
+   ],
+   [
+    38.4,
+    42.6,
+    2,
+    "Let go of B, press A, and open the bottled fish 0.25 seconds after B"
+   ],
+   [
+    42.6,
+    47.4,
+    1,
+    "The waterfall freezes, without Ice Arrows"
+   ],
+   [
+    50.2,
+    55.4,
+    4,
+    "Climb up behind it"
+   ],
+   [
+    55.4,
+    59.0,
+    1,
+    "Through the door into the next room"
+   ]
+  ]
+ },
+ "damage-overwrite-3": {
+  "caption": "A plain arrow and a bottled fish light a torch",
+  "poster": 8.0,
+  "parts": [
+   [
+    0.0,
+    1.0,
+    1,
+    "Woodfall Temple. The torch is out. Aim a little above it"
+   ],
+   [
+    1.0,
+    2.6,
+    1,
+    "Shoot, press R, then open the bottled fish"
+   ],
+   [
+    2.6,
+    7.4,
+    2,
+    "Shoot, press R, then open the bottled fish"
+   ],
+   [
+    7.4,
+    9.6,
+    1,
+    "The torch burns"
+   ],
+   [
+    9.6,
+    11.4,
+    1,
+    "and the door opens"
+   ],
+   [
+    11.4,
+    17.0,
+    4
+   ],
+   [
+    17.0,
+    18.6,
+    1,
+    "Link walks through"
+   ]
+  ]
+ },
+ "damage-overwrite-4": {
+  "caption": "A bronze boulder broken without a Goron",
+  "poster": 9.0,
+  "parts": [
+   [
+    0.0,
+    1.5,
+    1,
+    "Deku Palace garden. Back to the boulder, hold B"
+   ],
+   [
+    1.5,
+    3.4,
+    1,
+    "Let go: spin attack. Then the bottle of spring water"
+   ],
+   [
+    3.4,
+    8.0,
+    2,
+    "Let go: spin attack. Then the bottle of spring water"
+   ],
+   [
+    8.0,
+    11.4,
+    1,
+    "The boulder breaks. No Goron, no Powder Keg"
+   ]
+  ]
  }
 }

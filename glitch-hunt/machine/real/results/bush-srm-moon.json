@@ -1,0 +1,19 @@
+{
+ "find": "With the deleted flowerpot in his hands, Link switches off the falling of the moon",
+ "works": true,
+ "what_happened": "Last day, Mountain Village in spring. After four trips to the next area, one red rupee and one cut bush, Link took the pot at 18:00 as the game deleted it, made one more trip and passed the owl statue facing one exact direction. That changed one number in the game's day and night clock. He put the pot down and waited. At 6:00 the moon did not fall. The clock went on and it was the last day again. He walked to Twin Islands at 6:28, still on the last day. With another direction the game made a normal dawn instead: day 4.",
+ "control": "Same steps without R at the pot, so he holds nothing: at 6:00 the moon falls.",
+ "setup_by_memory": "Items (bow, bombs, Goron Mask), first visits seen, Snowhead Temple cleared (spring), the statues of Mountain Village and Clock Town awake, Link put at the village entrance at 15:30 on the last day. Everything after that is buttons.",
+ "buttons": "play_bush-srm-moon.py (last day again, 14028 updates, rows in runs/bush-srm-moon.buttons.json) and play_bush-srm-moon.py fourth (day 4, 14146 updates, runs/bush-srm-fourth.buttons.json). Both were played again from their start with the same end.",
+ "differs_from_writeup": [
+  "Not in the first write-up. Found by looking at what the statue's changed program can reach."
+ ],
+ "extra": [
+  "While Link stayed in the village, the moon did not fall at the next 6:00 either (left running into the night after that). From the code it should never fall there. If he leaves, the clock is loaded fresh and the next night ends as usual: waiting at Twin Islands, the moon fell at the following 6:00. So leaving gives one extra last day of 24 hours.",
+  "The same on day 1 made day 1 start again (seen once, no script).",
+  "Needs one direction, exact to 1 in 65536 of a circle (10244 for the last day again, 8326 for day 4). The script finds the stick position by trying with savestates (179 and 52 tries). Tool-assisted play only.",
+  "The memory order came out right every time in the search on the last day with four trips, the rupee first and 1 to 5 bushes cut (6 of 6), and in the script. With other orders it did not.",
+  "Whether Link can still get everything done on the extra day (people, shops, events) was not looked at. What happens at the end of day 4 was not looked at.",
+  "Not tried on a console. There the program is kept in a fast store of its own, so a change to a program may act later than here. The change of the two hours is not a change to a program, but the statue's part is."
+ ]
+}

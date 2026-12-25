@@ -1,6 +1,6 @@
 # Stale Cursor Bottle Duplication: how it works, and its sisters
 
-**Status, 25 Dec 2026:** variants 2, 3, 5, 6 and 9 **work in the real game** (US version in an emulator, glitch done with buttons only). See the next section. The other variants have not been
+**Status, 25 Dec 2026:** variants 2, 3, 5, 6, 8 and 9 **work in the real game** (US version in an emulator, glitch done with buttons only). See the next section. The other variants have not been
 tried there. Nothing was tried on a console.
 
 Written 24 December 2026 from the decompilation at /home/user/zeldaret/mm (US). Everything below "The short version" is from that time, from reading and from runs without the game.
@@ -9,7 +9,7 @@ The data version, with full test steps for every variant, is `stale-cursor.json`
 
 ## In the real game
 
-Tried on 25 Dec 2026 with `machine/real/play_stale-cursor.py`. Variant 2 with `play_stale-cursor-1.py`. Results: `machine/real/results/stale-cursor-1.json`, `-2`, `-4`, `-5` and `-8`. One update is 1/20 of a second.
+Tried on 25 Dec 2026 with `machine/real/play_stale-cursor.py`. Variant 2 with `play_stale-cursor-1.py`, variant 8 with `play_stale-cursor-7.py`. Results: `machine/real/results/stale-cursor-1.json`, `-2`, `-4`, `-5`, `-7` and `-8`. One update is 1/20 of a second.
 
 | Variant | With the trick | Control |
 |---|---|---|
@@ -17,6 +17,7 @@ Tried on 25 Dec 2026 with `machine/real/play_stale-cursor.py`. Variant 2 with `p
 | 3, Kotake's gap | **One mushroom sold three times (60 rupees). Moon's Tear, Magic Beans and Deku Nuts became three empty bottles** | bottle emptied, nothing else changes |
 | 5, toilet hand and deed | **Piece of Heart from the hand, and the same Land deed then bought the Swamp deed from the scrub** | deed gone, scrub cannot be paid |
 | 6, keep a catch | **A mushroom in the Light Arrow slot was there on the new first day. Kotake took it** | mushroom in a bottle slot is lost |
+| 8, toilet hand and Kafei's letter | **Piece of Heart from the hand, and the same letter then went into the post box in East Clock Town** | letter gone, nothing to post |
 | 9, free revive | **Three revives from two fairies**, and an empty bottle in the Light Arrow slot | two revives from two fairies |
 
 Corrections:
@@ -29,6 +30,7 @@ Corrections:
 - **Variant 2** was played end to end with buttons, the walk through town included. Only one update puts the letter back on C: the seventh after R, with
   the menu fully open before R is pressed. Give the letter late in the evening (we did at 21:47): the bar opens at 22:00, the Postman gets there about an hour after he
   takes the letter, and he hands over the hat outside afterwards.
+- **Variant 8:** played with buttons from the inn to the post box. As with variant 2, only the seventh update after R works. What Kafei does next was not played.
 - **Variant 5:** the Land deed stays on C even after the scrub has taken it.
 - **Variant 6:** take the Mask of Scents off before playing the ocarina.
 

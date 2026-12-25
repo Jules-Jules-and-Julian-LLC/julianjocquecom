@@ -1,0 +1,10 @@
+{
+ "find": "Hookshotting or opening a chest from a platform while other scenery vanishes makes the game read a wrong exit under Link",
+ "works": false,
+ "what_happened": "Not with buttons, but the bug behind it is real. While the hookshot pulls Link the game keeps the floor he left and does not look again. Link stood on one ice floe in Great Bay, an older floe was melting, and he hookshot to the palm tree at 32 different moments. No exit was taken: the ice stops melting for as long as the hookshot pulls him, so the older floe never vanished in mid-flight.",
+ "control": "Only waiting on the floe while the older one melts: nothing, because the game looks at the floor again on every update.",
+ "setup_by_memory": "Items, temple-cleared flag (only then is the boat there), three of the four barrels on the sea floor removed, Link's start on the palm island.",
+ "buttons": "Two ice arrows on to the water, jump on to the second floe, aim the hookshot at the palm tree, let go 30 updates before to 1 update after the older floe is gone.",
+ "differs_from_writeup": "The write-up could not say whether any real pair of platforms gives a wrong exit. It does. With the 'do not look at the floor again' state held on by memory until the older floe was gone, the game read an exit number from the wrong place, left the area to entrance 3C45, which does not exist, and crashed.",
+ "extra": "What it still needs is scenery that vanishes while Link is pulled and that comes earlier in the list than his platform: a bombed barrel or crate, not ice. The lists of six areas were worked through by computer (Great Bay Temple's two seesaw rooms, Pirates' Fortress, Ikana Castle, the Moon's Deku trial, Great Bay Coast, Woodfall) with their normal load order: no such case, except one in Woodfall that leads to the temple door Link is next to anyway. Other load orders were not worked through. Argued, not played: with both barrels of the room before broken first, a floe in Great Bay Temple's room 10 and a Bombchu on its barrel might fit; that would need an exit past the end of the list too, so a crash is likelier than a useful warp. Opening a chest was not played."
+}

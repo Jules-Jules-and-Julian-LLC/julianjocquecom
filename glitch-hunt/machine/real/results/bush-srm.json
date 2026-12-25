@@ -13,10 +13,14 @@
  ],
  "extra": [
   "The statue part needs Link's direction exact to 1 in 65536 of a circle, three times (278, 28 and 4). The script finds the stick positions by trying with savestates (3, 2 and 161 tries). That is for tool-assisted play, not for a person. A wrong direction near the statue usually crashes the game.",
-  "The memory order for the statue came out right in 21 of 21 tries with the pause before the cut varied, on day 1 and from the same start. On days 2 and 3 the glitch works but the same steps gave another order, so the statue effect is shown for day 1 only.",
-  "Only Zora Cape (statue number 1) can come out of this: the number written is always the same.",
+  "Two stronger effects have their own files: bush-srm-moon.json (the moon does not fall) and bush-srm-warp.json (the night ends in another place).",
+  "The memory order for the statue came out right in 21 of 21 tries on day 1 (three trips). On days 2 and 3 it needs four trips, the rupee first, then a bush: 2 of 2 and 6 of 6. The Zora Cape save itself was only done on day 1.",
+  "The number written is always 0x0C01, so of the statues only Zora Cape (number 1) can come out.",
+  "The same works with the dog at Romani Ranch on days 1 and 2 (play_bush-srm-dog.py, 16 seconds, with control). His hands then write into empty memory; in four runs through the night nothing came to lie there.",
+  "All areas were searched for things that can be lifted and are taken away at 18:00: the two flowerpots (winter and spring), the ranch dog, three cuccos in one later version of the ranch (not tried), and the dog in South Clock Town on the last day (one try: Link lost his hold at once).",
+  "One direction turns the statue's own instruction into a jump whose target is Link's direction. The game did jump there, ran through empty memory and crashed. Running code of one's own would need data the player controls in 0x80040000 to 0x8007FFFF; it was all zero here.",
+  "Not found: a changed grotto exit, or changed chest contents that can be opened (the chest crashed). A direction a person can hit without tools was not found either: no wall in the village stands at one of the exact angles.",
   "Crash on random walks: 13 of 59 with the pot at (87, 71, 720), none of 46 with the other pot. Otherwise Link mostly lost his hold on entering the next area. The script's route crashed every time it was run.",
-  "Not found in about 340 different runs: a changed grotto exit, changed chest contents that can be opened (the chest crashed), or running code of one's own choice.",
   "The idea of lifting something during the change to night was known before (ProbablyButter). Whether holding R or the statue effect is known was not checked: the speedrun wiki could not be reached.",
   "Not tried on a console."
  ]

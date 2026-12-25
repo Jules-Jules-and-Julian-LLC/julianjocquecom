@@ -1,0 +1,16 @@
+{
+ "find": "With the deleted flowerpot in his hands, Link makes the night in Mountain Village end in the healed Southern Swamp",
+ "works": true,
+ "what_happened": "Day 1, Mountain Village in spring. After three trips to the next area, one red rupee and one cut bush, Link took the pot at 18:00 as the game deleted it, made one more trip and passed the owl statue facing one exact direction. That changed one number in the game's day and night clock. He put the pot down and waited. At 6:00 the second day dawned in the Southern Swamp, in the form it has after Woodfall Temple, though that temple is not cleared in this save. Link was in the water at the same coordinates and could swim.",
+ "control": "Same steps without R at the pot: the second day dawns in Mountain Village.",
+ "setup_by_memory": "Items (bow, bombs, Goron Mask), first visits seen, Snowhead Temple cleared (spring), the statues of Mountain Village and Clock Town awake, Link put at the village entrance at 15:30 on day 1. Everything after that is buttons.",
+ "buttons": "play_bush-srm-warp.py (13737 updates, rows in runs/bush-srm-warp.buttons.json). Played again from its start with the same end.",
+ "differs_from_writeup": [
+  "Not in the first write-up."
+ ],
+ "extra": [
+  "The place cannot be chosen. The game cuts the number of the place (0xAE00) with 0x0C01 instead of 0xFFFF, and that gives 0x0C00, this swamp.",
+  "Needs one direction, exact to 1 in 65536 of a circle (8894). The script needed 144 tries with savestates. Tool-assisted play only.",
+  "Not tried on a console."
+ ]
+}

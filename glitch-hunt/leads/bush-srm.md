@@ -1,8 +1,8 @@
 # Lift a bush at the moment its area is unloaded
 
 Status, 25 Dec 2026: **the glitch works in the real game, but in another place and with a flowerpot** (US version in an emulator, buttons only). It crashes
-the game, and with exact aiming it makes an owl save wake Link up somewhere else. **The way written below, a pack bush at a loading plane, has no real
-place**: no such bush exists in the game file. Not tried on a console. It is one more way to start **Stale Reference Manipulation (SRM)**. Reader's find c152-0
+the game. With exact aiming (tools only) **the moon does not fall and the last day starts again**, a night ends in another place, or an owl save wakes Link up elsewhere.
+**The way written below, a pack bush at a loading plane, has no real place**: no such bush exists in the game file. Not tried on a console. It is one more way to start **Stale Reference Manipulation (SRM)**. Reader's find c152-0
 (`audit/raw/c152.json`).
 
 ## In the real game
@@ -24,18 +24,45 @@ Without R the timing is tight: 10 updates (0.5 seconds) with the bow in hand, 3 
 | Three trips there and back, take the red rupee from the boulder, cut one bush, then the glitch and one more trip. Face three exact directions, walk to the owl statue sideways with Z, save | **The save wakes Link up at Zora Cape**, and the game goes on normally | Same, but no R: he wakes up in Mountain Village |
 
 Why the statue: after those steps its program lies exactly under Link's hands, so the way he faces becomes part of an instruction. That instruction then writes
-the number 0x0C01 to a place he picks by facing: once over the statue's question, once over its own number (3 becomes 1, Zora Cape), once so that it speaks first.
+the number 0x0C01 to a place he picks by facing, up to 32,768 bytes away. For the save: once over the statue's question, once over its own number (3 becomes 1, Zora Cape), once
+so that it speaks first.
 
-**Can a person do it?** The glitch and the crash: yes. The statue: only with tools. Each direction must be exact to 1 in 65536 of a circle, and a wrong one near the statue
-usually crashes. The script tries stick positions with savestates (3, 2 and 161 tries).
+### The moon does not fall
 
-**Limits.** The statue effect is shown for day 1 only. On days 2 and 3 the same steps left the memory in another order. Only Zora Cape can come out. In about 340 other
-runs nothing else useful turned up: no changed grotto exit, and a changed chest crashed when opened. In 59 random walks the crash came 13 times, otherwise Link lost his hold.
+The game's day and night clock (`EN_TEST4`) is within reach of the statue. One direction is enough here. Link faces it, passes the statue with Z held, walks away and puts the "pot" down.
 
-**Argued, not seen:** in another memory order his direction becomes a jump inside the statue's program. That could lead to running code of one's own choice, but we found no way to
-make the statue reach that spot while he holds on.
+| Changed | Seen | Control (no R) |
+|---|---|---|
+| The hour at which the night ends: 6:00 becomes 1:07 | Last day: **no moon at 6:00, the last day starts again.** Link walked on to Twin Islands | The moon falls at 6:00 |
+| "Is it day 3?": the 3 becomes 0x0C01 | **Day 4 dawns**, and Link can walk on | The moon falls at 6:00 |
+| The number of the place where day 2 begins | Day 1: the night in Mountain Village **ends in the healed Southern Swamp**, though Woodfall Temple is not cleared | Day 2 begins in Mountain Village |
 
-**Known before:** lifting something during the change to night is ProbablyButter's idea. Whether R or the statue is new we could not check.
+The clock drops the moon only when the night ends at 6:00 sharp (`z_en_test4.c`, `EnTest4_HandleEvents`). While Link stayed in the village the moon did not fall at the next 6:00 either
+(left running into the night after that). From the code it should never fall there. If he leaves, the clock is loaded fresh: he gets one extra last day, and the moon falls at the end of it (seen at Twin Islands).
+
+Scripts: `play_bush-srm-moon.py`, `play_bush-srm-moon.py fourth`, `play_bush-srm-warp.py`. On days 2 and 3 the memory order needs four trips instead of three, with the rupee
+before the bush.
+
+### Can a person do it?
+
+The glitch and the crash: yes. Everything at the statue: only with tools. Each direction must be exact to 1 in 65536 of a circle, and many wrong ones near the statue
+crash. The scripts try stick positions with savestates (2 to 179 tries). No wall in the village stands at one of the exact angles, so there is no simple way to line up.
+
+### Other places
+
+We searched every area for things Link can lift that are taken away at 18:00. There are few: these two pots (also in winter), the dog at Romani Ranch, three cuccos in one later version of the
+ranch (not tried), and the dog in South Clock Town on the last day. The ranch dog works on days 1 and 2 (`play_bush-srm-dog.py`), but his hands then write into empty memory; in four
+runs through the night nothing came to lie there. With the Clock Town dog Link lost his hold at once (one try). At 6:00 the game loads the area again, so nothing can be held across it.
+
+### Limits
+
+- The number written is always 0x0C01. So the place, the statue and the hour cannot be chosen.
+- About 500 other runs gave no changed grotto exit, and a changed chest crashed when opened. In 59 random walks the crash came 13 times, otherwise Link lost his hold.
+- **Running code of one's own: not reached.** One direction turns the statue's instruction into a jump to a place picked by facing. The game did jump, ran through empty memory and
+  crashed. It would need something the player controls between 0x80040000 and 0x8007FFFF, and that was all zero when we looked.
+- On a console a changed program may act later than in the emulator, because the console keeps recently used program parts in a fast store. Not tried.
+
+**Known before:** lifting something during the change to night is ProbablyButter's idea. A fourth day is also known from other glitches. Whether R, the statue or the clock are new we could not check.
 
 ## Short version of the first idea (made-up scene)
 
@@ -163,7 +190,7 @@ size, and added a pack:
 
 ## How sure this is
 
-- **Ran in the real game:** the section "In the real game", both effects with their controls.
+- **Ran in the real game:** the section "In the real game", all effects with their controls.
 - **Ran on a PC in a made-up scene:** everything in the other tables not marked "only read", with the game's own code. Made up: flat floor, positions, load time, camera, "everything on screen", where Link's hands are.
 - **Only read:** holes, doors, streams.
 - **Settled by the game file:** no fitting bush exists. Real load times at planes were not measured.

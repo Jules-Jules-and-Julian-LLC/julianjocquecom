@@ -1,0 +1,10 @@
+{
+ "find": "The toilet hand takes the Letter to Kafei, and Link still posts the same letter afterwards",
+ "works": true,
+ "what_happened": "In the Stock Pot Inn on night 1 the hand in the toilet took the Letter to Kafei as paper and gave a Piece of Heart. The letter was gone from the menu. Link put it back on C-Right with the pause-menu trick, walked out of the inn to the post box in East Clock Town and posted it at 02:01. The game wrote down that the letter to Kafei is in that box. So one letter gave the Piece of Heart and the Kafei quest goes on.",
+ "control": "The same without parking the cursor on the letter: Piece of Heart, but the letter cannot be put back and the box gets nothing.",
+ "setup_by_memory": "Items, the letter already in hand, night 1 at 00:30, Link inside the inn. Walking, talking, menus and the post box are buttons.",
+ "buttons": "Pause, cursor on the letter, Z to the mask page, close. Give the letter to the hand. Pause (it opens on the mask page), R, and on the 7th update after R push the stick up-right together with C-Right. Close, walk to a post box, talk, C-Right.",
+ "differs_from_writeup": "Only one update puts the letter back: the 7th after R, with the menu fully open before R. That is the same number as for the Letter to Mama.",
+ "extra": "What Kafei does after he gets the letter was not played. The box is the game's normal one and its note is the same as after normal posting."
+}
