@@ -18,6 +18,7 @@ docs, drafts = {}, set()
 for p in sorted(glob.glob(R("leads/*.md"))):
     n = os.path.basename(p)[:-3]
     t = open(p).read()
+    for x, y in (("/home/user/julianjocquecom/glitch-hunt/", ""), ("/home/user/julianjocquecom/glitch-hunt", "glitch-hunt"), ("/home/user/zeldaret/mm/", ""), ("/home/user/zeldaret/mm", "zeldaret/mm")): t = t.replace(x, y)
     if re.search(r"early draft|being refined|working draft|first draft|in progress|being filled in|being rewritten", t[:700], re.I): drafts.add(n); continue
     h = markdown.markdown(re.sub(r"<(?=/?(script|iframe|style|img|link|object|embed)\b)", "&lt;", t, flags=re.I), extensions=["tables", "fenced_code", "sane_lists"])
     m = re.search(r"^#\s+(.+)$", t, re.M)
