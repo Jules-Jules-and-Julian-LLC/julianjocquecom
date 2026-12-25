@@ -6,7 +6,7 @@
 Mountain Village in spring. The two flowerpots beside the smithy door stand there by day only. At 18:00 the game shows the sky
 and deletes them. Bow in hand, A at the pot, and R held until that scene: the pick-up waits as long as R is held.
 crash:   carry "nothing" through the black opening to the next area and back. Three controls.
-statue:  bring the memory into a certain order first (three trips, one bush cut, one red rupee taken). Then the way Link faces changes the
+statue:  bring the memory into a certain order first (three trips, one red rupee taken, one bush cut). Then the way Link faces changes the
          owl statue's program. Facing three exact directions turns it into another statue: save here, wake up at Zora Cape. One control.
          The exact directions come from a small search over stick positions with savestates (aim). Nobody hits them by hand."""
 import importlib
@@ -32,7 +32,7 @@ TO_POT = [(-60, 715, 25), (-150, 740, 20), (-150, 800, 20), (60, 805, 14), (86, 
 STATUE = [(1320, 190), (320, 195), (0, 200), (-120, 215), (-250, 258), (-340, 305), (-400, 335), (-480, 360), (-560, 322), (-590, 220),
           (-600, 120), (-560, -60), (-545, -140)]
 STICK = [(math.atan2(-x, y) * 0x8000 / math.pi, x, y) for x in range(-75, 76) for y in range(-75, 76) if 30 <= math.hypot(x, y) <= 80]
-CUTS, PAUSE = 1, 0                                                       # this order of things puts the statue's program 0x200 below the pot
+TO_BUSH = [(180, 650), (260, 480)]
 
 
 class Pot(Lab2, Files):
@@ -113,14 +113,11 @@ class Pot(Lab2, Files):
             x, _, z = self.pos(); b = min((a[3] for a in self.actors("EN_KUSA")), key=lambda p: math.hypot(p[0] - x, p[2] - z))
             self.walk_to(b[0], b[2], near=38, limit=40); self.go(self.yaw_to(b[0], b[2]), 2, mag=30); self.play("B", 1); self.wait(12)
 
-    def order(self, cuts=CUTS, pause=PAUSE):
-        """Three trips to the next area and back, bushes, rupee, up the stairs to the pot."""
+    def order(self):
+        """Three trips to the next area and back, the red rupee, one bush, up the stairs to the pot. Leaves the statue's program 0x200 below it."""
         self.walk(FROM_ENTRY)
         for _ in range(3): self.walk(ACROSS); self.walk(BACK)
-        return self.order2(cuts, pause)
-
-    def order2(self, cuts, pause):
-        self.walk(TO_BUSHES); self.wait(pause); self.cut(cuts); self.red_rupee()
+        self.walk(TO_BUSHES); self.red_rupee(); self.walk(TO_BUSH); self.cut(1); self.walk([(160, 560), (100, 640)])
         for x, z, n in TO_POT: self.walk_to(x, z, near=n, limit=80, mag=80 if n > 10 else 45)
         return self.at_pot()
 

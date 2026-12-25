@@ -1,0 +1,16 @@
+{
+ "find": "Watching enough different scenes in one area could make the next one lose its ending",
+ "works": false,
+ "what_happened": "All 312 scene scripts in the owner's own game file were counted, per area and version of the area. Only one place has more than ten kinds of actor cues: the Clock Tower roof with eleven, spread over eight scripts. On the real roof the speech on arrival fills seven places. The Oath to Order then plays a short scene that adds none and leaves for Termina Field. The scene with the four missing kinds comes after the roof has been loaded again, with an empty list. The list never held more than eight.",
+ "control": "Not needed: the list was read during the whole sequence.",
+ "setup_by_memory": "Day 3, 01:00, all songs, four remains, arrival on the roof. Speech, Oath to Order and the scenes after it by buttons.",
+ "buttons": "play_c023-1.py",
+ "differs_from_writeup": [
+  "The bug in the code is real, but the scenes that would be needed never follow each other without a reload."
+ ],
+ "extra": [
+  "Termina Field in the ending reaches exactly ten, which still fits.",
+  "The roof's own first version of the giants' scene (scripts 4 and 5) would overflow after the speech, and the misread script would then run out of its data. Nothing seen in the game starts it there.",
+  "Counted: the scenes stored with the areas. Which actor starts which script was only followed on the roof."
+ ]
+}

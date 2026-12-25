@@ -1,6 +1,6 @@
 {
- "title": "A computer read all of Majora's Mask and found <mark>repeatable heart pieces and doors that open from afar</mark>",
- "sub": "Claude agents read all 520,000 lines of the game's rebuilt source, looking for glitches nobody has written down. A second agent tried to prove each find wrong. The best ones then ran in the game's own code on a PC. None has been tried in the real game yet, so you can be first.",
+ "title": "A computer read all of Majora's Mask, found new glitches, and <mark>played them in the real game</mark>",
+ "sub": "Claude agents read all 520,000 lines of the game's rebuilt source, looking for glitches nobody has written down. The best ones were then played in the real US game, in an emulator, with nothing but controller buttons. Each was run again without the trick, to be sure the trick is what does it. None has been tried on a console yet.",
  "tiles": [
   {
    "value": "{{read}}",
@@ -19,25 +19,23 @@
    "label": "look new, or a new use of a known trick"
   },
   {
-   "value": "{{ran}}",
-   "label": "worked when the game's code was run"
+   "value": "26",
+   "label": "work in the real game"
   }
  ],
  "need": [
-  "Your own copy of the game as a file (US, N64). Attach it in the Claude Code chat. Then each of these can be tried in the running game, and the real maps show where they work.",
-  "One sentence on what the 2005 Epona fence trick is, so it becomes the first test.",
-  "Anything you try on your console: say what happened, in the chat or as a comment on this page."
+  "Try any of these on your console and say what happened, in the chat or as a comment on this page. The emulator says yes; a real N64 has the last word.",
+  "One sentence on what the 2005 Epona fence trick is, so it becomes the next test."
  ],
  "ledgerLead": "Scores run from 1 to 10: what a lead is worth to a glitch hunter if it holds in the real game. Open one for the flaw, how to reach it, and the check it went through.",
  "foot": "Code references point into the community's rebuilt source of the game. No game data is included or was used.",
- "findsLead": "Each of these worked in the game's own code, in test rooms made up for it. A frame is a twentieth of a second. Distances are in game units: Link is about 45 tall.",
+ "findsLead": "A frame is a twentieth of a second. Distances are in game units: Link is about 45 tall.",
  "finds": [
   {
    "title": "Win Koume's heart piece again and again",
-   "evidence": "One in two tries with fast tapping",
-   "ran": false,
+   "evidence": "One exact frame, or tap fast and hit it half the time",
+   "ran": true,
    "doc": "reward-before-record",
-   "svg_file": "hearts.svg",
    "paras": [
     [
      "You need",
@@ -45,256 +43,231 @@
     ],
     [
      "Do this.",
-     "Finish a boat ride with a new best score. Close the heart piece text with A, then press the ocarina button 4 frames later. Keep the ocarina out, play the Song of Soaring, walk back in and ride again."
+     "Finish a boat ride with a new best score. Close the heart piece text with A, then press the ocarina button 4 frames later. Play the Song of Soaring, walk back in and ride again."
     ],
     [
-     "You should see",
-     "another heart piece instead of 50 rupees. In the test, nine new best scores in a row gave nine."
-    ],
-    [
-     "Easier.",
-     "Just tap the ocarina button, ten times a second. Tapping early does no harm."
+     "Result.",
+     "Three rides, three heart pieces. Without the trick the second ride pays 50 rupees."
     ],
     [
      "Copy your file first.",
-     "One miss and she notes that you've been paid, for good. Each ride also has to beat your last score by a point, so start at 20."
+     "One miss and she notes that you've been paid, for good. Each ride also has to beat your last score, so start at 20. There's room for about 25 heart pieces."
+    ]
+   ],
+   "svg_file": "hearts.svg"
+  },
+  {
+   "title": "Turn any item into an empty bottle, and get paid 20 rupees for it",
+   "evidence": "One exact frame, two if you hold R",
+   "ran": true,
+   "doc": "stale-cursor",
+   "paras": [
+    [
+     "Do this.",
+     "Sell Kotake a mushroom. It has to be the second one this cycle, because the first has no gap. Press A to close her last text and START 6 frames later. Put an item you don't need on the C button that showed the mushroom, and close the menu."
+    ],
+    [
+     "Result.",
+     "The item's slot becomes an empty bottle, you get 20 rupees, and you keep the mushroom. So you can do it again: Moon's Tear, Magic Beans and Deku Nuts became three bottles in a row."
+    ],
+    [
+     "Mind",
+     "that the item is gone for good. Use things you can get again."
+    ]
+   ],
+   "clip": "stale-cursor-2",
+   "cap": "Moon's Tear goes in, an empty bottle comes out."
+  },
+  {
+   "title": "Roll through Twinmold's locked door with no Boss Key",
+   "evidence": "The spot is exact, the timing isn't",
+   "ran": true,
+   "doc": "c014-0",
+   "paras": [
+    [
+     "Do this.",
+     "In the last room of Inverted Stone Tower Temple, as a Goron, walk slowly off the upper floor onto the narrow strip below, a little right of the middle. Take one tiny step so you stand right in front of the wall behind you. Hold the stick towards the door, then hold A."
+    ],
+    [
+     "Result.",
+     "He rolls off the strip, lands at the door and goes straight through, down to Twinmold. You can leave out the Gomess fight that guards the key."
+    ],
+    [
+     "Practise it",
+     "in the Marine Research Lab: roll off the upper floor into the back corner beside the fish tank. 9 of 14 starting spots worked."
+    ],
+    [
+     "Why.",
+     "On the frame he lands, the game notices the floor first and forgets to check the wall."
     ],
     [
      "What's new.",
-     "Players already repeat heart pieces from chests with a bottle trick. We found no mention of doing it with Koume."
+     "Runners already skip this key with bombs, the hookshot or a recoil flip. We found no mention of doing it with just the Goron Mask."
+    ]
+   ],
+   "clip": "c014-0",
+   "cap": "Inverted Stone Tower Temple, no Boss Key. The door never opens."
+  },
+  {
+   "title": "Win the Deku Playground the moment it starts",
+   "evidence": "Easy to retry, falling costs nothing",
+   "ran": true,
+   "doc": "",
+   "paras": [
+    [
+     "Do this.",
+     "Before you pay, stand about two steps from one of the scrubs, face away and hold Z. Walk backwards into him and press A as you step onto his flower. Launch, fly to the lifts and take all six rupees."
+    ],
+    [
+     "Then",
+     "walk back up the ramp, pay the other scrub and launch. The rupees still count, so the game is over at once with a new record and 50 rupees."
+    ],
+    [
+     "The prize.",
+     "Winning on all three days gives a heart piece. We played it on day 2 only."
     ]
    ]
   },
   {
-   "title": "Talk to the Milk Bar door and East Clock Town's doors open from anywhere",
+   "title": "Talk to the Milk Bar door and the town's doors open from anywhere",
    "evidence": "0.3 second window",
-   "ran": false,
+   "ran": true,
    "doc": "milk-bar-door",
-   "svg_file": "door.svg",
    "paras": [
     [
      "Do this.",
-     "In East Clock Town after 22:00, wear Romani's Mask and press A at the Milk Bar door. Hold R while the text is up, close it with A, and wait a second behind the shield. Push the control stick away from the door, press the button your Deku Sticks are on, and let go of R right after. Link runs off instead of going in. Take the mask off before you turn round."
+     "In East Clock Town after 22:00, wear Romani's Mask and press A at the Milk Bar door. Hold R while the text is up, close it with A, and wait a second behind the shield. Push the stick away from the door, press the button your Deku Sticks are on, and let go of R right after. Take the mask off."
     ],
     [
-     "You should see",
-     "the A button say “Open” in the middle of the street. Press it and you're at that door. If nothing happens, turn a bit and try again."
+     "On night 3,",
+     "go up the stairs past the bar, face north and press A. Link is in the Mayor's Residence from half the town away."
     ],
     [
-     "Best use.",
-     "The Stock Pot Inn's upper door is open all night, so you can step in from the street, with no Room Key and no climb. Closed shops stay closed."
+     "Any night,",
+     "put the mask back on in the south of town and face north. The Milk Bar pulls Link in without a button."
     ],
     [
      "Why.",
-     "East Clock Town's doors share one note that says you're a member. Until you leave or day breaks, none of them checks how far away you are."
+     "The doors share one note that says you're a member. Until you leave, none of them checks how far away you are."
     ]
-   ]
+   ],
+   "clip": "milk-bar-door",
+   "cap": "Halfway up the stairs, the A button says “Open”."
+  },
+  {
+   "title": "Shoot an arrow, and a door far away disappears",
+   "evidence": "Worked 20 times in 20",
+   "ran": true,
+   "doc": "c074-0",
+   "paras": [
+    [
+     "Do this.",
+     "In the Southern Swamp, before Woodfall Temple is beaten, shoot a Fire or Ice Arrow at the small Deku Baba beside the path to the Spider House, and run back over the crossing."
+    ],
+    [
+     "Result.",
+     "The dark opening at the far east end of the swamp is deleted. Swim through where it was, and the area behind never loads: no lily pads, no enemies."
+    ],
+    [
+     "Why.",
+     "The arrow remembers where its glow was kept in memory. By the time it falls into water something else lives there, and that gets deleted."
+    ]
+   ],
+   "svg_file": "arrow.svg"
+  },
+  {
+   "title": "Let Epona push you through a boulder, or through the ice to Snowhead",
+   "evidence": "Exact to the frame between pauses",
+   "ran": true,
+   "doc": "c022-2",
+   "paras": [
+    [
+     "Do this.",
+     "Get off so that you stand between Epona's nose and the boulder or ice, and hold the stick into her head. Press START, then B, then START again as soon as the picture comes back. Hold the stick all the while."
+    ],
+    [
+     "Result.",
+     "Ten pauses put Link through the ice in Termina Field, no bow needed. Sixteen put him past the Milk Road boulder and into Romani Ranch on day 1."
+    ],
+    [
+     "The catch.",
+     "Normally you learn her song after both. You need another way to the song first, or a randomizer."
+    ],
+    [
+     "What's new.",
+     "Players know the push. We add how it stores up over pauses, and the ice."
+    ]
+   ],
+   "clip": "c022-2-ice",
+   "cap": "Ten pauses, then through the ice."
   },
   {
    "title": "Failed Sakon's Hideout? Two game overs put you back inside",
    "evidence": "No timing needed",
-   "ran": false,
+   "ran": true,
    "doc": "day-three-retries",
-   "svg_file": "hideout.svg",
    "paras": [
     [
      "Do this.",
-     "When it's going wrong, get a game over in there before the Sun's Mask drops into the hole, with no fairy in a bottle. You wake up outside the shut door. Stay in the canyon and get a second game over there. Bombs and the Blast Mask are quickest."
+     "When it's going wrong, stay in the room and get a game over, with no fairy in a bottle. You wake up outside the shut door. Walk forward a bit and get a second game over there. Holding bombs until they go off is quickest."
     ],
     [
-     "You should see",
-     "Link inside the hideout again with Kafei, and the race back at its start. It worked four times in a row."
+     "Result.",
+     "Link is inside again with Kafei, and everything is reset. It works even after the Sun's Mask is lost. We then played it to the end and Kafei got his mask."
     ],
     [
      "What breaks it.",
-     "Going through any door or hole between the two, or playing the Song of Soaring."
-    ],
-    [
-     "Not certain.",
-     "If you stayed put and the second game over still leaves you in the canyon, this one is dead."
+     "Leaving the hideout by its door, going through any other door or hole, or playing the Song of Soaring."
     ]
-   ]
-  },
-  {
-   "title": "Make one of Igos du Ikana's guards stop fighting",
-   "evidence": "0.7 second window",
-   "ran": false,
-   "doc": "boss-and-spider",
-   "svg_file": "guard.svg",
-   "paras": [
-    [
-     "Do this.",
-     "Get the two guards apart. Throw a Deku Nut at one while he swings, so he can't block it. About a second after he turns blue, slash him once."
-    ],
-    [
-     "You should see",
-     "the other guard stand still and stare at the one you hit. He won't swing or block, so cut him down first."
-    ],
-    [
-     "How often.",
-     "In 60 test fights the nut caught one guard alone 24 times. The slash landed in 20 of those, and all 20 times the other guard stared for the ten minutes we watched. Normally it's one second."
-    ],
-    [
-     "The hard part.",
-     "The nut must catch only one of them. The guard you hit keeps fighting."
-    ]
-   ]
-  },
-  {
-   "title": "Roll off a ledge as a Goron and come out behind the wall",
-   "evidence": "About one in four tries",
-   "ran": false,
-   "doc": "c014-0",
-   "svg_file": "goron.svg",
-   "paras": [
-    [
-     "Do this.",
-     "As a Goron, get a spiked roll going and go straight off a ledge, holding forward through the landing. You want a drop of about 160 units and a wall 400 to 430 units past the ledge. That's roughly 4 and 9 times Link's height."
-    ],
-    [
-     "If he bounces off,",
-     "start half a step further forward or back. The spot decides it, not the timing."
-    ],
-    [
-     "You should see",
-     "the Goron vanish into the wall, then roll on behind it, or fall out of the map and respawn. Doors and blocks work too."
-    ],
-    [
-     "Where.",
-     "We don't know a real spot that fits yet. That takes the game's maps."
-    ],
-    [
-     "Why.",
-     "On the frame he lands, the game notices the floor first and then forgets to check the wall at all."
-    ]
-   ]
-  },
-  {
-   "title": "Climb onto Epona straight through a fence",
-   "evidence": "No timing needed",
-   "ran": false,
-   "doc": "epona-tricks",
-   "svg_file": "fence.svg",
-   "paras": [
-    [
-     "Do this.",
-     "Ride her along a thin fence until she rubs against it, and stop. Get off, walk round to the other side, and face the middle of her body. Press A when the button offers to mount. She fidgets, so give it a few seconds."
-    ],
-    [
-     "You should see",
-     "Link jump on through the fence. Press A again and he gets off on her side of it."
-    ],
-    [
-     "How thick.",
-     "Up to 25 units, about half of Link's height, with level ground on both sides."
-    ],
-    [
-     "Why.",
-     "The game checks how far away she is and which way you face, but never whether something stands in between."
-    ]
-   ]
-  },
-  {
-   "title": "Pause eight times and Epona shoves you through a boulder",
-   "evidence": "Exact to the frame, eight times",
-   "ran": false,
-   "doc": "c022-2",
-   "svg_file": "shove.svg",
-   "paras": [
-    [
-     "Do this.",
-     "On Milk Road on day 1 or 2, ride up to the boulder and get off with just enough room to stand between it and Epona's nose. Stand there with your back to the boulder and hold the stick into her head, so she pushes back. Press START, then B, then START again the moment the menu closes. Open the menu 8 or 9 times and end on B."
-    ],
-    [
-     "You should see",
-     "Link stand still through all of it, then jump more than 130 units at once and come out of the far side."
-    ],
-    [
-     "What's new.",
-     "Players already pause to build up Epona's push here. We add the count, which runners may know too: two more pushes per pause, 47 at most."
-    ]
-   ]
-  },
-  {
-   "title": "Drop a Fire or Ice Arrow in water and the next room never loads",
-   "evidence": "0.85 second window",
-   "ran": false,
-   "doc": "c074-0",
-   "svg_file": "arrow.svg",
-   "paras": [
-    [
-     "Do this.",
-     "Stand 225 to 300 units from the next room. Across some water, shoot a crystal switch or anything else the arrow bounces off, aiming about 10 degrees up. Run and cross into the next room 1.7 to 2.5 seconds after the hit, before the splash. Too early fails as well."
-    ],
-    [
-     "You should see",
-     "the room after that stay empty: no guards, no gates, no scenery. Its floor and walls are still there to walk on."
-    ],
-    [
-     "Where.",
-     "A guess: Deku Palace, from the heart piece garden into the grounds. We don't know of a target there."
-    ],
-    [
-     "Why.",
-     "The arrow remembers where its glow was kept. By the time it hits the water something else lives there, and the splash deletes that instead."
-    ]
-   ]
-  },
-  {
-   "title": "Load an area twice and take its heart piece twice",
-   "evidence": "No timing needed",
-   "ran": false,
-   "doc": "room-loads-twice",
-   "svg_file": "cloning.svg",
-   "paras": [
-    [
-     "Do this.",
-     "Walk up to an opening filled with black until the black starts to clear. Don't go through: run sideways along the wall for a full second, then walk away. Use a grotto in the same area, come out, and walk up to the opening again."
-    ],
-    [
-     "You should see",
-     "the area around you missing when you leave the grotto. The one behind the opening now exists twice, with every loose item you haven't taken yet. Chests don't double."
-    ],
-    [
-     "What's new.",
-     "Players know this as actor cloning. We found no mention of this way in, on foot and with a grotto."
-    ],
-    [
-     "Where.",
-     "Try the Woods of Mystery first. There's nothing worth doubling there, but it shows whether it works. The prize would be the heart piece in the Deku Palace garden. It has no grotto, so fly out over the wall as a Deku instead, if the walls let you."
-    ]
-   ]
+   ],
+   "svg_file": "hideout.svg"
   },
   {
    "title": "Rupees you haven't finished counting turn up in another save file",
-   "evidence": "25 second window",
-   "ran": false,
+   "evidence": "Run, you have 25 seconds",
+   "ran": true,
    "doc": "new-file-rupees",
-   "svg_file": "rupees.svg",
    "paras": [
     [
      "Do this.",
-     "File 2 needs an empty Giant's Wallet and 500 rupees in the bank. Withdraw them all, then save at the South Clock Town owl while the counter is still climbing: you have 25 seconds. Open file 1, either a new one or one last saved with the Song of Time. Don't open file 2."
+     "File 2 needs an empty Giant's Wallet and 500 rupees in the bank. Withdraw them all, run to the South Clock Town owl and save while the counter is still climbing. Then start a new file 1."
     ],
     [
-     "You should see",
-     "file 1's rupees climb by themselves, up to 99 in a new file. It works after every trip to the file screen, until you open file 2."
+     "Result.",
+     "The new file climbs to 99 rupees by itself. File 2 still gets its own 500."
+    ]
+   ],
+   "svg_file": "rupees.svg"
+  },
+  {
+   "title": "Freeze Great Bay Temple's waterfall without Ice Arrows",
+   "evidence": "One exact frame",
+   "ran": true,
+   "doc": "damage-overwrite",
+   "paras": [
+    [
+     "Do this.",
+     "Bring a fish in a bottle. Enter the big central room, then leave and come back in twice. As Deku Link, stand about 115 units from the waterfall. Hold B for 16 frames, let go, press A 1 or 2 frames later, and use the fish on the 5th frame."
     ],
     [
-     "Free money.",
-     "If file 1 has a bigger wallet, bank what arrives, play the Song of Time, press RESET and do it again. In the test, with 400 left to count, the bank grew by 200 every round."
+     "Result.",
+     "The waterfall freezes. Climb the wall behind it and go through the door."
     ],
     [
-     "Why.",
-     "The game loads file 2's leftover count into memory while it draws the file screen, and starting file 1 never clears it."
+     "What breaks it.",
+     "On your first visit to the room it never works, so do go out and back in."
+    ],
+    [
+     "What's new.",
+     "Players found the bug behind this in October. We found no mention of this use."
     ]
    ]
   }
  ],
  "blind": {
-  "head": "It also hit on a trick players found in October",
-  "doc": "stale-cursor",
-  "html": "<p style=\"max-width:72ch\">In October 2026, players found that a bottle can be written over another item by moving the pause cursor at the right moment. One of the readers here found the same flaw in the source, without opening the list of known glitches. It did remember that players duplicate bottles in a similar way, so this wasn't a blind test. Take it as a hint that the method finds real tricks, not as proof.</p>"
+  "head": "What didn't work",
+  "doc": "",
+  "html": "<p style=\"max-width:72ch\">The real game also said no. These looked right in the source and are dead, or no use to a player:</p>\n<ul style=\"max-width:72ch\"><li>Riding Epona before learning her song. The pen keeps Link a hair too far away.</li>\n<li>Bottled hot spring water stopping the clock. The message fades after 2.7 seconds.</li>\n<li>Turning 6 PM into dawn after dancing with the scarecrow.</li>\n<li>The spot where Tatl stops the clock. The only two are right inside a door, and she always speaks first.</li>\n<li>The Stock Pot Inn from across town. The Mayor's door always answers instead.</li>\n<li>Loading an area twice for a second heart piece. The copies are real and they count, but on foot no opening lets Link past, and the way in with an arrow hangs the game.</li></ul>"
  },
  "epona": {
   "head": "Why Epona hops fences she shouldn't",
@@ -302,49 +275,103 @@
   "html": "\n<p style=\"max-width:72ch\">The game has no list of fences she may jump. Twenty times a second it draws a line forward from her. If the line hits something, the game measures the height <b>5 units behind the hit</b>, counted from her own feet. If that number suits her speed and there is ground to land on, she jumps. In the air, the height is never checked again.</p>\n<p style=\"max-width:72ch\"><b>Best guess for the 2005 fence: she came down a slope toward it, a second or two after a carrot.</b> Coming off the slope, the line still points down and meets the fence at its foot. Behind the fence there is only ground, so the fence counts as 0 tall. In the second after a carrot the game sets no lower limit, and she jumps. In the test rooms that worked 23 times out of 23, and never on level ground.</p>\n<div style=\"max-width:640px;margin:14px 0\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" role=\"img\" aria-labelledby=\"epona-t epona-d\" font-family=\"system-ui, sans-serif\" font-size=\"14\" fill=\"currentColor\">\n<title id=\"epona-t\">Why Epona jumps a fence she should refuse, coming down a slope just after a carrot</title>\n<desc id=\"epona-d\">Side view, to scale. Epona has just come off the foot of a slope, 150 to 230 units before the fence. 1: the game's line forward still points down with the slope and meets the fence at ground level. 2: the height is measured 5 units behind the front of the fence, where there is only ground, so the fence counts as 0 tall. 3: there is ground to land on 390 units ahead. So she jumps.</desc>\n<rect x=\"170\" y=\"224\" width=\"80\" height=\"13\" fill=\"var(--mark)\"/>\n<g stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M16 154 220 220H624\"/>\n<path d=\"M400 230V160\" stroke-width=\"5\"/>\n<path d=\"M170 224V237M250 224V237\"/>\n<g transform=\"translate(205 215) rotate(9)\"><path d=\"M-25 -24V-36q0-5 5-5H14L27 -60 43 -52 40 -46 30 -47 20 -31V-24ZM-22 -24-24 0M-15 -24-13 0M10 -24 8 0M17 -24 20 0M-25 -37-33 -23\"/></g>\n<path d=\"M236 202 388 226M407 104V210M595 104V210\" stroke-dasharray=\"7 6\"/>\n<path d=\"M382 219 391 226 381 231M402 210 407 218 412 210M590 210 595 218 600 210\"/>\n</g>\n<text x=\"16\" y=\"24\" font-weight=\"600\">Coming down a slope just after a carrot, the fence reads as 0 tall</text>\n<text x=\"407\" y=\"76\" text-anchor=\"middle\">2. Height is measured 5 units behind</text>\n<text x=\"407\" y=\"94\" text-anchor=\"middle\">the front. Only ground there: 0</text>\n<text x=\"392\" y=\"172\" text-anchor=\"end\">1. The line forward</text>\n<text x=\"392\" y=\"190\" text-anchor=\"end\">still points down</text>\n<text x=\"418\" y=\"176\">Fence</text>\n<text x=\"588\" y=\"150\" text-anchor=\"end\">3. Ground to land on</text>\n<text x=\"170\" y=\"256\">Epona has to be here: 150 to 230 units before the fence</text>\n<text x=\"170\" y=\"276\">(a third to half a second at full speed)</text>\n</svg>\n</div>\n<p style=\"max-width:72ch\"><b>Try this first.</b></p>\n<ol style=\"max-width:72ch\"><li>Find the side where the ground clearly comes down to the fence and levels out 140 to 200 units before it.</li><li>Start at the top with a run-up of 3 seconds or more, stick fully forward the whole way, aimed straight at the fence.</li><li>Use one carrot about 1.7 seconds before the fence (1.3 to 2.3 can work).</li><li>If she hops, repeat it on level ground with the same timing. If she refuses there, it was the slope.</li></ol>\n<p style=\"max-width:72ch\">If she still refuses, keep the carrot timing and change one thing at a time.</p>\n<div class=\"scroll\"><table class=\"t\"><tr><th>Change this</th><th>If she hops now, this is why</th></tr>\n<tr><td>Come in 40 to 55 degrees off straight-on, from both sides</td><td>The fence is very thin. Straight on, the 5 units overshoot its top. At an angle they land on it.</td></tr>\n<tr><td>Come from below, climbing toward the fence</td><td>The fence has no top, and the hill behind it is measured instead.</td></tr>\n<tr><td>Jump something legal up to 100 units in front of the fence</td><td>Only the first obstacle is judged. She flies over the second.</td></tr></table></div>\n"
  },
  "quick": {
-  "head": "Ten smaller ones, one line each",
-  "lead": "These worked in the game's own code too. The full write-ups are in the list of leads below.",
+  "head": "Smaller ones that also work",
+  "lead": "All of them played in the real game too.",
   "rows": [
    [
-    "Fill a bottle with hot spring water. When the message says it has cooled, don't press A, B or C-up. Just walk around.",
-    "The three-day clock and every countdown stand still until you press one of them. If the message fades by itself, this one is dead."
+    "Get close to Igos du Ikana's guards. Throw a Deku Nut at one as he swings, and slash him once about half a second after he turns blue.",
+    "The other guard stands and stares, for the whole minute we watched. Cut him down in 3 seconds. The one you hit keeps fighting."
+   ],
+   [
+    "Stand 75 units from a bronze boulder with your back to it. Do a charged spin attack and open a bottle of spring water 16 frames after letting go of B.",
+    "The boulder breaks, no Goron needed. It worked in the Deku Palace garden, on the Road to Ikana and in the Mountain Village."
+   ],
+   [
+    "Shoot a plain arrow just over an unlit torch from 190 units away, press R on the next frame and a bottled fish on the third.",
+    "The torch lights up without fire. In Woodfall Temple that opens the door to the last part."
+   ],
+   [
+    "Knock down one of Igos' knights with the sword. Shoot it with six quick plain arrows and open a bottle of bugs 3 frames after the last one.",
+    "It dies for good, with no light and no mirrored sunbeam. The king goes the same way."
+   ],
+   [
+    "At midnight in the Stock Pot Inn, show the toilet hand a title deed with the pause cursor left on it. Pause again and press up and C together, 9 frames after START.",
+    "You get the heart piece and the deed is back on C. The scrub in the swamp still takes it."
+   ],
+   [
+    "Do the same cursor trick with an empty slot and a second fairy.",
+    "A fairy revives Link and none is used up: three revives from two fairies."
+   ],
+   [
+    "In Kafei's Mask and with full hearts, give Madame Aroma the Letter to Mama. Close the last text with A, press the ocarina button 4 frames later and play the Song of Time.",
+    "She gives you another bottle in the next cycle."
+   ],
+   [
+    "On day 1, stand at the bank window at 11:49, when the postman runs past. Talk to the banker while the postman is right next to you, and deposit past 200.",
+    "You get the bigger wallet, and the bank forgets it. Next cycle it gives you the one after that."
    ],
    [
     "Give the postman the Letter to Mama, save at the South Clock Town owl, press RESET and load the file.",
-    "He stands in East Clock Town with the hat 17 seconds after loading. Without the reset it takes a minute and a half."
+    "He's ready with the hat at 18:51 instead of 20:13. That saves about 40 seconds."
    ],
    [
-    "Before you know Epona's Song, stand against her pen at the ranch, level with her middle, and press A if the button offers it.",
-    "Link climbs on. If you can ride her out, learn the song next: he then turns up on her in the next place you enter, even indoors."
+    "In the Swamp Spider House, pound the ground 25 times as a Goron, once every 9 seconds. Then walk straight at the cursed man from the middle of the room.",
+    "He throws Link out of the front door in one frame."
    ],
    [
-    "As a Goron in the Swamp Spider House, stay 200 units from the cursed man and pound the ground 30 times, once every 8 seconds. Then walk up to him.",
-    "He throws Link clear across the room in one frame. With all 30 tokens he's gone."
+    "Save at an owl while sitting on Epona, and load the file. On her back, take out the ocarina and put it away.",
+    "Link hangs in the air and the stick steers her alone. Press A and he's on her back, even from 1,774 units away. Players know the steering; she can also cross an area's exit alone."
    ],
    [
-    "Before you own the Zora Mask, lift Mikau from his left side in the shallows, face the open sea for a second and press B.",
-    "He turns up further along the beach. Expect to reset: if he skips the whole way, his scene never ends."
+    "Get on Epona through a thin gate: stand level with the middle of her body on the other side and press A.",
+    "Link climbs on through the gate, and can get off on her side."
    ],
    [
-    "In Stone Tower, send a Bombchu at a Beamos from 700 units away. Fire the Hookshot at the Beamos 1.4 seconds later.",
-    "Its flying head pulls Link up, onto ledges about 160 units higher than usual."
+    "Get jinxed by the Blue Bubble outside the Ghost Hut, run in and start the fight. Tap B whenever no message is showing.",
+    "The countdown all but stops: it lost half a second in 30 while Link kept shooting."
    ],
    [
-    "In Great Bay Temple, hold Z 60 to 100 units from a running waterfall. Hold B for 0.8 seconds to blow a Deku bubble, and open a bottled fish 4 frames after letting go.",
-    "The waterfall freezes with no Ice Arrow. Players found the glitch behind this in October. We found no mention of this use."
+    "Push Mikau almost to the beach, let go, and lift him from his left side with A.",
+    "Carry him up the beach and Link is free 6.5 seconds sooner. Put him down too low and the game locks up, so save first."
    ],
    [
-    "As Deku Link, spin past a spot where Tatl hasn't stopped you to talk yet.",
-    "She stays silent, which runners know. At the right kind of spot the clock then stands still until you leave the area. We know of no such spot yet."
-   ],
-   [
-    "On the first night, dance with the scarecrow in the Astral Observatory until dawn, stay in the room and play the Song of Double Time.",
-    "6 PM turns straight into another dawn. If the camera shows you a view after the dance, it won't work in that room."
-   ],
-   [
-    "In Kafei's Mask and with full hearts, give Madame Aroma the Letter to Mama. Close the bottle's text with A, press the ocarina button 4 frames later and play the Song of Time.",
-    "On a file that never got her bottle, she gives another one in the next cycle. One miss ends it for good. The Japanese game never checks; the US game does, and this slips past."
+    "In Stone Tower Temple's upside-down boss corridor, blow up the Beamos while the hookshot pulls you in.",
+    "Its flying head carries Link more than 200 units up. We found no ledge that needs it."
    ]
   ]
+ },
+ "findsHead": "The ten best, all working in the real game",
+ "real": {
+  "c071-0": 1,
+  "c071-1": 1,
+  "reward-before-record-2": 1,
+  "c086-0": 1,
+  "c005-1": 1,
+  "c126-0": 1,
+  "c114-0": 1,
+  "c135-0": 1,
+  "c148-1": 1,
+  "c144-0": 1,
+  "c014-0": 1,
+  "c103-0": 1,
+  "c022-2": 1,
+  "c074-0": 1,
+  "damage-overwrite-1": 1,
+  "damage-overwrite-2": 1,
+  "damage-overwrite-3": 1,
+  "damage-overwrite-4": 1,
+  "stale-cursor-2": 1,
+  "stale-cursor-4": 1,
+  "stale-cursor-5": 1,
+  "stale-cursor-8": 1,
+  "c116-0": 1,
+  "c036-0": 1,
+  "c047-0": 1,
+  "c103-3": 1,
+  "c070-0": 0,
+  "c140-1": 0,
+  "c102-1": 0,
+  "c137-0": 0,
+  "c040-0": 0
  }
 }
