@@ -278,7 +278,7 @@
  },
  "boss-and-spider": {
   "caption": "Igos's guards: one stops fighting",
-  "poster": 8.0,
+  "poster": 6.6,
   "parts": [
    [
     0.6,
@@ -376,7 +376,7 @@
  },
  "room-loads-twice": {
   "caption": "One area loaded five times: five heart pieces",
-  "poster": 8.5,
+  "poster": 11.3,
   "parts": [
    [
     0.0,
@@ -431,7 +431,7 @@
  },
  "c022-2": {
   "caption": "Epona shoves Link past the boulder on day 1",
-  "poster": 12.4,
+  "poster": 14.2,
   "parts": [
    [
     7.8,
@@ -504,7 +504,7 @@
  },
  "reward-before-record-bank-cycle2": {
   "caption": "The bank hands over its wallet a second time",
-  "poster": 10,
+  "poster": 12.7,
   "parts": [
    [
     0.8,
@@ -552,6 +552,96 @@
     72.0,
     1,
     "The bank gives the wallet again, now the Giant's Wallet"
+   ]
+  ]
+ },
+ "c074-0": {
+  "caption": "An Ice Arrow in the water, and the next area never loads",
+  "poster": 14.2,
+  "parts": [
+   [
+    2.2,
+    5.2,
+    1,
+    "Southern Swamp: hold Z and shoot an Ice Arrow at the small Deku Baba"
+   ],
+   [
+    5.2,
+    7.6,
+    1,
+    "It bounces off and drops into the water. That deletes something far away"
+   ],
+   [
+    7.6,
+    47.5,
+    16,
+    "Swim to the way out at the far end"
+   ],
+   [
+    47.5,
+    55.0,
+    2,
+    "The area behind it was never loaded"
+   ],
+   [
+    55.0,
+    60.2,
+    1,
+    "Link swims on, out into the sky"
+   ]
+  ]
+ },
+ "boss-and-spider-2": {
+  "caption": "The cursed man throws Link out of the house",
+  "poster": 14.4,
+  "parts": [
+   [
+    0.3,
+    2.3,
+    2,
+    "Swamp Spider House, front room, Goron Link"
+   ],
+   [
+    2.3,
+    4.8,
+    1,
+    "Hold A to curl up, press B to pound. That stuns the cursed man"
+   ],
+   [
+    20.0,
+    22.4,
+    1,
+    "When he wakes up, pound again"
+   ],
+   [
+    30.0,
+    78.0,
+    16,
+    "25 pounds in all, almost 4 minutes. Most of it is cut here"
+   ],
+   [
+    230.7,
+    235.2,
+    4,
+    "Goron Mask off"
+   ],
+   [
+    235.2,
+    238.5,
+    1,
+    "Walk straight at the cursed man"
+   ],
+   [
+    237.2,
+    238.0,
+    0.25,
+    "Again, slowly: he drops down and Link is thrown into the passage"
+   ],
+   [
+    240.4,
+    243.8,
+    1,
+    "Link is outside, in the Southern Swamp"
    ]
   ]
  }

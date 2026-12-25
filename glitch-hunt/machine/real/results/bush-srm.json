@@ -1,0 +1,23 @@
+{
+ "find": "Link's hands close on an object the game has just deleted (written up with pack bushes at a loading plane; done for real with a flowerpot at 18:00)",
+ "works": "partly: the glitch works, in another place than written up. The written way (a pack bush at a loading plane) has no real place in this game file",
+ "what_happened": "Mountain Village in spring: with the bow in hand, A at the flowerpot by the smithy door before 18:00 and R held until the sky scene, Link ends up holding a pot that the game deleted. The game keeps writing his hand position and direction into that memory. Two effects were shown. 1) Carried through the black opening to the next area and back, the game crashes. 2) After three trips, one red rupee and one bush cut, the program of the owl statue lies under his hands and the way he faces changes it. Facing three exact directions made the statue believe it is another one: the save made at Mountain Village woke Link up at Zora Cape, and the game went on normally there.",
+ "control": "Crash: same walk without R, with the pot never touched, and with the deleted pot put down first: no crash, memory list intact. Statue: same steps but without R at the pot, then saving the normal way: the save wakes Link up in Mountain Village.",
+ "setup_by_memory": "Items (bow, bombs, Goron Mask), first visits seen, Snowhead Temple cleared (spring), day 1 at 15:30 (statue) or 17:55 (crash), the statues of Mountain Village and Clock Town awake, Link put in Mountain Village. For the crash part he is put beside the pot. Everything after that is buttons.",
+ "buttons": "play_bush-srm.py (both parts, all controls). The statue part up to the save is also in runs/bush-srm.buttons.json, 3690 game updates; played again from its start it gave the same save.",
+ "differs_from_writeup": [
+  "No pack bush in the real game stands on or past a loading plane. Nothing else that can be lifted does either. Southern Swamp, spring Mountain Village and Ikana Graveyard are all ruled out.",
+  "Nightfall is what works, with things that stand there by day only. For pack bushes it stays dead, as written.",
+  "R held with the bow in hand is the key here, not a small help: A may come at any time before 18:00. Without R the A press has 10 updates with the bow in hand and 3 with empty hands.",
+  "Memory after the deletion is not left alone: a live bush, another object or program code often lands there after an area change."
+ ],
+ "extra": [
+  "The statue part needs Link's direction exact to 1 in 65536 of a circle, three times (278, 28 and 4). The script finds the stick positions by trying with savestates (3, 2 and 161 tries). That is for tool-assisted play, not for a person. A wrong direction near the statue usually crashes the game.",
+  "The memory order for the statue came out right in 21 of 21 tries with the pause before the cut varied, on day 1 and from the same start. On days 2 and 3 the glitch works but the same steps gave another order, so the statue effect is shown for day 1 only.",
+  "Only Zora Cape (statue number 1) can come out of this: the number written is always the same.",
+  "Crash on random walks: 13 of 59 with the pot at (87, 71, 720), none of 46 with the other pot. Otherwise Link mostly lost his hold on entering the next area. The script's route crashed every time it was run.",
+  "Not found in about 340 different runs: a changed grotto exit, changed chest contents that can be opened (the chest crashed), or running code of one's own choice.",
+  "The idea of lifting something during the change to night was known before (ProbablyButter). Whether holding R or the statue effect is known was not checked: the speedrun wiki could not be reached.",
+  "Not tried on a console."
+ ]
+}

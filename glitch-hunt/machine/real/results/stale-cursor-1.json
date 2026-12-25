@@ -1,0 +1,10 @@
+{
+ "find": "One Letter to Mama, both rewards in the same cycle: the Postman's Hat and the bottle of Chateau Romani",
+ "works": true,
+ "what_happened": "Played end to end. Link parked the pause cursor on the letter, gave the letter to the Postman, put it back on C-Right from the pause menu, walked through three parts of town to the Milk Bar and gave the same letter to Madame Aroma. She handed him the bottle of Chateau Romani. The Postman made his own delivery that evening too, and outside the bar he gave Link his hat. One letter, both rewards, day 3 21:15 to 00:18.",
+ "control": "The same evening without parking the cursor: no frame puts the letter back, Madame Aroma gives nothing, the Postman gives the hat.",
+ "setup_by_memory": "Items (letter on C-Right, Romani's Mask, Kafei's Mask, one empty bottle), day 3 at 21:15, a clean Kafei quest, Link inside the Post Office door. No jumps and no other writes after that.",
+ "buttons": "In the Post Office: START, cursor on the letter (slot 11), Z, START. Stand level with the Postman at the side of his desk, talk, C-Right. Then START, R, seven updates (0.35 s) later stick up-right together with C-Right, START. Walk to the Milk Bar, Romani's Mask on, in after 22:00. Kafei's Mask on, talk to Madame Aroma, C-Right. Wait for the Postman, leave, talk to him outside.",
+ "differs_from_writeup": "The letter can go back on C on exactly one update: the seventh after R. All other waits from 3 to 15 did nothing. The menu has to be opened first and fully open before R is pressed. Give the letter late in the evening: the bar opens at 22:00 and the Postman gets there about an hour after he takes the letter.",
+ "extra": "Putting an item back on C after it was given away is known to runners (item recovery, a use of Equip Swap). Using it for both rewards of this letter was not found written down when the document was made. Something must be in slot 0, normally the Ocarina."
+}

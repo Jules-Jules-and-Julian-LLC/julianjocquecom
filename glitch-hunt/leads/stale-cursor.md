@@ -1,6 +1,6 @@
 # Stale Cursor Bottle Duplication: how it works, and its sisters
 
-**Status, 25 Dec 2026:** variants 3, 5, 6 and 9 **work in the real game** (US version in an emulator, glitch done with buttons only). See the next section. The other variants have not been
+**Status, 25 Dec 2026:** variants 2, 3, 5, 6 and 9 **work in the real game** (US version in an emulator, glitch done with buttons only). See the next section. The other variants have not been
 tried there. Nothing was tried on a console.
 
 Written 24 December 2026 from the decompilation at /home/user/zeldaret/mm (US). Everything below "The short version" is from that time, from reading and from runs without the game.
@@ -9,10 +9,11 @@ The data version, with full test steps for every variant, is `stale-cursor.json`
 
 ## In the real game
 
-Tried on 25 Dec 2026 with `machine/real/play_stale-cursor.py`. Results: `machine/real/results/stale-cursor-2.json`, `-4`, `-5` and `-8`. One update is 1/20 of a second.
+Tried on 25 Dec 2026 with `machine/real/play_stale-cursor.py`. Variant 2 with `play_stale-cursor-1.py`. Results: `machine/real/results/stale-cursor-1.json`, `-2`, `-4`, `-5` and `-8`. One update is 1/20 of a second.
 
 | Variant | With the trick | Control |
 |---|---|---|
+| 2, one letter, two rewards | **Chateau bottle from Madame Aroma and the Postman's Hat, same letter, same night** | hat only |
 | 3, Kotake's gap | **One mushroom sold three times (60 rupees). Moon's Tear, Magic Beans and Deku Nuts became three empty bottles** | bottle emptied, nothing else changes |
 | 5, toilet hand and deed | **Piece of Heart from the hand, and the same Land deed then bought the Swamp deed from the scrub** | deed gone, scrub cannot be paid |
 | 6, keep a catch | **A mushroom in the Light Arrow slot was there on the new first day. Kotake took it** | mushroom in a bottle slot is lost |
@@ -25,6 +26,9 @@ Corrections:
   START and the menu worked for all three items tried, so use that.
 - **The one good update for the edge push is not the same everywhere.** Counted from START it was update 9 in the Stock Pot Inn and update 11 in a grotto and in the well. In each place only
   one update worked. By eye: the first moment the menu has finished opening.
+- **Variant 2** was played end to end with buttons, the walk through town included. Only one update puts the letter back on C: the seventh after R, with
+  the menu fully open before R is pressed. Give the letter late in the evening (we did at 21:47): the bar opens at 22:00, the Postman gets there about an hour after he
+  takes the letter, and he hands over the hat outside afterwards.
 - **Variant 5:** the Land deed stays on C even after the scrub has taken it.
 - **Variant 6:** take the Mask of Scents off before playing the ocarina.
 
@@ -37,7 +41,7 @@ and 5 were tried. The Ocarina slot itself (variant 1) was not repeated.
 - **Second half.** The next time that C button's bottle is filled or emptied, the game writes the bottle into the slot stored on the button. That puts a bottle in the Ocarina slot.
 - **Why the game believes you own the Ocarina.** Several checks only ask "is slot 0 empty?", not "is it the Ocarina?".
 - **Correction, 24 Dec 2026:** putting an item back on C after someone took it is already known to runners as *item recovery*, a use of [Equip Swap](https://zeldaspeedruns.com/mm/tech/equip-swap). Only its use for both rewards of the Letter to Mama was not found written down. The best undocumented variant is the Kotake gap (variant 3).
-- **The letter trick (not confirmed in game).** The same stale memory survives an NPC taking an item from you. The Letter to Mama can be put back on C after the Postman takes it, and Madame Aroma only looks at the item you show. Run on its own, her real script hands over the Chateau bottle for that phantom letter. That should give the Postman's Hat *and* the Chateau bottle in one cycle.
+- **The letter trick (works in the real game, see above).** The same stale memory survives an NPC taking an item from you. The Letter to Mama can be put back on C after the Postman takes it, and Madame Aroma only looks at the item you show. Run on its own, her real script hands over the Chateau bottle for that phantom letter. That gives the Postman's Hat *and* the Chateau bottle in one cycle.
 - **Kotake (c143 finding 0) is confirmed as a second, independent way in.** Running the real code gives exactly one free frame, the same one as at the Curiosity Shop. START also works on it, which opens the whole pause menu inside the gap.
 
 ## What was run and what was only read
@@ -223,6 +227,6 @@ Quickest single test of the whole theory: after step 2 of section 1, with the cu
 
 ## 9. Not done
 
-- Variants 1, 2, 4, 7, 8, 10, 11 and 12 were not tried in the real game. Apart from Kotake, the Curiosity Shop, the Postman and Madame Aroma, no NPC code was executed.
+- Variants 1, 4, 7, 8, 10, 11 and 12 were not tried in the real game. Apart from Kotake, the Curiosity Shop, the Postman and Madame Aroma, no NPC code was executed.
 - The harness checks US code only. Other versions were not compared.
 - A Takkuri idea was not pursued: he steals the first bottle and it is returned at the Song of Time, so a C button still bound to slot 18 might yield one more.

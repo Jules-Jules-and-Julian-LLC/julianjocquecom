@@ -1,6 +1,6 @@
 """Link's hands close on a flowerpot that the game has already deleted, and what that can do. Real game, buttons only after the setup.
 
-    MM_ROM=/path/to/game.z64 python3 play_bush-srm.py            everything below, about half a minute
+    MM_ROM=/path/to/game.z64 python3 play_bush-srm.py            everything below, under a minute
     ... play_bush-srm.py crash | statue                           only one part
 
 Mountain Village in spring. The two flowerpots beside the smithy door stand there by day only. At 18:00 the game shows the sky
@@ -20,7 +20,7 @@ Files = importlib.import_module("play_new-file-rupees").Files            # title
 
 ARENA = 0x801F5100                                                       # the game's own list of memory blocks starts here
 OWL_ID = 0x801EF67E                                                      # save.owlWarpId: where this save wakes up
-FLAGS = {"59_04": 1, "31_04": 1, "15_20": 1}                             # first visits done
+FLAGS = {"59_04": 1, "31_04": 1, "15_20": 1, "33_80": 1}                 # first visits done; Snowhead Temple cleared, so it is spring
 FROM_ENTRY = [(-620, 940), (-500, 900), (-380, 885), (-260, 880), (-140, 760), (-20, 740), (100, 660), (220, 580), (580, 560), (940, 560),
               (1060, 520), (1180, 400), (1300, 280), (1480, 60)]
 TO_PLANE = [(200, 480), (440, 480), (680, 480), (920, 480), (1000, 480), (1240, 240), (1480, 0)]
@@ -204,8 +204,8 @@ def statue(L):
 
 
 def main():
-    what = sys.argv[1:] or ["crash", "statue"]; L = Pot(); L.ram.load_state_file(STATE); ok = {}
-    for w in what: print(w); ok[w] = {"crash": crash, "statue": statue}[w](L)
+    what = sys.argv[1:] or ["crash", "statue"]; L = Pot(); ok = {}
+    for w in what: print(w); L.ram.load_state_file(STATE); ok[w] = {"crash": crash, "statue": statue}[w](L)
     text = {"crash": "Link holds a deleted pot, and carrying it through two area changes crashes the game",
             "statue": "saving at Mountain Village's owl statue wakes Link up at Zora Cape"}
     for w in what: print("VERDICT:", "works." if ok[w] else "NOT as expected:", text[w])

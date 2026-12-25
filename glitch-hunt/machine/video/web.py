@@ -2,7 +2,7 @@
 """web.py [name ...]: cut the films into short clips for the page, as written down in web_cuts.json.
 
 {"name": {"poster": seconds, "caption": "...", "parts": [[from, to, speed, "caption for this part"], ...], "clip": "other film"}}
-Times are seconds in the film runs/<clip>.mp4. speed 1 is real time; anything faster gets a mark like x8 in the picture. A part may
+Times are seconds in the film runs/<clip>.mp4. speed 1 is real time; anything faster gets a mark like x8 in the picture, anything slower the word slow. A part may
 name another film with "film:" as a fifth entry. "hold": seconds the last picture stays. Output: web/<name>.mp4 (832x720, 30 fps,
 h264, no sound, under 3 MB) and web/<name>.jpg, the picture at "poster" seconds of the finished cut."""
 import json, os, subprocess, sys, tempfile
@@ -23,8 +23,9 @@ def layer(caption, speed, path):
     if speed != 1:
         d = ImageDraw.Draw(im); x, y, w, h = W - 176, 330, 152, 68
         d.rounded_rectangle([x, y, x + w, y + h], 16, fill=(16, 16, 20, 215), outline=(235, 235, 240, 255), width=3)
-        for k in (0, 18): d.polygon([(x + 16 + k, y + 18), (x + 16 + k, y + h - 18), (x + 34 + k, y + h / 2)], fill=(250, 200, 40, 255))
-        d.text((x + 100, y + h / 2), f"x{speed:g}", font=font(42), fill=(235, 235, 240, 255), anchor="mm")
+        if speed > 1:
+            for k in (0, 18): d.polygon([(x + 16 + k, y + 18), (x + 16 + k, y + h - 18), (x + 34 + k, y + h / 2)], fill=(250, 200, 40, 255))
+        d.text((x + (100 if speed > 1 else w / 2), y + h / 2), f"x{speed:g}" if speed > 1 else "slow", font=font(42), fill=(235, 235, 240, 255), anchor="mm")
     im.save(path)
 
 

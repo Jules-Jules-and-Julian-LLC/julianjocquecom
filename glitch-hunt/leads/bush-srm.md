@@ -1,11 +1,43 @@
 # Lift a bush at the moment its area is unloaded
 
-Status, 25 Dec 2026: seen in the game's own code for Link, bushes, loading planes, room changes and actor memory, run natively on a PC in a
-**made-up scene**. Not tried on a ROM or a console. **No real place is confirmed**: it needs a bush that stands on or past a loading plane,
-and only the game file says whether one exists. Reader's find c152-0 (`audit/raw/c152.json`). What it gives is known: it is one more way to
-start **Stale Reference Manipulation (SRM)**. Only the way in may be new.
+Status, 25 Dec 2026: **the glitch works in the real game, but in another place and with a flowerpot** (US version in an emulator, buttons only). It crashes
+the game, and with exact aiming it makes an owl save wake Link up somewhere else. **The way written below, a pack bush at a loading plane, has no real
+place**: no such bush exists in the game file. Not tried on a console. It is one more way to start **Stale Reference Manipulation (SRM)**. Reader's find c152-0
+(`audit/raw/c152.json`).
 
-## Short version
+## In the real game
+
+Two flowerpots stand beside the smithy door in Mountain Village. They are there by day only. At 18:00 the game shows the sky and deletes them.
+
+1. Before 18:00, stand at a pot. Take the bow in hand. Hold Z and R, press A. Link does not lift it yet, because R delays him.
+2. Keep holding R until the evening sky scene has begun. Let go.
+3. Link stands with raised hands and holds nothing. The pot is deleted, but the game goes on writing his hand position and direction into that memory.
+
+It worked on all three days. A may come at any time before 18:00, up to 2 updates (0.1 seconds) before the scene. R may be let go in the scene or long after it.
+Without R the timing is tight: 10 updates (0.5 seconds) with the bow in hand, 3 with empty hands.
+
+**What it does** (spring, `machine/real/play_bush-srm.py`):
+
+| Done | Seen | Control |
+|---|---|---|
+| Carry "nothing" east through the black opening, and back | **The game crashes.** The hand's height was written into the game's list of memory blocks | No R, pot never touched, or put down first: no crash |
+| Three trips there and back, take the red rupee from the boulder, cut one bush, then the glitch and one more trip. Face three exact directions, walk to the owl statue sideways with Z, save | **The save wakes Link up at Zora Cape**, and the game goes on normally | Same, but no R: he wakes up in Mountain Village |
+
+Why the statue: after those steps its program lies exactly under Link's hands, so the way he faces becomes part of an instruction. That instruction then writes
+the number 0x0C01 to a place he picks by facing: once over the statue's question, once over its own number (3 becomes 1, Zora Cape), once so that it speaks first.
+
+**Can a person do it?** The glitch and the crash: yes. The statue: only with tools. Each direction must be exact to 1 in 65536 of a circle, and a wrong one near the statue
+usually crashes. The script tries stick positions with savestates (3, 2 and 161 tries).
+
+**Limits.** The statue effect is shown for day 1 only. On days 2 and 3 the same steps left the memory in another order. Only Zora Cape can come out. In about 340 other
+runs nothing else useful turned up: no changed grotto exit, and a changed chest crashed when opened. In 59 random walks the crash came 13 times, otherwise Link lost his hold.
+
+**Argued, not seen:** in another memory order his direction becomes a jump inside the statue's program. That could lead to running code of one's own choice, but we found no way to
+make the statue reach that spot while he holds on.
+
+**Known before:** lifting something during the change to night is ProbablyButter's idea. Whether R or the statue is new we could not check.
+
+## Short version of the first idea (made-up scene)
 
 Where two areas join without a door there is often an unseen, clear plane. When Link is 50 units past it (a bit more than his own height,
 45), the game loads the new area and then throws the old one away by itself, wherever Link is.
@@ -15,12 +47,12 @@ So the game deletes it at once instead of marking it as gone, and Link's pick-up
 close, 4 frames pass (0.2 seconds). If the old area goes in that time, he "lifts" a bush that no longer exists, and from then on
 the game writes his hand position and direction into that memory, every frame.
 
-**Can a person do it?** The timing, yes: 3 to 5 frames in a row work (0.15 to 0.25 seconds), with no superslide and no camera trick. The place is
-the open question. The bush must belong to the area Link leaves, and stand on the plane or on its far side.
+**Can a person do it?** The timing, yes: 3 to 5 frames in a row work (0.15 to 0.25 seconds), with no superslide and no camera trick. But the bush must
+belong to the area Link leaves, and stand on the plane or on its far side. **The real game has no such bush.**
 
-## Try it
+## Try it (first idea, no real place)
 
-First find a spot: a pack of 9 or 12 bushes right where two outdoor areas join. If bushes near the join vanish when you walk a few steps past them, you
+Kept for modified games. First find a spot: a pack of 9 or 12 bushes right where two outdoor areas join. If bushes near the join vanish when you walk a few steps past them, you
 have found one. That is the old area being thrown away. A bush that stays, or one that only appears, belongs to the other area and is of no use here.
 
 1. Stand between the bush and the point where it vanishes, facing the bush. Empty hands.
@@ -50,20 +82,23 @@ arrive. **The real value is not known.** From how the game unpacks files we gues
 | Black opening, run forward | 160 to 200 past, far inside the next area | 2 frames | works, but such a bush is very unlikely |
 | Hole in the floor | must be on Link's height, 50 or more below the hole's middle | as the clear plane | only read |
 | Sliding or normal door | right behind the door | a sliding door drops the old room when it shuts; a normal door does it before Link can move | only read; we know of no pack beside a sliding door |
-| Sunrise or sunset | - | none | **dead**: the stand-in belongs to every half day, so it is never removed |
+| Sunrise or sunset | - | none | **dead for pack bushes**: the stand-in belongs to every half day, so it is never removed. **Works with things that are there by day only**, see above |
 
-The bow plus R does not make the step back easier. Link stops dead at the A press, so he must already be over the line. R only delays the
+At a plane, the bow plus R does not make the step back easier. (At nightfall it does: see above.) Link stops dead at the A press, so he must already be over the line. R only delays the
 hands. It pays when something else moves him: a moving floor, or a stream he can stand in (`z_player.c:12577-12581`, a quarter of the
 swimming speed, water over 20 deep; only read). Goron and Deku Link cannot delay it with R.
 
 ## Where to look
 
+**Checked in the real game file: nowhere.** `find_bushes.py` prints no bush, and our own scan of all areas found nothing that can be lifted past any plane. The
+Southern Swamp packs stand 900 units or more away. What follows is the older guess from lists.
+
 Lists from a randomizer (OoTMM, a local copy) say which areas hold packs of 9 or 12 bushes. Counted against the number of rooms per area in the source, only
-three places have both a pack and more than one room:
+three places have both a pack and more than one room (all three now ruled out):
 
 | Place | What we know |
 |---|---|
-| **Southern Swamp** (3 rooms, poisoned and cleaned) | one pack of 12 in the first room, two packs of 9 near the witch's hut in the third. **Look here first** |
+| **Southern Swamp** (3 rooms, poisoned and cleaned) | one pack of 12 in the first room, two packs of 9 near the witch's hut in the third |
 | Mountain Village in spring (2 rooms) | three packs of 9, and the Keaton's 9, all in the first room |
 | Ikana Graveyard (2 rooms) | one pack of 9 in Captain Keeta's half. Another community list says it is made of ordinary bushes, so probably no use |
 
@@ -72,7 +107,7 @@ The lists do not say which kind these are. Termina Field, Romani Ranch, the road
 impossible there. Grottos hold packs too, but each grotto is closed in itself. The Woods of Mystery has only single bushes.
 
 With the game file: `python3 leads/harness-bush-srm/tools/find_bushes.py YOUR_FILE.z64` works out every bush of every pack, and prints those close enough
-to a plane. If it prints none, the lead has no use in the unmodified game. It passed on three made-up scenes; it has never seen a real file.
+to a plane. It passed on three made-up scenes. On the real US file it prints none.
 
 ## What makes it fail
 
@@ -102,7 +137,7 @@ size, and added a pack:
 - Throwing wrote upward speed, forward speed and "who holds me" (0x68, 0x70, 0x120). Then his hands were free and the game went on.
 - Walking back into the old area reloaded it while Link still held on. With the pack first in the list, his hand now wrote into the **program code** of the bush
   actor, which can crash. With the pack last, it wrote into the middle of another bush stand-in.
-- What sits there in a real area depends on that area's list. We did not try to reach a useful target.
+- In the real game (Mountain Village) other things do land there after an area change: often a live bush, sometimes a small creature or the program of the owl statue.
 
 ## Code trace
 
@@ -119,7 +154,7 @@ size, and added a pack:
 ## Compared with the known SRM starts
 
 - **Carry SRM with a superslide** (pot or bush): the same slip in the pick-up. It needs an explosive, a precise slide and the object off camera, but it works at many places. Ours
-  needs only a step and A, but a very special bush. If no such bush exists, the known way is better in every respect.
+  needs only a step and A, but a very special bush. If no such bush exists, the known way is better in every respect. (None exists.)
 - **Pick-up during a night change** (ProbablyButter): the same slip with the clock instead of a plane. It does not work with pack bushes (run), but does with things
   that exist only by day or only by night. As a check, we marked the stand-in "day only" by hand: then 5 of 6 press frames gave a deleted bush.
 - **Hookshot, arrow, Zora fin and Deku Guard SRM**: other holders, other places. Not comparable.
@@ -128,8 +163,9 @@ size, and added a pack:
 
 ## How sure this is
 
-- **Ran:** everything in the tables not marked "only read", with the game's own code. Made up: flat floor, positions, load time, camera, "everything on screen", where Link's hands are.
+- **Ran in the real game:** the section "In the real game", both effects with their controls.
+- **Ran on a PC in a made-up scene:** everything in the other tables not marked "only read", with the game's own code. Made up: flat floor, positions, load time, camera, "everything on screen", where Link's hands are.
 - **Only read:** holes, doors, streams.
-- **Open without the game file:** whether a fitting bush exists, which kind each pack is, the kind of each plane, real load times, and what sits in the memory in that area.
-- **How likely by hand:** the window is short but the rhythm is always the same, and a retry takes a few seconds. We would guess one success in three to five tries after practice. That is a guess, not a measurement.
+- **Settled by the game file:** no fitting bush exists. Real load times at planes were not measured.
+- **How likely by hand at a plane:** the window is short but the rhythm is always the same, and a retry takes a few seconds. We would guess one success in three to five tries after practice. That is a guess, not a measurement.
 - **Rerun:** `leads/harness-bush-srm/run.sh` (gcc with 32-bit support, under a minute), output in `results/run.txt`.
