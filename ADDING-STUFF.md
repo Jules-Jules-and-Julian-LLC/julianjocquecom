@@ -19,7 +19,7 @@ Every page is plain HTML. Each list page has a comment at the top showing exactl
 | A feeling | `feelings.html` | An `<h2>` and whatever under it. |
 | Next year's resolutions | `resolutions/` | Copy `2027.html` to `2028.html`, change the year, link it from `thoughts.html`. |
 | Whitespace in a poem or story | right in the text | `some text<gap=64/>oh<gap=256/>my` puts gaps sideways (a line is 1024 wide, so 512 is half; scales with the screen). `<gap=2>` alone on a line is 2 blank lines (never scales). Works on `poetry.html`, the Vane page and anything made from `_template.html`; other pages need `<script src="gap.js"></script>` before `</body>`. |
-| A whole new page | `_template.html` | Copy it; instructions are inside. |
+| A whole new page | `_template.html` | Copy it; instructions are inside. Short pages are centered, long reading is left-justified. |
 | A Vane seed (poem, video, idea) | `vane/index.html` | Copy a block from the comment at the top. Whatever is on this page is the truest canon. |
 | A Vane short story, novella or game | `vane/_piece.html` | Copy it, write in the copy, then add a line to the right list at the bottom of `vane/index.html` (the lists are hidden until first used; each says how to switch it on). |
 | A fact about Vane's world | `vane/bible.html` | Edit it by hand; how-to is in the comment at the top. |
