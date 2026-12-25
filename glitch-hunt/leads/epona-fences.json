@@ -1,7 +1,33 @@
 [
  {
+  "name": "Down a slope at a fence with no solid top, just after a carrot (best guess for the 2005 trick)",
+  "mechanism": "Epona's forward line tilts with the ground. As she comes off the foot of a slope it still points down and meets the fence at or just under ground level. The height probe behind the fence finds only ground, so the obstacle reads as zero or less. Below speed 13.8 that is refused; above it the code has no lower limit and she jumps. Beats plain sheets and the game's own fences whose top is switched off (types 4, 5, 6).",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3820-3835",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3875-3889",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3930",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3997-4002",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3611",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3652",
+   "src/overlays/actors/ovl_En_Horse/z_en_horse.c:4353-4354",
+   "src/overlays/actors/ovl_Bg_Umajump/z_bg_umajump.c:164",
+   "src/overlays/actors/ovl_Bg_Umajump/z_bg_umajump.c:167"
+  ],
+  "steps": [
+   "Find the side where the ground comes down to the fence and levels out 140 to 200 units before it (a third to half a second at carrot speed); the slope must be clearly visible, 14 degrees or more",
+   "Start at the top, stick fully forward for 3 seconds or more, aim straight at the fence",
+   "Press A once 1.3 to 2.3 seconds before the fence, aim for 1.7",
+   "Repeat on level ground with the same carrot timing as a control"
+  ],
+  "confirm": "She hops coming down the slope with a fresh carrot, and refuses on level ground and without a carrot. With the game file: the fence is a sheet or a fence object without a top that reaches a few units into the ground, below a slope.",
+  "ran_natively": "true: Synthetic fences, real horse and collision code (leads/harness-epona). 18 degree slope ending 180 before the fence, one carrot 700 out: 23 of 23 for a 60-tall sheet and for the real fence object as type 4, 5 and 6; 0 of 23 on the level; 0 of 23 without a carrot. Carrot presses from 500 to 900 units out work (22 or 23 of 23), 400: 7, 300 and 1000: 0. The fence shapes and the jump curve are made up.",
+  "documented": "unsure",
+  "value": 9,
+  "confidence": 4
+ },
+ {
   "name": "Epona takes a too-tall fence from higher ground",
-  "mechanism": "The height of an obstacle is measured from Epona's own feet, not from the ground at the fence. Standing N units higher makes the fence read N units shorter, so a fence she always refuses on the level is accepted. Best guess for the 2005 trick (about one chance in three).",
+  "mechanism": "The height of an obstacle is measured from Epona's own feet, not from the ground at the fence. Standing N units higher makes the fence read N units shorter, so a fence she always refuses on the level is accepted. Second half of the best guess for the 2005 trick: same recipe, for fences that are solid but too tall.",
   "code_refs": [
    "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3875-3889",
    "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3950-3988",
@@ -14,7 +40,7 @@
    "Repeat with the same carrot timing from level ground as a control"
   ],
   "confirm": "She hops from the high side and refuses from the level side with the same carrot timing. With the game file: the fence stands 46 to 72 units plus the height of the bank above its foot.",
-  "ran_natively": "true: Synthetic fences, real horse and collision code (leads/harness-epona). 90-tall fence, one carrot: 23 of 23 rides from a 20-unit bank, 0 of 23 on the flat. Every 10 units of bank added 10. Whole rides use a made-up jump curve; the decision itself does not depend on it.",
+  "ran_natively": "true: Synthetic fences, real horse and collision code (leads/harness-epona). 90-tall fence, one carrot: 23 of 23 rides from a 20-unit bank, 0 of 23 on the flat, 0 of 23 from the bank without a carrot. Every 10 units of bank added 10. Whole rides use a made-up jump curve; the decision itself does not depend on it.",
   "documented": "unsure",
   "value": 8,
   "confidence": 4
@@ -95,7 +121,7 @@
    "Straight on, level ground, stick fully forward",
    "Press A once 388 to 920 units (1.1 to 2.3 seconds) before the fence"
   ],
-  "confirm": "The same fence is refused when A is pressed earlier or later.",
+  "confirm": "On level ground, the same fence is refused when A is pressed earlier or later.",
   "ran_natively": "true: Synthetic fences, real horse and collision code (leads/harness-epona). Fences 50, 60 and 72 tall crossed only for presses 388 to 920 units out; 40 and 46 tall for 328 to 1260.",
   "documented": "unsure",
   "value": 5,

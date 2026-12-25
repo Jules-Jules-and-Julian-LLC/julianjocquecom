@@ -1,0 +1,72 @@
+
+STEP 1 of 6   Is this the right game file?
+   REHEARSAL. This is the project's own tiny test program, not the game: no version check. Everything below
+   that looks like the game is made-up memory (standin.py). It shows that the steps work, nothing more.
+
+STEP 2 of 6   Is the emulator built?
+   Yes, in /home/user/ext/glitch-hunt-emu
+
+STEP 3 of 6   Does it start, how fast is it, and does it do exactly the same twice?
+   It starts: 3000 frames (50 seconds of game time) without a crash; it reads the controller 3000 times and hands over
+   3000 pictures to draw.
+   Speed: 1581 frames per second (26 times a real console), with random button presses 1408 (23 times).
+   Savestates: 17 MB; in memory 2.8 ms to save, 3.2 ms to load; as a file 70 ms and 36 ms.
+   Same savestate, same 3000 frames of button presses, three runs (one in a new process): all 8 MB of memory identical.
+
+STEP 4 of 6   Get to the point where Link can walk
+   (rehearsal: the made-up game memory is now in place; the way through the real menus is not shown here)
+   0:00 game time: at an area where the player may be able to move
+   There: the player can walk after 0:00 of game time (150 frames in 0 seconds).
+   Saved as the starting point for hunts: /home/user/ext/glitch-hunt-emu/runs/homebrew/in_game.ghs
+   From here too, 600 frames of button presses give identical memory three times, at 795 frames per second.
+
+STEP 5 of 6   Is the game's memory laid out the way the search tools expect? (machine/search/selfcheck.py)
+   ok    code addresses (function prologues): all 4 look like function starts
+   ok    PlayState found through sEffectContext.play: PlayState at 0x803825e0
+   ok    PlayState is a system-arena block of the right size: block 0x803825d0 size 0x19260, sizeof(PlayState) 0x19258
+   ok    zelda_arena node list is well-formed: 4 nodes
+   ok    system_arena node list is well-formed: 3 nodes
+   ok    Player actor found (id 0, update = PlayerCall_Update): at 0x80600010, id 0, update 0x80160b80
+   ok    Player is a ZeldaArena block of the right size: block size 0xd80, sizeof(Player) 0xd78
+   ok    Player code overlay row in gKaleidoMgrOverlayTable: loaded at 0x80780000, vram 0x8082da90
+   ok    Player.actionFunc resolves to a function start: Player_Anim_ZeroModelYaw
+   ok    Player form agrees with the save context: player 4, save 4
+   ok    save context holds a loaded file ('ZELDA3' marker): b'ZELDA3'
+   ok    health, capacity and day are plausible: health 0x30/0x30, day 1
+   ok    scene collision readable from RAM: 2 polygons, 2 floors, 4 vertices
+   ok    scene exit list looks like entrances: ['0x1c00', '0x1c10', '0xd800'] (length from next scene data block); a scene with no exits fails this harmlessly
+   ok    our floor height under the player matches the game's (stand on static ground): ours [-0.0, -0.0], game's 0.0
+   ok    entrance table in RAM equals the one parsed from the decompilation: all 110 entries equal (table at 0x801c5720)
+   ok    controller input sent through step() arrives in the game: D-pad right seen in play.state.input[0].cur.button
+   17 of 17 passed.
+
+STEP 6 of 6   Try the written leads, then let the explorer look around
+   CONFIRMED      example_lead: EXAMPLE for the fake RAM image only: item appears in the far corner on B (0.3 s)
+                    condition {'field': 'save.save.saveInfo.inventory.items', 'index': 5, 'op': '!=', 'value': 255}, met True, value 5
+                    condition {'oracle': 'unexplained_gain'}, met True, value gained item ITEM_OCARINA_FAIRY in slot SLOT_TRADE_DEED with no get-item state, text box or cutscene in the previous 40 frames
+   44 not runnable by machine here:
+     c008-0.plan              needs a savestate at its starting place, an exact button script and machine-readable conditions
+     c014-0.plan              needs a savestate at its starting place, an exact button script and machine-readable conditions
+     c022-2.plan              needs a savestate at its starting place, an exact button script and machine-readable conditions
+     c144-0.plan              needs a savestate at its starting place, an exact button script and machine-readable conditions
+     c148-1.plan              needs a savestate at its starting place, an exact button script and machine-readable conditions
+     damage-overwrite         nothing in it yet
+     epona-fences             needs an exact button script and machine-readable conditions (10 entries)
+     moon-masks-carry-over    needs an exact button script and machine-readable conditions
+     never-cooling-water      nothing in it yet
+     new-file-rupees          needs an exact button script and machine-readable conditions
+     open-goal-early-items    nothing in it yet
+     open-goal-first-cycle    needs an exact button script and machine-readable conditions (12 entries)
+     stale-cursor             needs an exact button script and machine-readable conditions (12 entries)
+   Explorer: random play from the starting point for 0.1 minutes ...
+   18 tries, 1925 frames (319 per second including the checks after each frame), 41 different places, 0 findings
+   Findings are things to look at, not proven glitches. With their button scripts: /home/user/ext/glitch-hunt-emu/runs/homebrew/explore.json
+
+RESULT   (REHEARSAL on the homebrew test ROM: says nothing about the game)
+   right file                   test ROM
+   starts and repeats exactly   yes, 1408 frames per second
+   Link can walk                yes, 795 frames per second there
+   memory as expected           17 of 17 checks
+   leads                        1 run, 1 confirmed, 44 waiting for a button script
+   explorer                     18 tries, 0 findings to look at
+   numbers: /home/user/ext/glitch-hunt-emu/runs/homebrew/report.json

@@ -45,6 +45,11 @@ def run(*args, env=None):
     return r.returncode, r.stdout + r.stderr
 
 
+def files_here():
+    """Every file in this folder by name (not git status: that changes when somebody commits meanwhile)."""
+    return {os.path.join(d, f) for d, _, fs in os.walk(C.HERE) if "__pycache__" not in d for f in fs}
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="ghromid_")
 
@@ -100,7 +105,7 @@ def main():
     check("a ROM lying inside the repository is refused before anything runs", code == C.IN_REPO)
 
     # ---- the whole chain
-    before = subprocess.run(["git", "-C", C.HERE, "status", "--porcelain", "--ignored", "."], capture_output=True, text=True).stdout
+    before = files_here()
     run_dir = os.path.join(tmp, "run")
     code, text = run("--homebrew", "--run-dir", run_dir, "--frames", "600", "--explore-minutes", "0.05")
     rep = json.load(open(os.path.join(run_dir, "report.json")))
@@ -108,8 +113,8 @@ def main():
     check("... repeats exactly, 17 of 17 memory checks, planted glitch confirmed, explorer ran",
           rep["start"]["repeats_exactly"] and rep["gameplay"]["repeats_exactly"] and rep["selfcheck"]["passed"] == rep["selfcheck"]["of"] == 17
           and len(rep["leads"]["confirmed"]) == 1 and rep["explorer"]["tries"] > 0)
-    after = subprocess.run(["git", "-C", C.HERE, "status", "--porcelain", "--ignored", "."], capture_output=True, text=True).stdout
-    check("... and leaves no new file in this folder", before == after)
+    new = files_here() - before
+    check("... and leaves no new file in this folder", not new, " ".join(sorted(new)))
     code, text = run("--homebrew", "--run-dir", run_dir, "--frames", "300", "--explore-minutes", "0", "--state", os.path.join(run_dir, "in_game.ghs"))
     check("a savestate can be the starting point", code == 0 and "Using your savestate" in text)
     code, text = run("--homebrew", "--run-dir", run_dir, "--frames", "300", "--state", os.path.join(tmp, "a.bin"))

@@ -680,14 +680,35 @@ int main(int argc, char** argv) {
         /* the no-fall variant: a steep but still floor-class ramp (under 60 degrees) right in front of the wall */
         static const int hw[][2] = { { 24, 24 }, { 30, 24 }, { 36, 24 }, { 27, 18 }, { 30, 18 }, { 20, 12 }, { 25, 15 }, { 40, 24 }, { 50, 30 }, { 24, 20 }, { 40, 30 } };
 
-        printf("[9] flat run into a steep ramp with a wall behind it, no fall at all (spiked, head on)\n");
+        printf("[9] flat run into a short steep bank with a wall right behind it, NO FALL AT ALL (head on)\n");
         for (i = 0; i < ARRAY_COUNT(hw); i++) {
-            Geo h = { 0, 0, 400, 0, 0, 0, 0, 0, 0, 0 };
-            Scan a, b;
-            h.skirtH = hw[i][0]; h.skirtW = hw[i][1];
-            a = scan(h, 1, 0, 300, 326);
-            sHideRoll = 2; b = scan(h, 1, 0, 300, 326); sHideRoll = 0;
-            printf("  ramp %2d high, %2d deep: rolling %4d/%d through, control (rolling bits hidden) %4d/%d through\n", hw[i][0], hw[i][1], a.through, a.tried, b.through, b.tried);
+            int sp;
+            for (sp = 1; sp >= 0; sp--) {
+                Geo h = { 0, 0, 400, 0, 0, 0, 0, 0, 0, 0 };
+                Scan a, b;
+                h.skirtH = hw[i][0]; h.skirtW = hw[i][1];
+                a = scan(h, sp, 0, 300, 326);
+                sHideRoll = 2; b = scan(h, sp, 0, 300, 326); sHideRoll = 0;
+                printf("  bank %2d high, %2d deep, %s: %4d of %d through (%2.0f%%), bonked %d; with the rolling bits hidden %d of %d through, bonked %d", hw[i][0], hw[i][1],
+                       sp ? "spiked" : "plain ", a.through, a.tried, 100.0f * a.through / a.tried, a.wall, b.through, b.tried, b.wall);
+                if (a.through) printf("; best case ends %.0f behind, y=%.0f, %s", a.o.z - a.bestW, a.o.y, a.o.ground ? "on the floor" : "in the air");
+                printf("\n");
+            }
+        }
+        {
+            /* one of them, frame by frame */
+            Geo h = { 0, 310, 400, 0, 0, 0, 0, 0, 0, 0 };
+            f32 s0;
+
+            h.skirtH = 27; h.skirtW = 18;
+            build(&h);
+            for (s0 = 0.0f; s0 < 27.0f; s0 += 0.25f) {
+                if (trial(&h, -2000.0f + s0, 0, 1, 0).res == R_THROUGH) {
+                    printf("  frame by frame: spiked, bank 27 high and 18 deep, wall 310, start z=%.2f\n", -2000.0f + s0);
+                    trial(&h, -2000.0f + s0, 0, 1, 1);
+                    break;
+                }
+            }
         }
     } else if (!strcmp(mode, "ramps")) {
         static const int rr[][3] = { { 60, 40, 100 }, { 100, 40, 100 }, { 100, 58, 100 }, { 60, 58, 100 }, { 120, 58, 100 }, { 100, 36, 50 }, { 60, 70, 100 }, { 100, 70, 100 } };

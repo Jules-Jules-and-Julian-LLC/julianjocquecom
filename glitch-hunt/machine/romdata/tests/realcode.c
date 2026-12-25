@@ -222,6 +222,7 @@ int main(int argc, char** argv) {
         if (p[0] == 2) RoomJob(p + 1, (u8*)(p + 6), p[5]);
         if (p[0] == 3) DynaJob(p + 1, (u8*)(p + 6), p[5]);
         if (p[0] == 4) Yaz0Job((u8*)(p + 6));
+        fflush(0);
         p += 6 + (p[5] + 3) / 4;
     }
     fflush(0);

@@ -1,6 +1,6 @@
 {
  "title": "A computer read Majora's Mask and found <mark>a new way through walls</mark>",
- "sub": "Hundreds of Claude agents are going through the game's rebuilt source, 520,000 lines of it, looking for glitches nobody has written down. A second agent tries to prove each find wrong. The best survivors are run in the game's own code, built for a PC.",
+ "sub": "Claude agents read {{read}} of the game's rebuilt source (520,000 lines in all), looking for glitches nobody has written down. A second agent tried to prove each find wrong. The best survivors were run in the game's own code, built for a PC. The hunt is paused for now.",
  "tiles": [
   {
    "value": "{{read}}",
@@ -131,6 +131,56 @@
      "About a third of a second each time. On the final night, with the fireworks going, twenty bombs in a row gained 4 to 7 seconds in the test."
     ]
    ]
+  },
+  {
+   "title": "Blow up a Beamos mid-hookshot and its head carries you up",
+   "evidence": "Shown by running the game's own code",
+   "ran": true,
+   "doc": "c144-0",
+   "svg_file": "beamos.svg",
+   "paras": [
+    [
+     "Do this.",
+     "In Stone Tower, stand about 700 units from a Beamos with Z held and a clear floor between you. Send a Bombchu at it. About a second and a half later, fire the Hookshot so the hook sticks just before the blast."
+    ],
+    [
+     "You should see",
+     "the hook jump up with the Beamos's flying head, and Link's path bend upwards after it."
+    ],
+    [
+     "How high.",
+     "He lets go 140 to 189 units above the statue's base. A normal pull leaves him 29 up. He can then grab ledges about 160 units higher than usual."
+    ],
+    [
+     "Quick test.",
+     "Fired level, a normal pull keeps Link on the ground. If he leaves the ground, it worked."
+    ]
+   ]
+  },
+  {
+   "title": "Rupees you haven't finished counting turn up in another save file",
+   "evidence": "Shown by running the game's own code",
+   "ran": true,
+   "doc": "new-file-rupees",
+   "svg_file": "rupees.svg",
+   "paras": [
+    [
+     "Do this.",
+     "In file 2, withdraw 200 rupees or more from the bank and save at the South Clock Town owl while the counter is still climbing. Then start a new game in file 1 without opening file 2."
+    ],
+    [
+     "You should see",
+     "the new game's rupees climb by themselves, up to 99."
+    ],
+    [
+     "Again and again.",
+     "It works after every trip to the file screen, even with the power off in between, until you open file 2."
+    ],
+    [
+     "Why.",
+     "The game loads file 2's leftover count into memory while it draws the file screen, and starting file 1 never clears it."
+    ]
+   ]
   }
  ],
  "blind": {
@@ -141,6 +191,6 @@
  "epona": {
   "head": "Why Epona hops fences she shouldn't",
   "doc": "epona-fences",
-  "html": "\n<p style=\"max-width:72ch\">The game has no list of fences she may jump. Twenty times a second it looks one straight line ahead. If that line hits something, it takes the ground <b>5 units behind the hit</b> as the top of the fence. If that one height fits her speed and there is ground to land on, she jumps. Once she is in the air, nothing else is checked.</p>\n<p style=\"max-width:72ch\">So there are four ways to spoil the measurement. Try them on your 2005 fence in this order. The first one that works is the explanation.</p>\n<div class=\"scroll\"><table class=\"t\"><tr><th>Do this</th><th>Why it can work</th></tr>\n<tr><td>Come in 45 to 55 degrees off straight-on, from both sides</td><td>A thin fence is missed head-on, so she refuses. At an angle the 5 units land on its top.</td></tr>\n<tr><td>Come from the downhill side, climbing toward the fence</td><td>The hill behind the fence gets measured as the fence's top, so a tall fence reads as a low one.</td></tr>\n<tr><td>Use a carrot 1 to 2 seconds before the fence, stick held forward</td><td>For about a second after a carrot peaks, she takes fences 73 units high instead of 47.</td></tr>\n<tr><td>Jump something legal just in front of the fence</td><td>She flies 216 to 360 units, and the second fence is never looked at.</td></tr></table></div>\n<p style=\"max-width:72ch\">Best guess for Great Bay: the angle or the hill. A tester riding straight at the fence would have seen her refuse every time.</p>"
+  "html": "\n<p style=\"max-width:72ch\">The game has no list of fences she may jump. Twenty times a second it draws a line forward from her. If the line hits something, the game measures the height <b>5 units behind the hit</b>, counted from her own feet. If that number suits her speed and there is ground to land on, she jumps. In the air, nothing is checked again.</p>\n<p style=\"max-width:72ch\"><b>Best guess for the 2005 fence: she came down a slope toward it, a second or two after a carrot.</b> Coming off the slope, the line still points down and meets the fence at its foot. Behind the fence there is only ground, so the fence counts as 0 tall. In the second after a carrot the game sets no lower limit, and she jumps. In the test rooms that worked 23 times out of 23, and never on level ground.</p>\n<div style=\"max-width:640px;margin:14px 0\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" role=\"img\" aria-labelledby=\"epona-t epona-d\" font-family=\"system-ui, sans-serif\" font-size=\"14\" fill=\"currentColor\">\n<title id=\"epona-t\">Why Epona jumps a fence she should refuse, coming down a slope just after a carrot</title>\n<desc id=\"epona-d\">Side view, to scale. Epona has just come off the foot of a slope, 150 to 230 units before the fence. 1: the game's line forward still points down with the slope and meets the fence at ground level. 2: the height is measured 5 units behind the front of the fence, where there is only ground, so the fence counts as 0 tall. 3: there is ground to land on 390 units ahead. So she jumps.</desc>\n<rect x=\"170\" y=\"224\" width=\"80\" height=\"13\" fill=\"var(--mark)\"/>\n<g stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M16 154 220 220H624\"/>\n<path d=\"M400 230V160\" stroke-width=\"5\"/>\n<path d=\"M170 224V237M250 224V237\"/>\n<g transform=\"translate(205 215) rotate(9)\"><path d=\"M-25 -24V-36q0-5 5-5H14L27 -60 43 -52 40 -46 30 -47 20 -31V-24ZM-22 -24-24 0M-15 -24-13 0M10 -24 8 0M17 -24 20 0M-25 -37-33 -23\"/></g>\n<path d=\"M236 202 388 226M407 104V210M595 104V210\" stroke-dasharray=\"7 6\"/>\n<path d=\"M382 219 391 226 381 231M402 210 407 218 412 210M590 210 595 218 600 210\"/>\n</g>\n<text x=\"16\" y=\"24\" font-weight=\"600\">Coming down a slope just after a carrot, the fence reads as 0 tall</text>\n<text x=\"407\" y=\"76\" text-anchor=\"middle\">2. Height is measured 5 units behind</text>\n<text x=\"407\" y=\"94\" text-anchor=\"middle\">the front. Only ground there: 0</text>\n<text x=\"392\" y=\"172\" text-anchor=\"end\">1. The line forward</text>\n<text x=\"392\" y=\"190\" text-anchor=\"end\">still points down</text>\n<text x=\"418\" y=\"176\">Fence</text>\n<text x=\"588\" y=\"150\" text-anchor=\"end\">3. Ground to land on</text>\n<text x=\"170\" y=\"256\">Epona has to be here: 150 to 230 units before the fence</text>\n<text x=\"170\" y=\"276\">(a third to half a second at full speed)</text>\n</svg>\n</div>\n<p style=\"max-width:72ch\"><b>Try this first.</b></p>\n<ol style=\"max-width:72ch\"><li>Find the side where the ground clearly comes down to the fence and levels out 140 to 200 units before it.</li><li>Start at the top with a run-up of 3 seconds or more, stick fully forward the whole way, aimed straight at the fence.</li><li>Use one carrot about 1.7 seconds before the fence (1.3 to 2.3 can work).</li><li>If she hops, repeat it on level ground with the same timing. If she refuses there, it was the slope.</li></ol>\n<p style=\"max-width:72ch\">If she still refuses, keep the carrot timing and change one thing at a time.</p>\n<div class=\"scroll\"><table class=\"t\"><tr><th>Change this</th><th>If she hops now, this is why</th></tr>\n<tr><td>Come in 40 to 55 degrees off straight-on, from both sides</td><td>The fence is very thin. Straight on, the 5 units overshoot its top. At an angle they land on it.</td></tr>\n<tr><td>Come from below, climbing toward the fence</td><td>The fence has no top, and the hill behind it is measured instead.</td></tr>\n<tr><td>Jump something legal up to 100 units in front of the fence</td><td>Only the first obstacle is judged. She flies over the second.</td></tr></table></div>\n"
  }
 }

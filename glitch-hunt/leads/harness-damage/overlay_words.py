@@ -8,7 +8,7 @@ import re, struct, subprocess, sys
 MM = sys.argv[1] if len(sys.argv) > 1 else "/home/user/zeldaret/mm"
 sym = dict((m[0], int(m[1], 16)) for m in re.findall(r"^(\w+) = (0x[0-9A-F]+);", open(MM + "/tools/disasm/n64-us/functions.txt").read(), re.M))
 OFFS = [(0x24, "ac->world.pos.x"), (0x28, "y"), (0x2C, "z"), (0x15C, "dmgFlags (wave/fins/hook)"), (0x160, "effect,damage"), (0x1C0, "dmgFlags (arrow)"), (0x1C4, "effect,damage (arrow)")]
-for a in "Obj_Aqua En_Elf En_Fish En_Mushi2 En_Ot En_Dnp En_Zoraegg En_Torch2 Eff_Change Oceff_Storm Oceff_Wipe Oceff_Wipe2 Oceff_Wipe4 Oceff_Wipe5 Oceff_Wipe6 Oceff_Wipe7".split():
+for a in "Obj_Aqua En_Elf En_Fish En_Mushi2 En_Ot En_Dnp En_Zoraegg En_Torch2 Eff_Change".split():
     o = "build/ido/%s.o" % a
     text = None
     for l in subprocess.check_output(["mips-linux-gnu-readelf", "-SW", o], text=True).splitlines():

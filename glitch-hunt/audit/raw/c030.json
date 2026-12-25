@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "file": "src/code/z_message.c",
+   "line": 3489,
+   "function": "Message_BombersNotebookProcessEventQueue",
+   "bug_class": "flag-range",
+   "summary": "Each popped queue byte indexes `gBombersNotebookWeekEventFlags[]` and `sBombersNotebookEventMessages[]` (0x37 entries each) with no range check. On N64 US a popped 0xFF reads 0x801C6D26 and 0x801C6CB6, both inside `sMessageTableNES`. The low halves of two message ROM pointers are then used as a week event flag to set and a text id to open.",
+   "trigger": "Needs the queue overflowed through the missing bound at line 3463, so that its count is an even number from 24 to 34. The top byte is then the low half of a text colour field (`unk120C8` to `unk120D2`), which opening a text box has just set to 0x00FF. In practice: own the Bombers' Notebook on a file where Mayor Dotour was never stamped (his flag survives the cycle reset). On the night of day 3, walk in and out of his office 12 to 17 times without talking to him or closing any text box. Then open and close an item description in the pause menu, which processes the queue (lines 5735 and 5836). Talking to him changes the count.",
+   "effect": "Sets a fixed group of `weekEventReg` bits (skipped if any of them is already set) and opens a wrong message. Which bits depends on the ROM halfword at 0x801C6D26, which I could not read here. My rough estimate is weekEventReg[16] to [31], a range that includes CLEARED_WOODFALL_TEMPLE (20, 0x02) and HAS_POWDERKEG_PRIVILEGES (18, 0x80). Check that one value first, because it decides whether this is useful at all.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_message.c",
+   "line": 3463,
+   "function": "Message_BombersNotebookQueueEvent",
+   "bug_class": "oob-index",
+   "summary": "`bombersNotebookEventQueue[bombersNotebookEventQueueCount] = event` writes to a 10-byte array with no bound and no duplicate check, and the queue only drains when a text box finishes. `EnDt_SetupFinalNightState` (z_en_dt.c:723) queues Mayor Dotour's event without opening a text box. It runs twice per spawn: from `EnDt_Init` (line 248), then from `EnDt_Update` (line 780), because `EnDt_SetupRegularState` resets the state in between.",
+   "trigger": "Own the Bombers' Notebook on a file where Mayor Dotour was never stamped. On the night of day 3, go in and out of his office without talking to him or closing any text box. He respawns on each entry, so each visit adds 2 entries (possibly 1 if he never comes on screen, since he is not updated while culled). 5 visits fill the queue and the 6th overflows it. The count resets on a scene load. Quick test of the premise: after one visit, close an item description in the pause menu. The Mayor should be stamped in the notebook although you never spoke to him.",
+   "effect": "Writes 0x07 bytes upward through `hudVisibility`, the digit input fields and the text colour fields, then into `interfaceCtx.view`, which sits directly after `msgCtx`. The 26th visit overwrites `interfaceCtx.view.gfxCtx` and should crash the game. On its own this is only a crash. The possibly useful result is the unchecked flag write at line 3489.",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/code/z_message.c",
+   "line": 5778,
+   "function": "Message_Update",
+   "bug_class": "missing-check",
+   "summary": "The Song of Soaring opens the owl map whenever `owlActivationFlags` is non-zero, but `func_800F4A10` (z_kaleido_setup.c:56-65) only positions the cursor for bits 0-9. If the only bit set is outside that range, the region index left over from the normal world map is used unchecked in the 10-entry `sCursorPointsToOcarinaModes[]` (z_kaleido_scope_NES.c:3520).",
+   "trigger": "Activate only an owl statue whose id is above 9. The id is `params & 0xF`, so 10-15 are possible, and MM Randomizer's logic file lists 'Activate Hidden Owl' as the requirement. Choose a region with the cursor on the normal world map, then play the Song of Soaring and confirm.",
+   "effect": "Warps to an owl statue that was never activated, chosen by the leftover cursor: 0 (Great Bay Coast) after a scene load, otherwise the last region selected. The cursor can also be left at -1, 10 or 11, which reads outside the table. Moving the stick left or right on this map hangs the game, because the loops at z_kaleido_map.c:966-980 never find a valid point.",
+   "confidence": 5,
+   "interest": 5,
+   "known_as": "Index Warp"
+  },
+  {
+   "file": "src/code/z_message.c",
+   "line": 5903,
+   "function": "Message_Update",
+   "bug_class": "oob-index",
+   "summary": "The Song of Double Time prompt indexes its text id tables with `CURRENT_DAY - 1`, and the only guard rejects the third night. Day 0 therefore gives index -1 and day 4 gives index 3. On N64 US, day 0 in daytime reads the last entry of the table before it (0x25, the Fire Arrow get-item text), and the other cases read zero padding (text id 0).",
+   "trigger": "Play the Song of Double Time on the 0th or 4th day in a scene that allows it.",
+   "effect": "Shows the wrong text. 0x25 is not a yes/no box, so `ocarinaMode` stays at `OCARINA_MODE_PROCESS_DOUBLE_TIME` after it closes. `Player_Action_63` has no exit for that mode, so Link is stuck in the ocarina pose. I could not check what text 0 contains, so the same result on day 4 is likely but unconfirmed.",
+   "confidence": 5,
+   "interest": 2,
+   "known_as": "Song of Double Time on the 0th/4th day (patched by MM Randomizer's Safer Glitches option)"
+  }
+ ],
+ "coverage": "Paths are relative to /home/user/zeldaret/mm.\n\nRead in full: src/code/z_message.c lines 1-3133 (my assignment). Nothing inside those lines was worth reporting, and much of it is Japanese-only code that US carts never run. All four findings are later in the same file, so expect overlap with whoever covers lines 3134-6145.\n\nAlso read in full for context: z_message.c 3134-6145, z_message_nes.c, z_kanfont.c, sys_cmpdma.c, z_kaleido_setup.c, z_en_dt.c, z_en_warp_tag.c, En_Ginko_Man, En_Kujiya, En_Onpuman.\n\nRead in part: z_msgevent.c (most of it), z_player.c (ocarina, item use, movement and exits), z_play.c 690-1125, z_parameter.c 5605-5905 and 6790-7275, z_actor.c, the kaleido map and scope files, En_Test4, En_Okarina_Tag, En_Door schedules, En_Al, En_An, En_Pst, En_Fsn, En_Test3, En_Mm3, En_Stone_heishi, En_Yb, En_Invadepoh, En_Toto, En_Bom_Bowl_Man. Other callers of the notebook queue were only grepped or scanned by script.\n\nLimits: nothing was tested in game. There was no ROM or extracted data here, so actor placement, message contents and ROM offsets are unverified. RAM addresses come from tools/disasm/n64-us/variables.txt.\n\nLeft out because I found no way for a player to reach them:\n- `sLastPlayedSong` (line 29) is not reset on scene load, but I found no way to end a scene between a song being recognised and its text closing. The moon timer and the day change both pause during that window.\n- A wrong song at a CHECK_x ocarina spot sets `ocarinaMode` to an unrelated mode (line 4719). The only live actor using it is En_Okarina_Tag, whose placement in the retail game I could not confirm, and include/z64ocarina.h:70 already marks that check as broken.\n\nSide note: an earlier git command of mine in /home/user/ext/mmr (a partial clone) made git download one public file from GitHub into its object store. The decomp checkout is unmodified."
+}

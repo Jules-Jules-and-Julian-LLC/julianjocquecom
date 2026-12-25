@@ -33,9 +33,9 @@ for f in glue sim; do $CC $DEF $INC -c $HERE/harness/$f.c -o $B/o/$f.o; done
 OBJS=$(for f in $REAL; do echo $B/o/$(basename $f .c).o; done)
 python3 $HERE/tools/autostub.py $MM $B/stubs.c $OBJS $B/o/assets.o $B/o/glue.o $B/o/sim.o
 gcc -m32 -w -O1 -fno-pic -fno-pie -c $B/stubs.c -o $B/o/stubs.o
-for t in $HERE/harness/{validate,lead,search}.c; do [ -f $t ] || continue
+for t in $HERE/harness/{validate,lead,thinwall,search}.c; do [ -f $t ] || continue
   n=$(basename $t .c); $CC $DEF $INC -c $t -o $B/o/$n.o
-  W=; [ $n != validate ] && W="-Wl,--wrap=Actor_UpdateBgCheckInfo"   # observe the collision step from outside
+  W=; case $n in lead|search) W="-Wl,--wrap=Actor_UpdateBgCheckInfo";; esac   # observe the collision step from outside
   gcc -m32 -no-pie -rdynamic $W -o $B/$n $B/o/$n.o $OBJS $B/o/assets.o $B/o/glue.o $B/o/sim.o $B/o/stubs.o $B/stubinc/assets.ld -lm -ldl
   echo "built build/$n"
 done

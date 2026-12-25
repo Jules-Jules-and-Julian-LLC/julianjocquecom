@@ -139,6 +139,8 @@ def mesh(rng, lay, exits, chained=False):
         waters.append(w)
     cams = [{"setting": rng.randrange(0x5B), "count": (n := rng.choice((0, 1, 3, 3, 3, 6))),
              "data": [[s16(rng) for _ in range(3)] for _ in range(n)]} for _ in range(rng.choice((0, 1, 2, 6)))]
+    if chained and not nt:
+        cams = []                                                   # nothing known would follow the list
     if cams and not cams[-1]["count"]:
         cams[-1]["setting"] = 1 + rng.randrange(0x5A)
     bounds = [[s16(rng) for _ in range(3)] for _ in range(2)]
@@ -312,7 +314,7 @@ class Image:
         room_list = lay.data(b"".join(struct.pack(">II", *self.vrom[f]) for f in rooms))
         default = {0x13: [], 0: [], 6: [], 0xE: [], 0xD: [], 3: None, 4: False}
 
-        def contents(layer):
+        def contents(layer, need):
             got, commands = {4: True}, noise_commands(rng, lay, (5, 7, 8, 9, 0xC, 0xF, 0x10, 0x11, 0x12, 0x15, 0x16,
                                                                  0x17, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E))
             commands.append((4, len(rooms), room_list))
@@ -330,10 +332,10 @@ class Image:
             spawns = [actor(rng, self.actors) for _ in range(rng.randint(1, 6))]
             got[0] = [j for j, _ in spawns]
             commands.append((0, len(spawns), lay.data(b"".join(raw for _, raw in spawns))))
-            least = max(len(spawns), self.need.get((sid, layer), 0))
+            least = max(len(spawns), need)
             entrances = [[rng.randrange(len(spawns)), rng.randrange(len(rooms))] for _ in range(least + rng.randrange(3))]
-            if len(entrances) > least and entrances[-1] == [0, 0]:
-                entrances[-1] = [1, 0]
+            while len(entrances) > least and entrances[-1] == [0, 0]:       # would look like filler
+                entrances.pop()
             got[6] = entrances
             commands.append((6, 0, lay.data(bytes(x for r in entrances for x in r), counted=False)))
             if rng.random() < .7:
@@ -351,7 +353,8 @@ class Image:
                     for p, b in zip(paths, blocks)), counted=False)))
             return got, commands
 
-        main, commands = contents(0)
+        need = [self.need.get((sid, n), 0) for n in range(extra + 1)]
+        main, commands = contents(0, max(m for m, slot in zip(need, [None, *slots]) if slot is None))
         first, order, before = header(rng, lay, commands, alt)
         before = {k: main[k] for k, _, _ in before if k in main}
         layers = [main]
@@ -360,7 +363,7 @@ class Image:
                 layers.append(main)
                 continue
             k, cell = slot
-            own, commands = contents(k + 1)
+            own, commands = contents(k + 1, need[k + 1])
             cell[k], _, _ = header(rng, lay, commands)
             layers.append({**before, **own})
         raw = lay.build(first)

@@ -1,4 +1,29 @@
-{"start": "DRAFT, being refined. Any room with a Beamos (actor id 71, ACTOR_EN_VM) and about 300 to 700 units of clear line to it; Hookshot and Bombchu on C buttons.",
- "inputs": [],
- "watch": [{"field": "player.actor.world.pos", "expect": "y rises far above the Beamos head during the pull"}],
- "success": "Link's y when the pull ends is at least 100 units higher than in a pull with no explosion"}
+{
+  "lead": "c144-0",
+  "units": "Inputs are in game frames (20 per second; 3 video frames each at normal speed). Buttons use the names in machine/search/ramio.py. Timings come from the native harness (buttons only, 700 units, level shot), not from a ROM.",
+  "start": "Savestate in Stone Tower or Stone Tower Temple (play.sceneId 88, 89, 22 or 24) in a room with a live Beamos (actor.id 71 in category 5). Human Link (player.transformation 4), Bombchu on C-Right with ammo, Hookshot on C-Left, nothing in hand, standing about 700 units from the Beamos on the same floor level, facing it squarely, nothing in between. Not yet known which room allows this; if no Beamos has 700 clear units, try 600 to 740.",
+  "inputs": [
+    {"step": 1, "buttons": "Z", "game_frames": 10, "note": "hold Z for the straight-ahead stance; keep Z held in every step"},
+    {"step": 2, "buttons": "Z+CR", "game_frames": 1, "note": "take out the Bombchu"},
+    {"step": 3, "buttons": "Z", "game_frames": 19},
+    {"step": 4, "buttons": "Z+A", "game_frames": 1, "note": "set the Bombchu down; this is t=0, it rolls from t=4"},
+    {"step": 5, "buttons": "Z", "game_frames": 11},
+    {"step": 6, "buttons": "Z+CL", "game_frames": 1, "note": "t=12: take out the Hookshot"},
+    {"step": 7, "buttons": "Z", "game_frames": 15, "note": "search range 11 to 24"},
+    {"step": 8, "buttons": "Z+CL", "game_frames": 1, "note": "t=28: fire. In the harness t=24 to t=37 works at 700 units, 26 to 30 is best"},
+    {"step": 9, "buttons": "Z", "game_frames": 70, "note": "pull, launch, fall"}
+  ],
+  "control": "Same state, only steps 1, 6, 7, 8 and 9 (no Bombchu). Link should stay within about 5 units of the floor for the whole pull.",
+  "watch": [
+    {"field": "player.stateFlags3", "expect": "bit 0x80 (PLAYER_STATE3_FLYING_WITH_HOOKSHOT) set for about 20 to 30 game frames"},
+    {"field": "play.actorCtx.freezeFlashTimer", "expect": "becomes 5 (the Beamos died) while the 0x80 bit is set"},
+    {"field": "actor.world.pos of the Beamos (walk play.actorCtx.actorLists[5] via actor.next until actor.id == 71)", "expect": "y jumps by its head height (assumed about 70) in one frame, then rises up to 90 more and falls"},
+    {"field": "actor.velocity of the Beamos", "expect": "y is 7.5 to 8 right after death, then drops by 0.5 per frame"},
+    {"field": "actor.flags of the Beamos", "expect": "0x2000 (ACTOR_FLAG_HOOKSHOT_ATTACHED) stays set after it dies, until Link is close"},
+    {"field": "actor.world.pos of the hook (actor.id 61 in play.actorCtx.actorLists[7])", "expect": "y jumps up in the same frame as the Beamos"},
+    {"field": "player.actor.world.pos", "expect": "y climbs to about 125 to 170 above the Beamos's actor.home.pos y (level shot)"},
+    {"field": "player.actor.velocity", "expect": "length 30 during the pull, y 0 when it ends"}
+  ],
+  "success": "While player.stateFlags3 has 0x80 set or within 3 game frames after, player.actor.world.pos y is at least 100 units above the Beamos's actor.home.pos y, and the control run stays below 20.",
+  "then_try": "Rooms with a Beamos under a low ceiling: success there is player.actor.floorHeight above that ceiling after the pull."
+}

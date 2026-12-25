@@ -28,15 +28,15 @@ like a fence she is not supposed to cross. There are two separate reasons in the
 
 * **The fence has no solid top** (a flat sheet, or one of the game's fences with its top switched off). The forward line tilts with the ground she
   is on. As she comes off the foot of the slope it still points down, so it meets the fence at its foot, at or just under the ground. Behind the
-  fence there is only ground, so the "height" comes out as zero or less. At normal speeds the game then says "nothing to jump". **Above speed 13.8, in
-  the second after a carrot, somebody left out the lower limit**, and it says "jump".
+  fence there is only ground, so the "height" comes out as zero or less. At lower speeds the game then says "nothing to jump". **Above speed 13.8, in
+  the second after a carrot, the code has no lower limit**, and it says "jump".
 * **The fence is solid but too tall.** Height counts from her feet. From 20 units higher up, a fence 90 tall counts as 70, and she takes it.
 
 | Test, one carrot, 23 starting positions | From above | On the level | From above, no carrot |
 |---|---|---|---|
 | Sheet without a top, 60 tall, reaching 6 into the ground; 18 degree slope ending 180 before it | **23 of 23** | 0 of 23 | 0 of 23 |
-| The game's own fence object with its top switched off (types 4, 5 and 6), same slope | **23 of 23** | 0 of 23 | not run |
-| Solid fence, 90 tall, from a bank 20 higher | **23 of 23** | 0 of 23 | not run |
+| The game's own fence object with its top switched off (types 4, 5 and 6; shape made up: 40 tall, 6 into the ground), same slope | **23 of 23** | 0 of 23 | 0 of 23 |
+| Solid fence, 90 tall, from a bank 20 higher | **23 of 23** | 0 of 23 | 0 of 23 |
 
 It also fits the one similar trick on record, a fence at Gorman Track that works "at a specific spot", and Great Bay is a beach that slopes down to the
 water. It is still a guess about *your* fence. The other candidates are in section 4, and the steps below tell them apart.
@@ -67,9 +67,9 @@ If it does not work, keep the carrot timing and change one thing at a time:
 ### What her refusals tell you
 | At carrot speed she... | It means |
 |---|---|
-| runs into it without reacting | too tall, too low, no top, marked "no horses", or more than 60 degrees off |
+| runs into it without reacting | too tall, too low, no top, marked "no horses", more than 60 degrees off, or no ground at all to land on |
 | digs in and backs away, coming at an angle | the fence was a candidate; she was 26 to 60 degrees off and already too close |
-| digs in and backs away, straight on | the fence is fine, the **landing** is not: too steep, marked, or more than 70 lower |
+| digs in and backs away, straight on | the fence may be fine, the **ground beyond** is not: too steep, marked, or more than 70 lower |
 
 ## 3. The full rule
 
@@ -142,6 +142,7 @@ Which areas hold types 4, 5 and 6 is in the game file. Types 5 and 6 follow the 
 * The exact curve of her jump. It is in the game file, so a made-up curve was used. It does not affect whether she jumps, only whether she gets across: the
   whole rides in sections 2, 4 and 5 assume a peak of 95 units.
 * Nothing here has been seen on a console or an emulator.
+* Sections 2 to 5 were run in the harness except the two ways without a jump. Section 6 was only read in the code.
 
 ## 8. Code trace
 `EH` = `src/overlays/actors/ovl_En_Horse/z_en_horse.c`, `BG` = `src/code/z_bgcheck.c`, `UJ` = `src/overlays/actors/ovl_Bg_Umajump/z_bg_umajump.c`

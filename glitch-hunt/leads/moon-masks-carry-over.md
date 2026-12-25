@@ -1,3 +1,5 @@
+> **CORRECTION, being rewritten:** step 3 below is wrong. Dying never asks whether to continue: Link just restarts on the moon. No way back to the title is known. Do not try this on a console.
+
 # Masks given away on the moon count in the next file too
 
 Status, 24 Dec 2026: seen in the game's own save, load, title and moon-child code, run natively on a PC. Not tried on a ROM or a console.

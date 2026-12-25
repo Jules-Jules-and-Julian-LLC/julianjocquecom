@@ -34,3 +34,10 @@ STEP 1 of 6   Is this the right game file?
      /home/user/julianjocquecom/glitch-hunt/machine/emu/rom_checks.py
    Please move it somewhere outside /home/user/julianjocquecom first, so that it can never be uploaded by accident.
 ok    a ROM lying inside the repository is refused before anything runs 
+ok    rehearsal goes through all six steps 
+ok    ... repeats exactly, 17 of 17 memory checks, planted glitch confirmed, explorer ran 
+ok    ... and leaves no new file in this folder 
+ok    a savestate can be the starting point 
+ok    a file that is no savestate is refused in plain words 
+ok    leads: runnable form accepted, others say what they lack 
+ONE-COMMAND TESTS: ALL PASS

@@ -1,0 +1,89 @@
+{
+ "findings": [
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 9015,
+   "function": "func_8083BB4C",
+   "bug_class": "missing-check",
+   "summary": "The leave-water branch (9013-9016) is skipped while the action is Player_Action_56 (Zora fast swim) or PLAYER_STATE3_8000 is set, unless Link is on the ground. func_80850734 (16817) restarts Player_Action_56 whenever A is held and never tests that there is water. So the swim state survives above the surface: func_808475B4 zeroes gravity every frame, func_80850BA8 rebuilds velocity.y from the swim pitch, and 12535-12536 steps that pitch (unk_AAA) back to 0. The start-up roll and the swim-to-wait phase therefore fly level. Only the A-held phase forces the nose down when depthInWater is too small (clamp just before 17014).",
+   "trigger": "As Zora, cross the surface in a fast swim with a pitch shallower than about 30 degrees up (unk_AAA >= -0x1555; a steeper exit gives the normal leap, 8824). Examples: rebound off a rising sea bed (17052), or release A and pull back just before surfacing. Then hold A again after frame 5 of the swim-to-wait animation (17037). Keep tapping A and steer. The cause is clear in the code; the exact entry timing is my reading and was not tested.",
+   "effect": "Link flies level at the height he left the water, roughly 9-16 units per frame, over land, gaps or void until his feet touch a floor. Holding A instead of tapping glides him slowly down. This matches the documented glitch, which our catalogue lists as unexplained.",
+   "confidence": 5,
+   "interest": 4,
+   "known_as": "Flying Zora glitch (Air Surfing)"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 18852,
+   "function": "Player_Action_HookshotFly",
+   "bug_class": "collision",
+   "summary": "ANIM_FLAG_80 skips Link's whole collision pass during the hookshot pull (12555-12569) while 30 units per frame are added straight to world.pos. On arrival z_arms_hook.c:239-240 sets velocity to hook position minus Link position (y minus 20). HookshotFly adds that once more, then copies world.pos into prevPos before calling Player_ProcessSceneCollision, so the wall line test sees zero movement.",
+   "trigger": "Hook a target whose hook point lies beside, past or above thin collision, so that the line Link's body follows (below the hook's own line) crosses that collision. A hooked actor that drifts by up to 50 units after the hook sticks also works, because the hook then follows it without any wall check.",
+   "effect": "Link is placed at the hook point beyond the wall or ledge. Only the sphere push-out applies there, and he is dropped up to 20 more units toward the floor. Which targets allow it depends on scene layout, which is not in the checkout.",
+   "confidence": 4,
+   "interest": 4,
+   "known_as": "Hookshot clip"
+  },
+  {
+   "file": "src/overlays/actors/ovl_player_actor/z_player.c",
+   "line": 11684,
+   "function": "Player_ProcessSceneCollision",
+   "bug_class": "collision",
+   "summary": "While Deku Link burrows into a flower (Player_Action_93, 18919) only floor flags (4|10|800) are used, with no wall or ceiling check. func_80844784 still adds pushedSpeed, conveyor and windSpeed (12293-12302) until PLAYER_STATE3_100 is set, about 8 frames later, and again for 1-2 frames at launch. Entering the flower stops speedXZ but not push or wind, and nothing checks that he is still on the flower.",
+   "trigger": "As Deku Link, enter a flower near a wall while carrying wind (Obj_Wind; stronger for Deku and slow to fade) or a push (for example 15-20 units from a shield-blocked boss hit, a bumper or a slope).",
+   "effect": "Link slides through walls or an arena boundary while underground, roughly 60-100 units from a push and more in strong wind, and can launch on the far side if there is floor. Whether a flower stands close enough to a wall and a wind or push source could not be checked (no scene data).",
+   "confidence": 4,
+   "interest": 3,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Rr/z_en_rr.c",
+   "line": 299,
+   "function": "func_808FA4F4",
+   "bug_class": "missing-check",
+   "summary": "The Like Like release tests only the global player->stateFlags2 & PLAYER_STATE2_80, not player->actor.parent == &this->actor (En_Wdhand does check it). The hit handler func_808FAA94 calls this release for any Like Like that takes damage (470). The hold functions func_808FB1C0 (633) and func_808FB2C0 (655) never check that Link is still theirs.",
+   "trigger": "Be held by one Like Like, or by another enemy that uses the same held flag, while a second Like Like takes damage, for example from a bomb that was already ticking beside it.",
+   "effect": "The wrong Like Like frees and throws Link, and deletes the Hero's Shield if human Link has it equipped. The first one keeps pulling him up to 30 units per axis per frame and zeroing av2.actionVar2 for the rest of its roughly 100-frame hold although he is no longer held. The pull is still wall-tested by Link's own update, so this alone does not clip.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Test6/z_en_test6.c",
+   "line": 859,
+   "function": "EnTest6_DoubleSoTCutscene",
+   "bug_class": "timing",
+   "summary": "The Song of Double Time cutscene moves Link's world.pos and home.pos to (0,0,0) at timer 116, but soaringCsOrSoTCsPlaying, which stops other actors, is set only at timer 115 and cleared at 15, one frame before the position is restored at 14. In those gaps the freeze masks do not cover ACTORCAT_DOOR (masked only by PLAYER_STATE1_2) or ACTORCAT_NPC.",
+   "trigger": "Play the Song of Double Time in a scene whose origin lies inside the zone of a room-transition plane (En_Holl, category DOOR) or an NPC trigger.",
+   "effect": "Door-category actors update twice and NPCs once at the start, and NPCs once more at the end, with Link apparently at the scene origin. An En_Holl plane there would request the neighbouring room, or start an exit if it is a scene changer, and Link is then put back where he stood. Link's own update is frozen at the start and his csAction blocks exits and void-outs, so floors at the origin do nothing. No scene data was available to say which scenes qualify.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_En_Raf/z_en_raf.c",
+   "line": 468,
+   "function": "EnRaf_Chew",
+   "bug_class": "state-desync",
+   "summary": "Mashing out of a grab (Player_Action_72, z_player.c:18053-18055) clears PLAYER_STATE2_80 but never actor.parent. The normal chew branch notices the missing flag and releases Link (450), but the Goron branch does not. It keeps chewing and later writes parent = NULL and av2.actionVar2 = 1000 (467-468) without checking that Link is still held.",
+   "trigger": "As Goron, be grabbed by the Carnivorous Lily Pad and mash free (about 20 A or B presses, fewer with stick rotation) before chewCount passes 4.",
+   "effect": "Link stands in idle but still has a parent, so he has no gravity, damage or walking until the pad explodes. The value 1000 then lands in the idle action, where it acts as the fall-stun timer: up to about 50 seconds of lock unless the blast, a fall or another hit interrupts it. If the pad unloads first, the parent is never cleared.",
+   "confidence": 3,
+   "interest": 2,
+   "known_as": ""
+  },
+  {
+   "file": "src/overlays/actors/ovl_Obj_Hunsui/z_obj_hunsui.c",
+   "line": 124,
+   "function": "func_80B9C5E8",
+   "bug_class": "missing-check",
+   "summary": "The geyser column test is a horizontal radius plus playerHeightRel < -21 (Link more than 21 units below the top). There is no lower limit, so the column reaches any depth below the top, including beneath the geyser's own base.",
+   "trigger": "Fall or walk directly under an active geyser, on a lower level or in a pit below it.",
+   "effect": "Gravity and velocity.y are zeroed and Link is lifted 1-4 units per frame (types 5 and 6 hold him without lift), and leaving the column adds a little speed. It can catch a fall or carry him up from below as far as the next ceiling. Whether any geyser has reachable space beneath it could not be checked.",
+   "confidence": 4,
+   "interest": 2,
+   "known_as": ""
+  }
+ ],
+ "coverage": "Enumerated with ripgrep: 367 lines that write player->actor.* directly from outside the player overlay, in 61 files (147 of them touch world.pos, in 36 files); 533 lines writing other Player fields; about 70 pointer-based writes through math helpers; 14 grab call sites in 14 actors; 15 pushedSpeed writers in 9 actors plus the wind actor; 65 DynaPolyActor_Init carry sites in 62 actors; about 65 knockback calls.\n\nRead: all 14 grab sites, including what each holder does if the held flag is lost or Link dies; 12 of the 15 push writers; the code around the write sites in 50 of the 61 direct-write files (for the other 11 only the write lines, mostly freezeTimer and rotation flips); about 25 of the 62 carrying platforms in full, plus the outright position sets of all 62; the shared carry code in z_bg_collect.c; the wall check in z_bgcheck.c; the actor update and freeze rules in z_actor.c; En_Holl; the whole hookshot actor; and nearly all movement, grab, ledge, door, swim, hookshot, flower and riding code in z_player.c.\n\nNot read: about 37 carrying platforms beyond their position sets, 3 push writers, and most knockback callers.\n\nChecked and dropped: the gossip-stone 160-unit move and the Big Octo suction (z_player.c:12416 restores prevPos from home.pos, so those moves are still wall-tested); being grabbed while the hookshot is in flight (Player_GrabPlayer refuses it through func_801240DC); dying inside the Gekko slime and reviving with a fairy (it stops hitting when health is below 5). Left out as too weak: a floor web that burns within 8 frames of a hard landing would leave PLAYER_STATE1_20 set (z_bg_spdweb.c:312/333), which blocks input and pausing, but I could not show that a player can arrange the timing.\n\nEverything here comes from reading source. Nothing was built or run, and scene layouts, actor placements and animation timing are not in the checkout, so every trigger that depends on them is unverified."
+}

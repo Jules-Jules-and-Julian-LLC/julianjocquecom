@@ -1,0 +1,158 @@
+
+level wall, far face listed first: percent of attempts that end on the far side (18 wall directions, wall on either side, 2-8 start distances)
+                                                     thickness 0     1     2     3     4
+human         sidehop, stick held towards the wall           100%  100%  100%    0%    0%
+human         sidehop from standing against the wall         100%  100%  100%    0%    0%
+human         roll from standing against the wall              0%    0%    0%    0%    0%
+human         backflip from standing against the wall          0%    0%    0%    0%    0%
+human         run                                              0%    0%    0%    0%    0%
+deku          sidehop, stick held towards the wall           100%  100%  100%    0%    0%
+deku          sidehop from standing against the wall         100%  100%  100%    0%    0%
+deku          backflip from standing against the wall         50%    0%    0%    0%    0%
+deku          run                                              0%    0%    0%    0%    0%
+deku          deku spin from standing against the wall         0%    0%    0%    0%    0%
+zora          sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+zora          sidehop from standing against the wall           0%    0%    0%    0%    0%
+zora          roll from standing against the wall              0%    0%    0%    0%    0%
+zora          backflip from standing against the wall          0%    0%    0%    0%    0%
+zora          run                                              0%    0%    0%    0%    0%
+goron         run                                              0%    0%    0%    0%    0%
+goron         goron roll from 200 away                        19%   12%    7%    6%    0%
+fierce deity  sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+fierce deity  sidehop from standing against the wall           0%    0%    0%    0%    0%
+fierce deity  roll from standing against the wall              0%    0%    0%    0%    0%
+fierce deity  backflip from standing against the wall          0%    0%    0%    0%    0%
+fierce deity  run                                              0%    0%    0%    0%    0%
+
+level wall, near face listed first: percent of attempts that end on the far side (18 wall directions, wall on either side, 2-8 start distances)
+                                                     thickness 0     1     2     3     4
+human         sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+human         sidehop from standing against the wall           0%    0%    0%    0%    0%
+deku          sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+deku          sidehop from standing against the wall           0%    0%    0%    0%    0%
+zora          sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+zora          sidehop from standing against the wall           0%    0%    0%    0%    0%
+goron         goron roll from 200 away                         0%    0%    0%    0%    0%
+fierce deity  sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+fierce deity  sidehop from standing against the wall           0%    0%    0%    0%    0%
+
+level wall, one-sided: percent of attempts that end on the far side (18 wall directions, wall on either side, 2-8 start distances)
+                                                     thickness 0     1     2     3     4
+human         sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+human         sidehop from standing against the wall           0%    0%    0%    0%    0%
+deku          sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+deku          sidehop from standing against the wall           0%    0%    0%    0%    0%
+zora          sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+zora          sidehop from standing against the wall           0%    0%    0%    0%    0%
+goron         goron roll from 200 away                         0%    0%    0%    0%    0%
+fierce deity  sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+fierce deity  sidehop from standing against the wall           0%    0%    0%    0%    0%
+
+door/object, far face listed last: percent of attempts that end on the far side (18 wall directions, wall on either side, 2-8 start distances)
+                                                     thickness 0     1     2     3     4
+human         sidehop, stick held towards the wall           100%  100%  100%    0%    0%
+human         sidehop from standing against the wall         100%  100%  100%    0%    0%
+deku          sidehop, stick held towards the wall           100%  100%  100%    0%    0%
+deku          sidehop from standing against the wall         100%  100%  100%    0%    0%
+zora          sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+zora          sidehop from standing against the wall           0%    0%    0%    0%    0%
+goron         goron roll from 200 away                        19%   12%    7%    6%    0%
+fierce deity  sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+fierce deity  sidehop from standing against the wall           0%    0%    0%    0%    0%
+
+door/object, far face listed first: percent of attempts that end on the far side (18 wall directions, wall on either side, 2-8 start distances)
+                                                     thickness 0     1     2     3     4
+human         sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+human         sidehop from standing against the wall           0%    0%    0%    0%    0%
+deku          sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+deku          sidehop from standing against the wall           0%    0%    0%    0%    0%
+zora          sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+zora          sidehop from standing against the wall           0%    0%    0%    0%    0%
+goron         goron roll from 200 away                         0%    0%    0%    0%    0%
+fierce deity  sidehop, stick held towards the wall             0%    0%    0%    0%    0%
+fierce deity  sidehop from standing against the wall           0%    0%    0%    0%    0%
+
+Example, human, 1 unit thick, sidehop from standing against the wall (last frames):
+      Z                               -40.000 ->  -40.000 from the wall
+      Z                               -40.000 ->  -40.000 from the wall
+      Z                               -40.000 ->  -40.000 from the wall
+      Z                               -40.000 ->  -39.302 from the wall
+      Z                               -39.302 ->  -36.767 from the wall
+      Z                               -36.767 ->  -32.545 from the wall
+      Z                               -32.545 ->  -27.479 from the wall
+      Z                               -27.479 ->  -21.786 from the wall
+      Z                               -21.786 ->  -15.628 from the wall
+      Z                               -15.628 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+                                      -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->  -14.000 from the wall  touching
+      A                               -14.000 ->  -14.000 from the wall  touching
+      Z                               -14.000 ->   15.000 from the wall  touching
+      Z                                15.000 ->   27.150 from the wall
+      Z                                27.150 ->   39.150 from the wall
+                                       39.150 ->   51.000 from the wall
+                                       51.000 ->   62.695 from the wall
+                                       62.695 ->   74.227 from the wall
+                                       74.227 ->   84.260 from the wall
+                                       84.260 ->   84.260 from the wall
+                                       84.260 ->   84.260 from the wall
+                                       84.260 ->   84.260 from the wall
+                                       84.260 ->   84.260 from the wall
+                                       84.260 ->   84.260 from the wall
+                                       84.260 ->   84.260 from the wall
+                                       84.260 ->   84.260 from the wall
+                                       84.260 ->   84.260 from the wall
+                                       84.260 ->   84.260 from the wall
+                                       84.260 ->   84.260 from the wall
+                                       84.260 ->   84.260 from the wall
+                                       84.260 ->   84.260 from the wall
+
+frames simulated 2607225, attempts 31681

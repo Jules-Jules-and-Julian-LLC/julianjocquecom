@@ -53,8 +53,8 @@
    "after step 6: gSaveContext.save.saveInfo.inventory.items[24] == 0x3E"
   ],
   "ran_natively": "true, in three separate pieces: the letter goes back on C after the real Inventory_DeleteItem; the Postman's real script takes the real letter and ignores a phantom; Madame Aroma's real script hands Link the Chateau bottle for the phantom letter exactly as for the real one (control item: nothing). Not run end to end. Her camera callback and the text box were stand-ins; both timetables were only read.",
-  "documented": "no",
-  "value": 9,
+  "documented": "yes: the method is known as item recovery, a use of Equip Swap (https://zeldaspeedruns.com/mm/tech/equip-swap, seen through a search summary). Using it for both rewards of this letter was not found written down.",
+  "value": 6,
   "confidence": 4
  },
  {

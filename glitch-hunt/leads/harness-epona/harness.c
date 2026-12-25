@@ -192,10 +192,20 @@ static void step(int pressA, int sx, int sy) {
 
 /* a single decision: horse standing at this spot on her real floor with her real tilt, moving at this speed. 0 no, 1 low, 2 high */
 static int sBrake;
+static f32 sLag; /* in motion she still has the tilt of the spot she was at one update ago, this many units back; 0 = standing still */
 static int decide(f32 x, f32 yGuess, f32 z, s16 yaw, f32 speed) {
+    s16 tilt = 0;
+    if (sLag > 0.0f) {
+        CollisionPoly* fl; s32 bg; Vec3f q; f32 y;
+        q.x = x - sLag * Math_SinS(yaw); q.y = yGuess + 60.0f; q.z = z - sLag * Math_CosS(yaw);
+        y = BgCheck_EntityRaycastFloor3(&play->colCtx, &fl, &bg, &q);
+        if (y == BGCHECK_Y_MIN) return 0;
+        horse(q.x, y, q.z, yaw, 0.0f); EnHorse_UpdateBgCheckInfo(ho, play); EnHorse_CheckFloors(ho, play); tilt = ho->actor.shape.rot.x;
+    }
     horse(x, yGuess, z, yaw, 0.0f);
     EnHorse_UpdateBgCheckInfo(ho, play); /* finds the floor */
     EnHorse_CheckFloors(ho, play);       /* sets the tilt */
+    if (sLag > 0.0f) ho->actor.shape.rot.x = tilt;
     ho->actor.world.pos.x = x; ho->actor.world.pos.z = z; ho->actor.prevPos = ho->lastPos = ho->actor.world.pos;
     ho->stateFlags = ENHORSE_DRAW; EnHorse_StartGalloping(ho); ho->postDrawFunc = NULL;
     ho->actor.velocity.y = 0.0f; ho->actor.speed = speed;
@@ -595,6 +605,28 @@ static void t11(void) { /* the other way round: down a ramp, a fence without a t
       sFence = NULL; sRampA = 0; memset(&gSaveContext, 0, sizeof(gSaveContext)); }
 }
 
+static void t12(void) { /* no slope at all: one small step down on otherwise level ground */
+    int h, a, dig, g;
+    printf("T12 level ground, one small step down, then a bare 60-tall sheet with no top. Whole rides out of 23, one carrot pressed 700 before the fence (SYNTHETIC jump curve).\n");
+    for (g = 0; g < 3; g++) {
+        dig = (g == 0) ? 0 : (g == 1) ? 2 : 10;
+        printf("   sheet reaching %d into the ground. Columns: distance from the step to the fence\n   step |", dig);
+        for (a = 140; a <= 280; a += 20) printf(" %3d |", a);
+        printf("\n");
+        for (h = 2; h <= 24; h += (h < 12) ? 2 : 4) {
+            printf("   %3d  |", h);
+            for (a = 140; a <= 280; a += 20) { begin(); ground(h, -4000, h, -a); ground(0, -a, 0, 2500); fence(0, 0, -dig, 60, 0); commit(); printf("  %2d |", rides(-700, h, 0, 60)); }
+            printf("\n");
+        }
+    }
+    printf("   how tall may the sheet be? step 10 down 200 before, 10 into the ground:");
+    for (h = 40; h <= 160; h += 10) { begin(); ground(10, -4000, 10, -200); ground(0, -200, 0, 2500); fence(0, 0, -10, h, 0); commit(); printf(" %d:%d", h, rides(-700, 10, 0, 60)); }
+    printf("  (limit set by the SYNTHETIC curve, peak %.0f)\n   slope 18, foot 180 before, 10 into the ground:", sPeakHigh);
+    for (h = 40; h <= 160; h += 10) { sRampA = 180; sRampK = tand(18); begin(); rampGround(); fence(0, 0, -10, h, 0); commit(); printf(" %d:%d", h, rides(-700, 300 * sRampK, 0, 60)); }
+    sRampA = 0;
+    printf("\n   step without a carrot (step 10, 200 before, 10 into the ground): "); begin(); ground(10, -4000, 10, -200); ground(0, -200, 0, 2500); fence(0, 0, -10, 60, 0); commit(); printf("%d/23\n", rides(-700, 10, -1, 60));
+}
+
 /* ================= a real scene file, once a game file exists =================
  * epona scan FILE [step]   FILE = decompressed scene, e.g. extracted/n64-us/baserom/Z2_30GYOSON in the decomp after its own extraction.
  * Loads the scene's own collision into the real code, stands her on a grid over all ground she may use, 24 headings, 3 speeds, and lists every
@@ -680,11 +712,12 @@ static void scan(int st) {
             if (!Math3D_TriChkPointParaYIntersectInsideTri(&(Vec3f){ A->x, A->y, A->z }, &(Vec3f){ B->x, B->y, B->z }, &(Vec3f){ C->x, C->y, C->z }, p->normal.x / 32767.0f, ny, p->normal.z / 32767.0f, p->dist, z, x, &y, 0.0f)) continue;
             if (BgCheck_GetWaterSurfaceNoBgId(play, &play->colCtx, x, z, &wy, &wb) == true && y < wy) continue;
             spots++;
-            for (k = 0; k < 24 * 3; k++) probe(x, y, z, (k / 3) * 15, sp[k % 3], k % 3);
+            for (k = 0; k < 24 * 3 * 2; k++) { sLag = (k & 1) ? sp[(k / 2) % 3] * 1.5f : 0.0f; probe(x, y, z, (k / 6) * 15, sp[(k / 2) % 3], (k / 2) % 3); }
         }
     }
-    printf("%d standing spots %d apart, 24 headings, 3 speeds. Walls she would jump: %d\n", spots, st, sFaces);
-    printf("TALL = taller than she could ever take from the level (trick 1), NOTOP = she measured something else than its top (trick 4), OVER = a \"no horses\" wall lies in the flight path (trick 5)\n");
+    sLag = 0.0f;
+    printf("%d standing spots %d apart, 24 headings, 3 speeds, standing still and in motion. Walls she would jump: %d\n", spots, st, sFaces);
+    printf("TALL = taller than she could ever take from the level (trick 2), NOTOP = she measured something else than its top (tricks 1 and 5), OVER = a \"no horses\" wall lies in the flight path (trick 6)\n");
     printf("  wall at x,y,z            | its height | she read   | times at speed 9/13/14.5 | flags\n");
     for (k = 1; k >= 0; k--) for (i = 0; i < sFaces; i++) { Face* F = &sFace[i];
         if ((F->tall + F->notop + F->over > 0) != k) continue;
@@ -733,7 +766,7 @@ int main(int argc, char** argv) {
     if (argc > 2 && !strcmp(argv[1], "selftest")) { selftest(argv[2]); return 0; }
     if (argc > 1) sscanf(argv[1], "%d", &only);
     if (argc > 4) { int h, st; f32 v; sscanf(argv[2], "%d", &h); sscanf(argv[3], "%f", &v); sscanf(argv[4], "%d", &st); trace8(h, v, st); return 0; }
-    { void (*T[])(void) = { t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11 };
+    { void (*T[])(void) = { t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12 };
       for (i = 0; i < ARRAY_COUNT(T); i++) if (!only || only == i + 1) { T[i](); printf("\n"); } }
     return 0;
 }

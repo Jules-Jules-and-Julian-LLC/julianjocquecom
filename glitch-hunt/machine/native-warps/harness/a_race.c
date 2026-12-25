@@ -205,7 +205,35 @@ static void expClocks(void) {
            gSaveContext.timerStates[TIMER_ID_MOON_CRASH], (int)((u8*)&gSaveContext.timerStates[TIMER_ID_MOON_CRASH] - (u8*)&gSaveContext));
 }
 
+/* ---- dying: real GameOver_Update (z_game_over.c), real Play_UpdateMain / Play_UpdateTransition / func_80169F78.  Does it ever ask
+ * "continue?" or go to the title?  Mine: the one line of z_player.c:10685-10686 that moves the state on when Link has hit the ground. ---- */
+extern void Play_Init(GameState*); extern void TitleSetup_Init(GameState*);
+static void expDeath(void) {
+    static const struct { const char* n; int scene, entrance; } w[] = { { "the moon", SCENE_SOUGEN, ENTRANCE(THE_MOON, 0) }, { "Majora's Lair", SCENE_LAST_BS, ENTRANCE(MAJORAS_LAIR, 0) },
+        { "the Deku trial", SCENE_LAST_DEKU, ENTRANCE(MOON_DEKU_TRIAL, 0) }, { "South Clock Town", SCENE_CLOCKTOWER, ENTRANCE(SOUTH_CLOCK_TOWN, 0) } };
+    int i, f, special;
+    for (i = 0; i < ARRAY_COUNT(w); i++) for (special = 0; special < 2; special++) {
+        int maxPause = 0, given = 0, k; histories++;
+        memset(&gSaveContext, 0, sizeof gSaveContext); memset(&Regs, 0, sizeof Regs); memset(&S, 0, sizeof S); freshPlay(); nwT4IsLoaded = 0;
+        P.cameraPtrs[0] = &P.mainCamera; P.view.fovy = 20.0f; P.roomCtx.prevRoom.num = -1; L.ageProperties = &Age; P.sceneId = w[i].scene;
+        gSaveContext.nextCutsceneIndex = 0xFFEF; gSaveContext.save.day = 3; gSaveContext.gameMode = GAMEMODE_NORMAL; gSaveContext.save.entrance = w[i].entrance; gSaveContext.save.time = CLOCK_TIME(3, 0);
+        gSaveContext.respawn[RESPAWN_MODE_TOP].entrance = gSaveContext.respawn[RESPAWN_MODE_DOWN].entrance = w[i].entrance;
+        gSaveContext.respawnFlag = special ? -7 : 0;
+        gSaveContext.masksGivenOnMoon[0] = gSaveContext.masksGivenOnMoon[1] = 0xFF; gSaveContext.masksGivenOnMoon[2] = 0x0F;
+        P.gameOverCtx.state = GAMEOVER_DEATH_START;
+        for (f = 1; f < 2000 && P.state.running; f++) {
+            Clock += OS_USEC_TO_CYCLES(50000); Play_UpdateMain(&P);
+            if (P.gameOverCtx.state == GAMEOVER_DEATH_WAIT_GROUND) P.gameOverCtx.state = GAMEOVER_DEATH_FADE_OUT;
+            if (P.pauseCtx.state > maxPause) maxPause = P.pauseCtx.state;
+        }
+        for (k = 0; k < 24; k++) if (gSaveContext.masksGivenOnMoon[k / 8] & (1 << (k % 8))) given++;
+        printf("DEATH in %s: scene ends after %d frames, next game state %s, entrance %04X, respawnFlag %d, health %d, highest pause-menu state seen %d (the question is state %d), masks given still %d\n", w[i].n, f - 1,
+               P.state.running ? "none" : (void*)P.state.init == (void*)Play_Init ? "Play_Init (same place again)" : (void*)P.state.init == (void*)TitleSetup_Init ? "TITLE" : "other", (unsigned)(u16)gSaveContext.save.entrance, gSaveContext.respawnFlag, gSaveContext.save.saveInfo.playerData.health, maxPause, PAUSE_STATE_GAMEOVER_CONTINUE_PROMPT, given);
+    }
+}
+
 int main(int argc, char** argv) {
+    if (argc > 1 && !strcmp(argv[1], "-d")) { expDeath(); printf("SUMMARY death_histories=%d\n", histories); return 0; }
     if (argc > 1 && !strcmp(argv[1], "-c")) { expClocks(); printf("SUMMARY clock_histories=%d\n", histories); return 0; }
     return raceMain(argc, argv);
 }

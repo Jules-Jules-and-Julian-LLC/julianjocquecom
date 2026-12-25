@@ -33,7 +33,7 @@ def difference(a, b, path=""):
 def tables_for(image):
     """tables.json with the checksums of this stand-in image instead of the retail ones."""
     t = copy.deepcopy(TABLES)
-    t["md5"]["n64-us"] = {k: hashlib.md5(v).hexdigest() for k, v in image.items()}
+    t["md5"]["n64-us"].update((k, hashlib.md5(v).hexdigest()) for k, v in image.items())
     return t
 
 

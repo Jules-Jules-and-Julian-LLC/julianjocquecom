@@ -8,7 +8,8 @@ The data version, with full test steps for every variant, is `stale-cursor.json`
 - **Cause.** The pause menu remembers the *item* under the cursor and the *slot* under the cursor separately. Every bottle write also overwrites the remembered item, without looking at where the cursor is. If the next thing the cursor does is bump against the top or bottom edge, the menu refreshes the slot but not the item. A C press on that exact frame then equips "bottle, slot 0" even though slot 0 is empty.
 - **Second half.** The next time that C button's bottle is filled or emptied, the game writes the bottle into the slot stored on the button. That puts a bottle in the Ocarina slot.
 - **Why the game believes you own the Ocarina.** Several checks only ask "is slot 0 empty?", not "is it the Ocarina?".
-- **Best new lead (not confirmed in game).** The same stale memory survives an NPC taking an item from you. The Letter to Mama can be put back on C after the Postman takes it, and Madame Aroma only looks at the item you show. Run on its own, her real script hands over the Chateau bottle for that phantom letter. That should give the Postman's Hat *and* the Chateau bottle in one cycle.
+- **Correction, 24 Dec 2026:** putting an item back on C after someone took it is already known to runners as *item recovery*, a use of [Equip Swap](https://zeldaspeedruns.com/mm/tech/equip-swap). Only its use for both rewards of the Letter to Mama was not found written down. The best undocumented variant is the Kotake gap (variant 3).
+- **The letter trick (not confirmed in game).** The same stale memory survives an NPC taking an item from you. The Letter to Mama can be put back on C after the Postman takes it, and Madame Aroma only looks at the item you show. Run on its own, her real script hands over the Chateau bottle for that phantom letter. That should give the Postman's Hat *and* the Chateau bottle in one cycle.
 - **Kotake (c143 finding 0) is confirmed as a second, independent way in.** Running the real code gives exactly one free frame, the same one as at the Curiosity Shop. START also works on it, which opens the whole pause menu inside the gap.
 
 ## What was run and what was only read
@@ -144,7 +145,7 @@ Measured frame by frame, identical in both shops (frame 0 = the A press that end
 | # | Variant | Value | Confidence | Documented | Ran |
 |---|---|---|---|---|---|
 | 1 | Bottle in the Ocarina slot (the October trick) | 10 | 5 | yes | whole memory effect |
-| 2 | **One Letter to Mama, both rewards in one cycle** | 9 | 4 | new | in three pieces, not end to end |
+| 2 | **One Letter to Mama, both rewards in one cycle** | 6 | 4 | method known as item recovery | in three pieces, not end to end |
 | 3 | **Kotake gap: turn any C item into a bottle, 20 rupees a time** | 7 | 4 | new (sister of the Curiosity Shop method) | yes |
 | 4 | Extra bottles in slots 19 to 23, no item sacrificed | 7 | 5 | unsure | yes |
 | 5 | Toilet hand takes a deed you keep using | 7 | 3 | new | menu half |

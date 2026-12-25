@@ -1,0 +1,72 @@
+Obj_Aqua    15/15 functions at their US addresses
+   +0x024 ac->world.pos.x            AFB0002C sw s0,44(sp)                as float -3.201e-10
+   +0x028 y                          F7B60020 sdc1 $f22,32(sp)            as float -7.383e+33
+   +0x02C z                          F7B40018 sdc1 $f20,24(sp)            as float -7.302e+33
+   +0x15C dmgFlags (wave/fins/hook)  AFB20034 sw s2,52(sp)                bit31(keg)=1 fire=0 ice=0 light=0 bomb=0 punch/pound=0
+   +0x160 effect,damage              00809025 move s2,a0                  damage byte=128
+   +0x1C0 dmgFlags (arrow)           00000000 nop                         bit31(keg)=0 fire=0 ice=0 light=0 bomb=0 punch/pound=0
+   +0x1C4 effect,damage (arrow)      01F02021 addu a0,t7,s0               damage byte=240
+En_Elf      46/46 functions at their US addresses
+   +0x024 ac->world.pos.x            002E0821 addu at,at,t6               as float 4.227e-39
+   +0x028 y                          8C2E0000 lw t6,0(at)                 as float -1.34e-31  (relocated: R_MIPS_LO16)
+   +0x02C z                          01C00008 jr t6                       as float 7.053e-38
+   +0x15C dmgFlags (wave/fins/hook)  240A0001 li t2,1                     bit31(keg)=0 fire=0 ice=0 light=0 bomb=0 punch/pound=0
+   +0x160 effect,damage              AC88026C sw t0,620(a0)               damage byte=136
+   +0x1C0 dmgFlags (arrow)           44813000 mtc1 at,$f6                 bit31(keg)=0 fire=0 ice=1 light=1 bomb=0 punch/pound=0
+   +0x1C4 effect,damage (arrow)      3C014000 lui at,0x4000               damage byte=1
+En_Fish     36/36 functions at their US addresses
+   +0x024 ac->world.pos.x            46128000 add.s $f0,$f16,$f18         as float 9376
+   +0x028 y                          03E00008 jr ra                       as float 1.317e-36
+   +0x02C z                          00000000 nop                         as float 0
+   +0x15C dmgFlags (wave/fins/hook)  44814000 mtc1 at,$f8                 bit31(keg)=0 fire=0 ice=0 light=0 bomb=0 punch/pound=0
+   +0x160 effect,damage              3C014140 lui at,0x4140               damage byte=1
+   +0x1C0 dmgFlags (arrow)           0C000000 jal 0 <func_8091D630>       bit31(keg)=0 fire=0 ice=0 light=0 bomb=0 punch/pound=0  (relocated: R_MIPS_26)
+   +0x1C4 effect,damage (arrow)      86060270 lh a2,624(s0)               damage byte=6
+En_Mushi2   52/52 functions at their US addresses
+   +0x024 ac->world.pos.x            46085400 add.s $f16,$f10,$f8         as float 8725
+   +0x028 y                          C44A0034 lwc1 $f10,52(v0)            as float -808
+   +0x02C z                          E4500030 swc1 $f16,48(v0)            as float -1.535e+22
+   +0x15C dmgFlags (wave/fins/hook)  8FBF0024 lw ra,36(sp)                bit31(keg)=1 fire=0 ice=0 light=0 bomb=0 punch/pound=0
+   +0x160 effect,damage              8FB00020 lw s0,32(sp)                damage byte=176
+   +0x1C0 dmgFlags (arrow)           AE20034C sw zero,844(s1)             bit31(keg)=1 fire=0 ice=0 light=0 bomb=1 punch/pound=1
+   +0x1C4 effect,damage (arrow)      3C010000 lui at,0x0                  damage byte=1  (relocated: R_MIPS_HI16)
+En_Ot       51/51 functions at their US addresses
+   +0x024 ac->world.pos.x            AFB3002C sw s3,44(sp)                as float -3.256e-10
+   +0x028 y                          AFB20028 sw s2,40(sp)                as float -3.238e-10
+   +0x02C z                          AFB10024 sw s1,36(sp)                as float -3.22e-10
+   +0x15C dmgFlags (wave/fins/hook)  2401FFF6 li at,-10                   bit31(keg)=0 fire=1 ice=1 light=1 bomb=0 punch/pound=1
+   +0x160 effect,damage              AE0F0004 sw t7,4(s0)                 damage byte=15
+   +0x1C0 dmgFlags (arrow)           0C000000 jal 0 <func_80B5B2E0>       bit31(keg)=0 fire=0 ice=0 light=0 bomb=0 punch/pound=0  (relocated: R_MIPS_26)
+   +0x1C4 effect,damage (arrow)      8FA40084 lw a0,132(sp)               damage byte=164
+En_Dnp      21/21 functions at their US addresses
+   +0x024 ac->world.pos.x            54410018 bnel v0,at,88 <func_80B3CA20+0x88>  as float 3.316e+12
+   +0x028 y                          24010018 li at,24                    as float 2.797e-17
+   +0x02C z                          AFA4001C sw a0,28(sp)                as float -2.983e-10
+   +0x15C dmgFlags (wave/fins/hook)  24010011 li at,17                    bit31(keg)=0 fire=0 ice=0 light=0 bomb=0 punch/pound=0
+   +0x160 effect,damage              14410012 bne v0,at,1ac <func_80B3CA20+0x1ac>  damage byte=65
+   +0x1C0 dmgFlags (arrow)           AFA60020 sw a2,32(sp)                bit31(keg)=1 fire=0 ice=0 light=0 bomb=0 punch/pound=0
+   +0x1C4 effect,damage (arrow)      1040000F beqz v0,204 <func_80B3CA20+0x204>  damage byte=64
+En_Zoraegg  38/38 functions at their US addresses
+   +0x024 ac->world.pos.x            3C010000 lui at,0x0                  as float 0.007874  (relocated: R_MIPS_HI16)
+   +0x028 y                          C42A0004 lwc1 $f10,4(at)             as float -680  (relocated: R_MIPS_LO16)
+   +0x02C z                          46803220 cvt.s.w $f8,$f6             as float 1.641e+04
+   +0x15C dmgFlags (wave/fins/hook)  44803000 mtc1 zero,$f6               bit31(keg)=0 fire=0 ice=1 light=1 bomb=0 punch/pound=0
+   +0x160 effect,damage              3C0B0000 lui t3,0x0                  damage byte=11  (relocated: R_MIPS_HI16)
+   +0x1C0 dmgFlags (arrow)           8FA4005C lw a0,92(sp)                bit31(keg)=1 fire=0 ice=0 light=0 bomb=1 punch/pound=0
+   +0x1C4 effect,damage (arrow)      50400006 beqzl v0,1e0 <EnZoraegg_Init+0x154>  damage byte=64
+En_Torch2   6/6 functions at their US addresses
+   +0x024 ac->world.pos.x            8FA60018 lw a2,24(sp)                as float -1.637e-29
+   +0x028 y                          3C070000 lui a3,0x0                  as float 0.00824  (relocated: R_MIPS_HI16)
+   +0x02C z                          24E70020 addiu a3,a3,32              as float 1.002e-16  (relocated: R_MIPS_LO16)
+   +0x15C dmgFlags (wave/fins/hook)  3C0641F0 lui a2,0x41f0               bit31(keg)=0 fire=0 ice=0 light=0 bomb=0 punch/pound=1
+   +0x160 effect,damage              3C0741A0 lui a3,0x41a0               damage byte=7
+   +0x1C0 dmgFlags (arrow)           A20A0190 sb t2,400(s0)               bit31(keg)=1 fire=0 ice=0 light=0 bomb=0 punch/pound=1
+   +0x1C4 effect,damage (arrow)      A60900BE sh t1,190(s0)               damage byte=9
+Eff_Change  6/6 functions at their US addresses
+   +0x024 ac->world.pos.x            25EF0000 addiu t7,t7,0               as float 4.146e-16  (relocated: R_MIPS_LO16)
+   +0x028 y                          AE0E01C8 sw t6,456(s0)               as float -3.229e-11
+   +0x02C z                          AE0F013C sw t7,316(s0)               as float -3.252e-11
+   +0x15C dmgFlags (wave/fins/hook)  3C0141A0 lui at,0x41a0               bit31(keg)=0 fire=0 ice=0 light=0 bomb=0 punch/pound=1
+   +0x160 effect,damage              0C000000 jal 0 <EffChange_Init>      damage byte=0  (relocated: R_MIPS_26)
+   +0x1C0 dmgFlags (arrow)           3C073E4C lui a3,0x3e4c               bit31(keg)=0 fire=1 ice=1 light=1 bomb=1 punch/pound=1
+   +0x1C4 effect,damage (arrow)      920201C1 lbu v0,449(s0)              damage byte=2

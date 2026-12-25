@@ -282,8 +282,9 @@ def has_points(f, start, count, blocks):
 
 def camera_list(f, base, at, blocks):
     """(setting, count, offset of the points or None) of a BgCamInfo list. It has no stored length: it ends at the next
-    known block, or at the first record that cannot be one."""
-    while at + 8 <= list_end(blocks, at, f):
+    known block, or at the first record that cannot be one. (blocks may grow while the caller goes through the list.)"""
+    first = at
+    while at + 8 <= list_end(blocks, first, f):
         setting, count, pointer = f.read(">HhI", at)
         if setting >= CAM_SETTINGS or count < 0 or pointer and not has_points(f, pointer - base, count, blocks):
             return
@@ -293,7 +294,8 @@ def camera_list(f, base, at, blocks):
 
 def path_list(f, base, at, blocks):
     """(count, next path, value, offset of the points) of a Path list, which has no stored length either."""
-    while at + 8 <= list_end(blocks, at, f):
+    first = at
+    while at + 8 <= list_end(blocks, first, f):
         count, following, value, pointer = f.read(">BBhI", at)
         if not count or not has_points(f, pointer - base, count, blocks):
             return
@@ -468,23 +470,26 @@ class Reader:
                 raise Bad(f"{f.name}: header pointer {cmd[1]:08X} leaves the file")
             return cmd[1] & 0xFFFFFF
 
-        for n in range(len(alt) + 1):
-            c = self.layer(f, 2, n, alt)
-            mesh = None
-            if 3 in c:
-                mesh = at(c[3])
-                if mesh not in meshes:
-                    meshes[mesh] = collision(f, 2 << 24, mesh, blocks)
-            types = meshes[mesh]["surface_types"] if 3 in c else []
-            out = {"collision": list(meshes).index(mesh) if 3 in c else None}
-            # Exits and entrances have no stored length either: read to the next block, then drop zeros at the end
-            # (filler) beyond what the polygons, the spawn list or the entrance table ask for.
+        # Exits and entrances have no stored length either: read to the next block, then drop zeros at the end (filler)
+        # beyond what the polygons, the spawn list or the entrance table ask for in any layer that uses the list.
+        cs = [self.layer(f, 2, n, alt) for n in range(len(alt) + 1)]
+        least = {}
+        for n, c in enumerate(cs):
+            if 3 in c and at(c[3]) not in meshes:
+                meshes[at(c[3])] = collision(f, 2 << 24, at(c[3]), blocks)
+            if 0x13 in c:
+                types = meshes[at(c[3])]["surface_types"] if 3 in c else []
+                least[at(c[0x13])] = max([least.get(at(c[0x13]), 0)] + [exit_index(t[0]) for t in types])
+            if 6 in c:
+                least[at(c[6])] = max(least.get(at(c[6]), 0), need.get(n, 0), c[0][0] if 0 in c else 0)
+        for n, c in enumerate(cs):
+            out = {"collision": list(meshes).index(at(c[3])) if 3 in c else None}
             exits = []
             if 0x13 in c:
                 start = at(c[0x13])
                 exits = [e for e, in f.rows(">H", start, (list_end(blocks, start, f) - start) // 2)]
                 out["exit_slots"] = len(exits)
-                while exits and not exits[-1] and len(exits) > max((exit_index(t[0]) for t in types), default=0):
+                while len(exits) > least[start] and not exits[-1]:
                     exits.pop()
             out["exits"] = exits
             out["exit_targets"] = [self.exit_target(e) for e in exits]
@@ -493,7 +498,7 @@ class Reader:
             if 6 in c:
                 start = at(c[6])
                 entrances = f.rows(">2B", start, (list_end(blocks, start, f) - start) // 2)
-                while entrances and entrances[-1] == [0, 0] and len(entrances) > max(need.get(n, 0), len(out["spawns"])):
+                while len(entrances) > least[start] and entrances[-1] == [0, 0]:
                     entrances.pop()
             out["entrances"] = [{"spawn": s, "room": r} for s, r in entrances]
             out["transition_actors"] = ([self.transition_actor(w) for w in f.rows(">8H", at(c[0xE]), c[0xE][0])]
