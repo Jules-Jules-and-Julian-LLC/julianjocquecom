@@ -1,10 +1,28 @@
 # Bottle duplication at the shops, made easy: a fish on the floor, or R and mashing
 
-Status, 25 Dec 2026: seen in the game's own shopkeeper, Link, fish, bug and pause-menu code, run on a PC in a **made-up room**. Not tried
-on a ROM or a console. Leads c105-0 and c035-0. **The fish part is already known:** ZeldaSpeedRuns (Collection Delay page, credited in our
+**Status, 25 Dec 2026: works in the real game** at the Curiosity Shop (US version in an emulator, buttons only), with a fish and without. Kotake's gap was tried separately, see `stale-cursor.md`.
+Everything from "Short version" on is from before that: the game's own code run on a PC in a **made-up room**. Not tried on a console. Leads c105-0 and c035-0. **The fish part is already known:** ZeldaSpeedRuns (Collection Delay page, credited in our
 catalogue, `catalog/known-b.md`) says a bottled fish dropped at Link's feet makes this duplication "extremely easy". The same page also describes
 the money loop: drop a fish, sell the Gold Dust, swing an empty bottle, take the 200 rupees, repeat. What we add is numbers, the check with bugs, the
 version with R and no fish, and the same trick at Kotake's. (Web search, 25 December 2026.)
+
+## In the real game
+
+Tried on 25 Dec 2026 with `machine/real/play_c035-0-mash.py`. Result: `machine/real/results/c035-0-mash.json`. One update is 1/20 of a second.
+
+| At the Curiosity Shop | Rupees | Gold Dust |
+|---|---|---|
+| Hold R and mash an empty bottle's C button | 200, and again 200 | **still full after two sales** |
+| R held, no mashing (control) | 200 | gone |
+| A fish at Link's feet, C on its bottle 25 updates later | 200 | **still full** |
+| No fish, nothing pressed (control) | 200 | gone |
+| START on the free update, Gold Dust moved to C-Down | 200 | **still full**, but see below |
+
+- **The numbers below hold.** The free update is the 6th after the A press, with R also the 7th. Mashing every second update hits from 1 of 2 starting points, with R from 2 of 2. Every third: 1 of 3
+  and 2 of 3.
+- **START version:** if C-Down already holds an item, the two swap, and the item that lands on C-Left becomes the empty bottle. In our run that was the Bunny Hood. Leave C-Down empty.
+- The shop's real counter does not get in the way. After pouring the fish Link stands a step back and has to walk up to the counter again.
+- Set by memory: items, night 1 at 22:30, Link inside the door. Bugs were not tried.
 
 ## Short version
 

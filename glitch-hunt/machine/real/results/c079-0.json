@@ -1,0 +1,10 @@
+{
+ "find": "A Bombchu goes off in Link's hands while the Clock Town fairy's text is open; he takes no damage and is left holding what the blast shook out of a crate",
+ "works": true,
+ "what_happened": "In the Laundry Pool by day Link held a Bombchu, the fairy flew to him and her text opened. The text was left open. The Bombchu went off in his hands and he lost no hearts. The crate two steps away broke, and the blue rupee from it was made in exactly the memory the Bombchu had used, so it sat in Link's hands although he never picked it up. With the text closed at once he held it for 6 updates (0.3 seconds) more, then the game counted it as collected: 5 rupees, hands empty.",
+ "control": "No fairy, same Bombchu: half a heart lost, holds nothing. Fairy but text closed before the blast: half a heart lost, holds nothing.",
+ "setup_by_memory": "Items (Bombchus, Great Fairy's Mask), 5 hearts, 50 rupees, day 1 at 10:00, Link at the way into the Laundry Pool.",
+ "buttons": "Lift the crate in the corner, carry it over the bridge, put it down on the far bank, step about 65 units away. Put on the Great Fairy's Mask, take out a Bombchu with C, wait for the fairy's text, wait for the blast, then close the text with A.",
+ "differs_from_writeup": "The first half is exactly as written. The rupee cannot be carried off: his hands are low enough that it counts as touched. The document gave that as the bad case (hands at 45, not 52). The only container near the fairy's own path is a crate in the wrong corner, so it has to be carried there. The mask makes the catch easy: Link just stands still.",
+ "extra": "Leaving the text open for 150 updates more: the rupee is collected meanwhile and he is normal again. In the game file no pot and no crate holds a mushroom, the one thing the document named as good for real SRM. The ReDead and Gibdo stare was not played."
+}

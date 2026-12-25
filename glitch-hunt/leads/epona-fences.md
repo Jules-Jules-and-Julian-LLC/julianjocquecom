@@ -1,8 +1,50 @@
 # Why Epona jumps fences she should not
 
-For the person who found the 2005 trick. Plain language first, code at the end. The rules below were checked by running the game's real
-horse, fence and collision code on a PC (`harness-epona/`). The **fences in those tests are made up**: the shape of the real ones is
-in the game file, which was not available. Distances are in game units; at full carrot speed she covers about 450 a second.
+Status, 25 Dec 2026: **works in the real game at two places** (US version, emulator, buttons only, with control runs): the shut gate of Romani Ranch
+during Romani's balloon practice, and the late gate on Milk Road on night 2. Nowhere else found. Not yet tried on a console.
+
+For the person who found the 2005 trick. Plain language first, code at the end. The rules in sections 1 to 5 were first checked by running the game's real
+horse, fence and collision code on a PC (`harness-epona/`) with **made-up fences**. The real maps and the real game came later: see the next section.
+Distances are in game units; at full carrot speed she covers about 450 a second.
+
+## In the real game
+Run it: `python3 machine/real/play_epona-fences.py`. In both places the slope is the trick, and the line is **slanted**, not straight at the gate.
+
+**1. Romani Ranch, the shut gate. The best one: day 1, and it lets Link out of a closed area.**
+Without Epona's Song, talk to Romani on day 1 and practise shooting balloons. Link now rides Epona, and two fences shut the road out of the ranch.
+1. Ride to the road out. Facing the gate, go up the **grass bank on the right**, about 400 units before the gate. Stop there.
+2. Turn left until you face across the road, **about 30 degrees left of straight at the gate**.
+3. Stick fully forward and **one carrot at once**. She comes off the bank, takes off about 180 units before the gate and clears it.
+
+| Romani Ranch | Over the gate |
+|---|---|
+| down the bank, one carrot | **7 of 24** lines |
+| level road, straight at the gate, one carrot | 0 of 12 (0 of 84 in a wider sweep, 12 of them without a carrot) |
+| down the bank, no carrot | 0 of 24 |
+
+It is picky: a few units or degrees decide. If she digs in, go back up and shift the line a little.
+**Where it leads:** Milk Road. Link arrives on foot, without Epona, and **the practice clock keeps running there**. If he already knows Epona's Song he arrives
+still riding her (5 of 24 lines; the song was written by memory for that test).
+
+**2. Milk Road, the gate that comes back late. More reliable, but it needs night 2 and leads nowhere new.**
+Beat the aliens, be on Epona on Milk Road **before 5:30** in the morning, and stay there. At 5:30 the gate to the back of Gorman Track returns.
+1. Facing the gate, wait on the hillside to the right, about 600 units away and 24 higher.
+2. Ride down slanted to the left, **45 to 55 degrees off straight at the gate**, stick fully forward, one carrot at once.
+
+| Milk Road, night 2 | Over the gate |
+|---|---|
+| in the area before 5:30, down the hill | **11 of 24** lines |
+| same gate, level road, straight on | 0 of 12 |
+| same hill, area loaded after 5:30 | 0 of 24 |
+| same hill, day 1 | 0 of 24 |
+
+It leads to Gorman Track, which can be reached in other ways too.
+
+**Everywhere else: nothing useful.** The real maps of all her areas were run through the game's own horse and wall code, with starts every 20 to 60 units in 36
+directions. She hops some other odd walls, but only onto ground she or Link reaches anyway. No jump out of bounds was found. The gate at Gorman Track refused
+all 66 real rides. This is a search with a grid, so a very small spot could have slipped through.
+
+**Which one was yours in 2005?** The game cannot tell. The ranch gate fits well: early in the game, a gate she always refuses, and a slope beside it.
 
 ## 1. The answer in one minute
 
@@ -45,7 +87,8 @@ water. It is still a guess about *your* fence. The other candidates are in secti
 1. Find the side where the ground **comes down** to the fence and levels out **140 to 200 units before it**: a third to half a second of full-speed
    galloping. The slope has to be easy to see. 10 degrees was not enough in the tests, 14 was. The steeper it is, the closer its foot may be.
 2. Start at the top with a run-up of 3 seconds or more. Stick fully forward the whole time: letting go cancels the burst.
-3. Aim **straight at the fence**. More than 26 degrees off, a late check makes her dig in and back away.
+3. Start with **straight at the fence**. More than 26 degrees off, a late check can make her dig in and back away. At the two real places above a slanted
+   line was needed all the same.
 4. Press A for **one carrot 1.3 to 2.3 seconds before the fence**; aim for 1.7. Earlier or later failed every time or nearly.
 5. If she hops, do it again on level ground with the same carrot timing. Refused there: it was the slope. Hops there too: it was only the carrot
    (trick 3 below).
@@ -61,8 +104,6 @@ If it does not work, keep the carrot timing and change one thing at a time:
 ### What would settle it for good
 * **Your old video.** Was she coming down, level or climbing? How far off straight-on? How long between the carrot and the jump (0.65 to 1.75
   seconds means the high limit was active)? Did anything stand in front? Does she ever brake there?
-* **The game file.** The harness can already read an area's shape from it and list every wall she can be made to jump, marking the ones that
-  should be impossible: `build/epona scan extracted/n64-us/baserom/Z2_30GYOSON`.
 
 ### What her refusals tell you
 | At carrot speed she... | It means |
@@ -111,25 +152,28 @@ Two more ways need no jump at all (read in the code, not run):
 ## 5. New: two bugs in the fence object itself
 
 The ready-made wooden fence is an object with six types. In **types 4, 5 and 6** the game switches the top off so that she refuses. The slope
-trick from section 2 beats all three. Besides that, two bugs bring the top back, and then she jumps them from level ground. Neither is in our catalogue of
-known glitches.
+trick from section 2 can beat them (seen in the real game on a type 4). Besides that, two bugs bring the top back. Neither is in our catalogue of
+known glitches. **Corrected by the real game:** the tests here used a fence 40 tall. The real types 3 to 6 are **75 tall**, and she takes at most 72. So even with
+its top back she refuses it from level ground; her feet must be about 3 units or more higher than the foot of the fence.
 
 **A. The top that comes back.** Whenever *any* solid object in the area appears, disappears or is switched, the game rebuilds its list of solid things. The
 rebuild forgets which tops were switched off, for one update. If that falls inside her 3 or 4 checks, she jumps a fence that is meant to be
-impossible. Shown with the real code: 0 of 23 rides normally, **23 of 23** when an unrelated object vanished at the right moment, with about 4 of the
+impossible. Shown with the real code and the 40-tall fence: 0 of 23 rides normally, **23 of 23** when an unrelated object vanished at the right moment, with about 4 of the
 20 updates in a second being right.
 *To try:* put a bomb beside a large crate or barrel near such a fence, get on, and time the approach so it breaks a third to half a second before you
-reach the fence. Bombs break them; plain arrows do not.
+reach the fence. Bombs break them; plain arrows do not. With the real 75-tall fence this also needs higher ground. Not played in the real game.
 
 **B. The fence that arrives late.** A type 6 fence is away once the aliens have been beaten, and returns from **5:30 to 6:00 in the morning of the second
-night**. If you are already in the area at 5:30, the code that brings it back forgets to switch its top off. Shown: **23 of 23** when already there,
-**0 of 23** when entering at 5:31. Its arrival also triggers bug A for every other such fence in that area at 5:30.
-*To try:* beat the aliens, be on Milk Road or at the ranch on Epona before 5:30 on night 2, and look for a fence that was not there a moment ago.
-
-Which areas hold types 4, 5 and 6 is in the game file. Types 5 and 6 follow the alien story, so Milk Road and Romani Ranch are the likely places.
+night**. If you are already in the area at 5:30, the code that brings it back forgets to switch its top off. **Works in the real game on Milk Road, from the
+hillside only** (11 of 24 lines, 0 of 24 when the area was loaded after 5:30). With the made-up fence: 23 of 23 and 0 of 23. Its arrival also triggers bug A for every other such fence in that area at 5:30.
+*To try:* place 2 in the section "In the real game".
 
 ## 6. Place by place
 
+* **Where the real fences stand.** Milk Road: a type 4 gate, type 6 on night 2, and two type 5 across the road on night 2. Gorman Track: six race hurdles (type 0) and
+  shut gates at the exits (type 4, type 6 on night 2). Road to Ikana: six hurdles she is meant to jump. Romani Ranch: a type 3 pen until the song is known, and two
+  type 4 across the road out, only during the balloon practice. Great Bay Coast, Zora Cape, Termina Field, Road to Southern Swamp and Path to Mountain Village:
+  none. What stands there is type 2, an invisible marker without any shape.
 * **Great Bay Coast, Zora Cape, Termina Field, Road to Ikana:** no special rules in the horse code. Whatever happens there comes from the shape of the
   ground. At Great Bay, water counts as a barrier, also in mid-air.
 * **Gorman Track:** the odd one out. Here holes, drops and water do **not** stop her and she never brakes by herself. Best place to leave the map.
@@ -138,11 +182,11 @@ Which areas hold types 4, 5 and 6 is in the game file. Types 5 and 6 follow the 
 * **Falling out while riding:** the usual "you fell" floors are ignored on horseback. Only 4000 units below zero counts.
 
 ## 7. What is not known
-* The height, thickness, tops and marks of every real fence, and where the fence types stand.
-* The exact curve of her jump. It is in the game file, so a made-up curve was used. It does not affect whether she jumps, only whether she gets across: the
-  whole rides in sections 2, 4 and 5 assume a peak of 95 units.
-* Nothing here has been seen on a console or an emulator.
-* Sections 2 to 5 were run in the harness except the two ways without a jump. Section 6 was only read in the code.
+* Nothing here has been seen on a console. The two places were played in an emulator with exact stick angles; how often a hand gets them is open.
+* Which fence the 2005 trick was at.
+* Bug A in the real game.
+* Sections 2 to 5 were run in the harness with made-up fences, except the two ways without a jump. The real hurdles are 64 tall, the real gates 75; both are 320
+  wide and 20 thick. The special rules in section 6 were only read in the code.
 
 ## 8. Code trace
 `EH` = `src/overlays/actors/ovl_En_Horse/z_en_horse.c`, `BG` = `src/code/z_bgcheck.c`, `UJ` = `src/overlays/actors/ovl_Bg_Umajump/z_bg_umajump.c`

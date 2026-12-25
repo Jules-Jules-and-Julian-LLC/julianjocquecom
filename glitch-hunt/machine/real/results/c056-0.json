@@ -1,0 +1,10 @@
+{
+ "find": "Leave Stone Tower Temple's rotating room right after shooting its sun switch, and find it upside down on return",
+ "works": false,
+ "what_happened": "The first half works, the promised effect does not. In the block room Link shot the far sun switch with a light arrow, left the aiming view with R and opened the door behind him before the room began to shake. The door wins, the turning scene is skipped and Link walks into the next room. But the game forgets that the switch was hit as soon as the door has shut. When he came back the room stood upright, as if nothing had been shot.",
+ "control": "The same shot without the door: the room shakes and turns over (180 degrees), both doors move up to the ceiling side.",
+ "setup_by_memory": "Items (bow with light arrows, magic) and Link's start inside room 5 of the inverted temple, near the door to room 6.",
+ "buttons": "Back to the door, hold C-Left (light arrow), aim at the switch over the far door, let go of C, R on the next update, stick towards the door, A.",
+ "differs_from_writeup": "Timing exactly as written: with R on update 1, 2, 3 or 4, A works on updates 3 to 7, 4 to 7, 5 to 7 and 6 to 7. But the switch marks of both rotating rooms are numbers 120 and 121, and the game wipes marks 96 to 127 every time a room is unloaded (z_actor.c:3302). So nothing is left when Link returns, and nothing can carry over to the other temple. Also, both rotating rooms exist only in the inverted temple, not in both.",
+ "extra": "Only the block room was played. The falling-rock room has number 121, wiped the same way (read, not played). What is left: Link can fire at the switch and walk out without the turning scene, which gains nothing because the room is upright again."
+}

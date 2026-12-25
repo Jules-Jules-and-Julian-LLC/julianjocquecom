@@ -42,8 +42,8 @@ section > p.lead { margin: 0 0 18px; max-width: 72ch; }
 .find p { margin: 0 0 10px; max-width: 70ch; }
 .find p b { color: var(--max); }
 .find figure { margin: 0; }
-.find video { cursor: pointer; background: #000; aspect-ratio: 832 / 720; }
-.find svg, .find img, .find video, .fig svg { width: 100%; height: auto; display: block; }
+.find video, #epona video { cursor: pointer; background: #000; aspect-ratio: 832 / 720; }
+.find svg, .find img, .find video, #epona video, .fig svg { width: 100%; height: auto; display: block; }
 figcaption { color: var(--dim); font-size: 13.5px; margin-top: 6px; }
 .ev { font-family: var(--display); font-size: 13.5px; display: inline-block; margin: 0 0 10px; padding: 2px 8px; border: 1px solid var(--line); color: var(--dim); }
 .ev.ran { background: var(--mark); color: var(--mark-ink); border-color: var(--mark); }
@@ -103,10 +103,10 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
     <p class="sub" id="sub"></p>
     <div class="nums" id="tiles"></div>
   </header>
+  <section id="eponaBox" hidden><h2 id="eponaHead"></h2><div id="epona" class="fig"></div></section>
   <section id="findsBox" hidden><h2 id="findsHead">Try these first</h2><p class="lead" id="findsLead"></p><div id="finds"></div></section>
   <section id="quickBox" hidden><h2 id="quickHead"></h2><p class="lead" id="quickLead"></p><div class="scroll"><table class="t two" id="quickTable"></table></div></section>
   <section id="blindBox" hidden><h2 id="blindHead"></h2><div id="blind"></div></section>
-  <section id="eponaBox" hidden><h2 id="eponaHead"></h2><div id="epona" class="fig"></div></section>
   <section id="need" class="need" hidden><h2>What the hunt needs from you</h2><ul id="needList"></ul></section>
   <section id="machine" hidden><h2>The machine</h2><p class="lead" id="machineLead"></p><div class="scroll"><table class="t" id="machineTable"></table></div></section>
   <section>
@@ -139,16 +139,16 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
     $('findsBox').hidden = false; if (S.findsHead) $('findsHead').textContent = S.findsHead; $('findsLead').textContent = S.findsLead || '';
     $('finds').innerHTML = S.finds.map((f, i) => `<article class="find"><div class="n">${i + 1}</div><div><h3>${esc(f.title)}</h3><span class="ev${f.ran ? ' ran' : ''}">${esc(f.evidence)}</span><div class="cols${f.svg || f.clip ? '' : ' nopic'}"><div>${f.paras.map(p => `<p><b>${esc(p[0])}</b> ${esc(p[1])}</p>`).join('')}${docBtn(f.doc)}</div>${f.svg || f.clip ? `<figure>${f.clip ? `<video muted loop playsinline preload="none" tabindex="0" title="Tap to pause or play" poster="clips/${esc(f.clip)}.jpg" src="clips/${esc(f.clip)}.mp4" aria-label="${esc(f.cap || f.title)}"></video>` : f.svg}${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}</figure>` : ''}</div></div></article>`).join('');
   }
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && !v.dataset.off) v.play().catch(() => { v.controls = true; }); else v.pause(); }), { threshold: .5 });
-  document.querySelectorAll('.find video').forEach(v => { if (calm) { v.controls = true; return; } seen.observe(v); const flip = () => { if (v.paused) { delete v.dataset.off; v.play().catch(() => {}); } else { v.dataset.off = 1; v.pause(); } }; v.onclick = flip; v.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }; });
   if (S.quick) { $('quickBox').hidden = false; $('quickHead').textContent = S.quick.head; $('quickLead').textContent = S.quick.lead; $('quickTable').innerHTML = '<tr><th>Do this</th><th>You should see</th></tr>' + S.quick.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join(''); }
   if (S.blind) { $('blindBox').hidden = false; $('blindHead').textContent = S.blind.head; $('blind').innerHTML = S.blind.html + docBtn(S.blind.doc); }
   if (S.epona) { $('eponaBox').hidden = false; $('eponaHead').textContent = S.epona.head; $('epona').innerHTML = S.epona.html + docBtn(S.epona.doc); }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && !v.dataset.off) v.play().catch(() => { v.controls = true; }); else v.pause(); }), { threshold: .5 });
+  document.querySelectorAll('.find video, #epona video').forEach(v => { if (calm) { v.controls = true; return; } seen.observe(v); const flip = () => { if (v.paused) { delete v.dataset.off; v.play().catch(() => {}); } else { v.dataset.off = 1; v.pause(); } }; v.onclick = flip; v.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }; });
   if ((S.need || []).length) { $('need').hidden = false; $('needList').innerHTML = S.need.map(n => `<li>${esc(n)}</li>`).join(''); }
   if ((S.machine || []).length) { $('machine').hidden = false; $('machineLead').textContent = S.machineLead || ''; $('machineTable').innerHTML = '<tr><th>Part</th><th>What it does</th><th>Measured</th></tr>' + S.machine.map(m => `<tr><td>${esc(m.part)}</td><td>${esc(m.state)}</td><td>${esc(m.measured)}</td></tr>`).join(''); }
   $('ledgerLead').textContent = S.ledgerLead || ''; $('foot').textContent = S.foot || '';
   const short = k => { const t = String(k || '').split(/[;(,\/]| listed | in its /)[0].trim(); return t.length > 34 ? t.slice(0, 32).trim() + '…' : t; };
-  const tagOf = l => (S.real || {})[l.id] === 1 ? ['conf', 'works in the real game'] : (S.real || {})[l.id] === 0 ? ['', 'no use in the real game'] : l.confirmed ? ['conf', 'ran in game code'] : l.novelty === 'new' ? ['new', 'no documented match'] : l.novelty === 'variant' ? ['new', 'new twist on ' + (short(l.known_as) || 'a known glitch')] : l.novelty === 'known' ? ['', short(l.known_as) || 'documented'] : ['', 'not yet matched'];
+  const tagOf = l => (S.real || {})[l.id] === 1 ? ['conf', 'works in the real game'] : (S.real || {})[l.id] === 2 ? ['conf', 'works in another way in the real game'] : (S.real || {})[l.id] === 0 ? ['', 'no use in the real game'] : l.confirmed ? ['conf', 'ran in game code'] : l.novelty === 'new' ? ['new', 'no documented match'] : l.novelty === 'variant' ? ['new', 'new twist on ' + (short(l.known_as) || 'a known glitch')] : l.novelty === 'known' ? ['', short(l.known_as) || 'documented'] : ['', 'not yet matched'];
   function draw() {
     const q = $('q').value.trim().toLowerCase(), kind = $('kind').value, min = +$('minScore').value;
     const rows = leads.filter(l => (l.score || 0) >= min)

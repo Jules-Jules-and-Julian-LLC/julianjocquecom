@@ -1,8 +1,23 @@
 # Leave a rotating room before it turns, and come back to it upside down
 
-Status, 25 Dec 2026: seen in the game's own code for the rotating room, its block, the sliding doors, Link, bow, light arrow, scene manager,
-room change and collision, run natively on a PC in a **made-up room**. Not tried on a ROM, an emulator or a console. The real shape of the two
-rooms is only in the game file. Reader's find c056-0 (`audit/raw/`).
+**Status, 25 Dec 2026: does not work in the real game** (US version in an emulator, buttons only). The door does beat the turning scene, but the room is upright again when Link comes back.
+Everything from "Short version" on is from before that: the game's own code run on a PC in a **made-up room**. Where it differs, the next section counts. Not tried on a console.
+Reader's find c056-0 (`audit/raw/`).
+
+## In the real game
+
+Tried on 25 Dec 2026 in the block room of the inverted temple (room 5, door to room 6) with `machine/real/play_c056-0.py`. Result: `machine/real/results/c056-0.json`.
+
+| | Room when Link sees it next |
+|---|---|
+| Arrow hits, Link leaves by the door in the gap | **upright** |
+| Arrow hits, Link stays (control) | shakes and turns over |
+
+- **The gap is real and as long as we said:** R on update 1, 2, 3 or 4 after letting go of C, then A on updates 3 to 7, 4 to 7, 5 to 7 or 6 to 7. The far shot across the block room is free.
+- **Why nothing comes of it:** the note "this room is upside down" is switch 120 in the block room and 121 in the falling-rock room. The game wipes switches 96 to 127 whenever a room is
+  unloaded (`z_actor.c:3302`). That happens when the door shuts, so the note does not stay.
+- Both rotating rooms are in the **inverted** temple only. The note cannot carry over to the other one.
+- Set by memory: items, and Link's start in the room. The falling-rock room was not played.
 
 ## Short version
 

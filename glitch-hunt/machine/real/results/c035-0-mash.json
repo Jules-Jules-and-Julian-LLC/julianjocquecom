@@ -1,0 +1,10 @@
+{
+ "find": "No fish needed: hold R and mash the C button of an empty bottle while the Curiosity Shop's text closes, and the sold Gold Dust stays in its bottle",
+ "works": true,
+ "what_happened": "Link sold a bottle of Gold Dust, was paid 200 rupees, and still had the Gold Dust. Holding R and pressing C-Right (an empty bottle) every second update worked from both starting points. He then sold the same Gold Dust again: 400 rupees from one bottle, nothing lost.",
+ "control": "The same sale with R held and no mashing: 200 rupees, and the Gold Dust bottle is emptied.",
+ "setup_by_memory": "Items (Gold Dust on C-Left, an empty bottle on C-Right), night 1 at 22:30, Link inside the shop's door.",
+ "buttons": "Talk, C-Left (Gold Dust), then A on the price. From that A press hold R and press C-Right every second update until the rupees come.",
+ "differs_from_writeup": "Nothing. The free moment is the 6th update after the A press, with R also the 7th, as measured before without the game. Mashing every second update: 1 of 2 starting points without R, 2 of 2 with R. Every third: 1 of 3 and 2 of 3.",
+ "extra": "The trick itself is known (Bottle Duplication, Curiosity Shop method). Also seen in the same shop: with a fish poured out at the counter the payment waited until Link scooped it up 25 updates after he was free, and the Gold Dust stayed (known, ZeldaSpeedRuns). START on the free update and Gold Dust moved to C-Down: paid, Gold Dust kept, and the item that swapped over to C-Left (the Bunny Hood) turned into an empty bottle."
+}

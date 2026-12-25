@@ -1,8 +1,36 @@
 # Open goal: human Link, or leaving Clock Town with something useful, in the first cycle (US)
 
-**Result: not solved.** No complete route came out of the source reading. The two hopes worth a player's time first are the Blast Mask on Night 1 and the item-prompt HUD mode.
+**Status, 25 Dec 2026: half solved, in the real game** (US version in an emulator, buttons only). **Deku Link can leave Clock Town in the first cycle** by standing beside a gate guard at dawn
+(lead 6). Leaving town as Deku was already known by an easier way, see below. **Human Link in the first cycle is still not solved.**
 
-What was done: source reading only (US, `/home/user/zeldaret/mm`), a small model of the entrance table, and a small model of one guard. **Nothing was tested in the game.** Every lead is a hypothesis. Placement data (guard limits, gate widths, exit lists, cutscene scripts) is in the ROM and was not available. Addresses are US N64, worked out from the save structure and `gSaveContext = 0x801EF670`; check one known value first.
+## In the real game
+
+Tried on 25 Dec 2026 with `machine/real/play_open-goal-first-cycle.py`. Result: `machine/real/results/open-goal-first-cycle.json`. One update is 1/20 of a second.
+
+**How to do it.** As Deku Link, on the first or second night, walk up to a gate guard along one side wall until he stops you. Keep the stick pushed towards the gate and wait for 06:00.
+After the "Dawn of ..." card keep pushing. Link walks past into Termina Field.
+
+| Gate | Beside the guard at dawn | In front of him at dawn (control) | Beside him, no new day (control) |
+|---|---|---|---|
+| South | **out**, both sides | stuck | stuck |
+| East | **out**, both sides | stuck | stuck |
+| North | **out**, both sides | stuck | stuck |
+| West | stuck, both sides | stuck | stuck |
+
+Why: the area loads again with the guard back in the middle, and Link where he stood, 76 to 85 units to the side. The guard's body only reaches 62. He then slides over, but starts at speed
+zero: when Link is level with him, 6 updates after his first step, the guard has moved 10 of the 50 units.
+
+- **Known already?** Leaving as Deku is. ZeldaSpeedRuns' Clock Town page says it is easy to walk backwards past the east guard, almost parallel to the wall (seen in a search result only, the
+  page itself could not be opened). We could do that at the east gate and not at the other three, in 10 tries each. The dawn version was not found written down.
+- **Lead 1, first half confirmed:** with the "bomb bag saved" mark written by hand after the robbery, the old lady gives Deku Link the Blast Mask (day 1 night, 01:12). Without it he gets nothing.
+  What is missing is still a hit on Sakon that Deku Link can deal.
+- **Lead 2, nothing found:** at the postbox in South Clock Town, with a mask on C-Left, six ways of leaving the prompt and 39 moments each never made Link use the mask.
+- **Leads 7 and 9:** the guards slide 50 units at most and all four really listen to switch 0x3F, as read. Running past them from a distance failed in about 130 random tries at the south and east gates.
+
+Set by memory: the first-cycle Deku Link (no items, no songs), the clock at 05:40, Link at the gate. It was not a file played from the start. Leads 3, 4, 5, 8, 10, 11 and 12 were not tried.
+
+Everything below is the older text: source reading only (US, `/home/user/zeldaret/mm`), a small model of the entrance table, and a small model of one guard. Where it differs, this section counts.
+Addresses are US N64, worked out from the save structure and `gSaveContext = 0x801EF670`.
 
 ## How the goal breaks down
 

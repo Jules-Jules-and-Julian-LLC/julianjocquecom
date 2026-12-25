@@ -19,13 +19,13 @@
    "label": "look new, or a new use of a known trick"
   },
   {
-   "value": "26",
+   "value": "29",
    "label": "work in the real game"
   }
  ],
  "need": [
   "Try any of these on your console and say what happened, in the chat or as a comment on this page. The emulator says yes; a real N64 has the last word.",
-  "One sentence on what the 2005 Epona fence trick is, so it becomes the next test."
+  "Was the ranch gate your 2005 fence? If it was another one, say where, and that becomes the next test."
  ],
  "ledgerLead": "Scores run from 1 to 10: what a lead is worth to a glitch hunter if it holds in the real game. Open one for the flaw, how to reach it, and the check it went through.",
  "foot": "Code references point into the community's rebuilt source of the game. No game data is included or was used.",
@@ -110,13 +110,13 @@
   },
   {
    "title": "Win the Deku Playground the moment it starts",
-   "evidence": "Easy to retry, falling costs nothing",
+   "evidence": "One exact frame, but falling costs nothing",
    "ran": true,
    "doc": "",
    "paras": [
     [
      "Do this.",
-     "Before you pay, stand about two steps from one of the scrubs, face away and hold Z. Walk backwards into him and press A as you step onto his flower. Launch, fly to the lifts and take all six rupees."
+     "Before you pay, stand about two steps from one of the scrubs, face away and hold Z. Walk backwards into him, let go of the stick as you step onto his flower, and press A. Launch, fly to the lifts and take all six rupees."
     ],
     [
      "Then",
@@ -126,7 +126,9 @@
      "The prize.",
      "Winning on all three days gives a heart piece. We played it on day 2 only."
     ]
-   ]
+   ],
+   "clip": "c116-0",
+   "cap": "All six rupees taken before paying. The game ends as it begins."
   },
   {
    "title": "Talk to the Milk Bar door and the town's doors open from anywhere",
@@ -173,7 +175,8 @@
      "The arrow remembers where its glow was kept in memory. By the time it falls into water something else lives there, and that gets deleted."
     ]
    ],
-   "svg_file": "arrow.svg"
+   "clip": "c074-0",
+   "cap": "The black opening at the far end of the swamp is gone."
   },
   {
    "title": "Let Epona push you through a boulder, or through the ice to Snowhead",
@@ -270,9 +273,9 @@
   "html": "<p style=\"max-width:72ch\">The real game also said no. These looked right in the source and are dead, or no use to a player:</p>\n<ul style=\"max-width:72ch\"><li>Riding Epona before learning her song. The pen keeps Link a hair too far away.</li>\n<li>Bottled hot spring water stopping the clock. The message fades after 2.7 seconds.</li>\n<li>Turning 6 PM into dawn after dancing with the scarecrow.</li>\n<li>The spot where Tatl stops the clock. The only two are right inside a door, and she always speaks first.</li>\n<li>The Stock Pot Inn from across town. The Mayor's door always answers instead.</li>\n<li>Loading an area twice for a second heart piece. The copies are real and they count, but on foot no opening lets Link past, and the way in with an arrow hangs the game.</li></ul>"
  },
  "epona": {
-  "head": "Why Epona hops fences she shouldn't",
+  "head": "The 2005 fence trick: Epona hops a gate she always refuses",
   "doc": "epona-fences",
-  "html": "\n<p style=\"max-width:72ch\">The game has no list of fences she may jump. Twenty times a second it draws a line forward from her. If the line hits something, the game measures the height <b>5 units behind the hit</b>, counted from her own feet. If that number suits her speed and there is ground to land on, she jumps. In the air, the height is never checked again.</p>\n<p style=\"max-width:72ch\"><b>Best guess for the 2005 fence: she came down a slope toward it, a second or two after a carrot.</b> Coming off the slope, the line still points down and meets the fence at its foot. Behind the fence there is only ground, so the fence counts as 0 tall. In the second after a carrot the game sets no lower limit, and she jumps. In the test rooms that worked 23 times out of 23, and never on level ground.</p>\n<div style=\"max-width:640px;margin:14px 0\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" role=\"img\" aria-labelledby=\"epona-t epona-d\" font-family=\"system-ui, sans-serif\" font-size=\"14\" fill=\"currentColor\">\n<title id=\"epona-t\">Why Epona jumps a fence she should refuse, coming down a slope just after a carrot</title>\n<desc id=\"epona-d\">Side view, to scale. Epona has just come off the foot of a slope, 150 to 230 units before the fence. 1: the game's line forward still points down with the slope and meets the fence at ground level. 2: the height is measured 5 units behind the front of the fence, where there is only ground, so the fence counts as 0 tall. 3: there is ground to land on 390 units ahead. So she jumps.</desc>\n<rect x=\"170\" y=\"224\" width=\"80\" height=\"13\" fill=\"var(--mark)\"/>\n<g stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M16 154 220 220H624\"/>\n<path d=\"M400 230V160\" stroke-width=\"5\"/>\n<path d=\"M170 224V237M250 224V237\"/>\n<g transform=\"translate(205 215) rotate(9)\"><path d=\"M-25 -24V-36q0-5 5-5H14L27 -60 43 -52 40 -46 30 -47 20 -31V-24ZM-22 -24-24 0M-15 -24-13 0M10 -24 8 0M17 -24 20 0M-25 -37-33 -23\"/></g>\n<path d=\"M236 202 388 226M407 104V210M595 104V210\" stroke-dasharray=\"7 6\"/>\n<path d=\"M382 219 391 226 381 231M402 210 407 218 412 210M590 210 595 218 600 210\"/>\n</g>\n<text x=\"16\" y=\"24\" font-weight=\"600\">Coming down a slope just after a carrot, the fence reads as 0 tall</text>\n<text x=\"407\" y=\"76\" text-anchor=\"middle\">2. Height is measured 5 units behind</text>\n<text x=\"407\" y=\"94\" text-anchor=\"middle\">the front. Only ground there: 0</text>\n<text x=\"392\" y=\"172\" text-anchor=\"end\">1. The line forward</text>\n<text x=\"392\" y=\"190\" text-anchor=\"end\">still points down</text>\n<text x=\"418\" y=\"176\">Fence</text>\n<text x=\"588\" y=\"150\" text-anchor=\"end\">3. Ground to land on</text>\n<text x=\"170\" y=\"256\">Epona has to be here: 150 to 230 units before the fence</text>\n<text x=\"170\" y=\"276\">(a third to half a second at full speed)</text>\n</svg>\n</div>\n<p style=\"max-width:72ch\"><b>Try this first.</b></p>\n<ol style=\"max-width:72ch\"><li>Find the side where the ground clearly comes down to the fence and levels out 140 to 200 units before it.</li><li>Start at the top with a run-up of 3 seconds or more, stick fully forward the whole way, aimed straight at the fence.</li><li>Use one carrot about 1.7 seconds before the fence (1.3 to 2.3 can work).</li><li>If she hops, repeat it on level ground with the same timing. If she refuses there, it was the slope.</li></ol>\n<p style=\"max-width:72ch\">If she still refuses, keep the carrot timing and change one thing at a time.</p>\n<div class=\"scroll\"><table class=\"t\"><tr><th>Change this</th><th>If she hops now, this is why</th></tr>\n<tr><td>Come in 40 to 55 degrees off straight-on, from both sides</td><td>The fence is very thin. Straight on, the 5 units overshoot its top. At an angle they land on it.</td></tr>\n<tr><td>Come from below, climbing toward the fence</td><td>The fence has no top, and the hill behind it is measured instead.</td></tr>\n<tr><td>Jump something legal up to 100 units in front of the fence</td><td>Only the first obstacle is judged. She flies over the second.</td></tr></table></div>\n"
+  "html": "<div class=\"find\" style=\"display:block;border:0;padding:0\"><div class=\"cols nopic\"><div><p><b>Where.</b> The shut gate of Romani Ranch, on day 1 before you know Epona's Song. Talk to Romani and start her balloon practice. Link is now riding Epona, and gates shut the road out.</p><p><b>Do this.</b> Facing the gate, ride up the grass bank on the right, about 400 units before the gate, and stop. Turn about 30 degrees left of straight at it. Push the stick fully forward and use one carrot at once.</p><p><b>Result.</b> She jumped it on 7 of 24 slightly different lines. On the level road, straight at the gate, she refused all 84 times. Link ends up on Milk Road with the practice clock still running.</p><p><b>A second gate.</b> On Milk Road on night 2, after beating the aliens, the gate to the back of Gorman Track comes back at 5:30 in the morning. Be there before that, and come down the hill on the right at 45 to 55 degrees. That worked 11 times in 24.</p><p><b>Was it yours?</b> The game can't tell us. We searched every area she can enter, and these two gates are all we found.</p></div></div></div><p style=\"max-width:72ch;margin-top:22px\"><b>Why it works.</b> Twenty times a second the game draws a line forward from her. Where it hits something, it measures the height 5 units behind the hit. Coming off a slope, the line still points down and meets the gate at its foot. Behind it there is only ground, so the gate counts as 0 tall.</p><div style=\"max-width:640px;margin:14px 0\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" role=\"img\" aria-labelledby=\"epona-t epona-d\" font-family=\"system-ui, sans-serif\" font-size=\"14\" fill=\"currentColor\">\n<title id=\"epona-t\">Why Epona jumps a fence she should refuse, coming down a slope just after a carrot</title>\n<desc id=\"epona-d\">Side view, to scale. Epona has just come off the foot of a slope, 150 to 230 units before the fence. 1: the game's line forward still points down with the slope and meets the fence at ground level. 2: the height is measured 5 units behind the front of the fence, where there is only ground, so the fence counts as 0 tall. 3: there is ground to land on 390 units ahead. So she jumps.</desc>\n<rect x=\"170\" y=\"224\" width=\"80\" height=\"13\" fill=\"var(--mark)\"/>\n<g stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M16 154 220 220H624\"/>\n<path d=\"M400 230V160\" stroke-width=\"5\"/>\n<path d=\"M170 224V237M250 224V237\"/>\n<g transform=\"translate(205 215) rotate(9)\"><path d=\"M-25 -24V-36q0-5 5-5H14L27 -60 43 -52 40 -46 30 -47 20 -31V-24ZM-22 -24-24 0M-15 -24-13 0M10 -24 8 0M17 -24 20 0M-25 -37-33 -23\"/></g>\n<path d=\"M236 202 388 226M407 104V210M595 104V210\" stroke-dasharray=\"7 6\"/>\n<path d=\"M382 219 391 226 381 231M402 210 407 218 412 210M590 210 595 218 600 210\"/>\n</g>\n<text x=\"16\" y=\"24\" font-weight=\"600\">Coming down a slope just after a carrot, the fence reads as 0 tall</text>\n<text x=\"407\" y=\"76\" text-anchor=\"middle\">2. Height is measured 5 units behind</text>\n<text x=\"407\" y=\"94\" text-anchor=\"middle\">the front. Only ground there: 0</text>\n<text x=\"392\" y=\"172\" text-anchor=\"end\">1. The line forward</text>\n<text x=\"392\" y=\"190\" text-anchor=\"end\">still points down</text>\n<text x=\"418\" y=\"176\">Fence</text>\n<text x=\"588\" y=\"150\" text-anchor=\"end\">3. Ground to land on</text>\n<text x=\"170\" y=\"256\">Epona has to be here: 150 to 230 units before the fence</text>\n<text x=\"170\" y=\"276\">(a third to half a second at full speed)</text>\n</svg>\n</div>"
  },
  "quick": {
   "head": "Smaller ones that also work",
@@ -284,7 +287,7 @@
    ],
    [
     "Stand 75 units from a bronze boulder with your back to it. Do a charged spin attack and open a bottle of spring water 16 frames after letting go of B.",
-    "The boulder breaks, no Goron needed. It worked in the Deku Palace garden, on the Road to Ikana and in the Mountain Village."
+    "The boulder breaks, no Goron needed. It worked in the Deku Palace garden and on the Road to Ikana. In the Mountain Village butterflies sometimes spoil it."
    ],
    [
     "Shoot a plain arrow just over an unlit torch from 190 units away, press R on the next frame and a bottled fish on the third.",
@@ -331,6 +334,10 @@
     "The countdown all but stops: it lost half a second in 30 while Link kept shooting."
    ],
    [
+    "In Mountain Village by day, take the bow in hand at a flowerpot by the smithy door. Hold Z and R, press A just before 18:00, and let go of R once the evening scene has begun.",
+    "Link holds a pot that no longer exists. Carry it to the next area and back and the game crashes. With tool-assisted aim, a save at the owl there wakes him up at Zora Cape."
+   ],
+   [
     "Push Mikau almost to the beach, let go, and lift him from his left side with A.",
     "Carry him up the beach and Link is free 6.5 seconds sooner. Put him down too low and the game locks up, so save first."
    ],
@@ -342,6 +349,7 @@
  },
  "findsHead": "The ten best, all working in the real game",
  "real": {
+  "c152-0": 2,
   "c071-0": 1,
   "c071-1": 1,
   "reward-before-record-2": 1,
@@ -368,10 +376,13 @@
   "c036-0": 1,
   "c047-0": 1,
   "c103-3": 1,
+  "epona-fences-0": 1,
+  "epona-fences-7": 1,
   "c070-0": 0,
   "c140-1": 0,
   "c102-1": 0,
   "c137-0": 0,
   "c040-0": 0
- }
+ },
+ "clips": []
 }

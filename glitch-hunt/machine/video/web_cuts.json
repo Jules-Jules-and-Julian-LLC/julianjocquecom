@@ -644,5 +644,66 @@
     "Link is outside, in the Southern Swamp"
    ]
   ]
+ },
+ "c116-0": {
+  "caption": "The Deku Playground game, won at once",
+  "poster": 16.2,
+  "parts": [
+   [
+    2.0,
+    6.6,
+    1.5,
+    "Day 2, before paying: get into the flower the scrub is standing on"
+   ],
+   [
+    6.6,
+    12.6,
+    2,
+    "Fly to a lift and take its rupee"
+   ],
+   [
+    12.6,
+    64.0,
+    16,
+    "Take all six"
+   ],
+   [
+    78.0,
+    95.0,
+    16,
+    "Back up the ramp"
+   ],
+   [
+    99.2,
+    102.4,
+    2,
+    "Now pay the other scrub 10 rupees"
+   ],
+   [
+    104.0,
+    109.6,
+    8,
+    "Now pay the other scrub 10 rupees"
+   ],
+   [
+    110.2,
+    113.2,
+    1,
+    "Launch. The game is over half a second later"
+   ],
+   [
+    116.5,
+    118.3,
+    1,
+    "The game counts it as won, even as a new record"
+   ],
+   [
+    119.1,
+    120.7,
+    1,
+    "First prize: 50 rupees"
+   ]
+  ],
+  "hold": 1.0
  }
 }

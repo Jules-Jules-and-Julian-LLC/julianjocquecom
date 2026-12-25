@@ -1,0 +1,10 @@
+{
+ "find": "Leave a dark doorway sideways, so the old room is never dropped and the next doorway loads the wrong room",
+ "works": false,
+ "what_happened": "There is no way out sideways. Link walked against both walls at five depths of the widest such doorway in the game (Ikana Canyon, towards Stone Tower, he swims there) and of one in the Woods of Mystery. He gets at most about 210 units from the middle in Ikana, where the doorway's box reaches 280, and 66 in the Woods, where it reaches 150. Each time he walked out normally only one room was left loaded.",
+ "control": "Walking out by both ends after every try: the old room was dropped 20 of 20 times in each place.",
+ "setup_by_memory": "Link's start next to the Ikana doorway. The walk in the Woods is buttons from the entrance. For the last check only, Link was lifted through a wall by memory.",
+ "buttons": "Stick only.",
+ "differs_from_writeup": "The code does what the find says: when Link was lifted past the wall by memory with both rooms loaded, the next doorway (to room 3) never loaded its room and he ended with room 0 only. But the maps close it. In the real floor maps all 29 visible doorways have floor only well inside their box, and none has floor above it. The second route (a doorway that vanishes when the half-day changes) is closed too: read in the code, its list changes only at 06:00, and then the area is loaded anew.",
+ "extra": "Only worth another look for someone who can already get through walls (out of bounds) in the Woods of Mystery or Ikana Canyon."
+}

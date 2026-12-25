@@ -41,9 +41,10 @@ def cut(name, c):
         n = len(c["parts"])
         graph.append("".join(f"[o{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0,scale=832:720:flags=area,format=yuv420p[out]")
         out = f"{WEB}/{name}.mp4"; os.makedirs(WEB, exist_ok=True)
+        x264 = lambda crf, preset, name: ["-an", "-r", "30", "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-threads", "2", "-movflags", "+faststart", f"{t}/{name}"]
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *args, "-filter_complex", ";".join(graph), "-map", "[out]", *x264(8, "ultrafast", "all.mp4")], check=True)
         for crf in (25, 27, 28, 30, 32, 34):
-            subprocess.run(["ffmpeg", "-v", "error", "-y", *args, "-filter_complex", ";".join(graph), "-map", "[out]", "-an", "-r", "30", "-c:v", "libx264",
-                            "-preset", "medium", "-crf", str(crf), "-threads", "2", "-movflags", "+faststart", f"{t}/o.mp4"], check=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{t}/all.mp4", *x264(crf, "medium", "o.mp4")], check=True)
             if os.path.getsize(f"{t}/o.mp4") < LIMIT: break
         length = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{t}/o.mp4"], capture_output=True, text=True).stdout)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(min(c["poster"], length - 0.1)), "-i", f"{t}/o.mp4", "-frames:v", "1", "-q:v", "3", f"{WEB}/{name}.jpg"], check=True)

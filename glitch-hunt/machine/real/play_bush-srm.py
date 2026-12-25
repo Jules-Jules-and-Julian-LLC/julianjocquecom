@@ -43,8 +43,8 @@ class Pot(Lab2, Files):
     def keep(self): return self.save(), [list(r) for r in self.log]
     def back(self, s): self.load(s[0]); self.log = [list(r) for r in s[1]]
 
-    def arrive(self, clock):
-        self.setup(day=1, clock=clock, c=("BOW", "MASK_GORON", "BOMB"), flags=FLAGS, owls=0x18)    # statues: Mountain Village, Clock Town
+    def arrive(self, clock, day=1):
+        self.setup(day=day, clock=clock, c=("BOW", "MASK_GORON", "BOMB"), flags=FLAGS, owls=0x18)    # statues: Mountain Village, Clock Town
         for form in (1, 2): self.w8(EQUIPS + 4 * form, self.item("SWORD_KOKIRI"))                  # as in every real save: B punches
         self.warp("MOUNTAIN_VILLAGE_SPRING", 0, settle=30)
 
@@ -113,10 +113,10 @@ class Pot(Lab2, Files):
             x, _, z = self.pos(); b = min((a[3] for a in self.actors("EN_KUSA")), key=lambda p: math.hypot(p[0] - x, p[2] - z))
             self.walk_to(b[0], b[2], near=38, limit=40); self.go(self.yaw_to(b[0], b[2]), 2, mag=30); self.play("B", 1); self.wait(12)
 
-    def order(self):
-        """Three trips to the next area and back, the red rupee, one bush, up the stairs to the pot. Leaves the statue's program 0x200 below it."""
+    def order(self, trips=3):
+        """Three trips (four on the last day) to the next area and back, the red rupee, one bush, up the stairs to the pot. Leaves the statue's program 0x200 below it."""
         self.walk(FROM_ENTRY)
-        for _ in range(3): self.walk(ACROSS); self.walk(BACK)
+        for _ in range(trips): self.walk(ACROSS); self.walk(BACK)
         self.walk(TO_BUSHES); self.red_rupee(); self.walk(TO_BUSH); self.cut(1); self.walk([(160, 560), (100, 640)])
         for x, z, n in TO_POT: self.walk_to(x, z, near=n, limit=80, mag=80 if n > 10 else 45)
         return self.at_pot()

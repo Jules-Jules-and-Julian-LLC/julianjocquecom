@@ -1,8 +1,27 @@
 # A Bombchu goes off in Link's hands while the fairy talks, and he is left holding what the blast shook loose
 
-Status, 25 Dec 2026: seen in the game's own Link, Bombchu, bomb, fairy, pot, item and memory code, run natively on a PC in a
-**made-up square**. Not tried on a ROM or a console. **What stands in East Clock Town and the Laundry Pool is only in the game file.**
+**Status, 25 Dec 2026: works in the real game** (US version in an emulator, buttons only), as a curiosity. No damage, and the thing from the crate lands in his hands. A rupee stays there only
+for a third of a second. No way to real SRM was found. Everything from "Short version" on is from before that: the game's own code run on a PC in a **made-up square**. Not tried on a console.
 Lead c079-0 (`audit/raw/c079.json`). It belongs to the known family of **Stale Reference Manipulation (SRM)**, and ZeldaSpeedRuns describes this way in too. What we add is the test and its numbers.
+
+## In the real game
+
+Tried on 25 Dec 2026 in the Laundry Pool by day with `machine/real/play_c079-0.py`. Result: `machine/real/results/c079-0.json`. One update is 1/20 of a second.
+
+| Run | Hearts | In his hands |
+|---|---|---|
+| Text left open, blast, text closed at once | **none lost** | **the crate's blue rupee, for 6 updates**, then it is collected |
+| The same, text closed 150 updates later | none lost | nothing, the rupee was collected meanwhile |
+| No fairy (control) | half a heart lost | nothing |
+| Text closed before the blast (control) | half a heart lost | nothing |
+
+- **The easy way:** stand still and put on the Great Fairy's Mask. The fairy flies to Link by herself. Then take out the Bombchu.
+- **What stands there:** no pot. The Laundry Pool has one crate (a blue rupee), in the corner across the water. Link can carry it over the bridge to the fairy's side and put it down there.
+  There is also grass, not tried. East Clock Town has two crates; the nearer one is about 160 units from the fairy. Not played.
+- **His hands are low** with a Bombchu, so a rupee counts as touched. Nuts and sticks should stay (see below), but nothing in the Laundry Pool is sure to give them.
+- **Mushroom:** no pot or crate in the game file holds one. So the "best" case below has no place we know of. Pots in the same room as a ReDead exist in Ikana Castle (two rooms, bombs inside).
+  Not played.
+- Set by memory: items, hearts, day 1 at 10:00, Link at the way in.
 
 ## Short version
 
