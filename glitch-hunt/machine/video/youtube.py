@@ -4,7 +4,8 @@
 "clips" is the order of the film; add, drop or move entries and run again. Only what changed is rendered (work/<key>.mp4 is kept).
   {"clip": name in web_cuts.json, "title": "...", "how": ["short line", ...], "status": "...", "chapter": "...", "section": "...", "parts": [...], "hold": s}
 Only clip and title are needed. The cut comes from web_cuts.json unless the entry has its own "parts" or "hold". "chapter" is the line in the
-description when it should differ from the title, "section" a small line above the number. A held picture carries a "paused" mark: the first one
+description when it should differ from the title, "section" a small line above the number. {"card": "...", "text": "...", "seconds": 4, "chapter": "..."} between clips is a card of its own.
+"reword" changes captions of web_cuts.json for this film. A held picture carries a "paused" mark: the first one
 lasts "lead" seconds, later ones appear where a caption would go by too fast to read.
 Output: $GH_YOUTUBE/mm-glitches.mp4 (1920x1080, 60 fps, h264, no sound), thumb.jpg, description.txt."""
 import concurrent.futures, hashlib, json, math, os, subprocess, sys, tempfile
@@ -21,7 +22,7 @@ BG, INK, WHITE, DIM, LINE, YELLOW, DARK = "#141414", "#cccccc", "#ffffff", "#9a9
 HEAD = ("/usr/share/fonts/X11/Type1/c0583bt_.pfb", "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf")
 BODY = ("/usr/share/fonts/opentype/inter/Inter-Regular.otf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf")
 PANEL, L, R = 672, 48, 624
-VERSION = 5                                                           # raise it when the look changes
+VERSION = 6                                                           # raise it when the look changes
 
 
 def face(files, size):
@@ -85,6 +86,12 @@ def disclosure(c):
     return im
 
 
+def card(c, short):
+    im = Image.new("RGB", (1920, 1080), BG); d = ImageDraw.Draw(im); f = face(HEAD, 76); w = d.textlength(c["card"], font=f)
+    d.rectangle([240, 390, 280 + w, 490], fill=YELLOW); d.text((260, 440), c["card"], font=f, fill=DARK, anchor="lm"); write(d, 240, 530, c["text"], face(HEAD, 48), WHITE, 1440, 62)
+    write(d, 240, 1000, short, face(BODY, 26), DIM, 1440, 36); return im
+
+
 def end(c, short):
     im = Image.new("RGB", (1920, 1080), BG); d = ImageDraw.Draw(im); y = 150
     d.rectangle([96, y, 1824, y + 3], fill="#e8e8e8"); y += 48
@@ -124,8 +131,8 @@ def holds(parts, lead, reading):
     while i < len(parts):
         j = i
         while j + 1 < len(parts) and parts[j + 1][3] == parts[i][3]: j += 1
-        up = sum((p[1] - p[0]) / p[2] for p in parts[i:j + 1]); need = 1.0 + reading * len(parts[i][3].split())
-        out[i] = max(lead if i == 0 else 0, min(need - up, 3)); out[i] = round(out[i], 2) if out[i] >= .3 else 0; i = j + 1
+        up = sum((p[1] - p[0]) / p[2] for p in parts[i:j + 1]); short = .8 + reading * len(parts[i][3].split()) - up
+        out[i] = round(max(lead if i == 0 else 0, min(max(short, 1), 3) if short > .6 else 0), 2); i = j + 1
     return out
 
 
@@ -155,7 +162,7 @@ def thumb(c, short):
     with tempfile.TemporaryDirectory() as t:
         ff("-ss", c["at"], "-i", f"{web.RUNS}/{c['film']}.mp4", "-frames:v", 1, "-vf", f"crop={web.W}:{web.H}:0:0", t + "/a.png"); pic = Image.open(t + "/a.png").convert("RGB")
     im = Image.new("RGB", (1280, 720), BG); w = 960; im.paste(pic.resize((w, 720), Image.LANCZOS), (1280 - w, 0)); d = ImageDraw.Draw(im)
-    shade = Image.new("L", (1280, 1)); shade.putdata([255 if x < 330 else max(0, 255 - (x - 330)) for x in range(1280)]); im.paste(Image.new("RGB", (1280, 720), BG), (0, 0), shade.resize((1280, 720))); y = 60
+    shade = Image.new("L", (1280, 1)); shade.putdata([255 if x < 490 else max(0, 255 - 3 * (x - 490)) for x in range(1280)]); im.paste(Image.new("RGB", (1280, 720), BG), (0, 0), shade.resize((1280, 720))); y = 60
     for i, line in enumerate(c["lines"]):
         f = face(HEAD, 84 if i < 2 else 58); w = d.textlength(line, font=f)
         if i == c.get("marked", 0): d.rectangle([40, y - 4, 40 + w + 32, y + 92], fill=YELLOW)
@@ -170,11 +177,15 @@ def main():
     Y = json.load(open(HERE + "/youtube.json")); cuts = json.load(open(HERE + "/web_cuts.json")); short = Y["short"]; os.makedirs(WORK, exist_ok=True)
     def clip(n, c):
         w = cuts.get(c["clip"], {}); parts = [(list(p) + [None] * 4)[:7] for p in c.get("parts") or w["parts"]]
-        for p in parts: p[3] = p[3] or w["caption"]; p[4] = p[4] or w.get("clip", c["clip"])
+        for q, p in zip([[None] * 3 + [w.get("caption", c["title"])]] + parts, parts): p[3] = p[3] or q[3]; p[3] = Y.get("reword", {}).get(p[3], p[3]); p[4] = p[4] or w.get("clip", c["clip"])
         return segment(panel(short, c["title"], c.get("how", ()), c.get("status", ""), n, c.get("section", "")), parts, max(c.get("hold", w.get("hold", 0)), 1.0), c.get("lead", Y["lead"]), Y["reading"])
     o = Y["open"]
-    jobs = [("open", lambda: segment(panel(short, o["title"].replace("{n}", str(len(Y["clips"]))), o.get("how", ())), o["parts"], 0, 0, 0)), ("disclosure", lambda: still(disclosure(Y["disclosure"]), Y["disclosure"]["seconds"]))]
-    jobs += [(c["clip"], lambda n=n, c=c: clip(n, c)) for n, c in enumerate(Y["clips"], 1)]
+    jobs = [("open", lambda: segment(panel(short, count(o["title"]), o.get("how", ())), o["parts"], 0, 0, 0)), ("disclosure", lambda: still(disclosure(Y["disclosure"]), Y["disclosure"]["seconds"]))]
+    n = 0
+    for c in Y["clips"]:
+        if "card" in c: jobs.append((c["card"], lambda c=c: still(card(c, short), c["seconds"]))); continue
+        n += 1; jobs.append((c["clip"], lambda n=n, c=c: clip(n, c)))
+    count = lambda text: text.replace("{n}", str(n))
     jobs += [("end", lambda: still(end(Y["end"], short), Y["end"]["seconds"]))]
     only = sys.argv[1:]
     def run(job):
@@ -183,16 +194,16 @@ def main():
     if only: return
     with open(WORK + "/list.txt", "w") as f: f.writelines(f"file '{p}'\n" for files, _ in done for p in files)
     ff("-f", "concat", "-safe", 0, "-i", WORK + "/list.txt", "-c", "copy", "-movflags", "+faststart", f"{OUT}/new.mp4"); os.replace(f"{OUT}/new.mp4", f"{OUT}/mm-glitches.mp4")
-    names = [Y["disclosure"]["chapter"], None] + [c.get("chapter") or c["title"] for c in Y["clips"]] + [Y["end"]["chapter"]]
+    names = [Y["disclosure"]["chapter"], None] + [c.get("chapter") or c.get("title") for c in Y["clips"]] + [Y["end"]["chapter"]]
     at, chapters = 0.0, []
     for name, (_, s) in zip(names, done):
-        if name and chapters and at - chapters[-1][0] < 10: chapters[-1][1] += ", " + name      # YouTube wants 10 s between chapters
+        if name and chapters and at - chapters[-1][0] < 10: chapters[-1][1] += ": " + name      # YouTube wants 10 s between chapters
         elif name: chapters.append([at, name])
         at += s
-    title = Y["title"].replace("{n}", str(len(Y["clips"]))); assert len(title) < 100, title
-    text = "\n".join(Y["description"]).replace("{n}", str(len(Y["clips"]))).replace("{disclosure}", Y["disclosure"]["head"] + "\n" + "\n".join(Y["disclosure"]["text"]))
+    title = count(Y["title"]); assert len(title) < 100, title
+    text = count("\n".join(Y["description"])).replace("{disclosure}", Y["disclosure"]["head"] + "\n" + "\n".join(Y["disclosure"]["text"]))
     open(OUT + "/description.txt", "w").write(title + "\n\n" + text.replace("{chapters}", "\n".join(f"{clock(t)} {n}" for t, n in chapters)) + "\n")
-    thumb({**Y["thumb"], "lines": [x.replace("{n}", str(len(Y["clips"]))) for x in Y["thumb"]["lines"]]}, short); print(f"{OUT}/mm-glitches.mp4  {clock(at)}  {os.path.getsize(OUT + '/mm-glitches.mp4') / 1e6:.0f} MB")
+    thumb({**Y["thumb"], "lines": [count(x) for x in Y["thumb"]["lines"]]}, short); print(f"{OUT}/mm-glitches.mp4  {clock(at)}  {os.path.getsize(OUT + '/mm-glitches.mp4') / 1e6:.0f} MB")
 
 
 if __name__ == "__main__": main()

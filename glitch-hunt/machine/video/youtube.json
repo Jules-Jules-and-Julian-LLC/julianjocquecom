@@ -2,7 +2,7 @@
  "title": "Majora's Mask: {n} glitches found with generative artificial intelligence (N64, real gameplay)",
  "short": "Made with generative artificial intelligence. Real gameplay in an emulator, not tried on a console.",
  "lead": 3.5,
- "reading": 0.3,
+ "reading": 0.25,
  "open": {
   "title": "{n} glitches in Majora's Mask",
   "how": [],
@@ -43,7 +43,7 @@
     "Stick forward and one carrot at once. Worked on 7 of 24 lines.",
     "On the level road she refused all 84 times."
    ],
-   "status": "",
+   "status": "No mention found; players call it unjumpable",
    "parts": [
     [
      0.2,
@@ -92,7 +92,61 @@
     "Come down the hill on the right at 45 to 55 degrees with one carrot. Worked on 11 of 24 lines.",
     "It leads to the back of Gorman Track."
    ],
-   "status": ""
+   "status": "We found no mention of it"
+  },
+  {
+   "clip": "milk-bar-door",
+   "title": "Open the town's doors from far away",
+   "how": [
+    "East Clock Town after 22:00, Romani's Mask on. Talk to the Milk Bar door and hold R.",
+    "Close the text, stick away from the door, the Deku Stick's C button, let go of R.",
+    "Until you leave, no door there checks how far away you are.",
+    "Night 3: press A on the stairs to enter the Mayor's Residence."
+   ],
+   "status": "We found no mention of it"
+  },
+  {
+   "clip": "day-three-retries",
+   "title": "A second try at Sakon's Hideout",
+   "how": [
+    "When it goes wrong, stay inside and get a game over. No fairy in a bottle.",
+    "Link wakes up outside the shut door. Get a second game over right there.",
+    "He is back inside with Kafei and everything is reset.",
+    "Don't leave by the hideout's door in between."
+   ],
+   "status": "We found no mention of the two game overs"
+  },
+  {
+   "clip": "new-file-rupees",
+   "title": "Rupees from one file turn up in another",
+   "how": [
+    "File 2 takes 500 rupees out of the bank with an empty Giant's Wallet.",
+    "Save at the South Clock Town owl while the counter still climbs. That's about 25 seconds.",
+    "Start file 1, an empty slot. It climbs to 99 rupees by itself.",
+    "File 2 still gets its own 500."
+   ],
+   "status": "We found no mention of it"
+  },
+  {
+   "clip": "c074-0",
+   "title": "An Ice Arrow, and an opening far away is gone",
+   "how": [
+    "Southern Swamp, before Woodfall Temple is beaten.",
+    "Shoot a Fire or Ice Arrow at the small Deku Baba beside the path to the Spider House. It falls into the water.",
+    "The opening at the far east end is deleted, and the area behind it never loads."
+   ],
+   "status": "No mention found. May count as SRM, which No Major Glitches bans"
+  },
+  {
+   "clip": "reward-before-record",
+   "title": "Koume pays her heart piece again and again",
+   "how": [
+    "You need a file where she never gave you a heart piece.",
+    "Beat your best score. Close the heart piece text with A, press the ocarina 4 frames later (1 frame = 1/20 second).",
+    "Song of Soaring, walk back in, ride again.",
+    "There is room for about 25 heart pieces."
+   ],
+   "status": "Known ocarina trick, new use"
   },
   {
    "clip": "damage-overwrite",
@@ -101,9 +155,9 @@
     "Great Bay Temple, central room. Go out of the room and back in twice.",
     "Deku Link: hold B for 16 frames, let go, press A.",
     "Use the bottled fish 5 frames after letting go of B.",
-    "Climb up behind the ice to the next door. (1 frame = 1/20 second)"
+    "Climb up behind the ice and go through the door."
    ],
-   "status": ""
+   "status": "Known: Damage Flag Corruption. New target"
   },
   {
    "clip": "damage-overwrite-3",
@@ -113,7 +167,7 @@
     "Shoot a plain arrow, press R on the next frame and the bottled fish on the third.",
     "The torch lights up and the door to the last part opens."
    ],
-   "status": ""
+   "status": "Known: Damage Flag Corruption. New target"
   },
   {
    "clip": "damage-overwrite-4",
@@ -123,7 +177,7 @@
     "Charged spin attack. Then a bottle of spring water 16 frames after letting go of B.",
     "It also worked on the Road to Ikana."
    ],
-   "status": ""
+   "status": "Known on keg boulders, new on bronze ones"
   },
   {
    "clip": "damage-overwrite-2",
@@ -134,49 +188,7 @@
     "Open a bottle of bugs 3 frames after the last arrow. He dies for good.",
     "The king goes the same way."
    ],
-   "status": ""
-  },
-  {
-   "clip": "stale-cursor-2",
-   "title": "Turn any item into an empty bottle",
-   "how": [
-    "Sell Kotake a mushroom, the second one this cycle.",
-    "A closes her last text. START 6 frames later.",
-    "Put another item on the C button that showed the mushroom and close the menu.",
-    "It becomes an empty bottle. Link gets 20 rupees and keeps the mushroom."
-   ],
-   "status": ""
-  },
-  {
-   "clip": "stale-cursor-4",
-   "title": "Get the heart piece and keep the deed",
-   "how": [
-    "Leave the menu cursor on a title deed. At midnight, show it to the hand in the inn's toilet.",
-    "START, then 9 frames later stick up and C-Left together.",
-    "The deed is back on C, and a scrub still takes it."
-   ],
-   "status": ""
-  },
-  {
-   "clip": "stale-cursor-8",
-   "title": "One free fairy revive and an extra bottle",
-   "how": [
-    "Leave the menu cursor on an empty slot of the top row, then catch a second fairy.",
-    "START, then stick up and C together on one exact frame.",
-    "The next revive uses up no fairy. It works once each time."
-   ],
-   "status": ""
-  },
-  {
-   "clip": "reward-before-record",
-   "title": "Koume pays her heart piece again and again",
-   "how": [
-    "You need a file where she never gave you a heart piece.",
-    "Beat your best score. Close the heart piece text with A, press the ocarina 4 frames later.",
-    "Song of Soaring, walk back in, ride again.",
-    "There is room for about 25 heart pieces."
-   ],
-   "status": ""
+   "status": "Known: Damage Flag Corruption. New target"
   },
   {
    "clip": "reward-before-record-bank-cycle2",
@@ -186,7 +198,7 @@
     "You get the wallet, and the bank forgets it gave you one.",
     "In the next cycle it gives the next bigger one, here the Giant's Wallet."
    ],
-   "status": "",
+   "status": "Known wallet trick, new way to do it",
    "parts": [
     [
      17.0,
@@ -275,111 +287,6 @@
    ]
   },
   {
-   "clip": "c014-0",
-   "title": "Past Twinmold's locked door without the Boss Key",
-   "how": [
-    "Inverted Stone Tower Temple, Goron Link. The narrow strip above the door.",
-    "Hold the stick towards the door, then hold A.",
-    "He rolls off the strip, lands at the door and goes straight through.",
-    "The spot is exact, the timing isn't."
-   ],
-   "status": ""
-  },
-  {
-   "clip": "milk-bar-door",
-   "title": "Open the town's doors from far away",
-   "how": [
-    "East Clock Town after 22:00, Romani's Mask on. Talk to the Milk Bar door and hold R.",
-    "Close the text, stick away from the door, the Deku Stick's C button, let go of R.",
-    "Until you leave, no door there checks how far away you are.",
-    "Night 3: press A on the stairs to enter the Mayor's Residence."
-   ],
-   "status": ""
-  },
-  {
-   "clip": "c074-0",
-   "title": "An Ice Arrow, and an opening far away is gone",
-   "how": [
-    "Southern Swamp, before Woodfall Temple is beaten.",
-    "Shoot a Fire or Ice Arrow at the small Deku Baba beside the path to the Spider House. It falls into the water.",
-    "The opening at the far east end is deleted, and the area behind it never loads."
-   ],
-   "status": ""
-  },
-  {
-   "clip": "c022-2-ice",
-   "title": "Epona pushes Link through the ice",
-   "how": [
-    "Termina Field, the way to Snowhead. Stand between the ice and Epona's nose and hold the stick into her head.",
-    "START, B, START, B: 10 pauses, stick held all the time.",
-    "Normally you learn her song after this, so you need another way to the song first."
-   ],
-   "status": ""
-  },
-  {
-   "clip": "c022-2",
-   "title": "Epona pushes Link past the boulder on day 1",
-   "how": [
-    "The same push on Milk Road.",
-    "16 pauses with the stick held into her head.",
-    "Link ends up behind the boulder and walks into Romani Ranch on day 1."
-   ],
-   "status": ""
-  },
-  {
-   "clip": "epona-tricks",
-   "title": "Climb onto Epona through a closed gate",
-   "how": [
-    "Milk Road. Stand at the gate, level with the middle of her body on the other side.",
-    "Press A: Link is on her back.",
-    "Press A again and he gets off on her side."
-   ],
-   "status": ""
-  },
-  {
-   "clip": "epona-tricks-far",
-   "title": "Climb onto Epona from far away",
-   "how": [
-    "On her back, take out the ocarina and put it away. Link stays behind, hanging in the air.",
-    "The stick now steers her alone, even over an exit.",
-    "Press A and Link is on her back again.",
-    "It needs working C buttons on her back, as after an owl save. Here they were switched on by editing memory."
-   ],
-   "status": ""
-  },
-  {
-   "clip": "c116-0",
-   "title": "Win the Deku Playground the moment it starts",
-   "how": [
-    "Before paying: hold Z, walk backwards into a scrub and press A to get into his flower.",
-    "Fly to the lifts and take all six rupees.",
-    "Pay the other scrub and launch. The rupees still count."
-   ],
-   "status": ""
-  },
-  {
-   "clip": "new-file-rupees",
-   "title": "Rupees from one file turn up in another",
-   "how": [
-    "File 2 takes 500 rupees out of the bank with an empty Giant's Wallet.",
-    "Save at the South Clock Town owl while the counter still climbs. That's about 25 seconds.",
-    "Start a new file 1: it climbs to 99 rupees by itself.",
-    "File 2 still gets its own 500."
-   ],
-   "status": ""
-  },
-  {
-   "clip": "day-three-retries",
-   "title": "A second try at Sakon's Hideout",
-   "how": [
-    "When it goes wrong, stay inside and get a game over. No fairy in a bottle.",
-    "Link wakes up outside the shut door. Get a second game over right there.",
-    "He is back inside with Kafei and everything is reset.",
-    "Don't leave by the hideout's door in between."
-   ],
-   "status": ""
-  },
-  {
    "clip": "postman-reset",
    "title": "The Postman's Hat at 18:53 instead of 20:13",
    "how": [
@@ -387,7 +294,7 @@
     "Save at the South Clock Town owl, press RESET and load the file.",
     "He is already done with his round. This saves about 40 seconds."
    ],
-   "status": ""
+   "status": "We found no mention of it"
   },
   {
    "clip": "boss-and-spider",
@@ -397,7 +304,7 @@
     "About half a second after he turns blue, slash him once.",
     "The other guard only stands and stares. The one you hit keeps fighting."
    ],
-   "status": ""
+   "status": "We found no mention of it"
   },
   {
    "clip": "boss-and-spider-2",
@@ -408,7 +315,18 @@
     "Goron Mask off. Walk straight at him from the middle of the room.",
     "13 of 28 tries ended outside."
    ],
-   "status": ""
+   "status": "We found no mention of it"
+  },
+  {
+   "clip": "c014-0",
+   "title": "Past Twinmold's locked door without the Boss Key",
+   "how": [
+    "Inverted Stone Tower Temple, Goron Link. The narrow strip above the door.",
+    "Hold the stick towards the door, then hold A.",
+    "He rolls off the strip, lands at the door and goes straight through.",
+    "The spot is exact, the timing isn't."
+   ],
+   "status": "Known kind of Goron clip, new place"
   },
   {
    "clip": "bush-srm-moon",
@@ -418,17 +336,201 @@
     "Near the owl statue, the way he faces writes into the game's memory.",
     "One exact direction, 1 in 65,536, stops the moon. A computer search found it. Nobody hits it by hand."
    ],
-   "status": ""
+   "status": "Banned in No Major Glitches (SRM). Known glitch, new effect"
   },
   {
-   "clip": "room-loads-twice",
-   "title": "One area loaded five times",
+   "clip": "stale-cursor-8",
+   "title": "One free fairy revive and an extra bottle",
    "how": [
-    "Ikana Canyon, behind Sakon's Hideout.",
-    "Each pass through the opening loads the area once more, with one more heart piece.",
-    "This is a test, not a route: Link was put behind the opening by editing memory."
+    "Leave the menu cursor on an empty slot of the top row, then catch a second fairy.",
+    "START, then stick up and C together on one exact frame.",
+    "The next revive uses up no fairy. It works once each time."
    ],
-   "status": ""
+   "status": "Known cursor trick, new use"
+  },
+  {
+   "clip": "stale-cursor-4",
+   "title": "Get the heart piece and keep the deed",
+   "how": [
+    "Leave the menu cursor on a title deed. At midnight, show it to the hand in the inn's toilet.",
+    "START, then 9 frames later stick up and C-Left together.",
+    "The deed is back on C, and a scrub still takes it."
+   ],
+   "status": "Known: Stale Equip. We add the toilet hand"
+  },
+  {
+   "clip": "c022-2-ice",
+   "title": "Epona pushes Link through the ice",
+   "how": [
+    "Termina Field, the way to Snowhead. Stand between the ice and Epona's nose and hold the stick into her head.",
+    "START, B, START, B: 10 pauses, stick held all the time.",
+    "Normally you learn her song after this, so you need another way to the song first."
+   ],
+   "status": "Known as Epona Push. The ice is our part"
+  },
+  {
+   "card": "Already known:",
+   "text": "the search found these again by itself",
+   "seconds": 4,
+   "chapter": "Already known"
+  },
+  {
+   "clip": "stale-cursor-2",
+   "title": "Kotake turns any item into an empty bottle",
+   "how": [
+    "Sell Kotake a mushroom, the second one this cycle.",
+    "A closes her last text. START 6 frames later.",
+    "Put another item on the C button that showed the mushroom and close the menu.",
+    "It becomes an empty bottle. Link gets 20 rupees and keeps the mushroom."
+   ],
+   "status": "Known: Bottle Duplication at the potion shop",
+   "parts": [
+    [
+     10.6,
+     12.7,
+     1,
+     "Day 1, Kotake's shop. Sell her a second mushroom"
+    ],
+    [
+     12.7,
+     13.7,
+     1,
+     "Close her last text, then START a third of a second later"
+    ],
+    [
+     13.7,
+     15.6,
+     1,
+     "Put any item on C. Here: the Moon's Tear"
+    ],
+    [
+     15.6,
+     19.6,
+     4,
+     "She pays 20 rupees"
+    ],
+    [
+     19.6,
+     22.0,
+     1,
+     "The Moon's Tear is now an empty bottle, and Link still has the mushroom"
+    ]
+   ],
+   "section": "Already known",
+   "lead": 2.0
+  },
+  {
+   "clip": "c116-0",
+   "title": "Win the Deku Playground the moment it starts",
+   "how": [
+    "Before paying: hold Z, walk backwards into a scrub and press A to get into his flower.",
+    "Fly to the lifts and take all six rupees.",
+    "Pay the other scrub and launch. The rupees still count."
+   ],
+   "status": "Known trick, other way onto the flower",
+   "parts": [
+    [
+     2.0,
+     6.6,
+     1.5,
+     "Day 2, before paying: get into the flower the scrub is standing on"
+    ],
+    [
+     6.6,
+     64.0,
+     32,
+     "Take the rupees on all six lifts"
+    ],
+    [
+     99.2,
+     102.4,
+     2,
+     "Now pay the other scrub 10 rupees"
+    ],
+    [
+     110.2,
+     113.2,
+     1,
+     "Launch. The game is over half a second later"
+    ],
+    [
+     116.5,
+     118.3,
+     1,
+     "The game counts it as won, even as a record"
+    ]
+   ],
+   "section": "Already known",
+   "lead": 2.0
+  },
+  {
+   "clip": "c022-2",
+   "title": "Epona pushes Link past the boulder on day 1",
+   "how": [
+    "Milk Road, day 1. The same push as through the ice.",
+    "16 pauses with the stick held into her head.",
+    "Link ends up behind the boulder and walks into Romani Ranch on day 1."
+   ],
+   "status": "Known as Epona Push",
+   "parts": [
+    [
+     17.0,
+     28.0,
+     8,
+     "She stops in front of Link. The boulder behind them blocks the road"
+    ],
+    [
+     28.0,
+     31.0,
+     1,
+     "Hold the stick into her head. Open and close the menu"
+    ],
+    [
+     31.0,
+     59.2,
+     16,
+     "16 times in all, the stick held all the time"
+    ],
+    [
+     59.2,
+     63.0,
+     1,
+     "After the last one she shoves him to the far side of the boulder"
+    ],
+    [
+     66.8,
+     69.6,
+     1,
+     "Romani Ranch, open on day 1"
+    ]
+   ],
+   "section": "Already known",
+   "lead": 2.0
+  },
+  {
+   "clip": "epona-tricks",
+   "title": "Climb onto Epona through a closed gate",
+   "how": [
+    "Milk Road. Stand at the gate, level with the middle of her body on the other side.",
+    "Press A: Link is on her back.",
+    "Press A again and he gets off on her side."
+   ],
+   "status": "Known: used to enter Gorman Track",
+   "section": "Already known",
+   "lead": 2.0
+  },
+  {
+   "clip": "epona-tricks-far",
+   "title": "Climb onto Epona from far away",
+   "how": [
+    "On her back, take out the ocarina and put it away. Link stays behind, hanging in the air.",
+    "The stick now steers her alone, even over an exit.",
+    "Press A and Link is on her back again.",
+    "It needs working C buttons on her back, as after an owl save. Here they were switched on by editing memory."
+   ],
+   "status": "Known, and so is remounting with A",
+   "section": "Already known",
+   "lead": 2.0
   }
  ],
  "end": {
@@ -454,6 +556,8 @@
   "",
   "{disclosure}",
   "",
+  "Corrections welcome: if something here is already known, please say so.",
+  "",
   "Chapters",
   "{chapters}",
   "",
@@ -461,5 +565,12 @@
   "The game's source code was read in the public reconstruction by the zeldaret/mm project: https://github.com/zeldaret/mm",
   "Names of known tricks come from the ZeldaSpeedRuns wiki: https://www.zeldaspeedruns.com/mm",
   "The Legend of Zelda: Majora's Mask belongs to Nintendo. This is a fan project."
- ]
+ ],
+ "reword": {
+  "Second new bottle": "Second bottle",
+  "Both fairies are still there, and Link has a new empty bottle": "Both fairies are still there, and Link has an extra empty bottle",
+  "Start a new game in an empty file": "Start a game in an empty file",
+  "The new file has 99 rupees from the start": "File 1 has 99 rupees from the start",
+  "She is over the gate": "She is over the gate, on the way to the Gorman Track"
+ }
 }
