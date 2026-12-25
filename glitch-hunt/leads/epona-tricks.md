@@ -1,8 +1,20 @@
 # Three Epona tricks: the far-away mount, mounting through a fence, and riding her before the song
 
-Status, 25 Dec 2026: all three seen in the game's own code for Link and Epona, run natively on a PC in a **made-up field**. Not tried on a
-ROM or a console. The owl-save state that the first trick needs was set by hand, not played. **No real place is confirmed for any of them.**
+Status, 25 Dec 2026: **two of the three work in the real game** (US version, emulator, buttons only, with control runs): mounting through a fence, and the
+far-away mount. **Riding her before the song does not work**: the real pen keeps Link just out of reach. Not yet tried on a console.
 Reader's finds c103-0, c103-3 and c102-1. The first trick is mostly **known**: players steer Epona while off her back (ZeldaChaos), and a GameFAQs post on the 3DS remake says A puts Link back on her from afar. Not found: that she crosses an exit without setting it off.
+
+## In the real game
+Run it: `python3 machine/real/play_epona-tricks.py`. What it showed:
+- **Through a fence: works.** Milk Road, day 1, the closed gate towards the back of Gorman Track. Epona stood along the gate, Link against the other side, level with
+  the middle of her body. A: he is on her back. A again: he gets off on her side. At her head, or two steps back from the gate, A does nothing.
+- **Far-away mount: works.** Ocarina on her back, B to cancel, and Link hangs in the air. The stick took Epona alone over the exit to Gorman Track, and the area did not
+  change. A put him on her back, 1,419 units away and beyond the exit. Riding her over the same exit changes the area. Here the C buttons on horseback were switched on by
+  memory; getting them from an owl save was not played.
+- **Before the song: does not work.** The pen fence keeps Link 76.7 units from her, and 80.2 at her flank. The game needs 75. A sword swing gets him to 72.7 for a moment, but
+  only in front of her, where nobody can mount. Put inside the pen by memory he can mount her without the song, but she cannot get out: about 150 rides at the fence, none over it.
+- **No place found where either trick gets Link something new.** The maps of all her areas were searched. Thin walls with ground on both sides only hide dead corners, and
+  behind the exits there are only short dead-end strips of road.
 
 ## Short version
 
@@ -11,14 +23,14 @@ Reader's finds c103-0, c103-3 and c102-1. The first trick is mostly **known**: p
   frame and climbs on, at any distance, through walls, over pits, at any height.
 - **Mount through a fence.** Nothing checks for a wall between Link and Epona. If she stands side-on against a wall up to **25 units**
   thick (about half of Link's height), he can climb on from the other side, and get off on her side.
-- **Before the song.** The game never asks for Epona's Song when Link mounts. Only the pen stops him. If he rides her over an exit, the game
+- **Before the song (does not work in the real game).** The game never asks for Epona's Song when Link mounts. But the pen does stop him. In the code: if he rides her over an exit, the game
   remembers "he was riding". Nothing happens until he has the song; then he arrives on her in the next place he enters, indoors too.
 
 **What can a runner reach with the far-away mount?** Only places Epona can walk to by herself. In almost all cases he could have ridden there.
 The one real gain we found: **a riderless Epona does not set off exits**. She can walk over a loading plane and on to whatever lies behind it, and A brings
-Link there without the area changing. Whether any exit has useful ground behind it is not known.
+Link there without the area changing. In the real maps no exit in her areas has useful ground behind it.
 
-**Easiest to try tonight: the mount through a fence.** It needs Epona, a thin fence, and no glitch setup at all.
+**Easiest to try: the mount through a fence.** It needs Epona, a thin fence, and no glitch setup at all.
 
 ## Try it 1: mount through a fence (start here)
 
@@ -44,7 +56,7 @@ Link there without the area changing. Whether any exit has useful ground behind 
 
 **What you should see:** step 5, Link appears at her side in one frame and climbs on. Step 6, no area change, and Link beyond the plane.
 
-## Try it 3: Epona before the song
+## Try it 3: Epona before the song (does not work, the pen is 2 to 5 units too wide)
 
 1. Reach Romani Ranch without Epona's Song, as human Link. Go to her pen.
 2. Walk round it and stand as close as you can beside her flank, not her head or tail. Wait for the prompt and press A.
@@ -130,12 +142,9 @@ out the same way.
 - `z_parameter.c:2239-2273`: C buttons go off on horseback unless B already holds the bow. `z_file_choose_NES.c:2191`: loading a file turns them on.
 - `z_bg_umajump.c:110`, `:182`: one kind of fence stands only until the song is learned. The makers did block a way there.
 
-## What needs the game file
-
-- The pen at the ranch: how near Link gets to her, and whether she can jump out.
+## Still open
 - Whether the ranch's exits can be reached in the balloon game. The code of the game itself does not stop you.
-- Thin fences with something worth reaching behind them, and ground behind exits.
-- Where Link's feet really are while he hangs, and what the camera does.
+- The owl save that lights the C buttons, played by hand.
 
 ## How sure this is
 

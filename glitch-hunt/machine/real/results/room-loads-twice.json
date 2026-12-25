@@ -1,9 +1,9 @@
 {
  "find": "An area loaded twice, with two copies of everything lying in it",
  "works": "partly",
- "what_happened": "Ikana Canyon, the area with the loose heart piece behind Sakon's hideout. With Link on the canyon side while only the far area was loaded, every walk up to the dark opening loaded the far area again. After four walks up there were 5 heart pieces on the ledge. He walked through, flew over with the scrub's flower and stood there: all were handed over one after the other, 5 quarter hearts, so one whole new heart and one piece. No crash.",
- "control": "The same trip with Link walking back through the opening: the areas swap as they should, 1 heart piece, 1 quarter heart.",
- "setup_by_memory": "Items, Deku form, the scrub's trade done, warp to Sakon's hideout. PART OF THE GLITCH was also written: Link was put on the canyon side of the opening without walking through it. That skips exactly the step that has no known way on foot. The loading, the copies and the pick-ups were buttons only.",
+ "what_happened": "Two places, neither complete. (1) Southern Swamp before Woodfall Temple is beaten, buttons only: an Ice Arrow deleted the black opening at the east end, Link walked out through the gap, and the west opening loaded the first half again. 2 heart pieces then existed on the boat house roof, and without graphics both were collected (2). With real drawing the game HANGS at the first picture after the second load, 4 runs of 4, so on a console this is most likely a freeze and not a second heart piece. Same in the cleaned swamp. (2) Ikana Canyon behind Sakon's hideout: 5 copies, 5 heart pieces collected, drawn to the end with real graphics without trouble, but Link was put past the opening by writing his position.",
+ "control": "Swamp, same presses with an ordinary arrow: opening stays, areas swap as they should, 1 heart piece, and the walk is drawn without a hang. Ikana, same trip on foot: 1 heart piece.",
+ "setup_by_memory": "Both: items and the warp. Swamp: also the scrub's trade done and both Big Octos beaten this cycle; the glitch itself is buttons only. Ikana: also Deku form, the scrub's trade, and PART OF THE GLITCH: Link's position on the canyon side of the opening.",
  "buttons": [
   [
    "",
@@ -2580,6 +2580,6 @@
    1
   ]
  ],
- "differs_from_writeup": "Stepping out of the box sideways looks impossible in the real maps: all 32 openings of this kind stand in tunnels narrower than the box. At 23 of them Link was put inside the box in the running game and pushed against both walls: never more than 95 units from the middle where 150 are needed (136 in Ikana, where 280 are needed). The other 9 were only checked on the map (in the game the test there failed to run properly: Link could not move or fell out of the world). By the map the tunnels also have ceilings or are too high to fly over; that was not tried. Deku Palace, called the best prize, has only clear openings, which by the code never load an area that is already there.",
- "extra": "Best place if anyone finds a way round: Ikana Canyon, from the hideout side back to the canyon side. The same kind of opening guards a loose heart piece in Southern Swamp, Goron Village and Pirates' Fortress."
+ "differs_from_writeup": "Leaving the opening's box sideways, the way the write-up hoped for, fails in the real maps: at 23 of 32 openings Link got at most 95 units from the middle where 150 are needed (136 in Ikana, where 280 are needed); the other 9 are from the map only. Deleting the opening with a Fire or Ice Arrow is the way that works. Deku Palace has only clear openings, which by the code never load an area that is already there.",
+ "extra": "The buttons listed are the Ikana run; the swamp run is recorded beside it as room-loads-twice-swamp. Why the swamp hangs: the area is 121 KB, the memory for areas is smaller than two of those, so the new copy lies over the last 38 KB of the old one. The old copy is still drawn until Link is through, and one of its damaged parts covers nearly the whole map, so looking away does not help. The runs without graphics cannot show this. Not tried, only read from the map: Pirates' Fortress, the sewer with the loose heart piece, has a door and a black opening side by side; it would need two arrow deletions in a row."
 }

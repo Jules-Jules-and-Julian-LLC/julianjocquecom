@@ -1,0 +1,16 @@
+{
+ "find": "The toilet hand takes a title deed for a Piece of Heart, you put the deed back on C and a scrub still takes it",
+ "works": true,
+ "what_happened": "Stock Pot Inn, 00:30. Cursor parked on the Land Title Deed, deed shown to the hand: the slot is emptied and the Piece of Heart comes. Next pause: START, then 9 updates later stick up and C-Left on the same update. The Land Title Deed is back on C-Left while its slot stays empty. The Business Scrub in the Southern Swamp took it and gave the Swamp Title Deed. The Land deed even stayed on C-Left afterwards.",
+ "control": "Same visit without parking the cursor and with an ordinary equip: nothing goes on C, the scrub cannot be paid.",
+ "setup_by_memory": "Items, night time, arrival at the inn, and the jump from the inn to the swamp shop on day 2 (instead of walking). Everything in between is buttons.",
+ "buttons": "play_stale-cursor.py toilet (runs/stale-cursor-4 for the inn, runs/stale-cursor-4-swamp for the scrub)",
+ "differs_from_writeup": [
+  "Nothing in the steps. The toilet hand and the scrub were only read before; both now ran.",
+  "The right moment, counted from START, is not the same everywhere: 9 updates in the inn, 11 in the grotto and the well used for the other two tests. In each place only one update works."
+ ],
+ "extra": [
+  "Tried with the Land deed and the swamp scrub only. The other deeds use the same slot and the same check in the code (argued).",
+  "Leaving the inn before the re-equip should lose it, because the menu forgets on a loading zone (seen in the earlier run, not repeated here)."
+ ]
+}

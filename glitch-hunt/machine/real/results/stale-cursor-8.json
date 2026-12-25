@@ -1,0 +1,14 @@
+{
+ "find": "A fairy revives Link and no fairy is used up",
+ "works": true,
+ "what_happened": "Fairy pool in the well (Beneath the Well). One fairy already bottled, cursor parked on the empty Light Arrow slot, a second fairy caught, next pause stick up and C on the right update. Link then died three times on his own bombs. The first revive left both fairies in their bottles and put an empty bottle into the Light Arrow slot. The next two used one fairy each: three revives from two fairies.",
+ "control": "Same catch without the menu trick: two revives from two fairies.",
+ "setup_by_memory": "Items, 3 hearts, arrival in the room with the fairies. Catching, menu, bombs and dying are buttons.",
+ "buttons": "play_stale-cursor.py fairy (runs/stale-cursor-8: up to the first revive)",
+ "differs_from_writeup": [
+  "Slot 4 (Light Arrows) was used instead of slot 1 (bow). Any empty slot of the top row should do."
+ ],
+ "extra": [
+  "Each time it gives one free revive and one extra bottle, not endless revives."
+ ]
+}

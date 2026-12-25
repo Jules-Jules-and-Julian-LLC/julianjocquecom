@@ -1,0 +1,16 @@
+{
+ "find": "A spider house pot broken from the next doorway might give its gold token twice",
+ "works": false,
+ "what_happened": "Swamp Spider House, the pot below the entrance door. A bomb left beside it, then through the door: the pot (120 units below) breaks while Link is in the doorway and its Skulltula carries the number of the room he is entering, so it stays when its own room goes away. On the way back, for 25 updates, that Skulltula and a fresh pot with a second one exist side by side. Then the first Skulltula is deleted, before Link gets control back. The token count stayed at 0.",
+ "control": "Same bomb, longer or shorter wait: the bomb disappears with its room and the pot stays whole.",
+ "setup_by_memory": "Day 1, bombs, arrival inside the second room of the spider house. The rest by buttons.",
+ "buttons": "play_c137-0.py",
+ "differs_from_writeup": [
+  "The write-up needs an open passage with both rooms loaded. The Swamp Spider House has none, only sliding doors. The Oceanside one has a single passage (library side room to the chest room), of a kind that keeps both rooms for an update or two only, and no pot, crate or beehive with a Skulltula near it.",
+  "With a door the first half works, as above. The second half fails: a token left behind is out of reach until Link walks back, and is deleted during that walk."
+ ],
+ "extra": [
+  "From the maps: no Skulltula container in either house stands on the line Link walks through a door (distances read off, not walked).",
+  "One picture in the Oceanside house near the open passage hides a Skulltula. It stops Link with a short scene and is out of sight from the passage. Not played."
+ ]
+}

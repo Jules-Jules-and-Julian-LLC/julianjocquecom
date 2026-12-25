@@ -1,23 +1,41 @@
 # Load a room twice and pick up its heart piece twice
 
-Status, 25 Dec 2026: **partly works in the real game (N64 US, emulator).** The doubling is real and pays: 5 heart pieces instead of 1 in Ikana
-Canyon. But the way in on foot described here does not exist in the real maps, so the start of the trick had to be written into memory.
-Not tried on a console. Reader's find c040-0 (`audit/raw/c040.json`). The core glitch is known to players as **actor cloning**.
+Status, 25 Dec 2026: **partly works in the real game (N64 US, emulator).** The doubling is real, and in Southern Swamp it can be done with buttons
+only, but there the game hangs as soon as real graphics are drawn. In Ikana Canyon it is drawn without trouble and pays 5 heart pieces instead of 1,
+but one step had to be written into memory. So nobody can cash it in yet. Not tried on a console.
+Reader's find c040-0 (`audit/raw/c040.json`). The core glitch is known to players as **actor cloning**.
 
 ## In the real game
 
-- **Place:** Ikana Canyon, the area with Sakon's hideout and the loose heart piece on the ledge (room 4), at the dry opening to the canyon (room 0).
-- **Written to memory:** Link was put on the canyon side while only the hideout side was loaded. This is the part nobody can do on foot yet.
-  Everything after it was buttons only.
-- **Done with buttons:** walk up to the opening and back off, four times. Each walk up added one heart piece: 5 lay on the ledge. Then through the
+**Way in that works, buttons only (Southern Swamp, before Woodfall Temple is beaten).** The swamp has two black openings between its two halves.
+
+1. Come from the owl statue, over the crossing toward the Spider House. Delete the east opening with an Ice Arrow (`c074-0.md`, about 2 tries in 3).
+2. Swim out through the place where it stood. Nothing loads: the game still counts Link in the first half. Go as a Zora, because the water
+   is poison there and Link swims too slowly to survive it (a Zora lost 6 of 16 hearts).
+3. At the west opening the game loads the first half again. There are now two heart pieces on the boat house roof.
+
+- **The catch: it hangs.** The first runs had no graphics, and there both pieces were collected. With the real drawing program of the graphics chip (emulated in software)
+  the game stops at the first picture after the second load, 4 runs of 4, in the poisoned and in the cleaned swamp. Most likely a console freezes too.
+  The area is 121 KB and two do not fit, so the new copy lies over the last 38 KB of the old one, which is still drawn. One damaged part covers nearly the whole map, so looking away does not help.
+- **Control:** same presses with an ordinary arrow: the halves swap as they should, 1 heart piece, no hang.
+
+**Place where the copies pay (Ikana Canyon, the area with Sakon's hideout and the loose heart piece).**
+
+- **Written to memory:** Link was put on the canyon side while only the hideout side was loaded. Everything after it was buttons only.
+- **Done with buttons:** walk up to the dry opening and back off, four times. Each walk up added one heart piece: 5 lay on the ledge. Then through the
   opening, onto the scrub's flower, hold A for 45 updates (about 2 seconds), let go, fly to the ledge. All 5 were handed over one after the other: one new heart and one piece.
+  The whole run was also drawn with real graphics: no hang.
 - **Control:** the same trip, but walking back through the opening: 1 heart piece.
+- The Ice Arrow does not help here: Link would have to swim with it in his hands.
+
+**Other claims, checked:**
+
 - **Sideways out of the box: no.** All 32 black openings in the game stand in tunnels narrower than the box. At 23 of them Link was put in the box
   and pushed against both walls: at most 95 units from the middle (150 needed), in Ikana 136 (280 needed). The other 9 were only checked on the map.
 - **Deku Palace: no.** All its openings are clear ones, and those compare the room first. It cannot double its heart piece this way.
-- **What is still open:** a known hard trick (hover, clip, out of bounds) that gets Link past a black opening without touching its box. Not tried.
-  Loose heart pieces also lie behind black openings in Southern Swamp, Goron Village and Pirates' Fortress.
-- **Rerun:** `python3 machine/real/play_room-loads-twice.py`, result in `machine/real/results/room-loads-twice.json`.
+- **Best open lead, read from the map only:** the sewer in Pirates' Fortress. The area with the loose heart piece has a door and a black opening to the same
+  neighbour. It would take two Ice Arrow deletions in a row, the second one hitting the door.
+- **Rerun:** `python3 machine/real/play_room-loads-twice.py` (add `graphics` for the drawn runs), result in `machine/real/results/room-loads-twice.json`.
 
 ## Short version
 
@@ -33,7 +51,7 @@ In the run a normal walk gave 1 heart piece, the trick gave 2, and three more st
 
 ## What to try
 
-**Steps 1 to 3 do not work in any real place** (see above). They are kept because they describe what the native run did.
+**Steps 1 to 3 do not work at any opening tested** (see above). They are kept because they describe what the native run did.
 
 **You can spot the right kind of opening on the screen.** It is filled with flat black that clears as Link walks up to it (from 100 units
 away, gone at 50). If the game fades to another place instead, it was an exit, not a room opening. You need such an opening in a flat wall
@@ -67,7 +85,7 @@ Deku Palace was named here before; the real map ruled it out.
 - **Already taken.** The items check that when they appear, so take nothing before the copies are made.
 - **Leaving.** Another door, or reloading the area, removes every copy. Collect them in the same visit.
 - **Big rooms.** If two copies do not fit in the memory set aside for rooms, the new one overwrites the old one's picture data while both
-  are on screen. That can mean garbage or a crash. Many copies also fill the memory for actors.
+  are on screen. In Southern Swamp that hangs the game. Many copies also fill the memory for actors.
 
 ## What the native run showed
 

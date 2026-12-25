@@ -11,5 +11,18 @@
  "reward-before-record-bank": "The bank's wallet, first cycle",
  "reward-before-record-bank-cycle2": "The bank's wallet, handed over again in the next cycle",
  "room-loads-twice": "One area loaded several times, with several copies of its heart piece",
- "day-three-retries": "Failed Sakon's Hideout: two game overs put Link back inside"
+ "day-three-retries": "Failed Sakon's Hideout: two game overs put Link back inside",
+ "c144-0": "Blow up a Beamos while the hookshot pulls Link in: its head carries him up",
+ "c144-0-bomb": "The same with a bomb and the Stone Mask: higher still",
+ "c148-1": "Lift Mikau in the shallows and carry him up the beach",
+ "c148-1-sand": "Put Mikau down too high up: he ends up under the sand",
+ "c148-1-lock": "Put Mikau down low on the beach with his path used up",
+ "new-file-rupees": "Rupees file 2 has not finished counting turn up in a new file",
+ "postman-reset": "Owl save and RESET: the postman has his hat ready early",
+ "stale-cursor-2": "Kotake's counter: the item put on C becomes an empty bottle",
+ "stale-cursor-4": "The toilet hand takes a title deed, and the deed goes back on C",
+ "stale-cursor-4-swamp": "The scrub still takes the deed the hand already has",
+ "stale-cursor-5": "A mushroom caught into an arrow slot survives the Song of Time",
+ "stale-cursor-5-kotake": "On the new first day, Kotake still accepts that mushroom",
+ "stale-cursor-8": "A fairy revives Link and no fairy is used up"
 }

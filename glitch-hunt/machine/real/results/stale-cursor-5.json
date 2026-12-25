@@ -1,0 +1,15 @@
+{
+ "find": "Something caught into an arrow slot is still there after the Song of Time",
+ "works": true,
+ "what_happened": "Grotto with a mushroom, Light Arrow slot empty. Cursor parked there, a potion drunk, next pause stick up and C on the right update: the button now holds 'empty bottle, Light Arrow slot'. A mushroom was caught with it and the Song of Time played. On the new first day the mushroom was still in that slot and still on the C button, and Kotake accepted it.",
+ "control": "The same mushroom caught the ordinary way (bottle slot): after the Song of Time the bottle is empty.",
+ "setup_by_memory": "Items (no Light Arrows), arrival in the grotto, a counter so it is not Link's very first Song of Time, and the jump from the Clock Tower to Kotake's shop. Catching, song and sale are buttons.",
+ "buttons": "play_stale-cursor.py keep (runs/stale-cursor-5 up to the new cycle, runs/stale-cursor-5-kotake for the sale)",
+ "differs_from_writeup": [
+  "Nothing. It also leaves the real bottle free, so it is one bottle more."
+ ],
+ "extra": [
+  "Shown for a mushroom in slot 4. Eggs, seahorse, Deku Princess and the other slots 0 to 3 are argued from the same code.",
+  "Taking the Mask of Scents off first is needed: with it on, the ocarina button did nothing."
+ ]
+}

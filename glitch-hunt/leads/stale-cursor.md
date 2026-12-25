@@ -1,7 +1,35 @@
 # Stale Cursor Bottle Duplication: how it works, and its sisters
 
-Written 24 December 2026 from the decompilation at /home/user/zeldaret/mm (US). No ROM and no web search were used, so nothing here has been tried in the real game.
+**Status, 25 Dec 2026:** variants 3, 5, 6 and 9 **work in the real game** (US version in an emulator, glitch done with buttons only). See the next section. The other variants have not been
+tried there. Nothing was tried on a console.
+
+Written 24 December 2026 from the decompilation at /home/user/zeldaret/mm (US). Everything below "The short version" is from that time, from reading and from runs without the game.
+Where it differs from the next section, the next section counts.
 The data version, with full test steps for every variant, is `stale-cursor.json`. The programs that ran the real functions are in `harness-stale-cursor/`.
+
+## In the real game
+
+Tried on 25 Dec 2026 with `machine/real/play_stale-cursor.py`. Results: `machine/real/results/stale-cursor-2.json`, `-4`, `-5` and `-8`. One update is 1/20 of a second.
+
+| Variant | With the trick | Control |
+|---|---|---|
+| 3, Kotake's gap | **One mushroom sold three times (60 rupees). Moon's Tear, Magic Beans and Deku Nuts became three empty bottles** | bottle emptied, nothing else changes |
+| 5, toilet hand and deed | **Piece of Heart from the hand, and the same Land deed then bought the Swamp deed from the scrub** | deed gone, scrub cannot be paid |
+| 6, keep a catch | **A mushroom in the Light Arrow slot was there on the new first day. Kotake took it** | mushroom in a bottle slot is lost |
+| 9, free revive | **Three revives from two fairies**, and an empty bottle in the Light Arrow slot | two revives from two fairies |
+
+Corrections:
+
+- **Kotake's gap is on update 6** after the A press that closes her last text box, not 4. With R held START also works on update 7. Every other update does nothing.
+- **A plain C press there only works with items that are allowed indoors.** The Bunny Hood worked: Link puts it on and its slot becomes a bottle. Bombs are greyed out and did nothing.
+  START and the menu worked for all three items tried, so use that.
+- **The one good update for the edge push is not the same everywhere.** Counted from START it was update 9 in the Stock Pot Inn and update 11 in a grotto and in the well. In each place only
+  one update worked. By eye: the first moment the menu has finished opening.
+- **Variant 5:** the Land deed stays on C even after the scrub has taken it.
+- **Variant 6:** take the Mask of Scents off before playing the ocarina.
+
+Set by memory: items, time of day, the place where each test starts, and three jumps that replace walking (inn to swamp, Clock Tower to Kotake, into the well). Only the Land deed and only slots 4
+and 5 were tried. The Ocarina slot itself (variant 1) was not repeated.
 
 ## The short version
 
@@ -195,6 +223,6 @@ Quickest single test of the whole theory: after step 2 of section 1, with the cu
 
 ## 9. Not done
 
-- Nothing was tried in the real game. Apart from Kotake, the Curiosity Shop, the Postman and Madame Aroma, no NPC code was executed.
+- Variants 1, 2, 4, 7, 8, 10, 11 and 12 were not tried in the real game. Apart from Kotake, the Curiosity Shop, the Postman and Madame Aroma, no NPC code was executed.
 - The harness checks US code only. Other versions were not compared.
 - A Takkuri idea was not pursued: he steals the first bottle and it is returned at the Song of Time, so a C button still bound to slot 18 might yield one more.

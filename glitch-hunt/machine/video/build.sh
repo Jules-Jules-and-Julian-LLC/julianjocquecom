@@ -28,12 +28,10 @@ make -s -C "$SRC/mupen64plus-rsp-cxd4/projects/unix" -j"$JOBS" all APIDIR="$API"
 cp -f "$SRC/mupen64plus-rsp-cxd4/projects/unix/mupen64plus-rsp-cxd4-sse2.so" "$OUT/film-rsp-cxd4.so"
 
 O="-O3 -msse4.1 -fPIC -fvisibility=hidden"
-gcc $O -w -I"$RDP" -c "$RDP/core/n64video.c" -o "$OUT/obj/n64video.o" &
 g++ $O -w -std=c++14 -I"$RDP" -c "$RDP/core/parallel.cpp" -o "$OUT/obj/parallel.o"
-wait $!
-gcc $O -Wall -Wextra -I"$RDP" -I"$API" -c "$HERE/m64filmvideo.c" -o "$OUT/obj/m64filmvideo.o"
+gcc $O -w -I"$RDP" -I"$RDP/core" -I"$API" -c "$HERE/m64filmvideo.c" -o "$OUT/obj/m64filmvideo.o"
 # same file name as the plugin that draws nothing: emu.py then loads it when GH_EMU_LIBDIR=$OUT
-g++ -shared -o "$OUT/libm64nullvideo.so" "$OUT"/obj/{m64filmvideo,n64video,parallel}.o -lpthread -ldl
+g++ -shared -o "$OUT/libm64nullvideo.so" "$OUT"/obj/{m64filmvideo,parallel}.o -lpthread -ldl
 # everything else is the very same machine code as in the normal build
 for f in libmupen64plus.so.2 libm64host.so mupen64plus-rsp-hle.so mupen64plus.ini; do cp -f "$BASE/$f" "$OUT/"; done
 echo "filming build ok -> $OUT"

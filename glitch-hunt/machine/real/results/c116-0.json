@@ -1,0 +1,19 @@
+{
+ "find": "Rupees taken before the Deku Playground game starts still count, so it is won at once",
+ "works": true,
+ "what_happened": "Day 2. Before paying, Deku Link gets into the launch flower the scrub is standing on, flies to the six lifts and takes all six rupees (they also pay out: 50 to 60). He walks back up the ramp, pays the other scrub 10 and launches. The game ends 11 updates after the launch, first with the time-is-up text, then with the text for a new record, and gives the 50 rupees.",
+ "control": "Walking on to the same flower forwards, A pressed at 40 different moments: never in the flower (the scrub pushes him off). Paid and launched with nothing taken before: six rupees left, the clock runs, no win.",
+ "setup_by_memory": "Day 2, 10:00, Deku Link, 50 rupees, arrival in the playground. Everything else by buttons.",
+ "buttons": "play_c116-0.py (runs/c116-0.ghs and rows). The way in: stand about 100 units out on the diagonal, face away from the scrub, hold Z, walk backwards into him, and on the update he steps on to the flower's corner (the 15th here) let go of the stick and press A.",
+ "differs_from_writeup": [
+  "The open question was how to reach a lift before the start. Hopping off the edge does not reach any. The scrub's own flower does: he pushes Link off at walking speed (6 per update), but not at the speed of walking backwards with Z (9 per update).",
+  "The saved record is not almost zero but 120.00 seconds: the clock is stopped before its start time was written, and the game caps the nonsense value at two minutes. The win counts all the same, because it is decided one update earlier with the clock at 0.",
+  "Falling off before the game has started costs nothing. A ramp leads back up."
+ ],
+ "extra": [
+  "Getting into the flower before paying was also done on day 1 and day 3. The rupee round was only played on day 2.",
+  "Taking only some of the six early is enough to make the game shorter (follows from the count, not timed).",
+  "Winning on all three days gives the Heart Piece. The three-day run was not played.",
+  "The scrub whose flower was used stands a few units higher afterwards and no longer talks. The other one does."
+ ]
+}

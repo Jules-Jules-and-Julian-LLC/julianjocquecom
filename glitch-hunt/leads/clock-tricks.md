@@ -1,25 +1,44 @@
 # Three clock tricks: dawn at 6 PM, and message boxes that stop the clocks
 
-Status, 25 Dec 2026: all three were seen in the game's own code, run natively on a PC in a **made-up room** with made-up text. Nothing was
-tried on a ROM, an emulator or a console. Two facts sit in the game file and decide whether they work in the real game:
+Status, 25 Dec 2026, played in the real game (N64 US, emulator; not on a console):
 
-- **Dawn at 6 PM (c140-1)** needs a scarecrow room *without* a dawn camera scene. We do not know if there is one.
-- **Boxes that stop the clocks (c036-1, c036-0)** are only useful if those boxes *wait for a button*. If they fade by themselves, the gain is
-  a few seconds. The jinx box is the exception: it can be opened again with B.
+- **Jinx box against a countdown (c036-0): works**, buttons only.
+- **Hot water and Razor Sword boxes (c036-1, c036-0): hardly worth anything.** They fade by themselves after 2.7 to 3.6 seconds.
+- **Dawn at 6 PM (c140-1): does not work.** Both places where the scarecrow dances have the dawn camera scene.
 
-Each can be checked in the real game in a few minutes.
+## In the real game
+
+**The jinx, at the Ghost Hut in Ikana Canyon.** Good for up to about 30 extra seconds in the 3 minute fight.
+
+1. Come at night, because the Blue Bubbles are only out then. Touch the one on the ledge near the hut. The jinx lasts 60 seconds from the touch.
+2. Go straight into the hut, pay, and press A quickly through the texts. In the test 31 seconds of jinx were left when the fight began.
+3. Whenever no message is on the screen, tap B. The "jinxed" message comes up and the countdown stops. It fades after 2.7 seconds, so tap B again.
+4. The bow on a C button keeps shooting all the while. A or C-up would close the message.
+
+In 30 seconds the countdown lost **0.57 s** while Link shot 11 arrows. Control, the same fight without B: 31.14 s. Over a full minute (jinx written into memory at the start): 1.15 s against 62.29 s.
+
+**Hot spring water**, scooped in the hot spring grotto: 53 updates (2.7 s) of message, and the day clock stood still only for those. **Broken Razor Sword:** 72 updates.
+
+**Dawn at 6 PM:** danced on night 1 and night 2 in the Trading Post and in the Astral Observatory, then stayed until 6 PM. Each time the camera scene ran
+after the dance (Link locked for 58 updates, about 3 seconds) and 6 PM brought a normal night. The bug itself is real: when Southern Swamp, which has no such scene, was loaded at exactly 6:00
+by writing the time into memory, 6 PM on day 2 jumped to 6 AM on day 3. No natural way to load a place at exactly 6:00 was found.
+The Song of Double Time does not reload the place.
+
+**Rerun:** `python3 machine/real/play_clock-tricks.py`, result in `machine/real/results/clock-tricks.json`.
 
 ## Short version
 
-- **Dawn at 6 PM.** Dance with the scarecrow until dawn, then stay in the room. The game forgets to note that dawn has passed. At 6 PM it
+*Written before the game file was available. What the real game says is above.*
+
+- **Dawn at 6 PM** (does not happen, see above). Dance with the scarecrow until dawn, then stay in the room. The game forgets to note that dawn has passed. At 6 PM it
   does dawn again: day 2 jumps straight to the final day, and on the final day the moon falls at 6 PM. The Song of Double Time does it at
   once. It is a curiosity: dancing twice skips a night just as well, and an early moon crash helps nobody.
 - **Stopped day clock.** When bottled hot spring water cools, a message comes up but Link can still move. The three-day clock stands still
-  until the message goes away. The message for a broken Razor Sword does the same. This works in one area only.
+  until the message goes away, which in the real game takes under 3 seconds. The message for a broken Razor Sword does the same.
 - **Stopped minigame timers.** The same messages stop every countdown on the screen. So does the "jinxed" message, which can be opened again
-  and again for a minute. This is the most useful of the three, if the box waits.
+  and again for a minute. This is the most useful of the three, and it works.
 
-## Try it
+## Try it (both answered, see "In the real game")
 
 ### Test 1: dawn at 6 PM (about 3 minutes, night 1)
 
@@ -63,7 +82,7 @@ swimming and a Goron keep rolling.
 
 | Trick | Use | Worth |
 |---|---|---|
-| Hot water or jinx against a timer | More time in a timed game where Link only has to move. Candidates by the source: Treasure Chest Shop (45 s, a walking maze), the Beaver race (100 to 120 s, hold A from before), timed rooms, the Clock Tower roof (300 s) | Best of the three. Needs the box to wait |
+| Hot water or jinx against a timer | More time in a timed game where Link only has to move. Candidates by the source: Treasure Chest Shop (45 s, a walking maze; ruled out since, B is off indoors), the Beaver race (100 to 120 s, hold A from before), timed rooms, the Clock Tower roof (300 s) | Best of the three. Works with the jinx in the Ghost Hut. Hot water gives under 3 seconds |
 | Hot water or Razor Sword against the day clock | Stay in one area as long as you like. In the run the final night stood at 5:19 for 10 minutes, and could have gone on | Small. The known Time Stop glitch also stops the clock, and the box ends with the area |
 | Dawn at 6 PM | Showing that it exists | A curiosity |
 
@@ -130,7 +149,7 @@ community room list shows both a scarecrow and the day watcher in the Observator
 5. `z_message.c:5571-5590`, `z_message_nes.c:623-655`: a text can carry its own end code with a time. This is the missing fact.
 6. `z_play.c:2178`: every new area clears the box.
 
-## What needs the game file
+## What needed the game file (all answered: both rooms have the scene, all three texts fade)
 
 - The day watcher's camera scene number in the Trading Post and the Astral Observatory. None means test 1 works there.
 - The last bytes of texts 0xFA, 0xF9 and 0xF7. `BF` alone: waits for a button. `1C`: fades by itself. `1D`: fades, or a button.

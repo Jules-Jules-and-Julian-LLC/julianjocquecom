@@ -3,10 +3,18 @@
  *
  * How: the emulator keeps its normal high-level RSP plugin, which passes each graphics task to
  * ProcessDList() below. There the task's real microcode runs to its end in the cxd4 RSP interpreter,
- * on COPIES of the signal processor's memory and registers, and its drawing commands go straight to the
- * angrylion RDP core. Only the result in main memory (colour and depth buffers, command buffers) is kept.
- * The emulated machine then sees exactly what it sees with m64nullvideo.c: a list that is done at once,
- * followed by the same "drawing done" interrupt at the same time.
+ * and its drawing commands go straight to the angrylion RDP core. All of it works on COPIES: of the signal
+ * processor's memory and registers, and of main memory. The emulated machine sees exactly what it sees with
+ * m64nullvideo.c: a list that is done at once, the same "drawing done" interrupt at the same time, and no
+ * picture in memory. So a film is, bit for bit, the run without graphics. (Drawing into the game's own memory
+ * is not good enough: the game looks at its depth buffer now and then, takes a few cycles more or less, and
+ * one video frame of difference at a room load is enough to make a long replay end differently.)
+ *
+ * The copy of main memory follows the game: before each list, every word the game has changed since the last
+ * list is taken over; what was drawn stays where the game did not write. The depth buffer is the renderer's
+ * alone: behind the pause menu it holds the still picture, which the game's CPU smooths, and here the CPU would
+ * smooth an empty one. Side effect: photos from the pictograph box come out blank, as without graphics.
+ * GH_FILM_SHARED=1 draws into the game's memory instead, like a console.
  *
  * Installed under the name libm64nullvideo.so in the filming library directory, so that emu.py loads it
  * unchanged when GH_EMU_LIBDIR points there. Environment: GH_FILM_WORKERS = drawing threads (default 1).
@@ -18,10 +26,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #define M64P_PLUGIN_PROTOTYPES 1
 #include "m64p_types.h"
 #include "m64p_plugin.h"
-#include "core/n64video.h"
+/* the whole RDP core, compiled into this file: follow_game() needs its private zb_address */
+#include "core/n64video.c"
 
 #define MI_INTR_DP 0x20
 #define SP_HALT  0x001
@@ -38,6 +48,39 @@ static uint32_t g_mi, g_sp[8], g_pc, g_dpc[DP_NUM_REG];
 static void* g_rsp;
 static unsigned int (*rsp_run)(unsigned int);
 static int g_ready;
+
+/* ---- private copy of main memory ---- */
+static uint8_t *g_ram, *g_seen;               /* what is drawn into; the game's memory as of the last look */
+static uint32_t g_ram_size;
+
+static int make_ram(void)
+{
+    const char* shared = getenv("GH_FILM_SHARED");
+    const size_t room = 16u << 20, guard = 4u << 20;
+    g_ram_size = g_info.version >= 2 && g_info.RDRAM_SIZE ? *g_info.RDRAM_SIZE : RDRAM_MAX_SIZE;
+    if (shared && *shared == '1') { g_ram = g_info.RDRAM; g_seen = NULL; return 1; }
+    if (g_seen) return 1;
+    g_ram = mmap(NULL, room + guard, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    g_seen = mmap(NULL, room, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (g_ram == MAP_FAILED || g_seen == MAP_FAILED) return 0;
+    return mprotect(g_ram + room, guard, PROT_NONE) == 0;      /* cxd4 looks for the end of memory by reading */
+}
+
+static void follow_game(void)
+{
+    uint32_t p, i, z = zb_address & (RDRAM_MAX_SIZE - 1), zend;
+    if (!g_seen) return;
+    zend = z ? z + (*g_info.VI_WIDTH_REG > 320 ? 576 * 454 * 2 : 320 * 240 * 2) : 0;
+    for (p = 0; p < g_ram_size; p += 1024) {
+        const uint32_t* real = (const uint32_t*)(g_info.RDRAM + p);
+        uint32_t *seen = (uint32_t*)(g_seen + p), *mine = (uint32_t*)(g_ram + p);
+        if (!memcmp(real, seen, 1024)) continue;
+        for (i = 0; i < 256; i++) if (real[i] != seen[i]) {
+            seen[i] = real[i];
+            if (p + 4 * i - z >= zend - z) mine[i] = real[i];
+        }
+    }
+}
 
 /* ---- the picture of the latest vertical interrupt ---- */
 static uint32_t g_pic[640 * 625];
@@ -104,7 +147,7 @@ EXPORT int CALL RomOpen(void)
     const char* w = getenv("GH_FILM_WORKERS");
     int i, workers = w ? atoi(w) : 1;
 
-    if (!load_rsp()) return 0;
+    if (!load_rsp() || !make_ram()) return 0;
     vi[VI_STATUS] = g_info.VI_STATUS_REG;   vi[VI_ORIGIN] = g_info.VI_ORIGIN_REG; vi[VI_WIDTH] = g_info.VI_WIDTH_REG;
     vi[VI_INTR] = g_info.VI_INTR_REG;       vi[VI_V_CURRENT_LINE] = g_info.VI_V_CURRENT_LINE_REG;
     vi[VI_TIMING] = g_info.VI_TIMING_REG;   vi[VI_V_SYNC] = g_info.VI_V_SYNC_REG; vi[VI_H_SYNC] = g_info.VI_H_SYNC_REG;
@@ -113,8 +156,7 @@ EXPORT int CALL RomOpen(void)
     for (i = 0; i < DP_NUM_REG; i++) dp[i] = &g_dpc[i];
 
     n64video_config_init(&c);
-    c.gfx.rdram = g_info.RDRAM;
-    c.gfx.rdram_size = g_info.version >= 2 && g_info.RDRAM_SIZE ? *g_info.RDRAM_SIZE : RDRAM_MAX_SIZE;
+    c.gfx.rdram = g_ram; c.gfx.rdram_size = g_ram_size;
     c.gfx.dmem = (uint8_t*)g_mem;
     c.gfx.vi_reg = vi; c.gfx.dp_reg = dp;
     c.gfx.mi_intr_reg = &g_mi; c.gfx.mi_intr_cb = nothing;
@@ -125,7 +167,7 @@ EXPORT int CALL RomOpen(void)
     n64video_init(&c);
 
     memset(&r, 0, sizeof(r));
-    r.RDRAM = g_info.RDRAM; r.DMEM = (unsigned char*)g_mem; r.IMEM = (unsigned char*)(g_mem + 1024);
+    r.RDRAM = g_ram; r.DMEM = (unsigned char*)g_mem; r.IMEM = (unsigned char*)(g_mem + 1024);
     r.MI_INTR_REG = &g_mi;
     r.SP_MEM_ADDR_REG = &g_sp[0]; r.SP_DRAM_ADDR_REG = &g_sp[1]; r.SP_RD_LEN_REG = &g_sp[2]; r.SP_WR_LEN_REG = &g_sp[3];
     r.SP_STATUS_REG = &g_sp[4]; r.SP_DMA_FULL_REG = &g_sp[5]; r.SP_DMA_BUSY_REG = &g_sp[6]; r.SP_SEMAPHORE_REG = &g_sp[7];
@@ -153,6 +195,7 @@ EXPORT void CALL RomClosed(void)
 static void draw_list(void)
 {
     int i;
+    follow_game();
     memcpy(g_mem, g_info.DMEM, 4096);
     memcpy(g_mem + 1024, g_info.IMEM, 4096);
     memset(g_sp, 0, sizeof(g_sp));
@@ -189,6 +232,7 @@ EXPORT void CALL UpdateScreen(void)
     now[3] = *g_info.VI_V_START_REG; now[4] = *g_info.VI_Y_SCALE_REG;
     if (g_valid && shown_lists == g_dlists && !memcmp(now, shown, sizeof(now)) && !(now[1] & 0x40)) return;
     memcpy(shown, now, sizeof(now)); shown_lists = g_dlists;
+    follow_game();
     memset(&fb, 0, sizeof(fb));
     n64video_update_screen(&fb);
     g_valid = fb.valid && fb.width <= 640 && fb.height <= 625;

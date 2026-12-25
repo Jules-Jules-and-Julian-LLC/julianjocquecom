@@ -1,0 +1,18 @@
+{
+ "find": "Kotake's gap: put any item on C while she pays for a mushroom, and that item's slot becomes an empty bottle",
+ "works": true,
+ "what_happened": "In Kotake's potion shop on day 1, second mushroom sale of the cycle. After the A press that closes her last text box, START on the 6th game update opens the pause menu. Moon's Tear was put on the button that had shown the mushroom, menu closed: Kotake paid 20 rupees, Moon's Tear became an empty bottle and the mushroom stayed in its bottle. Done three times in a row with the same mushroom: Moon's Tear, Magic Beans and Deku Nuts became three bottles, rupees went from 20 to 80. The other way also worked: pressing the Bunny Hood's C button on that same update puts the mask on and turns the mask's slot into an empty bottle.",
+ "control": "Same talk, nothing pressed in the gap: the mushroom's own bottle is emptied, 20 rupees, no item changes. START on any other update from 1 to 12 does nothing.",
+ "setup_by_memory": "Items (one bottle with a mushroom), the two flags for 'Kotake already got her first mushroom' and 'Koume saved', arrival in the shop. Walking, talking, menus and presses are buttons.",
+ "buttons": "play_stale-cursor.py kotake (rows in runs/stale-cursor-2.buttons.json, start in runs/stale-cursor-2.ghs)",
+ "differs_from_writeup": [
+  "The gap is on game update 6 after the A press, not 4: the end of the camera scene takes two updates longer in the real shop.",
+  "Holding R (shield) gives update 6 and 7 for START, as predicted: one extra.",
+  "An ordinary C press only works with items that are allowed indoors. Bombs are greyed out there and nothing happened. The START way works with every item tried."
+ ],
+ "extra": [
+  "The item is destroyed: only use things you can get again or do not need.",
+  "The first mushroom of a cycle has no gap, so two sales are needed (the mushroom of the first sale is really gone).",
+  "One update is 1/20 of a second."
+ ]
+}

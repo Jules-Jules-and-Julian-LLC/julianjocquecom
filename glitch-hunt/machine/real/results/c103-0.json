@@ -1,0 +1,17 @@
+{
+ "find": "Steer Epona from afar, then A puts Link on her back at any distance",
+ "works": true,
+ "what_happened": "Milk Road, after a real owl save made from Epona's back and loaded from the file menu. Ocarina out and away again: Link stands in the air 26 units above the ground and the game still counts him as riding. The stick drives Epona while he stays exactly where he is. She went 1,774 units away, past the exit to Termina Field, without setting it off. One press of A: Link is beside her on the next update and in the saddle within two seconds, still in Milk Road. The same past the exit to the Gorman track, 850 units away. When she stops on the exit itself (1,397 units away), A puts him on her and the area changes at once. A potion instead of the ocarina works too.",
+ "control": "Same ride without the owl save: the C buttons are off, the ocarina does not come out. Same save with a normal dismount: A from about 300 units does nothing.",
+ "setup_by_memory": "Items, songs, time, arrival in Termina Field. Buttons: Epona's Song, mounting, the ride into Milk Road, the owl save from the saddle, title screen, file menu, and the trick.",
+ "buttons": "play_c103-0.py (runs/c103-0.ghs starts right after the save is loaded; rows for the run past the exit to Termina Field)",
+ "differs_from_writeup": [
+  "Nothing in the trick. Reading the owl save was right too: B holds the bow, so loading the file leaves the C buttons on.",
+  "Leaving the saddle and steering worked on the first try, no precise timing anywhere.",
+  "The owl statue only talks to a rider when Epona has come to a complete stop. Before that, A does nothing."
+ ],
+ "extra": [
+  "Real maps of all areas Epona is allowed in: behind every exit there is only a short strip that ends in a wall (the largest, at the Gorman track, is about 700 by 700 units). So crossing an exit without setting it off leads nowhere useful (from the map, not played except Milk Road).",
+  "Not tried in the real game: whether enemies can hurt the hanging Link, and walls between him and her."
+ ]
+}
