@@ -11,5 +11,5 @@
  "control": "Same push without a song: the walking scene starts after 33 updates. Same push with Double Time: skipped, as known.",
  "setup_by_memory": "Items, 3 hearts, day 1 13:00, hidden owl statue, Link's place in the water behind Mikau. After that buttons only.",
  "buttons": "runs/nmg-mikau-soar-away.ghs + .buttons.json",
- "cost_elsewhere": "Would let the route keep day 1 for Woodfall and skip the temple raising scene there (20.5 s in all, measured), but the second trip to Mikau, the longer swim to Pirates' Fortress and the swamp without Zora cost about the same (estimated, range -13 to +7 s). See work/woodfall.md."
+ "cost_elsewhere": "Would let the route keep day 1 for Woodfall and skip the temple raising scene there (20.5 s in all, measured), but the second trip to Mikau, the longer swim to Pirates' Fortress and the swamp without Zora cost about the same (estimated, range -13 to +7 s). Other reloads that keep day 1, from letting go of Mikau to standing beside him again: Zora Cape and back 527 updates plain (legs measured), about 545 to 650 with the time stop it needs (estimated), out of bounds void at least 446 when Link came by soaring. Double Time 361, break-even 411. So doing Mikau on day 1 in the present order loses 7 to 12 s with the time stop. See work/woodfall.md."
 }
