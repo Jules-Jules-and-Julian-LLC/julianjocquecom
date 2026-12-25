@@ -1,0 +1,75 @@
+{
+ "id": "reward-before-record",
+ "status": "draft: timing from native runs in a made-up hut; the real texts and the item camera may shift the frame",
+ "units": "Counts game updates (20 per second). Multiply by 3 for video frames before running.",
+ "start": "Savestate in the Swamp Tourist Center on the way out of a ride that beat the best score: Koume has just handed over the heart piece and its text is complete. Human Link, full hearts, ocarina on C-Down, Song of Soaring known, at least one owl statue struck, WEEKEVENTREG_26_40 clear.",
+ "inputs": [
+  {
+   "frames": 1,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "A"
+   ],
+   "why": "close the heart piece text"
+  },
+  {
+   "frames": 3,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [],
+   "why": "the item pose ends; Link turns idle for one frame"
+  },
+  {
+   "frames": 1,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "C-down"
+   ],
+   "why": "ocarina, 4 frames after the A press"
+  },
+  {
+   "frames": 40,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [],
+   "why": "the ocarina comes out and Koume stays silent"
+  },
+  {
+   "frames": 60,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "C-down, C-left, C-up, C-down, C-left, C-up, 10 frames apart"
+   ],
+   "why": "Song of Soaring; then say yes and pick a statue"
+  }
+ ],
+ "vary": "The ocarina press on frames 1 to 14 after A (native: only 4 works, 7 with one heart missing). Then mashing C-down at 5 and 10 presses a second from every phase. Then the same for Madame Aroma's bottle text, with the Song of Time instead of Soaring.",
+ "watch": [
+  {
+   "field": "gSaveContext.save.saveInfo.weekEventReg[26] & 0x40",
+   "expect": "stays 0 (control without the ocarina: set by her next line)"
+  },
+  {
+   "field": "player.actor.world.pos",
+   "expect": "free to play; no text box with Koume opens"
+  },
+  {
+   "field": "gSaveContext.save.saveInfo.weekEventReg[57] & 0x08",
+   "expect": "Aroma only: stays 0"
+  }
+ ],
+ "success": "After the next ride with a better score the offered item is GI_HEART_PIECE again and the heart piece count goes up; the control run gives 50 rupees."
+}

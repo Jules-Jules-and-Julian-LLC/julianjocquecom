@@ -1,0 +1,64 @@
+{
+ "id": "new-file-rupees",
+ "status": "draft: seen in the real save, load and counter code; the file-select screens themselves were not run",
+ "units": "Counts game updates (20 per second). Multiply by 3 for video frames before running.",
+ "start": "Savestate in West Clock Town at the bank in file 2 (second slot): Adult's Wallet, 0 rupees, 200 or more in the bank, South Clock Town owl already struck. Slot 1 empty.",
+ "inputs": [
+  {
+   "frames": "talk",
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "A"
+   ],
+   "why": "withdraw 200; the counter needs 200 updates (10 s)"
+  },
+  {
+   "frames": "under 200",
+   "stick": "walk to the owl statue in South Clock Town",
+   "buttons": [],
+   "why": "the counter keeps climbing through doors and texts"
+  },
+  {
+   "frames": 2,
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "A, then the second answer"
+   ],
+   "why": "owl save while rupeeAccumulator is above 0"
+  },
+  {
+   "frames": "title and file select",
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [
+    "START",
+    "A"
+   ],
+   "why": "make a new file in slot 1 and open it; never open file 2"
+  }
+ ],
+ "vary": "Save with 1, 50, 99, 100 and 180 rupees left. With and without a console reset. File 1 new, with a Song of Time save, with its own owl save.",
+ "watch": [
+  {
+   "field": "gSaveContext.rupeeAccumulator (0x1018)",
+   "expect": "above 0 when file 1 starts"
+  },
+  {
+   "field": "gSaveContext.save.saveInfo.playerData.rupees",
+   "expect": "climbs by itself to the uncounted amount, at most 99 in a new file"
+  },
+  {
+   "field": "gSaveContext.fileNum",
+   "expect": "0"
+  }
+ ],
+ "success": "A brand-new file 1 owns more than 0 rupees before Link has picked anything up."
+}

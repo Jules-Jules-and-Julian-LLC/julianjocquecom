@@ -1,0 +1,62 @@
+{
+ "id": "room-loads-twice",
+ "status": "draft: distances from native runs in a made-up area; the real openings and grottos must be read from the game file first (machine/romdata/halls.py)",
+ "units": "Counts game updates (20 per second). Multiply by 3 for video frames before running.",
+ "start": "Savestate in the Woods of Mystery (scene 0x64), human Link about 250 units in front of a black opening (En_Holl, type 0) with open floor beside it and a grotto in the same area; nothing taken yet behind the opening.",
+ "inputs": [
+  {
+   "frames": "until 90 units from the opening's plane",
+   "stick": [
+    0,
+    60
+   ],
+   "buttons": [],
+   "why": "under 150 the far room is loaded and becomes the current room"
+  },
+  {
+   "frames": "until 160 units from its middle, sideways",
+   "stick": [
+    60,
+    0
+   ],
+   "buttons": [],
+   "why": "leave the box through its side (half width 150), staying within 150 units of the plane"
+  },
+  {
+   "frames": "walk to the grotto",
+   "stick": "away from the wall",
+   "buttons": [],
+   "why": "no opening may be approached from the front on the way"
+  },
+  {
+   "frames": "in and out of the grotto",
+   "stick": [
+    0,
+    0
+   ],
+   "buttons": [],
+   "why": "on return only the far room is loaded"
+  },
+  {
+   "frames": "until 90 units from the plane again",
+   "stick": [
+    0,
+    60
+   ],
+   "buttons": [],
+   "why": "asks for the far room a second time"
+  }
+ ],
+ "vary": "The sideways exit at 60 to 140 units from the plane; then stepping back to between 150 and 200 units and in again, one more copy each time.",
+ "watch": [
+  {
+   "field": "play.roomCtx.curRoom.num / prevRoom.num",
+   "expect": "after step 2: far room / near room and not repaired; after the grotto: far room / -1"
+  },
+  {
+   "field": "actor list",
+   "expect": "every actor of the far room twice, same id, same place, after the last step"
+  }
+ ],
+ "success": "Two actors of the same id stand at the same place in the far room. Where a loose heart piece lies, picking it up opens the text box twice and the count goes up by two."
+}
