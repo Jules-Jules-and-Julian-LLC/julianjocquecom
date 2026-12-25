@@ -1,0 +1,15 @@
+{
+ "find": "Great Bay Coast: skip Mikau's walk up the beach by letting go of him at the shore and soaring away; he lies on the beach at the next visit",
+ "section": "Zora Mask",
+ "works": true,
+ "saves_seconds": 0,
+ "how_measured": "Real game (N64 US, emulator), 20 updates = 1 s. Walking scene: 686 updates. Song of Double Time (current route): 308 updates from the last note, Link stays beside Mikau. Soaring: 378 updates from the last note to standing at the owl statue, plus 399 for a plain swim and run back. As a detour it is slower than the route. It costs nothing only where the route soars away anyway.",
+ "difficulty": "Easy. Mikau must be about 7 units short of where he touches ground; the ocarina can come out any time in the next 30 updates or so (0, 10, 20 and 30 tried, all good; 40 and 50 were too late, the scene had started).",
+ "known_status": "The ZeldaSpeedRuns page lists other ways (time stop with superslide, time stop push, Goron, Double Time) and the all masks route an out of bounds void. Soaring is not on those pages. Not searched further.",
+ "allowed_in_nmg": "Yes, only ordinary play and a song.",
+ "what_happened": "Mikau bobs up and down. He touches the ground while Link flies off, the game sets its 'on the beach' flag, and the walking scene cannot start because the flying scene is running. At the next visit he lies on the beach and the Song of Healing gives the Zora Mask at once. The hour of the day does not change.",
+ "control": "Same push without a song: the walking scene starts after 33 updates. Same push with Double Time: skipped, as known.",
+ "setup_by_memory": "Items, 3 hearts, day 1 13:00, hidden owl statue, Link's place in the water behind Mikau. After that buttons only.",
+ "buttons": "runs/nmg-mikau-soar-away.ghs + .buttons.json",
+ "cost_elsewhere": "Would let the route keep day 1 for Woodfall and skip the temple raising scene there (20.5 s in all, measured), but the second trip to Mikau, the longer swim to Pirates' Fortress and the swamp without Zora cost about the same (estimated, range -13 to +7 s). See work/woodfall.md."
+}

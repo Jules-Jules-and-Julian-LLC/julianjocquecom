@@ -22,6 +22,7 @@ BG, INK, WHITE, DIM, LINE, YELLOW, DARK = "#141414", "#cccccc", "#ffffff", "#9a9
 HEAD = ("/usr/share/fonts/X11/Type1/c0583bt_.pfb", "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf")
 BODY = ("/usr/share/fonts/opentype/inter/Inter-Regular.otf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf")
 PANEL, L, R = 672, 48, 624
+SPANS = {}                                                            # rendered file -> (part, seconds paused before, seconds held after), for sound.py
 VERSION = 6                                                           # raise it when the look changes
 
 
@@ -154,7 +155,7 @@ def piece(side, mark, part, wait, hold):
             graph = (f"[0:v]setpts=(PTS-STARTPTS)/{speed},fps={FPS},scale=in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv{near}{pads},setsar=1[v];[1:v]{png}[run];[2:v]{png}[wait];[3:v]{png}[side];"
                      f"[v][run]overlay=0:0:enable='gte(t,{wait})'[x];[x][wait]overlay=0:0:enable='lt(t,{wait})',pad=1920:1080:{PANEL}:0[y];[y][side]overlay=0:0,format=yuv420p[out]")
             ff("-ss", a, "-t", round(b - a, 3), "-i", film, "-i", t + "/run.png", "-i", t + "/wait.png", "-i", t + "/side.png", "-filter_complex", graph, "-map", "[out]", *X264, out)
-    return keep([mark, part, wait, hold, os.path.getsize(film), int(os.path.getmtime(film))], make)
+    out = keep([mark, part, wait, hold, os.path.getsize(film), int(os.path.getmtime(film))], make); SPANS[out] = (part, wait, hold); return out
 
 
 def thumb(c, short):
@@ -173,7 +174,8 @@ def thumb(c, short):
 def clock(s): s = math.ceil(s - .01); return f"{s // 60}:{s % 60:02d}"
 
 
-def main():
+def plan(only=()):
+    """Render what is missing. Gives back the settings, [(files, seconds)] in the order of the film, and a function that fills in the number of clips."""
     Y = json.load(open(HERE + "/youtube.json")); cuts = json.load(open(HERE + "/web_cuts.json")); short = Y["short"]; os.makedirs(WORK, exist_ok=True)
     def clip(n, c):
         w = cuts.get(c["clip"], {}); parts = [(list(p) + [None] * 4)[:7] for p in c.get("parts") or w["parts"]]
@@ -187,10 +189,14 @@ def main():
         n += 1; jobs.append((c["clip"], lambda n=n, c=c: clip(n, c)))
     count = lambda text: text.replace("{n}", str(n))
     jobs += [("end", lambda: still(end(Y["end"], short), Y["end"]["seconds"]))]
-    only = sys.argv[1:]
     def run(job):
         files = job[1](); s = sum(map(seconds, files)); print(f"{job[0]:36s}{s:7.2f} s {sum(map(os.path.getsize, files)) / 1e6:6.1f} MB  {' '.join(os.path.basename(f)[:-4] for f in files)}", flush=True); return files, s
     with concurrent.futures.ThreadPoolExecutor(JOBS) as pool: done = list(pool.map(run, [j for j in jobs if not only or j[0] in only]))
+    return Y, done, count
+
+
+def main():
+    only = sys.argv[1:]; Y, done, count = plan(only); short = Y["short"]
     if only: return
     with open(WORK + "/list.txt", "w") as f: f.writelines(f"file '{p}'\n" for files, _ in done for p in files)
     ff("-f", "concat", "-safe", 0, "-i", WORK + "/list.txt", "-c", "copy", "-movflags", "+faststart", f"{OUT}/new.mp4"); os.replace(f"{OUT}/new.mp4", f"{OUT}/mm-glitches.mp4")
