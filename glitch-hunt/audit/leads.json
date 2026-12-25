@@ -1975,7 +1975,7 @@
   "real": true,
   "reachable": 2,
   "score": 4,
-  "why": "Confirmed: no ground test at z_player.c:6084-6104, Player_IsGoronOrDeku is the only form gate, and the handler chain the original agent had not checked does exist (Player_Action_19 -> Player_Action_2 at :15002 -> sActionHandlerList1 with handler 10 at :5217). This is the mechanism of bomb hovering and hover boosts, among the best documented glitches in both N64 Zeldas, so it is real and reachable but not new; score discounted for that.",
+  "why": "Confirmed: no ground test at z_player.c:6084-6104, Player_IsGoronOrDeku is the only form gate, and the handler chain the first reading had not checked does exist (Player_Action_19 -> Player_Action_2 at :15002 -> sActionHandlerList1 with handler 10 at :5217). This is the mechanism of bomb hovering and hover boosts, among the best documented glitches in both N64 Zeldas, so it is real and reachable but not new; score discounted for that.",
   "rank": 53,
   "id": "c002-2"
  },
@@ -3415,7 +3415,7 @@
   "real": true,
   "reachable": 1,
   "score": 3,
-  "why": "The silent drop is real (z_collision_check.c:1173-1175, 1236-1238, 1302-1304; grep finds no caller that uses the return value). Reaching a cap in normal play is unsupported: the reporting agent counted no scene, scene data is absent without the ROM, and the densest props gate registration by distance (z_obj_tsubo.c:508-512, z_en_kusa.c:484-489, z_obj_grass.c:287-299). Player-spawned colliders (bombs, arrows) are far too few to fill 50 slots. Worth a collider count per room once a ROM is available, starting with the Goron Racetrack.",
+  "why": "The silent drop is real (z_collision_check.c:1173-1175, 1236-1238, 1302-1304; grep finds no caller that uses the return value). Reaching a cap in normal play is unsupported: the first reading counted no scene, scene data is absent without the ROM, and the densest props gate registration by distance (z_obj_tsubo.c:508-512, z_en_kusa.c:484-489, z_obj_grass.c:287-299). Player-spawned colliders (bombs, arrows) are far too few to fill 50 slots. Worth a collider count per room once a ROM is available, starting with the Goron Racetrack.",
   "rank": 39,
   "id": "c021-3"
  },

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Majora's Mask glitch hunt</title>
-<meta name="claude:search" content="Results of a computer search of The Legend of Zelda: Majora's Mask (N64) for new glitches. It lists the best finds with steps to try on a real console, explains why Epona could hop the fence, shows every lead that survived checking with its place in the game's code, and says what the hunt still needs. Typewriter-style page, also called a glitch tracker, bug board or speedrun research log.">
+<!--HEAD-->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
@@ -76,6 +76,10 @@ table.t { border-collapse: collapse; width: 100%; font-size: 15px; }
 .body { padding: 0 0 14px 44px; font-size: 15px; }
 .body dt { font-family: var(--display); color: var(--dim); font-size: 13px; margin-top: 8px; }
 .body dd { margin: 0; max-width: 85ch; overflow-wrap: anywhere; }
+.ai { border: 1px solid var(--rule); border-left: 8px solid var(--mark); background: var(--card); padding: 12px 18px; margin: 0 0 26px; max-width: 86ch; }
+.ai b { color: var(--max); } .ai p { margin: 0 0 8px; } .ai p:last-child { margin: 0; }
+.home { margin: 22px 0 0; font-size: 20px; } .home a { text-decoration: none; }
+.watch { margin: 0 0 24px; } .watch a, .need a, .foot a { color: var(--max); }
 .foot { color: var(--dim); font-size: 14px; max-width: 80ch; border-top: 1px solid var(--rule); padding-top: 14px; }
 dialog { width: min(880px, calc(100vw - 24px)); max-height: 88vh; border: 1px solid var(--rule); background: var(--card); color: var(--text); padding: 0; }
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
@@ -99,15 +103,18 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 <body>
 <div class="wrap">
   <header>
+    <!--TOP-->
     <h1 id="title"></h1>
     <p class="sub" id="sub"></p>
+    <aside class="ai" id="ai" aria-label="AI disclosure"></aside>
+    <p class="watch" id="watch" hidden></p>
     <div class="nums" id="tiles"></div>
   </header>
   <section id="eponaBox" hidden><h2 id="eponaHead"></h2><div id="epona" class="fig"></div></section>
   <section id="findsBox" hidden><h2 id="findsHead">Try these first</h2><p class="lead" id="findsLead"></p><div id="finds"></div></section>
   <section id="quickBox" hidden><h2 id="quickHead"></h2><p class="lead" id="quickLead"></p><div class="scroll"><table class="t two" id="quickTable"></table></div></section>
   <section id="blindBox" hidden><h2 id="blindHead"></h2><div id="blind"></div></section>
-  <section id="need" class="need" hidden><h2>What the hunt needs from you</h2><ul id="needList"></ul></section>
+  <section id="need" class="need" hidden><h2>Got a console?</h2><ul id="needList"></ul></section>
   <section id="machine" hidden><h2>The machine</h2><p class="lead" id="machineLead"></p><div class="scroll"><table class="t" id="machineTable"></table></div></section>
   <section>
     <h2>Every lead</h2>
@@ -132,7 +139,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const J = id => { try { return JSON.parse($(id).textContent); } catch (e) { return null; } };
   const S = J('d-status') || {}, leads = J('d-leads') || [], docs = J('d-docs') || {};
-  $('title').innerHTML = S.title || ''; $('sub').textContent = S.sub || '';
+  $('title').innerHTML = S.title || ''; $('sub').textContent = S.sub || ''; $('ai').innerHTML = (S.ai || []).map((x, i) => `<p>${i ? '' : '<b>AI disclosure.</b> '}${esc(x)}</p>`).join('');
+  if (S.watch) { $('watch').hidden = false; $('watch').innerHTML = S.watch; }
   $('tiles').innerHTML = (S.tiles || []).map(t => `<div><b>${esc(t.value)}</b><span>${esc(t.label)}</span></div>`).join('');
   const docBtn = (d, label) => d && docs[d] ? `<button class="more" data-doc="${esc(d)}">${esc(label || 'Full write-up')}</button>` : '';
   if ((S.finds || []).length) {
@@ -144,7 +152,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   if (S.epona) { $('eponaBox').hidden = false; $('eponaHead').textContent = S.epona.head; $('epona').innerHTML = S.epona.html + docBtn(S.epona.doc); }
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && !v.dataset.off) v.play().catch(() => { v.controls = true; }); else v.pause(); }), { threshold: .5 });
   document.querySelectorAll('.find video, #epona video').forEach(v => { if (calm) { v.controls = true; return; } seen.observe(v); const flip = () => { if (v.paused) { delete v.dataset.off; v.play().catch(() => {}); } else { v.dataset.off = 1; v.pause(); } }; v.onclick = flip; v.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }; });
-  if ((S.need || []).length) { $('need').hidden = false; $('needList').innerHTML = S.need.map(n => `<li>${esc(n)}</li>`).join(''); }
+  if ((S.need || []).length) { $('need').hidden = false; $('needList').innerHTML = S.need.map(n => `<li>${n}</li>`).join(''); }
   if ((S.machine || []).length) { $('machine').hidden = false; $('machineLead').textContent = S.machineLead || ''; $('machineTable').innerHTML = '<tr><th>Part</th><th>What it does</th><th>Measured</th></tr>' + S.machine.map(m => `<tr><td>${esc(m.part)}</td><td>${esc(m.state)}</td><td>${esc(m.measured)}</td></tr>`).join(''); }
   $('ledgerLead').textContent = S.ledgerLead || ''; $('foot').textContent = S.foot || '';
   const short = k => { const t = String(k || '').split(/[;(,\/]| listed | in its /)[0].trim(); return t.length > 34 ? t.slice(0, 32).trim() + '…' : t; };
@@ -163,5 +171,6 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
 })();
 </script>
+<!--BOTTOM-->
 </body>
 </html>

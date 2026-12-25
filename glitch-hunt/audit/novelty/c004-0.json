@@ -39,6 +39,6 @@
     "novelty": "known",
     "known_as": "Wizrobe defeated before its second-phase cutscene (documented as a bug in the comments of the public decompilation; not in the catalogue)",
     "title": "Hitting the Wizrobe each time it reappears can kill it before its second phase starts.",
-    "note": "The public decompilation's own bug comment says the Wizrobe can be defeated with a well-timed attack before the second-phase cutscene starts, and describes the Secret Shrine softlock that can follow, so this is documented even though the catalogue has no Wizrobe entry and I know of no named speedrun trick for it. If the owner wants the time save, the part to try is repeating the hit on the same platform until it dies, in a room whose platforms are level."
+    "note": "The public decompilation's own bug comment says the Wizrobe can be defeated with a well-timed attack before the second-phase cutscene starts, and describes the Secret Shrine softlock that can follow, so this is documented even though the catalogue has no Wizrobe entry and I know of no named speedrun trick for it. For a time save, the part to try is repeating the hit on the same platform until it dies, in a room whose platforms are level."
   }
 }

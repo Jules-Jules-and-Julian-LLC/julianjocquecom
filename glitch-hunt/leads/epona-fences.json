@@ -1,6 +1,6 @@
 [
  {
-  "name": "Down a slope at a fence with no solid top, just after a carrot (best guess for the 2005 trick)",
+  "name": "Down a slope at a fence with no solid top, just after a carrot (best guess for the old fence trick)",
   "mechanism": "Epona's forward line tilts with the ground. As she comes off the foot of a slope it still points down and meets the fence at or just under ground level. The height probe behind the fence finds only ground, so the obstacle reads as zero or less. Below speed 13.8 that is refused; above it the code has no lower limit and she jumps. Beats plain sheets and the game's own fences whose top is switched off (types 4, 5, 6).",
   "code_refs": [
    "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3820-3835",
@@ -27,7 +27,7 @@
  },
  {
   "name": "Epona takes a too-tall fence from higher ground",
-  "mechanism": "The height of an obstacle is measured from Epona's own feet, not from the ground at the fence. Standing N units higher makes the fence read N units shorter, so a fence she always refuses on the level is accepted. Second half of the best guess for the 2005 trick: same recipe, for fences that are solid but too tall.",
+  "mechanism": "The height of an obstacle is measured from Epona's own feet, not from the ground at the fence. Standing N units higher makes the fence read N units shorter, so a fence she always refuses on the level is accepted. Second half of the best guess for the old fence trick: same recipe, for fences that are solid but too tall.",
   "code_refs": [
    "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3875-3889",
    "src/overlays/actors/ovl_En_Horse/z_en_horse.c:3950-3988",

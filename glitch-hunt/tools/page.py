@@ -76,6 +76,22 @@ t = open(R("page/template.html")).read()
 for tag, val in (("/*STATUS*/{}", status), ("/*LEADS*/[]", out), ("/*DOCS*/{}", docs)):
     assert t.count(tag) == 1, tag
     t = t.replace(tag, safe(val))
-os.makedirs(R("page/dist"), exist_ok=True)
-open(R("page/dist/index.html"), "w").write(t)
+# Two editions of the same page: the live artifact, and the one on the website (speedrunning/MM/, in the site's look).
+SITE = os.path.join(ROOT, "..", "speedrunning", "MM")
+HEAD = """<meta name="description" content="Glitches in Majora's Mask found by generative artificial intelligence and played in the real game: clips, steps and what is known about each.">
+<meta property="og:title" content="Majora's Mask glitches found by generative AI, played in the real game">
+<meta property="og:description" content="Clips, exact steps and what was already known. Made with generative artificial intelligence.">
+<meta property="og:image" content="https://julianjocque.com/speedrunning/MM/clips/epona-fences.jpg">
+<link rel="icon" type="image/x-icon" href="../../assets/favicon.ico">
+<script src="../../theme.js"></script>
+<script>document.documentElement.dataset.theme = document.documentElement.classList.contains('light') ? 'light' : 'dark';</script>"""
+css = open(os.path.join(ROOT, "..", "style.css")).read()
+foot_css = "".join(m.group(0) for m in re.finditer(r"@import[^;]+;", css)) + "\n".join(m.group(0).strip() for m in re.finditer(r"[^{}]*\b(?:other-creations|writeshite|ptatotp)[^{}]*\{[^{}]*\}", re.sub(r"/\*.*?\*/", "", css, flags=re.S)))
+HEAD += "\n<style>" + foot_css + "</style>"
+def edition(path, parts):
+    h = t
+    for k, v in parts.items(): h = h.replace("<!--%s-->" % k, v)
+    os.makedirs(os.path.dirname(path), exist_ok=True); open(path, "w").write(h)
+edition(R("page/dist/index.html"), dict(HEAD=open(R("page/art/search_meta.txt")).read().strip(), TOP="", BOTTOM=""))
+edition(os.path.join(SITE, "index.html"), dict(HEAD=HEAD, TOP='<p class="home"><a href="../../index.html" aria-label="Home">🏠</a> <a href="../">Speedrunning</a></p>', BOTTOM='<script src="../../footer.js"></script>'))
 print("drafts left out:", sorted(drafts)); print("page:", auto, "| docs", len(docs), "|", os.path.getsize(R("page/dist/index.html")) // 1024, "KB")

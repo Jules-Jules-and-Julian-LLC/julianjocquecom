@@ -3,7 +3,7 @@
 Status, 25 Dec 2026: **works in the real game at two places** (US version, emulator, buttons only, with control runs): the shut gate of Romani Ranch
 during Romani's balloon practice, and the late gate on Milk Road on night 2. Nowhere else found. Not yet tried on a console.
 
-For the person who found the 2005 trick. Plain language first, code at the end. The rules in sections 1 to 5 were first checked by running the game's real
+Plain language first, code at the end. The rules in sections 1 to 5 were first checked by running the game's real
 horse, fence and collision code on a PC (`harness-epona/`) with **made-up fences**. The real maps and the real game came later: see the next section.
 Distances are in game units; at full carrot speed she covers about 450 a second.
 
@@ -44,7 +44,7 @@ It leads to Gorman Track, which can be reached in other ways too.
 directions. She hops some other odd walls, but only onto ground she or Link reaches anyway. No jump out of bounds was found. The gate at Gorman Track refused
 all 66 real rides. This is a search with a grid, so a very small spot could have slipped through.
 
-**Which one was yours in 2005?** The game cannot tell. The ranch gate fits well: early in the game, a gate she always refuses, and a slope beside it.
+**Is this the fence trick people remember from the early days?** The game cannot tell. The ranch gate fits well: early in the game, a gate she always refuses, and a slope beside it.
 
 ## 1. The answer in one minute
 
@@ -61,7 +61,7 @@ then fly over a second thing the game never looked at.
 
 She decides **230 to 150 units before the fence**. At full speed that is half to a third of a second before it, and she gets only 3 or 4 checks.
 
-## 2. The 2005 trick: most likely explanation
+## 2. The old fence trick: most likely explanation
 
 **Certain:** if she really hopped, the game's own rule said yes. Nothing pushed her through.
 
@@ -183,7 +183,7 @@ hillside only** (11 of 24 lines, 0 of 24 when the area was loaded after 5:30). W
 
 ## 7. What is not known
 * Nothing here has been seen on a console. The two places were played in an emulator with exact stick angles; how often a hand gets them is open.
-* Which fence the 2005 trick was at.
+* Which fence the old trick was at.
 * Bug A in the real game.
 * Sections 2 to 5 were run in the harness with made-up fences, except the two ways without a jump. The real hurdles are 64 tall, the real gates 75; both are 320
   wide and 20 thick. The special rules in section 6 were only read in the code.
