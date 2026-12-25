@@ -4266,7 +4266,7 @@
    "Time Stop"
   ],
   "do": "With a bottle item in hand, hold R to shield while targeting and press the bottle's button on the next frame (or interrupt a bottle use/death).",
-  "effect": "Camera sticks beside Link, the clock stops and cutscene triggers do not fire; movement becomes camera-relative. Used for Mikau cutscene skip.",
+  "effect": "Camera sticks beside Link, the clock stops and cutscene triggers do not fire; movement becomes camera-relative. Used for Mikau cutscene skip. Also used on a chest with a heart piece: it gives the piece without opening, again and again (GameFAQs thread, 2009).",
   "cause": "Community: interrupting the bottle action leaves the 'in cutscene item' state set. || 3DS-specific.",
   "code_refs": [
    "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_67",
@@ -4828,9 +4828,9 @@
   "name": "Madame Aroma glitch",
   "aliases": [],
   "also": [],
-  "do": "Not known to us: The Cutting Room Floor only names it.",
-  "effect": "Makes it easy to fill all six bottle slots.",
-  "cause": "Not known to us. leads/reward-before-record.md may describe the same trick.",
+  "do": "Japanese version only: deliver the Letter to Mama to her in every cycle.",
+  "effect": "A new bottle each time, up to all six slots.",
+  "cause": "The Japanese version does not check whether she already gave it; later versions do.",
   "code_refs": [
    "src/overlays/actors/ovl_En_Al/z_en_al.c"
   ],

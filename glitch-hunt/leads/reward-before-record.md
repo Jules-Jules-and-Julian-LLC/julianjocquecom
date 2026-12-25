@@ -11,7 +11,7 @@ the note is never made and he can win the reward again.
 | Reward | Does it work? | How often |
 |---|---|---|
 | Heart piece from Koume's boat archery | **Yes.** Take out the ocarina on the one frame Link is free, then soar away | every ride, same cycle. Nine in a row in the test; hearts have no limit |
-| Madame Aroma's bottle of Chateau Romani | **Yes**, the same way, then the Song of Time. May be the known "Madame Aroma glitch" | once per cycle |
+| Madame Aroma's bottle of Chateau Romani | **Yes**, the same way, then the Song of Time. Known on the Japanese version, which never checks; this gets past the check in the US version | once per cycle |
 | The bank's wallet for 200 rupees | **Only if** somebody else you can talk to is nearer to Link than the banker. No timing needed | once more, in the next cycle, as the **Giant's Wallet** |
 
 Koume is the surest place to try it. The bank is worth the most to a runner, because it is open from the first cycle.
@@ -125,7 +125,9 @@ I went through every talk script and every character that hands something over. 
 
 ## How sure this is
 
-- **Known already?** Not in our catalogue of about 300 glitches, and nothing turned up in web searches on 25 December 2026.
+- **Known already?** Koume and the bank: not in our catalogue of about 300 glitches, and nothing turned up in web searches on 25 December 2026. Madame Aroma: players know
+  a "Madame Aroma glitch" on the **Japanese** version, which never checks whether she already gave the bottle (The Cutting Room Floor, read as a search extract). The US version
+  added the check; this way around it was not found. Endless heart pieces are also known from **chests**, with the Time Stop bottle trick (GameFAQs thread, 2009).
 - **Made up in the test:** the room, the positions, one-line texts, the boat ride itself (I set the score, the real record check ran), Aroma's timetable
   and her letter, the amount typed at the bank, and the second person there.
 - **Open without the game file:**

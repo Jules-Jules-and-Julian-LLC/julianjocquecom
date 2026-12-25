@@ -49,11 +49,11 @@
   ],
   "confirm": "She gives another bottle instead of 50 rupees; WEEKEVENTREG_57_08 stays clear.",
   "ran_natively": true,
-  "documented": "variant: The Cutting Room Floor names a 'Madame Aroma glitch' that fills all six bottle slots; its steps were not found, so this may be the same",
+  "documented": "variant: on the Japanese version she never checks whether she already gave the bottle (The Cutting Room Floor, 'Madame Aroma glitch'); the US version does, and a way around that check was not found in web searches on 25 December 2026",
   "value": 5,
   "confidence": 4,
   "id": "c071-1",
-  "known_as": "Madame Aroma glitch (named by The Cutting Room Floor)"
+  "known_as": "Madame Aroma glitch (Japanese version only)"
  },
  {
   "name": "The bank's 200-rupee wallet can be paid out again, as the Giant's Wallet, if somebody else stands nearer to Link than the banker",
