@@ -20,7 +20,7 @@
   ],
   "confirm": "Boulder object +0x180 holds an address; the word there is 01000000 after the hit and F7CFFFFF after the pour. The boulder breaks one frame after the action ends.",
   "ran_natively": "true: with the real Link, wave, memory, water and boulder code, driven by buttons only. Quick spin works on frames 14 and 15, partly charged spin on 14 to 16, no other frame from 0 to 22. Boulder broken on frame 135. Controls that did nothing: no bottle, empty bottle, large memory gap, big spin, Great Fairy's Sword.",
-  "documented": "yes",
+  "documented": "yes (Damage Flag Corruption, October 2026)",
   "value": 9,
   "confidence": 5
  },
@@ -45,7 +45,7 @@
   ],
   "confirm": "Waterfall object +0x180 holds an address; the word there is 00010000 after the hit and 0C03FB9C after the fish. The waterfall's switch flag flips.",
   "ran_natively": "true: with the real Link, bubble, memory and waterfall code the flowing waterfall froze and set its switch flag on exactly one bottle frame per distance (60 to 300 units). Control: spring water instead of a fish did nothing. Thawing was run with a simplified Link. Memory layout of the real rooms is unknown.",
-  "documented": "no (not in known-a.json or known-b.json)",
+  "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 7,
   "confidence": 3
  },
@@ -70,7 +70,7 @@
   ],
   "confirm": "Knight object +0x5D8 holds an address; the word there is 00000020 after the hit and AE20034C after the bugs. The knight's action pointer (+0x420) changes to EnKnight_Die.",
   "ran_natively": "true: with the real Link, arrow and memory and the knight's real damage function, he died with the bottle on frame 2 and on no other frame from 0 to 8. Control: a fish instead of bugs did nothing. The knight's body was a stand-in around his real hit data. Igos himself uses the same check (read only).",
-  "documented": "no (not in known-a.json or known-b.json)",
+  "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 7,
   "confidence": 3
  },
@@ -93,7 +93,7 @@
   ],
   "confirm": "Torch object +0x1CC holds an address; the word there is 00000020 after the hit and 0C03FB9C after the fish. +0x1DC becomes non-zero.",
   "ran_natively": "true: with the real Link, arrow, memory and torch code the torch lit with the bottle on frame 2 up to 220 units and frame 3 from 280 to 460. Control: spring water instead of a fish did nothing. The arrow's launch height was set by hand.",
-  "documented": "no (not in known-a.json or known-b.json)",
+  "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 5,
   "confidence": 3
  },
@@ -114,7 +114,7 @@
   ],
   "confirm": "Boulder object +0x180 holds an address; the word there is 01000000 after the hit, then F7CFFFFF or AFB20034.",
   "ran_natively": "true: with the real wave, memory, water and boulder code and a simplified Link it broke in every gap size tried from 0x1D0 to 0x2000 and at the open end of memory. Nothing poured: did not break.",
-  "documented": "no (not in known-a.json or known-b.json)",
+  "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 5,
   "confidence": 4
  },
@@ -135,7 +135,7 @@
   ],
   "confirm": "The object breaks one frame after the action ends.",
   "ran_natively": "true: ordinary boulders types 0 and 1 broke with spin + water, large snowballs with arrow or bubble + the listed contents, all with a simplified Link. Nothing released: never.",
-  "documented": "no (not in known-a.json or known-b.json)",
+  "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 3,
   "confidence": 4
  },
@@ -159,7 +159,7 @@
   ],
   "confirm": "Torch object +0x1CC holds an address; the word there becomes 3C073E4C.",
   "ran_natively": "true, but only with a simplified Link: the torch lit with the second statue's effect. The waterfalls reacted too, but the song has no effect there in the game. Starting the ocarina on the right frame with the real Link was not run.",
-  "documented": "no (not in known-a.json or known-b.json)",
+  "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 2,
   "confidence": 2
  },
@@ -179,7 +179,7 @@
   ],
   "confirm": "Gyorg object +0x410 holds an address; the word there changes from 02000000.",
   "ran_natively": "true, but only as a rough check: a hand-made beam object and a stand-in body around his real damage function. No practical gain, because the Fierce Deity already kills him quickly.",
-  "documented": "no (not in known-a.json or known-b.json)",
+  "documented": "variant of Damage Flag Corruption (ZSR.GG); this target or use not found described",
   "value": 1,
   "confidence": 2
  }

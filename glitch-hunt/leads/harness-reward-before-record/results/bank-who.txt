@@ -1,0 +1,5 @@
+somebody stands nearer than the banker the whole time (30 units, the banker 45):
+  press A                      (lock-on held for 0 frames) (banker first in the list)         -> the other person answers
+  press A                      (lock-on held for 0 frames) (other person first in the list)   -> the other person answers
+  Z-target the banker, press A (lock-on held for 33 frames) (banker first in the list)         -> the banker answers; wallet holds 200, 'wallet received' mark SET, Link walked 15 units away
+  Z-target the banker, press A (lock-on held for 25 frames) (other person first in the list)   -> the banker answers; wallet holds 200, 'wallet received' mark not set, Link walked 689 units away

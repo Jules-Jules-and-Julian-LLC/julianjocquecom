@@ -233,14 +233,15 @@
    "GID"
   ],
   "versions": "N64 JP 1.0/1.1, US, PAL (and GC/VC ports) unless noted",
-  "do": "Enter a state where an item pickup is pending but its cutscene cannot start (water, ledge, etc.).",
-  "effect": "Link moves freely with a pending pickup; prerequisite for GIM and banned in glitchless rules.",
+  "do": "Enter a state where an item pickup is pending but its cutscene cannot start (water, ledge, etc.), or drop a bottled fish at Link's feet just before buying or selling: the fish keeps offering itself and holds the shop's item back.",
+  "effect": "Link moves freely with a pending pickup; prerequisite for GIM and banned in glitchless rules. With the fish it makes the Curiosity Shop bottle duplication 'extremely easy' (ZeldaSpeedRuns).",
   "cause": "The pickup cutscene only starts from specific player actions; getItemId stays latched.",
   "code_refs": [
    "src/code/z_actor.c:Actor_OfferGetItem"
   ],
   "year": null,
   "sources": [
+   "https://www.zeldaspeedruns.com/mm/tech/collection-delay",
    "https://www.zeldaspeedruns.com/mm/misc/get-item-manipulation",
    "https://tasvideos.org/9546S",
    "https://pastebin.com/QTLsN52h"

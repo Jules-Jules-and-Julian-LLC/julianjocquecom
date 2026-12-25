@@ -1,0 +1,77 @@
+[
+ {
+  "name": "Koume's boat archery heart piece can be won again and again in the same cycle",
+  "mechanism": "Koume's prize script gives the heart piece, starts a forced talk, and sets WEEKEVENTREG_26_40 only after that talk. The forced talk is offered with PLAYER_IA_NONE, so Player_Action_65 lets Link stand idle for one frame first. On that frame the item buttons are handled before the talk, so the ocarina comes out. The Song of Soaring then leaves the room and the flag is never set.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Dnh/z_en_dnh.c:184 OFFER_ITEM(GI_HEART_PIECE)",
+   "src/overlays/actors/ovl_En_Dnh/z_en_dnh.c:187 AUTOTALK",
+   "src/overlays/actors/ovl_En_Dnh/z_en_dnh.c:190 SET_WEEK_EVENT_REG(26_40)",
+   "src/overlays/actors/ovl_En_Dnh/z_en_dnh.c:315-323 EnDnh_Init",
+   "src/code/z_msgevent.c MsgEvent_Autotalk",
+   "src/overlays/actors/ovl_player_actor/z_player.c:17566 Player_Action_65",
+   "src/overlays/actors/ovl_player_actor/z_player.c:5385 Player_TryActionHandlerList",
+   "src/overlays/actors/ovl_player_actor/z_player.c:8095 Player_ActionHandler_0",
+   "src/overlays/actors/ovl_player_actor/z_player.c:7978 Player_ActionHandler_Talk",
+   "src/overlays/actors/ovl_En_Tru_Mt/z_en_tru_mt.c:337-351 func_80B76980",
+   "src/code/z_parameter.c:2570",
+   "src/code/z_message.c:5767-5807"
+  ],
+  "steps": [
+   "Boat archery open (Woodfall Temple beaten, Koume saved), full hearts, ocarina on C-Left, C-Down or C-Right, Song of Soaring, one owl statue struck",
+   "Beat the best score (a new file starts at 19) and let Koume hand over the heart piece",
+   "Press A to close its text and press the ocarina button exactly 4 frames (0.2 s) later, or tap it fast: 10 taps per second work half of the time",
+   "The ocarina comes out and Koume stays silent: play the Song of Soaring, do not put the ocarina away",
+   "Walk back in, ride again and score at least one more than last time"
+  ],
+  "confirm": "The next record-beating ride gives a heart piece instead of 50 rupees; WEEKEVENTREG_26_40 stays clear.",
+  "ran_natively": true,
+  "documented": "not in the catalogue (about 300 entries); nothing found in web searches on 25 December 2026",
+  "value": 3,
+  "confidence": 4
+ },
+ {
+  "name": "Madame Aroma's bottle of Chateau Romani can be collected once in every cycle",
+  "mechanism": "Same order as Koume: bottle, forced talk with PLAYER_IA_NONE, then WEEKEVENTREG_57_08. The ocarina wins the one free frame, and the Song of Time keeps the bottle while the flag was never set.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Al/z_en_al.c:220 OFFER_ITEM (Chateau bottle)",
+   "src/overlays/actors/ovl_En_Al/z_en_al.c:236 SET_WEEK_EVENT_REG(57_08)",
+   "src/overlays/actors/ovl_En_Al/z_en_al.c:1046 she only listens from behind",
+   "src/overlays/actors/ovl_player_actor/z_player.c:17566 Player_Action_65",
+   "src/code/z_message.c:6011-6044",
+   "src/code/z_sram_NES.c Sram_SaveEndOfCycle"
+  ],
+  "steps": [
+   "Give her the letter as usual, wearing Kafei's Mask, with full hearts and the ocarina on C-Left, C-Down or C-Right",
+   "Close the bottle's text with A and press the ocarina button exactly 4 frames (0.2 s) later",
+   "Play the Song of Time without putting the ocarina away",
+   "Bring her a new letter in the next cycle"
+  ],
+  "confirm": "She gives another bottle instead of 50 rupees; WEEKEVENTREG_57_08 stays clear.",
+  "ran_natively": true,
+  "documented": "not in the catalogue (about 300 entries); nothing found in web searches on 25 December 2026",
+  "value": 2,
+  "confidence": 4
+ },
+ {
+  "name": "The bank's 200-rupee wallet can be paid out again, as the Giant's Wallet, if somebody else stands nearer to Link than the banker",
+  "mechanism": "The banker gives GI_WALLET_ADULT + current wallet and sets RECEIVED_BANK_WALLET_UPGRADE only in his next line. That line is offered with PLAYER_IA_MINUS1, which normally pulls Link in without a free frame. But only the nearest talk offer counts: an ordinary offer from somebody nearer on the 2nd frame after the closing A press makes the test in Player_Action_65 fail, and the banker can no longer catch Link. After the Song of Time the 200-rupee reward is open again. The nearer person was made up in the run; whether a real one can stand there is not known.",
+  "code_refs": [
+   "src/overlays/actors/ovl_En_Ginko_Man/z_en_ginko_man.c:547 GI_WALLET_ADULT + CUR_UPG_VALUE(UPG_WALLET)",
+   "src/overlays/actors/ovl_En_Ginko_Man/z_en_ginko_man.c:567-569 SET RECEIVED_BANK_WALLET_UPGRADE",
+   "src/overlays/actors/ovl_En_Ginko_Man/z_en_ginko_man.c:587 offer with PLAYER_IA_MINUS1",
+   "src/overlays/actors/ovl_player_actor/z_player.c:17566 Player_Action_65",
+   "src/code/z_actor.c:2059-2076 Actor_OfferTalkExchange (nearest offer wins, a lock-on ignores distance)"
+  ],
+  "steps": [
+   "Bring the account to just under 200 rupees",
+   "Stand straight in front of the banker, hold Z on him and step back a little. When somebody you can talk to is nearer to Link than the banker, press A (untested idea: the postman, in West Clock Town on day 1 at 9:00-9:17, 11:43-12:00, 13:01-13:21 and 14:48-15:00)",
+   "Deposit past 200: Adult's Wallet. Close its text. If it worked, the banker says nothing more and Link can walk away",
+   "Play the Song of Time, withdraw until less than 200 is left, deposit past 200 again: Giant's Wallet"
+  ],
+  "confirm": "The banker stays silent after the wallet text. In the next cycle he gives the Giant's Wallet instead of a blue rupee.",
+  "ran_natively": true,
+  "documented": "not in the catalogue (about 300 entries); nothing found in web searches on 25 December 2026",
+  "value": 4,
+  "confidence": 2
+ }
+]

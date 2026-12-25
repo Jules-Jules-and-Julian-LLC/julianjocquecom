@@ -5,36 +5,38 @@
  "findings": [
   {
    "id": "A-5",
-   "title": "4th Day: any unguarded change of destination in the 22 frames after 6:00 on the last morning replaces the moon crash; the Curiosity Shop peephole is a new place for it",
-   "status": "window and landing reproduced natively; timetables read; whether the shop's rooms contain the day-change actor needs the game file",
+   "title": "4th Day: any unguarded change of destination in the 22 frames after 6:00 on the last morning replaces the moon crash",
+   "status": "reproduced natively; which areas allow the Deku Link and shrine variants needs the game file",
    "player_actions": [
-    "be in the peephole view behind the Curiosity Shop at 6:00 on the last morning",
-    "press B 0 to 21 frames after 6:00 (while the picture turns white)"
+    "be in a telescope view at 6:00 on the last morning and press B 0 to 21 frames after 6:00 (while the picture turns white)",
+    "or, in an area without a sunrise scene, let Deku Link sink in that time"
    ],
    "lands_on": {
-    "Curiosity Shop peephole": "0E30, day 4 (new)",
     "Astral Observatory telescope": "4C20, day 4 (known)",
     "Pirates' Fortress telescope": "4080, day 4 (known)",
     "Deku Link sinks, Southern Swamp poisoned": "A810, day 4 (only without a sunrise scene)",
     "Deku Link sinks, Great Bay Coast / Zora Cape / Pirates' Fortress exterior": "6800 / 6A00 / 7000, day 4 (only without a sunrise scene)",
     "Deku Shrine door shuts Link out": "9E00, day 4 (only without a sunrise scene)",
-    "room timer runs out": "same area, day 4 (same-frame coincidence only)"
+    "room timer runs out": "same area, day 4 (only without a sunrise scene, and by luck)",
+    "Curiosity Shop peephole": "does not work: the clock stands still in that view (see ruled_out)"
    },
-   "timing": "-12..-1 frames: ordinary exit, still day 3. 0..21: day 4. 22: crash, only respawnFlag changes. 23 and later: crash.",
+   "timing": "-12..-1 frames: ordinary exit, still day 3. 0..21: day 4. 22: crash, only respawnFlag changes. 23 and later: crash. Rooftop timer reaching 0:00: 0..20.",
    "code": [
     "src/overlays/actors/ovl_En_Test4/z_en_test4.c:440-444",
-    "src/code/z_parameter.c:5612-5624",
-    "src/overlays/actors/ovl_player_actor/z_player.c:8626-8646",
-    "src/code/z_play.c:1918-1926, 703-714",
-    "src/overlays/actors/ovl_Obj_Nozoki/z_obj_nozoki.c:408-446"
+    "src/code/z_parameter.c:5612-5624 Interface_StartMoonCrash",
+    "src/overlays/actors/ovl_player_actor/z_player.c:8626-8646 (telescope B), 8978-8996 (Deku Link sinks)",
+    "src/code/z_play.c:1918-1926 func_80169EFC, 703-714",
+    "src/code/z_kankyo.c:1203-1207",
+    "src/overlays/actors/ovl_Dm_Stk/z_dm_stk.c:1867-1878",
+    "src/overlays/actors/ovl_En_Weather_Tag/z_en_weather_tag.c:492-501"
    ],
-   "start_state_reachable_in_normal_play": "yes by the timetables in the source (Kafei stays in the room on day 3 if the thief was stopped on night 1; door open 13:00-22:00)",
+   "start_state_reachable_in_normal_play": "yes for the two telescopes; for the others it depends on scene data",
    "byte_order_dependent": false,
-   "known_glitch": "mechanism known as '4th Day' at the two telescopes; the peephole is not in the catalogue. The cause given in known-b.md (the day-change actor does not fire in a telescope view) does not match the run: it fires, and B overwrites its destination.",
+   "known_glitch": "known as '4th Day' at the two telescopes. The cause given in known-b.md (the day-change actor does not fire in a telescope view) does not match the run: it fires, and B overwrites its destination.",
    "files": [
     "results/race_run.txt"
    ],
-   "lead": "leads/fourth-day-peephole.md"
+   "lead": "leads/fourth-day-window.md"
   },
   {
    "id": "A-6",
@@ -442,6 +444,11 @@
    "checked": "read"
   },
   {
+   "what": "4th Day by Wallmaster, rotating room, temple warp, scarecrow, astronomer, Song of Soaring, Deku playground",
+   "why": "none checks for a running scene change, but each holds Link in a scene or text first, which stops the clock, and takes longer than the fade; the playground is closed from 23:30 to 6:00",
+   "checked": "read"
+  },
+  {
    "what": "first-cycle midnight (+2) combined with any exit",
    "why": "Link is frozen in the frame in which the index is written",
    "checked": "run"
@@ -510,6 +517,7 @@
   "the exit list of each area, to turn exit + layer into real landings (A-6)",
   "who uses Termina Field spawn 14 (A-3)",
   "1104 entrance values that read the cartridge and 4288 that need a RAM dump (A-1)",
-  "whether a scene loaded at a wrong spot or layer runs or crashes"
+  "whether a scene loaded at a wrong spot or layer runs or crashes",
+  "whether the help text in the peephole view really stays open until B"
  ]
 }

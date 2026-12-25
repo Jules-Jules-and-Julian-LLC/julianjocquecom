@@ -1,67 +1,139 @@
-# Koume's heart piece and Madame Aroma's bottle can be won again and again
+# Some rewards are noted too late and can be collected twice
 
 Status, 25 Dec 2026: seen in the game's own player, talk, item, ocarina and save code, run natively on a PC. Not tried on a ROM or a console.
-Reader's finds c071-0 and c071-1.
+Reader's finds c071-0 (Koume) and c071-1 (Madame Aroma). The bank's wallet turned up while looking for more of the same.
 
 ## Short version
 
-When Koume has given you the heart piece from her boat archery, Link stands free for one single frame before she talks again.
-The game only notes "heart piece given" during that talk. Take out the ocarina on that frame, soar away, and the note is never made.
-Come back and win another heart piece in the same three days. Nine in a row worked in the test, and there is no limit on hearts.
-Madame Aroma's bottle of Chateau Romani works the same way, once per cycle.
+The game hands over some rewards first and notes "given" only in the next line of talk. If Link gets away before that line,
+the note is never made and he can win the reward again.
+
+| Reward | Does it work? | How often |
+|---|---|---|
+| Heart piece from Koume's boat archery | **Yes.** Take out the ocarina on the one frame Link is free, then soar away | every ride, same cycle. Nine in a row in the test; hearts have no limit |
+| Madame Aroma's bottle of Chateau Romani | **Yes**, the same way, then the Song of Time | once per cycle |
+| The bank's wallet for 200 rupees | **Only if** somebody else you can talk to is nearer to Link than the banker. No timing needed | once more, in the next cycle, as the **Giant's Wallet** |
+
+Koume is the surest place to try it. The bank is worth the most to a runner, because it is open from the first cycle.
+But the person standing nearer was made up in my test, and I do not know whether anybody really comes close enough.
 
 ## What to try
 
-**Copy your file first.** One miss and the note is made for good; the Song of Time does not clear it.
+**Copy your file first.** One miss and the note is made for good. The Song of Time does not clear it.
 
 ### Heart pieces from Koume
 
-You need:
+You need the boat archery (in this cycle: Koume saved, Woodfall Temple beaten), full hearts, the Song of Soaring, one owl statue already
+struck, and the ocarina on C-Left, C-Down or C-Right.
 
-- **The boat archery**, and a score that beats your best. A new file starts with a best of 19, so the first prize takes 20 hits.
-- **Full hearts** when the ride ends.
-- **The ocarina on C-Left, C-Down or C-Right**, the Song of Soaring, and one owl statue already struck.
+1. Beat the best score. A new file starts with a best of 19, so the first prize takes 20 points. Koume hands you the heart piece.
+2. Press A to close its text. Press the ocarina button exactly **4 frames later** (0.2 seconds; a frame is 1/20 second).
+3. The ocarina comes out and Koume stays silent. Play the Song of Soaring and pick an owl statue. Do not put the ocarina away.
+4. Walk back into the hut and ride again for 10 rupees. Score at least one point more than last time.
 
-1. Win the ride. Koume hands you the heart piece.
-2. When its text is complete, press A to close it.
-3. Press the ocarina button exactly **4 frames after that A press**. A frame is 1/20 second, so that is 0.2 seconds later.
-4. The ocarina comes out and Koume stays silent. Play the Song of Soaring and fly to any owl statue. Do not put the ocarina away first.
-5. Walk back into the hut, take another ride and beat your last score by at least one.
+**Easier:** tap the ocarina button fast while you press A. Ten taps per second worked in 1 of 2 cases, five per second in 1 of 4.
+Taps that come too early do no harm.
 
-**What you should see:** a second heart piece instead of 50 rupees. Four of them make a heart, also past 20 hearts.
+**What you should see:** a second heart piece instead of 50 rupees.
 
 ### Bottles from Madame Aroma
 
-1. Bring her the letter as usual, with Kafei's Mask on. She gives you the Chateau Romani.
-2. Close the text with A and press the ocarina button 4 frames later, with full hearts.
-3. Play the Song of Time. The bottle stays, the note is not made.
+1. Give her the letter as usual, wearing Kafei's Mask, with full hearts. She gives you the bottle.
+2. Close its text with A and press the ocarina button 4 frames later, as above.
+3. Play the Song of Time. The bottle stays with you.
 4. Bring her a new letter in the next cycle.
 
 **What you should see:** another bottle instead of 50 rupees.
 
+### The bank's wallet, with the postman (a guess, please test)
+
+On day 1 the postman is in West Clock Town from 9:00 to 9:17, 11:43 to 12:00, 13:01 to 13:21 and 14:48 to 15:00.
+
+1. Have just under 200 rupees in the bank. Stand straight in front of the banker, hold Z on him and step back a little.
+2. When the postman is nearer to you than the banker, press A. The banker should answer, and the postman stops where he is.
+3. Deposit past 200. You get the Adult's Wallet. Close the text.
+4. If it worked, the banker says nothing more and Link can walk away. Play the Song of Time.
+5. Withdraw until less than 200 is left, then deposit past 200 again.
+
+**What you should see:** the Giant's Wallet, without the Oceanside Spider House.
+If the postman answers, Z was not holding the banker. If Link hops instead of talking, the postman comes after the banker in the game's
+list and cannot be used this way.
+
 ## What makes it fail
 
-- **Wrong frame.** One frame early or late and she talks as usual. The note is made.
-- **You put the ocarina away.** The talk was still waiting and caught Link every time.
-- **Hearts were missing.** The game refills them first and the frame moves. With one heart missing it is frame 7 instead of 4.
-- **Your score was not higher.** The best score is kept in the save, also after the Song of Time. So each extra heart piece needs one more hit
-  than the last. Start low: 20, then 21, then 22. How high the ride can go is the real limit, and I do not know it.
-- **You used something else.** Only the ocarina won the frame. START opens the menu, but the talk is still waiting behind it.
-  A bottle, the Bunny Hood, A and B did nothing.
+- **Wrong frame** (Koume, Aroma). One frame early or late and she talks as usual.
+- **You put the ocarina away.** The talk is still waiting and caught Link every time.
+- **Hearts are missing.** The game refills them first. With one heart missing the frame is 7 instead of 4.
+- **Your score was not higher.** The best score stays in the save, also after the Song of Time. So start low: 20, then 21, then 22.
+- **Another button.** START opens the menu, but nothing more. A bottle, the Bunny Hood, A and B did nothing. Z-targeting somebody else on
+  frame 4 does free Link, but Koume caught him 3 seconds later, when the lock broke. That only helps right beside a door.
 
 ## What the native run showed
 
-| Run | Prizes, in order | Note "already given" |
+| Run | Prizes, in order | Note "given" |
 |---|---|---|
 | Koume, nothing pressed | heart piece, 50 rupees | made after the first |
-| Koume, ocarina on frame 4, Song of Soaring | heart piece, heart piece, heart piece | not made until I let her talk |
-| Koume, nine rides in one cycle | nine heart pieces: 3 hearts became 5 and a quarter | not made |
-| Koume, file with 20 hearts | four heart pieces: 21 hearts | not made |
-| Aroma, nothing pressed | bottle, next cycle 50 rupees | made after the first |
-| Aroma, ocarina on frame 4, Song of Time | one bottle in each of three cycles | not made |
+| Koume, ocarina on frame 4, Song of Soaring | three heart pieces in three rides | not made until I let her talk after the third |
+| Koume, nine rides in one cycle | nine heart pieces: 3 hearts became 5 and a quarter | not made until I let her talk after the ninth |
+| Koume, file with 20 hearts | four heart pieces: 21 hearts | not looked at |
+| Aroma, nothing pressed | bottle, 50 rupees | made after the first |
+| Aroma, ocarina on frame 4, Song of Time | three bottles in three cycles | not made until I let her talk in the third |
+| Bank, nobody near | Adult's Wallet, then a blue rupee in each later cycle | made after the first |
+| Bank, somebody nearer, banker Z-targeted | Adult's Wallet, next cycle the Giant's Wallet | not made |
 
-Pressing the ocarina on each frame from 1 to 14 after the A press worked on frame 4 only, for both of them.
+- **The frame:** the ocarina was tried on each frame from 1 to 14 after the A press. Only frame 4 worked, for Koume and for Aroma.
+- **The bank:** all that counts is who is nearer. With the banker 75 units away and the other person 81, the note was made. At 96 and 82 it was not.
+  With Z held the banker still answered from 194 units away.
+
+## Code trace
+
+All in `src/`. "player" is `overlays/actors/ovl_player_actor/z_player.c`, "koume" is `ovl_En_Dnh/z_en_dnh.c`, "aroma" is `ovl_En_Al/z_en_al.c`,
+"bank" is `ovl_En_Ginko_Man/z_en_ginko_man.c`.
+
+1. Koume's script gives the heart piece (koume:184), asks for a forced talk (187) and sets `WEEKEVENTREG_26_40` only after it (190).
+   Aroma: bottle at aroma:220, `WEEKEVENTREG_57_08` at 236.
+2. When the item text has closed, `Player_Action_65` (player:17566) looks at the waiting talk. If it was offered with `PLAYER_IA_MINUS1`, Link goes
+   straight into it. That is the protection. Scripts offer it with `PLAYER_IA_NONE` (`MsgEvent_Autotalk`, `code/z_msgevent.c`), so Link first turns idle.
+3. On the next frame Link's item buttons are read first (`Player_ProcessItemButtons`, player:3797), and `Player_ActionHandler_0` (8095) takes out the
+   ocarina before `Player_ActionHandler_Talk` (7978) gets its turn.
+4. The Song of Soaring (`code/z_message.c`:5767-5807) or a new cycle (6011-6044) leaves the room. The script is gone and the mark was never set.
+5. Through the door Koume runs her normal desk talk (koume:315-323), so you can pay for another ride.
+   The prize only checks "best score beaten" (`func_80B76980`, `ovl_En_Tru_Mt/z_en_tru_mt.c`:337-351). Hearts are added without a limit (`code/z_parameter.c`:2570).
+6. The banker gives "the wallet after the one you have" (bank:547) and notes it when his next talk starts (567-569). He offers that talk with
+   `PLAYER_IA_MINUS1` (587), so he is protected. But the nearest offer replaces all others (`Actor_OfferTalkExchange`, `code/z_actor.c`:2059-2076).
+   An ordinary offer from somebody nearer, on the 2nd frame after the A press, makes the test in point 2 fail.
+7. The bank's "200 reached" mark (`WEEKEVENTREG_59_40`, bank:169-171) is cleared by the Song of Time, so the reward opens again.
+
+## Every other reward with this order
+
+I went through every talk script and every character that hands something over. Only rewards that could be worth a second copy are listed.
+"Protected" means that Link is pulled into the next line without a free frame.
+
+| Reward | When the game notes it | Verdict |
+|---|---|---|
+| Bank, 200 rupees: wallet (first cycle) | in the next line | protected, except when somebody stands nearer |
+| Swordsman's School: heart piece | in the next line | protected; I know of nobody else in that room |
+| Honey & Darling: heart piece | in the next line | the same, and it takes all three days |
+| Bank, 5000 rupees: heart piece | on the A press that closes the text | safe |
+| Oceanside Spider House: wallet | before the reward | safe |
+| Both shooting galleries: quiver, heart piece | when Link takes it | safe |
+| Bottles: Kotake, aliens, Goron race, beavers | when Link takes it, or before | safe |
+| Heart pieces: Deku Playground, Postman, Keaton, mayor, dog race, jumping game, Evan, spirit house, seahorses, Rosa sisters, frog choir, beavers, gossip stones, toilet hand, postbox, Anju's grandmother, swamp photo contest, scrub in the field | when Link takes it, or before | safe |
+
+- **Late, but worth nothing:** Kafei's Mask, Kamaro's Mask, Romani's Mask and the Pictograph Box. A second copy changes nothing.
+- **Not covered:** chests and loose items, which have no talk. Rupee prizes I only skimmed.
 
 ## How sure this is
 
-- **Known already?** Not in our catalogue of about 300 glitches. I did not search the web for it.
+- **Known already?** Not in our catalogue of about 300 glitches, and nothing turned up in web searches on 25 December 2026.
+- **Made up in the test:** the room, the positions, one-line texts, the boat ride itself (I set the score, the real record check ran), Aroma's timetable
+  and her letter, the amount typed at the bank, and the second person there.
+- **Open without the game file:**
+  - whether the real texts and room camera shift the frame. In the test the item camera made no difference;
+  - how high the boat archery score can go. That is the real limit on Koume's heart pieces;
+  - whether the postman comes near enough to the bank, and whether he comes before the banker in the game's list;
+  - the Goron Mask on frame 4. It stopped the talk, but my room cannot show the change of form.
+- **By reading only:** after you soar away, Koume may still be flying over the swamp. Hitting her there should not give a prize.
+- **For runners:** each extra heart piece costs a whole ride, so it only helps where hearts count. The Giant's Wallet is needed for anything above
+  200 rupees, such as the All-Night Mask. I did not check any category's rules.
+- **Rerun:** `leads/harness-reward-before-record/build.sh`, then `build/twice` with a scenario name. Output is in `results/` there.

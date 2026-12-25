@@ -1,0 +1,6 @@
+Koume, full health. Tapping the ocarina button at a steady speed while A closes the text:
+  one tap every 2 frames (10 per second): OCARINA talk   -> works in 1 of 2
+  one tap every 3 frames (6.7 per second): talk OCARINA talk   -> works in 1 of 3
+  one tap every 4 frames (5 per second): OCARINA talk talk talk   -> works in 1 of 4
+  one tap every 5 frames (4 per second): talk talk talk talk OCARINA   -> works in 1 of 5
+  one tap every 6 frames (3.3 per second): talk talk talk talk OCARINA talk   -> works in 1 of 6

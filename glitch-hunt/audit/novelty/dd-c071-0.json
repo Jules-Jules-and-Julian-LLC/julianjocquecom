@@ -1,0 +1,9 @@
+{
+  "c071-0": {
+    "confirmed": true,
+    "novelty": "new",
+    "known_as": "",
+    "title": "Koume's boat archery heart piece can be won again and again in one cycle by taking out the ocarina on the single free frame after its text",
+    "note": "In a native run of the game's own player, talk, script, ocarina and song code, nine record-beating rides in one cycle gave nine heart pieces, with the 'already given' flag clear until she was allowed to talk after the ninth; with nothing pressed the second win gave 50 rupees. Each repeat needs a higher score than the last. The boat ride itself was not run, its score was set by hand. The room, the texts and the poses were stand-ins and nothing was run on a ROM. Not in our catalogue, and nothing about it turned up in web searches on 25 December 2026."
+  }
+}

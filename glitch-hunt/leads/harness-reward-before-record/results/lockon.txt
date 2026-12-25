@@ -1,0 +1,9 @@
+Z held on somebody else from frame +k, then walking backwards for 120 frames
+  Z on +1: locked on to the other one: no, Koume's talk came on +4, Link is now 45 units away, mark not set
+  Z on +2: locked on to the other one: no, Koume's talk came on +4, Link is now 45 units away, mark not set
+  Z on +3: locked on to the other one: no, Koume's talk came on +4, Link is now 45 units away, mark not set
+  Z on +4: locked on to the other one: yes, Koume's talk came on +65, Link is now 462 units away, mark not set
+  Z on +5: locked on to the other one: no, Koume's talk came on +4, Link is now 45 units away, mark not set
+  Z on +6: locked on to the other one: no, Koume's talk came on +4, Link is now 45 units away, mark not set
+  Z on +7: locked on to the other one: no, Koume's talk came on +4, Link is now 45 units away, mark not set
+  Z on +8: locked on to the other one: no, Koume's talk came on +4, Link is now 45 units away, mark not set

@@ -977,8 +977,8 @@
    "GID"
   ],
   "also": [],
-  "do": "Enter a state where an item pickup is pending but its cutscene cannot start (water, ledge, etc.).",
-  "effect": "Link moves freely with a pending pickup; prerequisite for GIM and banned in glitchless rules.",
+  "do": "Enter a state where an item pickup is pending but its cutscene cannot start (water, ledge, etc.), or drop a bottled fish at Link's feet just before buying or selling: the fish keeps offering itself and holds the shop's item back.",
+  "effect": "Link moves freely with a pending pickup; prerequisite for GIM and banned in glitchless rules. With the fish it makes the Curiosity Shop bottle duplication 'extremely easy' (ZeldaSpeedRuns).",
   "cause": "The pickup cutscene only starts from specific player actions; getItemId stays latched.",
   "code_refs": [
    "src/code/z_actor.c:Actor_OfferGetItem"
@@ -3246,12 +3246,13 @@
  {
   "name": "Bottle damage overwrite (2026)",
   "aliases": [
+   "Damage Flag Corruption",
    "powder keg damage from spring water"
   ],
   "also": [],
-  "do": "Do a magic spin attack and use a bottled item (spring water, or drop a fairy) at the moment the lingering attack hitbox would vanish.",
-  "effect": "The lingering hitbox's damage value is overwritten; in MM it becomes 'powder keg damage', breaking the boulders to the Goron Racetrack and Romani Ranch without a Powder Keg. Found by ZFG, October 2026.",
-  "cause": "Community (ZFG via press): 'has to do with memory loading and unloading'; setups are situational. Decomp: not traced (candidates: melee quad damage fields in func_8083375C and bottle actions).",
+  "do": "Hit something with a magic spin, a Deku bubble or the Fierce Deity's sword beam, and use a bottled item (fairy, bugs, fish or spring water) at the moment the attack would vanish.",
+  "effect": "The lingering hitbox's damage value is overwritten; in MM it becomes 'powder keg damage', breaking the boulders to the Goron Racetrack and Romani Ranch without a Powder Keg. ZSR.GG also lists mirror shield light damage 'and more'. The press credits ZFG; ZSR.GG credits volken330 for Ocarina of Time, and Exodus and SeedBorn for Majora's Mask (October 2026).",
+  "cause": "The target keeps the address of the attack, and the bottle's contents take the attack's memory (our trace: leads/damage-overwrite.md).",
   "code_refs": [
    "src/overlays/actors/ovl_player_actor/z_player.c:func_8083375C",
    "src/overlays/actors/ovl_player_actor/z_player.c:Player_Action_67",

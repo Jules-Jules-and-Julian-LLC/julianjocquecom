@@ -1,0 +1,10 @@
+<svg viewBox="0 0 640 262" role="img" aria-label="Six game frames in a row. A closes the heart piece text on frame 0. Link is free only on frame 4: take out the ocarina then and soar away. On frame 5 Koume would note that you have been paid. Every ride gives one more heart piece" font-family="'Courier Prime','Courier New',monospace" font-size="15" fill="currentColor">
+<rect x="376" y="50" width="80" height="48" fill="var(--mark)"/>
+<g fill="none" stroke="currentColor" stroke-width="2.4"><rect x="16" y="50" width="80" height="48"/><rect x="106" y="50" width="80" height="48"/><rect x="196" y="50" width="80" height="48"/><rect x="286" y="50" width="80" height="48"/><rect x="376" y="50" width="80" height="48"/><rect x="466" y="50" width="80" height="48" stroke-dasharray="4 5"/></g>
+<g font-size="19" font-weight="700" text-anchor="middle"><text x="56" y="80">0</text><text x="146" y="80">1</text><text x="236" y="80">2</text><text x="326" y="80">3</text><text x="416" y="80" fill="var(--mark-ink)">4</text><text x="506" y="80">5</text></g>
+<text x="16" y="34">A: close the text</text><text x="348" y="34">Link is free</text><text x="478" y="34">Koume notes it</text>
+<path d="M416 100V136" stroke="currentColor" stroke-width="2.4"/><path d="M416 146l-6-12h12z"/>
+<text x="312" y="168">Ocarina, then soar away</text>
+<g fill="var(--mark)" stroke="currentColor" stroke-width="2"><path d="M40 244c-20-14-24-37-10-41 6-1 10 4 10 8 0-4 4-9 10-8 14 4 10 27-10 41z"/><path d="M94 244c-20-14-24-37-10-41 6-1 10 4 10 8 0-4 4-9 10-8 14 4 10 27-10 41z"/><path d="M148 244c-20-14-24-37-10-41 6-1 10 4 10 8 0-4 4-9 10-8 14 4 10 27-10 41z"/><path d="M202 244c-20-14-24-37-10-41 6-1 10 4 10 8 0-4 4-9 10-8 14 4 10 27-10 41z"/></g>
+<text x="238" y="230">one more heart piece every ride</text>
+</svg>

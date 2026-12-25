@@ -1,7 +1,12 @@
-# Bottle damage overwrite: why it happens, and three new uses for it (damage-overwrite)
+# Damage Flag Corruption: why it happens, and three uses we have not seen written down (damage-overwrite)
 
-Status: cause found and reproduced with the game's own code, with the real Link driven only by stick and buttons. Three new variants
+Status: cause found and reproduced with the game's own code, with the real Link driven only by stick and buttons. Three more variants
 worked the same way. **Nothing here has been tried on a console or an emulator. There is no game file yet.**
+
+**This glitch is known.** Players call it Damage Flag Corruption and found it in October 2026. The ZSR.GG page on it (read as a search extract)
+already names the Deku bubble as well as the magic spin and the Fierce Deity's beam, with a fairy, bugs, fish or spring water, for powder keg damage,
+mirror shield light damage "and more". What we add is the exact frames, the memory gap each one needs, and three targets we have not seen described:
+the Great Bay waterfall, the torch, and the plain arrow on a fallen knight.
 
 When one of Link's attacks hits something, the target does not write down what kind of attack it was. It keeps the *address* of the attack in
 memory and looks there when it reacts. Starting a bottle action freezes most targets before they can react. While they are frozen the spin's
@@ -14,7 +19,7 @@ Commands: `cd leads/harness-damage && ./build.sh && ./build_full.sh && ./build/f
 
 ## Try it: freeze a Great Bay Temple waterfall without Ice Arrows
 
-Nobody seems to have documented this one. One frame is 1/20 of a second. 100 units is about one and a half times Goron Link's height.
+We have not seen this target described anywhere. One frame is 1/20 of a second. 100 units is about one and a half times Goron Link's height.
 
 1. Be Deku Link with magic, and with a **fish in a bottle** on a C button. Enter the room fresh, with no other fish swimming in it.
 2. Stand 60 to 100 units from a flowing waterfall, facing it, and **hold Z** the whole time (so you do not go into first person).
@@ -86,13 +91,13 @@ An empty bottle action, spring water or a fairy did nothing in any of these cell
 | # | Glitch | What it could skip | Known? | Value | Sure? |
 |---|---|---|---|---|---|
 | 1 | Spin + spring water on a giant boulder | Powder Keg for the Goron Racetrack and Romani Ranch | yes | 9 | 5/5 |
-| 2 | Deku bubble + fish on a Great Bay waterfall | Ice and Fire Arrows for the waterfalls | not in our catalogue | 7 | 3/5 |
-| 3 | Plain arrow + bugs on a fallen knight of Igos | light (Mirror Shield, burning the curtains) to finish them | not in our catalogue | 7 | 3/5 |
-| 4 | Plain arrow + fish on an unlit torch | Fire Arrows or carrying a flame | not in our catalogue | 5 | 3/5 |
-| 5 | Spin + spring water, or arrow + bugs, on a bronze boulder | Goron punches | not in our catalogue | 5 | 4/5 |
-| 6 | Same on large snowballs and ordinary boulders | explosives, Goron form | not in our catalogue | 3 | 4/5 |
-| 7 | Plain arrow + Elegy of Emptiness on a torch, with a statue already out | as 4, without a bottle, Ikana area only (`z_message.c:4696-4702`) | not in our catalogue | 2 | 2/5 |
-| 8 | Fierce Deity beam + water or fairy on a stunned Gyorg | nothing real, he is easy by then | not in our catalogue | 1 | 2/5 |
+| 2 | Deku bubble + fish on a Great Bay waterfall | Ice and Fire Arrows for the waterfalls | this use not found described | 7 | 3/5 |
+| 3 | Plain arrow + bugs on a fallen knight of Igos | light (Mirror Shield, burning the curtains) to finish them | this use not found described | 7 | 3/5 |
+| 4 | Plain arrow + fish on an unlit torch | Fire Arrows or carrying a flame | this use not found described | 5 | 3/5 |
+| 5 | Spin + spring water, or arrow + bugs, on a bronze boulder | Goron punches | this use not found described | 5 | 4/5 |
+| 6 | Same on large snowballs and ordinary boulders | explosives, Goron form | this use not found described | 3 | 4/5 |
+| 7 | Plain arrow + Elegy of Emptiness on a torch, with a statue already out | as 4, without a bottle, Ikana area only (`z_message.c:4696-4702`) | this use not found described | 2 | 2/5 |
+| 8 | Fierce Deity beam + water or fairy on a stunned Gyorg | nothing real, he is easy by then | this use not found described | 1 | 2/5 |
 
 **Test plan, 3 (knights).** Knock a knight down and wait half a second (he ignores hits for 10 frames). He stays down 150 frames. Hold Z, shoot a
 plain arrow into him from about 100 units, press the bottle with bugs 2 frames after letting go. He should die when the action ends. Igos

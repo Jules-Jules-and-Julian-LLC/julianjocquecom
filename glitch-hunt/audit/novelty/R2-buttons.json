@@ -1,0 +1,37 @@
+{
+ "c034-1": {
+  "novelty": "known",
+  "known_as": "Blank B via Honey & Darling (also Ocarina on B from the same minigame, and Blank B via Epona Storage)",
+  "title": "Ending Honey & Darling's game while hanging from a ledge should leave the B button empty.",
+  "note": "The empty B from this minigame is documented; the code explains it: the game parks the sword in the same byte that marks B as disabled, and hanging, climbing or diving overwrites it. The ledge hang as the way to do it is my reading and may already be the standard method. Test first whether Link can hang from the moving platform at all, since its collision data is not in the source tree. Read only, not played.",
+  "test": "Start Honey & Darling's game and creep very slowly off the platform edge so Link hangs. Let the time run out while he hangs, climb up, and see whether B is empty."
+ },
+ "c035-0": {
+  "novelty": "variant",
+  "known_as": "Bottle Duplication (Curiosity Shop method)",
+  "title": "Sell a bottle's contents, get paid, keep it full, and lose no other item.",
+  "note": "Same cause as the documented Curiosity Shop duplication, which swaps another item onto the button and overwrites it. Moving the bottle to an empty C button instead should cost nothing and leave a spare bottle on the old button that has no inventory slot. The pause has to land on about one free frame. That frame was shown by the project's own harness, but never with the button left empty. Test first whether the bottle is still full after the sale.",
+  "test": "With one C button empty, sell a bottle of Gold Dust at the Curiosity Shop and tap START about 4 frames after the last A press. Move the bottle to the empty C button, unpause, and check that you were paid and the bottle is still full."
+ },
+ "c038-1": {
+  "novelty": "known",
+  "known_as": "SRM via night transition pickup",
+  "title": "Picking something up exactly at 6:00 can leave Link holding an object that no longer exists.",
+  "note": "This is the documented night-transition start for SRM, and the catalogue already gives this cause. What the code adds is the exact window: from the start of the pickup until the object is attached (frame 4 for the quick lift, frame 27 for the slow one), and the object must be off camera when 6:00 comes. The slow lift has the longest window, so test that one first.",
+  "test": "Just before 6:00, turn the camera so an object that disappears at the half-day is off screen, and start lifting it as the clock changes. See whether Link ends up carrying nothing visible."
+ },
+ "c105-0": {
+  "novelty": "variant",
+  "known_as": "Collection Delay / Get Item Delay",
+  "title": "Bugs crawling at Link's feet can hold back a shopkeeper's payment while Link walks free.",
+  "note": "Delaying a pickup is known, but I know of no version that uses bugs on land against a shopkeeper. The original Gorman milk example does not work; the Curiosity Shop and Kotake do, on paper, because they hand over the money only after the talk has ended. If it works it should turn the one-frame bottle duplication trick into an easy one. The doubt is whether a bug stays in the small spot in front of Link, so test that first. A flopping fish makes the same kind of offer over a wider area and may do better.",
+  "test": "In Kotake's shop, after her first mushroom, carry one bottle of bugs and one mushroom. Release the bugs at the counter, sell the mushroom quickly, and see whether the text closes with no rupee while Link can still move or pause."
+ },
+ "c052-1": {
+  "novelty": "known",
+  "known_as": "Index Warp Text Overflow (debug menu)",
+  "title": "Each cancelled Song of Soaring lets the map cursor slip one more step off the map.",
+  "note": "Almost certainly the engine of the documented text overflow set-up: one step per play of Soaring fits the reported 2,618 and later 63 plays, though that match is my inference. The catalogue does not spell out this step. The most useful thing to work out is a table of what each step out of range loads on each version, which might show a shorter route or another warp. Test first that the cursor really slips one extra step.",
+  "test": "With only the hidden owl active, push the pause-map cursor off the right edge, unpause, play Soaring and cancel with B. Pause, push right again, then play Soaring and see whether the destination name has changed from the first time."
+ }
+}

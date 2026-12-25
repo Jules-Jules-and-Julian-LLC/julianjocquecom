@@ -1,0 +1,8 @@
+Z-target the banker at 45 units, step back with Z held, then press A:
+  stepping back to  60: at the A press the banker is  75 away, the other person  81 -> the banker answers; wallet holds 200, 'wallet received' mark SET, Link ends 75 units away
+  stepping back to  80: at the A press the banker is  96 away, the other person  82 -> the banker answers; wallet holds 200, 'wallet received' mark not set, Link ends 741 units away
+  stepping back to 100: at the A press the banker is 119 away, the other person  85 -> the banker answers; wallet holds 200, 'wallet received' mark not set, Link ends 764 units away
+  stepping back to 120: at the A press the banker is 134 away, the other person  80 -> the banker answers; wallet holds 200, 'wallet received' mark not set, Link ends 779 units away
+  stepping back to 140: at the A press the banker is 156 away, the other person  82 -> the banker answers; wallet holds 200, 'wallet received' mark not set, Link ends 800 units away
+  stepping back to 160: at the A press the banker is 179 away, the other person  84 -> the banker answers; wallet holds 200, 'wallet received' mark not set, Link ends 823 units away
+  stepping back to 180: at the A press the banker is 194 away, the other person  80 -> the banker answers; wallet holds 200, 'wallet received' mark not set, Link ends 838 units away
