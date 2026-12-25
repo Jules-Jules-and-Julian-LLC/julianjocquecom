@@ -1,7 +1,7 @@
 # Damage Flag Corruption: why it happens, and three uses we have not seen written down (damage-overwrite)
 
 Status, 25 Dec 2026: **the waterfall works in the real game** (N64 US, emulator; not on a console), with buttons only from the central room on.
-The other uses (knight, torch, boulders) ran only in the game's own code on a PC, not yet in the real game.
+The knights of Igos and Igos himself, a torch in Woodfall Temple and bronze boulders also work in the real game, with control runs. Giant and ordinary boulders and snowballs were not tried there.
 
 **This glitch is known.** Players call it Damage Flag Corruption and found it in October 2026. The ZSR.GG page on it (read as a search extract)
 already names the Deku bubble as well as the magic spin and the Fierce Deity's beam, with a fairy, bugs, fish or spring water, for powder keg damage,
@@ -46,6 +46,22 @@ gap is 0x1290, after two 0x2A40, after three 0x3B30. It worked in all 13 orders 
 **Rerun:** `python3 machine/real/play_damage-overwrite.py`, result in `machine/real/results/damage-overwrite.json`.
 
 ---
+
+**Knights and Igos** (`machine/real/play_damage-overwrite-2.py`). Knock him down with the sword and step back 90 to 130 units. In first person, shoot quick plain arrows: hold 10 updates,
+let go for 2. Press R on the update after the last shot and the bugs two updates later (3rd update after letting go). He dies when the bottle action ends. The arrows before the last one
+are needed: the room has two small gaps (0x8D0 and 0x6B0 bytes) that the bugs' program does not fit into, and arrows still in the air fill them. Normally the 6th or 7th arrow counts;
+fewer if something else, such as a dropped heart, already fills a gap. Before the next knight, wait until the old bugs are gone. Controls: arrows without a bottle, one arrow with bugs,
+spring water instead of bugs: he gets up. The set-up was generous: 20 hearts, double defence, Gilded Sword, Hero's Shield, three bottles of bugs.
+
+**Torch** (`play_damage-overwrite-3.py`). Woodfall Temple, main room, 190 units away on the same floor. Bow in first person, stick fully back for 5 to 7 updates, let go, R on the 1st update,
+fish on the 3rd. One arrow is enough. Controls: no bottle, bugs, fish one update early and a flat shot all leave it unlit.
+
+**Bronze boulders** (`play_damage-overwrite-4.py`). Stand 75 units away with your back to it, hold B for 32 updates, spring water 15 to 17 updates after letting go. Or a plain arrow from
+110 units and bugs on the 3rd update. On the Road to Ikana a gap of 0x1400 bytes has to be filled first: 8 arrows as fast as possible. In the Deku Palace garden, spin plus bugs works too.
+In Mountain Village it is unreliable: butterflies sometimes take the memory first. Controls: spin or arrows without a bottle, water 4 updates early, and one arrow in Ikana leave it standing.
+
+**Corrections to the text below:** the bottle goes on update 3 after letting go in first person (4 from about 270 units), not 2. Zora egg and Deku Princess give nothing here. After spring
+water the word read at a bronze boulder is AFB20034, part of the water's program, not F7CFFFFF.
 
 ## The first recipe, written before the game file was available
 

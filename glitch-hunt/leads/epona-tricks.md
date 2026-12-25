@@ -10,7 +10,13 @@ Run it: `python3 machine/real/play_epona-tricks.py`. What it showed:
   the middle of her body. A: he is on her back. A again: he gets off on her side. At her head, or two steps back from the gate, A does nothing.
 - **Far-away mount: works.** Ocarina on her back, B to cancel, and Link hangs in the air. The stick took Epona alone over the exit to Gorman Track, and the area did not
   change. A put him on her back, 1,419 units away and beyond the exit. Riding her over the same exit changes the area. Here the C buttons on horseback were switched on by
-  memory; getting them from an owl save was not played.
+  memory; a real owl save gives them too, see below.
+
+**The C buttons from a real owl save: works.** (`machine/real/play_c103-0.py`) Save at an owl from Epona's back with the bow on B, then load the file: the C buttons stay on.
+Take the ocarina out and put it away, and Link hangs 26 units above the ground while the stick drives Epona. She went 1,774 units away, past the exit to Termina Field, and 850 units
+past the exit to Gorman Track. The area did not change. After one press of A he is beside her on the next update and in the saddle after 40 to 60 updates. If she stops on the exit
+itself (1,397 units away), the area changes as he mounts. A potion works in place of the ocarina. The owl only talks once Epona stands completely still. Controls: on an ordinary ride
+the ocarina button does nothing; after a normal dismount, A from 342 units does nothing.
 - **Before the song: does not work.** The pen fence keeps Link 76.7 units from her, and 80.2 at her flank. The game needs 75. A sword swing gets him to 72.7 for a moment, but
   only in front of her, where nobody can mount. Put inside the pen by memory he can mount her without the song, but she cannot get out: about 150 rides at the fence, none over it.
 - **No place found where either trick gets Link something new.** The maps of all her areas were searched. Thin walls with ground on both sides only hide dead corners, and

@@ -146,7 +146,9 @@ class Pot(Lab2, Files):
 
     def save_here(self):
         """Answer the statue with yes; returns the number of the statue this save belongs to."""
-        self.until(lambda: self.mode() == 66 and self.u8(self.play_ptr + 0x1692A) == 2, 300, "A")          # the yes/no question
+        for i in range(300):
+            if self.mode() == 66 and self.u8(self.play_ptr + 0x1692A) == 2: break                         # the yes/no question
+            self.play("A" if i % 12 == 11 else "", 1)
         self.wait(3); self.play("", 3, 0, -80); self.wait(2); self.play("A", 1); self.until(lambda: self.mode() == 79, 100)
         return self.u16(OWL_ID)
 
@@ -189,7 +191,7 @@ def statue(L):
     b = L.aim(0x1C, lambda: L.held() == pot and L.u16(o + 0x1C) == 0xC01, 2, near=True)
     c = L.aim(0x04, lambda: L.held() == pot and L.u16(o + 4) == 0x0C01, 3, near=True); print(a, b, c)
     print("  statue: question", q, " number", L.u16(o + 0x1C) & 15, "(was 3)  speaks first:", bool(L.u16(o + 4) & 1))
-    for _ in range(60):
+    for _ in range(150):
         if L.mode() or L.crashed(): break
         L.go(L.yaw_to(-573, -230), 1, buttons="Z")
     n = L.save_here(); L.line("saved at the statue"); rows = L.export("bush-srm"); end = L.wake()

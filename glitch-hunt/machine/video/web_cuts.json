@@ -169,7 +169,7 @@
     7.7,
     9.2,
     1,
-    "The ice on the way to Snowhead. Stand between it and Epona's head, hold the stick into her"
+    "Stand between the ice and Epona's head. Hold the stick into her"
    ],
    [
     9.2,
@@ -308,7 +308,7 @@
   "hold": 1.0
  },
  "postman-reset": {
-  "caption": "The Postman's Hat hours early",
+  "caption": "The Postman's Hat at 18:53 instead of 20:13",
   "poster": 13.0,
   "parts": [
    [
@@ -326,7 +326,8 @@
    [
     10.0,
     29.0,
-    16
+    16,
+    "Go to the owl statue in South Clock Town"
    ],
    [
     32.3,
@@ -370,7 +371,8 @@
     1,
     "Link has the Postman's Hat at 18:53"
    ]
-  ]
+  ],
+  "hold": 1.5
  },
  "room-loads-twice": {
   "caption": "One area loaded five times: five heart pieces",
@@ -426,5 +428,131 @@
    ]
   ],
   "hold": 0.8
+ },
+ "c022-2": {
+  "caption": "Epona shoves Link past the boulder on day 1",
+  "poster": 12.4,
+  "parts": [
+   [
+    7.8,
+    9.4,
+    1,
+    "Day 1, Milk Road: play Epona's Song"
+   ],
+   [
+    17.0,
+    28.0,
+    8,
+    "She stops in front of Link. The boulder behind them blocks the road"
+   ],
+   [
+    28.0,
+    33.0,
+    1,
+    "Hold the stick into her head. Open and close the menu"
+   ],
+   [
+    33.0,
+    59.2,
+    8,
+    "16 times in all, the stick held all the time"
+   ],
+   [
+    59.2,
+    63.0,
+    1,
+    "After the last one she shoves him to the far side of the boulder"
+   ],
+   [
+    63.0,
+    66.8,
+    4
+   ],
+   [
+    66.8,
+    71.0,
+    1,
+    "Romani Ranch, open on day 1"
+   ]
+  ]
+ },
+ "epona-tricks": {
+  "caption": "Climb onto Epona through a closed gate",
+  "clip": "epona-tricks-gate-both-ways",
+  "poster": 2.6,
+  "hold": 1.2,
+  "parts": [
+   [
+    0,
+    0.95,
+    1,
+    "Epona stands behind a closed gate. Walk up to it"
+   ],
+   [
+    0.95,
+    4.2,
+    1,
+    "Press A: Link climbs onto her back through the gate"
+   ],
+   [
+    4.2,
+    7.2,
+    1,
+    "Press A again and he gets off on her side of the gate"
+   ]
+  ]
+ },
+ "reward-before-record-bank-cycle2": {
+  "caption": "The bank hands over its wallet a second time",
+  "poster": 10,
+  "parts": [
+   [
+    0.8,
+    2.6,
+    1,
+    "Next cycle, day 1. Link already got a wallet from the bank in the last cycle"
+   ],
+   [
+    2.6,
+    8.8,
+    8,
+    "Back to the bank"
+   ],
+   [
+    16.0,
+    20.0,
+    4,
+    "Take out 5 rupees"
+   ],
+   [
+    20.0,
+    55.0,
+    16,
+    "Take out 5 rupees"
+   ],
+   [
+    56.6,
+    63.4,
+    4,
+    "Put 5 rupees back in"
+   ],
+   [
+    63.4,
+    65.0,
+    1,
+    "Put 5 rupees back in"
+   ],
+   [
+    65.0,
+    68.0,
+    4
+   ],
+   [
+    68.0,
+    72.0,
+    1,
+    "The bank gives the wallet again, now the Giant's Wallet"
+   ]
+  ]
  }
 }
