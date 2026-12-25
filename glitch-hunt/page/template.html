@@ -58,7 +58,7 @@ table.t { border-collapse: collapse; width: 100%; font-size: 15px; }
 .t td, .t th { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .t th { color: var(--dim); font-weight: 400; font-family: var(--display); font-size: 14px; }
 .t td:first-child { color: var(--max); font-weight: 600; }
-.two td { width: 50%; } .two td:first-child { font-weight: 400; }
+.three td { width: 40%; } .three td:first-child { font-weight: 400; } .three td:last-child { width: 20%; min-width: 130px; } .three a, .find a { color: var(--max); }
 .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 12px; }
 .bar input, .bar select { font: inherit; font-size: 15px; background: var(--card); color: var(--text); border: 1px solid var(--line); padding: 7px 10px; border-radius: 2px; min-width: 0; max-width: 100%; }
 .bar input { flex: 1 1 220px; }
@@ -112,7 +112,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   </header>
   <section id="eponaBox" hidden><h2 id="eponaHead"></h2><div id="epona" class="fig"></div></section>
   <section id="findsBox" hidden><h2 id="findsHead">Try these first</h2><p class="lead" id="findsLead"></p><div id="finds"></div></section>
-  <section id="quickBox" hidden><h2 id="quickHead"></h2><p class="lead" id="quickLead"></p><div class="scroll"><table class="t two" id="quickTable"></table></div></section>
+  <section id="quickBox" hidden><h2 id="quickHead"></h2><p class="lead" id="quickLead"></p><div class="scroll"><table class="t three" id="quickTable"></table></div></section>
+  <section id="oldBox" hidden><h2 id="oldHead"></h2><p class="lead" id="oldLead"></p><div class="scroll"><table class="t three" id="oldTable"></table></div></section>
   <section id="blindBox" hidden><h2 id="blindHead"></h2><div id="blind"></div></section>
   <section id="need" class="need" hidden><h2>Got a console?</h2><ul id="needList"></ul></section>
   <section id="machine" hidden><h2>The machine</h2><p class="lead" id="machineLead"></p><div class="scroll"><table class="t" id="machineTable"></table></div></section>
@@ -142,12 +143,13 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   $('title').innerHTML = S.title || ''; $('sub').textContent = S.sub || ''; $('ai').innerHTML = (S.ai || []).map((x, i) => `<p>${i ? '' : '<b>AI disclosure.</b> '}${esc(x)}</p>`).join('');
   if (S.watch) { $('watch').hidden = false; $('watch').innerHTML = S.watch; }
   $('tiles').innerHTML = (S.tiles || []).map(t => `<div><b>${esc(t.value)}</b><span>${esc(t.label)}</span></div>`).join('');
+  const src = k => k && k[1] ? ` <a href="${esc(k[1])}" target="_blank" rel="noopener">${esc(k[2])}</a>` : '';
   const docBtn = (d, label) => d && docs[d] ? `<button class="more" data-doc="${esc(d)}">${esc(label || 'Full write-up')}</button>` : '';
   if ((S.finds || []).length) {
     $('findsBox').hidden = false; if (S.findsHead) $('findsHead').textContent = S.findsHead; $('findsLead').textContent = S.findsLead || '';
-    $('finds').innerHTML = S.finds.map((f, i) => `<article class="find"><div class="n">${i + 1}</div><div><h3>${esc(f.title)}</h3><span class="ev${f.ran ? ' ran' : ''}">${esc(f.evidence)}</span><div class="cols${f.svg || f.clip ? '' : ' nopic'}"><div>${f.paras.map(p => `<p><b>${esc(p[0])}</b> ${esc(p[1])}</p>`).join('')}${docBtn(f.doc)}</div>${f.svg || f.clip ? `<figure>${f.clip ? `<video muted loop playsinline preload="none" tabindex="0" title="Tap to pause or play" poster="clips/${esc(f.clip)}.jpg" src="clips/${esc(f.clip)}.mp4" aria-label="${esc(f.cap || f.title)}"></video>` : f.svg}${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}</figure>` : ''}</div></div></article>`).join('');
+    $('finds').innerHTML = S.finds.map((f, i) => `<article class="find"><div class="n">${i + 1}</div><div><h3>${esc(f.title)}</h3><span class="ev${f.ran ? ' ran' : ''}">${esc(f.evidence)}</span><div class="cols${f.svg || f.clip ? '' : ' nopic'}"><div>${f.paras.map(p => `<p><b>${esc(p[0])}</b> ${esc(p[1])}</p>`).join('')}${f.known ? `<p><b>Known before?</b> ${esc(f.known[0])}${src(f.known)}</p>` : ''}${docBtn(f.doc)}</div>${f.svg || f.clip ? `<figure>${f.clip ? `<video muted loop playsinline preload="none" tabindex="0" title="Tap to pause or play" poster="clips/${esc(f.clip)}.jpg" src="clips/${esc(f.clip)}.mp4" aria-label="${esc(f.cap || f.title)}"></video>` : f.svg}${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}</figure>` : ''}</div></div></article>`).join('');
   }
-  if (S.quick) { $('quickBox').hidden = false; $('quickHead').textContent = S.quick.head; $('quickLead').textContent = S.quick.lead; $('quickTable').innerHTML = '<tr><th>Do this</th><th>You should see</th></tr>' + S.quick.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join(''); }
+  [['quick', 'Known before?'], ['old', 'Its name, and where it is written down']].forEach(([k, th]) => { const q = S[k]; if (!q) return; $(k + 'Box').hidden = false; $(k + 'Head').textContent = q.head; $(k + 'Lead').textContent = q.lead; $(k + 'Table').innerHTML = `<tr><th>Do this</th><th>You should see</th><th>${th}</th></tr>` + q.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2][0])}${src(r[2])}</td></tr>`).join(''); });
   if (S.blind) { $('blindBox').hidden = false; $('blindHead').textContent = S.blind.head; $('blind').innerHTML = S.blind.html + docBtn(S.blind.doc); }
   if (S.epona) { $('eponaBox').hidden = false; $('eponaHead').textContent = S.epona.head; $('epona').innerHTML = S.epona.html + docBtn(S.epona.doc); }
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && !v.dataset.off) v.play().catch(() => { v.controls = true; }); else v.pause(); }), { threshold: .5 });

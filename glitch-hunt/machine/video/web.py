@@ -18,15 +18,20 @@ WEB = os.environ.get("GH_WEB", "/home/user/ext/glitch-hunt-emu/web")
 W, H, LIMIT = 1248, 936, 2.95e6
 
 
+def mark(im, text, kind):
+    """The small mark on the right edge of the picture: kind ">>" for faster, "||" for a held picture, "" for none."""
+    d = ImageDraw.Draw(im); w, h = 152 + 24 * (len(text) > 4) + 14 * (kind == "||"), 68; x, y = W - 24 - w, 330
+    d.rounded_rectangle([x, y, x + w, y + h], 16, fill=(16, 16, 20, 215), outline=(235, 235, 240, 255), width=3)
+    for k in (0, 18) if kind else ():
+        if kind == ">>": d.polygon([(x + 16 + k, y + 18), (x + 16 + k, y + h - 18), (x + 34 + k, y + h / 2)], fill=(250, 200, 40, 255))
+        else: d.rectangle([x + 20 + k * .8, y + 20, x + 28 + k * .8, y + h - 20], fill=(250, 200, 40, 255))
+    d.text((x + (w / 2 + 24 if kind else w / 2), y + h / 2), text, font=font(42 if kind != "||" else 32), fill=(235, 235, 240, 255), anchor="mm")
+
+
 def layer(caption, speed, path):
     """What goes over the film: the caption's half of the strip, and the speed mark on the right edge of the picture."""
     im = Image.new("RGBA", (W, H + SH), (0, 0, 0, 0)); im.paste(Strip(W, caption).base.crop((0, 0, W - 520, SH)), (0, H))
-    if speed != 1:
-        d = ImageDraw.Draw(im); w, h = 152 + 24 * (speed >= 100), 68; x, y = W - 24 - w, 330
-        d.rounded_rectangle([x, y, x + w, y + h], 16, fill=(16, 16, 20, 215), outline=(235, 235, 240, 255), width=3)
-        if speed > 1:
-            for k in (0, 18): d.polygon([(x + 16 + k, y + 18), (x + 16 + k, y + h - 18), (x + 34 + k, y + h / 2)], fill=(250, 200, 40, 255))
-        d.text((x + (w / 2 + 24 if speed > 1 else w / 2), y + h / 2), f"x{speed:g}" if speed > 1 else "slow", font=font(42), fill=(235, 235, 240, 255), anchor="mm")
+    if speed != 1: mark(im, f"x{speed:g}" if speed > 1 else "slow", ">>" if speed > 1 else "")
     im.save(path)
 
 

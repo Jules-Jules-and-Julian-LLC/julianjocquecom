@@ -14,6 +14,8 @@ for p in sorted(glob.glob(R("audit/novelty/*.json")), key=lambda p: (os.path.bas
     try:
         for k, v in json.load(open(p)).items(): nov.setdefault(k, {}).update({a: b for a, b in v.items() if b not in ("", None)})
     except Exception as e: print("bad novelty file", p, e)
+for v in nov.values():
+    if v.get("wiki"): v["note"] = (v.get("note", "") + " " + v["wiki"]).strip()
 docs, drafts = {}, set()
 for p in sorted(glob.glob(R("leads/*.md"))):
     n = os.path.basename(p)[:-3]
@@ -48,7 +50,7 @@ for p in sorted(glob.glob(R("leads/*.json"))):
         f = strip(str(ref[0])); m = re.match(r"(.+?):(\d+)", f)
         docu = str(v.get("documented", "")).lower()
         ran = str(v.get("ran_natively", "")).lower()
-        lid = str(v.get("id") or v.get("lead") or ""); nn = nov.get(lid, {})
+        lid = str(v.get("id") or v.get("lead") or ""); nn = nov.get(lid) or nov.get(f"{n}-{i}", {})
         if nn.get("novelty") == "refuted": continue
         if lid in byid:  # a reader's find that a specialist wrote up: one row, not two
             byid[lid]["doc"] = n if n in docs else byid[lid]["doc"]; byid[lid]["confirmed"] = byid[lid]["confirmed"] or ran.startswith("true")
@@ -56,7 +58,7 @@ for p in sorted(glob.glob(R("leads/*.json"))):
         out.append(dict(id=lid or f"{n}-{i}", score=int(float(v.get("value") or 0)), file=(m.group(1) if m else f), line=(m.group(2) if m else ""), title=nn.get("title") or v["name"],
             summary=strip(flat(v.get("mechanism"))), trigger=strip(flat(v.get("steps"))), effect="To confirm: " + strip(flat(v.get("confirm"))),
             why=f"Confidence {v.get('confidence', '?')} of 5.", novelty=nn.get("novelty") or ("known" if docu.startswith("yes") else ("variant" if docu.startswith("variant") else ("new" if docu.startswith("no") else ""))),
-            known_as=nn.get("known_as") or str(v.get("known_as") or ""), note=nn.get("note") or (strip(flat(v.get("ran_natively"))) if ran and not ran.startswith("false") else ""), confirmed=ran.startswith("true"), doc=n if n in docs else ""))
+            known_as=nn.get("known_as") or str(v.get("known_as") or ""), note=" ".join(x for x in (strip(flat(v.get("ran_natively"))) if ran and not ran.startswith("false") else "", nn.get("note", "")) if x), confirmed=ran.startswith("true"), doc=n if n in docs else ""))
 order = {"new": 0, "variant": 0, "": 1, "known": 2}
 out.sort(key=lambda l: (-l["score"], order.get(l["novelty"], 1), -l["confirmed"]))
 total = len([c for c in load("audit/chunks.json", []) if not c.get("skip")])  # c043 is compiled only into the Japanese game

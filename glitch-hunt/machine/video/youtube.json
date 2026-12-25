@@ -1,0 +1,465 @@
+{
+ "title": "Majora's Mask: {n} glitches found with generative artificial intelligence (N64, real gameplay)",
+ "short": "Made with generative artificial intelligence. Real gameplay in an emulator, not tried on a console.",
+ "lead": 3.5,
+ "reading": 0.3,
+ "open": {
+  "title": "{n} glitches in Majora's Mask",
+  "how": [],
+  "parts": [
+   [
+    21.9,
+    25.0,
+    1,
+    "Epona clears a gate she always refuses",
+    "epona-fences"
+   ],
+   [
+    23.55,
+    24.13,
+    0.35,
+    "Epona clears a gate she always refuses",
+    "epona-fences"
+   ]
+  ]
+ },
+ "disclosure": {
+  "head": "AI disclosure",
+  "chapter": "AI disclosure",
+  "seconds": 16,
+  "text": [
+   "Generative artificial intelligence found these glitches by reading a public reconstruction of the game's source code. It worked out the button presses, played them in the real US game in an emulator, and edited this video.",
+   "The footage is real gameplay, not AI-generated video.",
+   "Items, time and starting places were set up by editing the game's memory. The glitches themselves use controller inputs only. Nothing here has been tried on a console."
+  ]
+ },
+ "clips": [
+  {
+   "clip": "epona-fences",
+   "title": "Epona jumps the gate she always refuses",
+   "how": [
+    "Romani Ranch, day 1, while Link rides in Romani's balloon practice.",
+    "Go up the grass bank on the right. Turn about 30 degrees off straight-on.",
+    "Stick forward and one carrot at once. Worked on 7 of 24 lines.",
+    "On the level road she refused all 84 times."
+   ],
+   "status": "",
+   "parts": [
+    [
+     0.2,
+     4.0,
+     1,
+     "Straight at the shut gate: she refuses",
+     "epona-fences-refuses"
+    ],
+    [
+     17.2,
+     21.2,
+     4,
+     "So go up the grass bank on the right"
+    ],
+    [
+     21.2,
+     25.0,
+     1,
+     "Down the bank, slanted, one carrot: she jumps"
+    ],
+    [
+     23.55,
+     24.13,
+     0.2,
+     "Slowly: she clears it and lands on the far side"
+    ],
+    [
+     24.42,
+     24.68,
+     0.2,
+     "Slowly: she clears it and lands on the far side"
+    ],
+    [
+     26.6,
+     31.0,
+     1,
+     "Out of the ranch: Link arrives on Milk Road"
+    ]
+   ]
+  },
+  {
+   "clip": "epona-fences-milk",
+   "title": "Epona jumps the gate on Milk Road",
+   "how": [
+    "Night 2, after beating the aliens. Be there before the gate comes back at 5:30.",
+    "Come down the hill on the right at 45 to 55 degrees with one carrot. Worked on 11 of 24 lines.",
+    "It leads to the back of Gorman Track."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "damage-overwrite",
+   "title": "Freeze the waterfall without Ice Arrows",
+   "how": [
+    "Great Bay Temple, central room. Go out of the room and back in twice.",
+    "Deku Link: hold B for 16 frames, let go, press A.",
+    "Use the bottled fish 5 frames after letting go of B.",
+    "Climb up behind the ice to the next door. (1 frame = 1/20 second)"
+   ],
+   "status": ""
+  },
+  {
+   "clip": "damage-overwrite-3",
+   "title": "Light a torch without fire",
+   "how": [
+    "Woodfall Temple, main room. Aim just over the unlit torch.",
+    "Shoot a plain arrow, press R on the next frame and the bottled fish on the third.",
+    "The torch lights up and the door to the last part opens."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "damage-overwrite-4",
+   "title": "Break a bronze boulder without a Goron",
+   "how": [
+    "Deku Palace garden. Stand 75 units away with your back to the boulder.",
+    "Charged spin attack. Then a bottle of spring water 16 frames after letting go of B.",
+    "It also worked on the Road to Ikana."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "damage-overwrite-2",
+   "title": "Beat Igos and his guards without light",
+   "how": [
+    "Ikana Castle, curtains closed. No Mirror Shield, no Light Arrows.",
+    "Knock a guard down with the sword, then a few quick plain arrows.",
+    "Open a bottle of bugs 3 frames after the last arrow. He dies for good.",
+    "The king goes the same way."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "stale-cursor-2",
+   "title": "Turn any item into an empty bottle",
+   "how": [
+    "Sell Kotake a mushroom, the second one this cycle.",
+    "A closes her last text. START 6 frames later.",
+    "Put another item on the C button that showed the mushroom and close the menu.",
+    "It becomes an empty bottle. Link gets 20 rupees and keeps the mushroom."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "stale-cursor-4",
+   "title": "Get the heart piece and keep the deed",
+   "how": [
+    "Leave the menu cursor on a title deed. At midnight, show it to the hand in the inn's toilet.",
+    "START, then 9 frames later stick up and C-Left together.",
+    "The deed is back on C, and a scrub still takes it."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "stale-cursor-8",
+   "title": "One free fairy revive and an extra bottle",
+   "how": [
+    "Leave the menu cursor on an empty slot of the top row, then catch a second fairy.",
+    "START, then stick up and C together on one exact frame.",
+    "The next revive uses up no fairy. It works once each time."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "reward-before-record",
+   "title": "Koume pays her heart piece again and again",
+   "how": [
+    "You need a file where she never gave you a heart piece.",
+    "Beat your best score. Close the heart piece text with A, press the ocarina 4 frames later.",
+    "Song of Soaring, walk back in, ride again.",
+    "There is room for about 25 heart pieces."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "reward-before-record-bank-cycle2",
+   "title": "The bank gives its wallet a second time",
+   "how": [
+    "Day 1, 11:49, when the postman runs past the bank window: talk to the banker and reach 200 rupees in the bank.",
+    "You get the wallet, and the bank forgets it gave you one.",
+    "In the next cycle it gives the next bigger one, here the Giant's Wallet."
+   ],
+   "status": "",
+   "parts": [
+    [
+     17.0,
+     19.4,
+     1,
+     "Day 1, 11:49. The postman runs past: talk to the banker right now",
+     "reward-before-record-bank"
+    ],
+    [
+     19.4,
+     31.6,
+     8,
+     "Put rupees in until you have 200 in the bank",
+     "reward-before-record-bank"
+    ],
+    [
+     33.4,
+     37.0,
+     1,
+     "The bank gives the Adult Wallet and forgets to note it",
+     "reward-before-record-bank"
+    ],
+    [
+     42.9,
+     54.9,
+     8,
+     "Song of Time",
+     "reward-before-record-bank"
+    ],
+    [
+     0.8,
+     2.6,
+     1,
+     "Next cycle, day 1. Back to the bank",
+     "reward-before-record-bank-cycle2"
+    ],
+    [
+     2.6,
+     8.8,
+     8,
+     "Back to the bank",
+     "reward-before-record-bank-cycle2"
+    ],
+    [
+     16.0,
+     20.0,
+     4,
+     "Take out 5 rupees",
+     "reward-before-record-bank-cycle2"
+    ],
+    [
+     20.0,
+     55.0,
+     16,
+     "Take out 5 rupees",
+     "reward-before-record-bank-cycle2"
+    ],
+    [
+     56.6,
+     63.4,
+     4,
+     "Put 5 rupees back in",
+     "reward-before-record-bank-cycle2"
+    ],
+    [
+     63.4,
+     65.0,
+     1,
+     "Put 5 rupees back in",
+     "reward-before-record-bank-cycle2"
+    ],
+    [
+     65.0,
+     68.0,
+     4,
+     "Put 5 rupees back in",
+     "reward-before-record-bank-cycle2"
+    ],
+    [
+     68.0,
+     72.0,
+     1,
+     "The bank gives the wallet again, now the Giant's Wallet",
+     "reward-before-record-bank-cycle2"
+    ]
+   ]
+  },
+  {
+   "clip": "c014-0",
+   "title": "Past Twinmold's locked door without the Boss Key",
+   "how": [
+    "Inverted Stone Tower Temple, Goron Link. The narrow strip above the door.",
+    "Hold the stick towards the door, then hold A.",
+    "He rolls off the strip, lands at the door and goes straight through.",
+    "The spot is exact, the timing isn't."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "milk-bar-door",
+   "title": "Open the town's doors from far away",
+   "how": [
+    "East Clock Town after 22:00, Romani's Mask on. Talk to the Milk Bar door and hold R.",
+    "Close the text, stick away from the door, the Deku Stick's C button, let go of R.",
+    "Until you leave, no door there checks how far away you are.",
+    "Night 3: press A on the stairs to enter the Mayor's Residence."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "c074-0",
+   "title": "An Ice Arrow, and an opening far away is gone",
+   "how": [
+    "Southern Swamp, before Woodfall Temple is beaten.",
+    "Shoot a Fire or Ice Arrow at the small Deku Baba beside the path to the Spider House. It falls into the water.",
+    "The opening at the far east end is deleted, and the area behind it never loads."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "c022-2-ice",
+   "title": "Epona pushes Link through the ice",
+   "how": [
+    "Termina Field, the way to Snowhead. Stand between the ice and Epona's nose and hold the stick into her head.",
+    "START, B, START, B: 10 pauses, stick held all the time.",
+    "Normally you learn her song after this, so you need another way to the song first."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "c022-2",
+   "title": "Epona pushes Link past the boulder on day 1",
+   "how": [
+    "The same push on Milk Road.",
+    "16 pauses with the stick held into her head.",
+    "Link ends up behind the boulder and walks into Romani Ranch on day 1."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "epona-tricks",
+   "title": "Climb onto Epona through a closed gate",
+   "how": [
+    "Milk Road. Stand at the gate, level with the middle of her body on the other side.",
+    "Press A: Link is on her back.",
+    "Press A again and he gets off on her side."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "epona-tricks-far",
+   "title": "Climb onto Epona from far away",
+   "how": [
+    "On her back, take out the ocarina and put it away. Link stays behind, hanging in the air.",
+    "The stick now steers her alone, even over an exit.",
+    "Press A and Link is on her back again.",
+    "It needs working C buttons on her back, as after an owl save. Here they were switched on by editing memory."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "c116-0",
+   "title": "Win the Deku Playground the moment it starts",
+   "how": [
+    "Before paying: hold Z, walk backwards into a scrub and press A to get into his flower.",
+    "Fly to the lifts and take all six rupees.",
+    "Pay the other scrub and launch. The rupees still count."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "new-file-rupees",
+   "title": "Rupees from one file turn up in another",
+   "how": [
+    "File 2 takes 500 rupees out of the bank with an empty Giant's Wallet.",
+    "Save at the South Clock Town owl while the counter still climbs. That's about 25 seconds.",
+    "Start a new file 1: it climbs to 99 rupees by itself.",
+    "File 2 still gets its own 500."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "day-three-retries",
+   "title": "A second try at Sakon's Hideout",
+   "how": [
+    "When it goes wrong, stay inside and get a game over. No fairy in a bottle.",
+    "Link wakes up outside the shut door. Get a second game over right there.",
+    "He is back inside with Kafei and everything is reset.",
+    "Don't leave by the hideout's door in between."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "postman-reset",
+   "title": "The Postman's Hat at 18:53 instead of 20:13",
+   "how": [
+    "Final day: give the postman the Letter to Mama.",
+    "Save at the South Clock Town owl, press RESET and load the file.",
+    "He is already done with his round. This saves about 40 seconds."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "boss-and-spider",
+   "title": "One of Igos's guards stops fighting",
+   "how": [
+    "Ikana Castle. Throw a Deku Nut at the guard who swings.",
+    "About half a second after he turns blue, slash him once.",
+    "The other guard only stands and stares. The one you hit keeps fighting."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "boss-and-spider-2",
+   "title": "The cursed man throws Link out",
+   "how": [
+    "Swamp Spider House, front room, Goron Link.",
+    "Pound the ground 25 times, once every 9 seconds.",
+    "Goron Mask off. Walk straight at him from the middle of the room.",
+    "13 of 28 tries ended outside."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "bush-srm-moon",
+   "title": "The moon does not fall",
+   "how": [
+    "Mountain Village, last day. Bow in hand, hold Z and R, press A at the flowerpot before 18:00. Link keeps holding a pot that is gone.",
+    "Near the owl statue, the way he faces writes into the game's memory.",
+    "One exact direction, 1 in 65,536, stops the moon. A computer search found it. Nobody hits it by hand."
+   ],
+   "status": ""
+  },
+  {
+   "clip": "room-loads-twice",
+   "title": "One area loaded five times",
+   "how": [
+    "Ikana Canyon, behind Sakon's Hideout.",
+    "Each pass through the opening loads the area once more, with one more heart piece.",
+    "This is a test, not a route: Link was put behind the opening by editing memory."
+   ],
+   "status": ""
+  }
+ ],
+ "end": {
+  "head": "Steps and details:",
+  "link": "julianjocque.com/speedrunning/MM",
+  "chapter": "Steps and details",
+  "seconds": 10
+ },
+ "thumb": {
+  "film": "epona-fences",
+  "at": 23.95,
+  "lines": [
+   "{n}",
+   "glitches",
+   "Majora's",
+   "Mask, N64"
+  ],
+  "marked": 0,
+  "small": "Found with generative artificial intelligence. Real gameplay."
+ },
+ "description": [
+  "Steps and details for every clip: https://julianjocque.com/speedrunning/MM",
+  "",
+  "{disclosure}",
+  "",
+  "Chapters",
+  "{chapters}",
+  "",
+  "Credits",
+  "The game's source code was read in the public reconstruction by the zeldaret/mm project: https://github.com/zeldaret/mm",
+  "Names of known tricks come from the ZeldaSpeedRuns wiki: https://www.zeldaspeedruns.com/mm",
+  "The Legend of Zelda: Majora's Mask belongs to Nintendo. This is a fan project."
+ ]
+}

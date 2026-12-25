@@ -1,0 +1,274 @@
+{
+ "c014-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Players have long rolled a Goron off an edge and through a wall in Snowhead Temple (ZeldaChaos calls it Wall Hack II); we found no mention of doing it at Twinmold's door, which runners pass with bombs, the hookshot or a recoil flip. https://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Wall_Hack_II.html"
+ },
+ "c152-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Lifting something as night falls is a long known way into Stale Reference Manipulation, and other glitches already give a fourth day; we found no mention of using it to stop the moon. https://www.zsr.gg/mm/srm/srm-primer"
+ },
+ "c074-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: We found no mention of an arrow deleting something this way; runners do already use the empty swamp it gives, by going round the loading plane, and since it works through a leftover memory address the community would have to say if it counts as Stale Reference Manipulation. https://www.zsr.gg/mm/area/swamp"
+ },
+ "c103-0": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Steering her alone and pressing A to get back on are both known after an owl save; we only add that she can cross an area's exit alone. https://zeldacentral.com/?p=1948"
+ },
+ "damage-overwrite-1": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: The bug is known as Damage Flag Corruption, and the wiki names both the Deku bubble and the fish; we found no mention of freezing the waterfall, which runners climb without Ice Arrows by hovering on bombs. https://www.zsr.gg/mm/tech/damage-flag-corruption"
+ },
+ "damage-overwrite-2": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: The wiki already says this bug can deal mirror shield light damage; we found no mention of using it, or a plain arrow, on Igos and his knights. https://www.zsr.gg/mm/tech/damage-flag-corruption"
+ },
+ "damage-overwrite-3": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: The bug is known as Damage Flag Corruption; the wiki does not list plain arrows or torches among its uses. https://www.zsr.gg/mm/tech/damage-flag-corruption"
+ },
+ "damage-overwrite-4": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Runners already break powder keg boulders with this same spin and spring water; we found no mention of bronze boulders. https://www.zsr.gg/mm/area/mountain"
+ },
+ "epona-fences-7": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: We found no mention of either jump; a GameFAQs player describes the ranch gate as unjumpable during the balloon game and got out by hovering on bombchus instead. https://gamefaqs.gamespot.com/boards/197770-the-legend-of-zelda-majoras-mask/59813836"
+ },
+ "c086-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: We found no mention of this in the wiki, the randomizer's trick list or web searches."
+ },
+ "c071-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Runners already take out the ocarina on this one free frame at Koume's shop to get the pictobox without the boat ride; we found no mention of using it to win her archery heart piece again. https://www.zsr.gg/mm/area/swamp"
+ },
+ "stale-cursor-2": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: This is known: the wiki's Bottle Duplication page describes it with Kotake's mushroom, with the same 6 frame timing and the same help from holding R. https://www.zsr.gg/mm/tech/bottle-duplication"
+ },
+ "stale-cursor-4": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: The wiki's Stale Equip page names a title deed as an item you can get back this way; we found no mention of doing it with the toilet hand and then the scrub. https://www.zsr.gg/mm/tech/stale-equip"
+ },
+ "c005-1": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: We found no mention of the two game overs; runners who fail soar to the canyon entrance and clip into the hideout again, which works at any time. https://www.zsr.gg/mm/routes/100-nmg"
+ },
+ "c135-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: We found no mention of him growing and throwing Link."
+ },
+ "c116-0": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Taking the rupees first and winning at once is known and in the 100% route, as a Goron and human; only our way in, as Deku Link through the scrub's own flower, was not found. https://www.zsr.gg/mm/area/clock-town"
+ },
+ "c114-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: We found no mention of the second guard freezing up like this."
+ },
+ "c036-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: That time stands still while a text box is open, even when Link can move, is known for the three-day clock; we found no mention of using the jinx message on a minigame timer. https://www.zsr.gg/mm/knowledge/general-tips"
+ },
+ "c071-1": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Runners use the same free frame with the ocarina at Koume's shop; players know a repeat bottle from Madame Aroma on the Japanese version, and we found no mention of this way on the US one. https://www.zsr.gg/mm/area/swamp"
+ },
+ "reward-before-record-2": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Getting the wallet twice because the banker's last text never came is known, with collection delay; we found no mention of doing it with the postman running past. https://www.zsr.gg/mm/area/clock-town"
+ },
+ "c035-0-mash": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: This is known as Bottle Duplication or gold dust duplication, and the wiki's steps already say to hold R. https://www.zsr.gg/mm/tech/bottle-duplication"
+ },
+ "stale-cursor-8": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: The cursor trick is known as Stale Equip; we found no mention of using it to keep a fairy. https://www.zsr.gg/mm/tech/stale-equip"
+ },
+ "c095-0": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: This is known as Powder Keg Storage and is in the randomizer's list of tricks. https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+ },
+ "c006-5": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: ZeldaChaos lists getting stuck in the giant sea snake's mouth as Sticky Snake; we could not read its steps, so we don't call ours new. https://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches.html"
+ },
+ "stale-cursor-7": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Both uses are known: the 100% route recovers the postman's letter for Madame Aroma, and recovers Kafei's letter for the toilet hand. https://www.zsr.gg/mm/routes/100-nmg"
+ },
+ "c126-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: We found no mention of resetting to get the Postman's Hat sooner."
+ },
+ "c022-2": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: The push and building it up with pauses are both known as Epona Push, which the randomizer counts as a way into Romani Ranch; we only add the ice on the way to Snowhead. https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+ },
+ "c047-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: We found no mention of rupees doing this; the nearest is one player's report of a new file that began with a full magic meter. https://www.reddit.com/r/majorasmask/comments/1jq1nvr/magic_meter_glitch_on_new_save_file"
+ },
+ "c103-3": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Climbing onto Epona through a fence is known: ZeldaChaos uses it to get into Gorman's racetrack and calls it Penetrable Racetrack. http://jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Penetrable_Racetrack.html"
+ },
+ "c144-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: We found no mention of a Beamos head carrying Link."
+ },
+ "c148-1": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Picking Mikau up to shorten his walk is on the wiki, with the warning that he can vanish. https://www.zsr.gg/mm/area/ocean"
+ },
+ "epona-fences-2": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found. The two gate jumps that came out of the same study were not found either."
+ },
+ "c040-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Actor Cloning, already said to work in both N64 Zelda games and to give extra heart pieces; the way in through a grotto was not found. https://www.zeldaspeedruns.com/oot/generalknowledge/zelda-64-engine"
+ },
+ "room-loads-twice-1": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Actor Cloning; the wiki already says a room can be duplicated in a black loading hallway in this game. Only the way without a hover was not found. https://www.zsr.gg/mm/lz/lz-technical-details"
+ },
+ "room-loads-twice-2": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Walking in an area that is not loaded is known, and the empty Southern Swamp is on the wiki; the other ways in were not found. https://www.zsr.gg/mm/area/swamp"
+ },
+ "c101-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Going round a loading plane so that an area is empty or doubled is known; doing it with a sideways step was not found. https://www.zeldaspeedruns.com/oot/tech/actor-cloning"
+ },
+ "c070-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Spinning past Tatl's text is known from TAS runs, and a stopped clock is known as Timestop; that the first leads to the second was not found. https://www.zsr.gg/mm/tech/timestop"
+ },
+ "c140-1": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches. Fourth day tricks exist, but by other means. https://www.zsr.gg/mm/misc/4th-day"
+ },
+ "stale-cursor-5": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Known: the wiki says bottles outside the six bottle slots are not reset by the Song of Time. https://www.zsr.gg/mm/tech/action-swap"
+ },
+ "c023-1": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches."
+ },
+ "c137-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches. It also failed in the real game."
+ },
+ "c013-2": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches. It also failed in the real game."
+ },
+ "c079-0": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Known: the SRM primer describes holding an explosive while a text box freezes Link, and loading an item drop in its place. https://www.zsr.gg/mm/srm/srm-primer"
+ },
+ "c102-1": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Riding a stored Epona indoors is known as Epona Anywhere; this way in was not found, and it failed in the real game. https://www.jaytheham.com/zcw/Majora's_Mask_Any_Item_Epona_-_Housetrained_Horse.html"
+ },
+ "c056-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches. It also failed in the real game."
+ },
+ "c037-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Filling the actor heap on purpose is known practice for SRM; the notebook as a way to do it was not found. https://www.zsr.gg/mm/srm/srm-setups"
+ },
+ "c088-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches."
+ },
+ "c002-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Our own catalogue has an underwater Deku Link trick by name only, steps not read, so it may be related; the jump to the surface was not found."
+ },
+ "c013-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches."
+ },
+ "c106-0": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Known: the wiki's 0th Day page says the aliens are defeated instantly at Romani Ranch. https://www.zsr.gg/mm/misc/0th-day"
+ },
+ "c036-1": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Known in principle: the wiki says time does not pass while text is on screen, even when Link can move. The hot water message is one more such box. https://www.zsr.gg/mm/knowledge/general-tips"
+ },
+ "c008-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches."
+ },
+ "c140-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches."
+ },
+ "c103-2": {
+  "novelty": "known",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Known: ZeldaChaos lists riding Epona off cliffs and ledges as Fall Horse. https://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches.html"
+ },
+ "c004-5": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches. A cousin is known in Ocarina of Time."
+ },
+ "c013-1": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches."
+ },
+ "c017-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: ZeldaChaos lists a Stuck Camera glitch; its steps could not be read, so it may be the same. http://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Stuck_Camera.html"
+ },
+ "c018-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: ZeldaChaos lists a Stuck Camera glitch; its steps could not be read, so it may be the same. http://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Stuck_Camera.html"
+ },
+ "c022-3": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches."
+ },
+ "c161-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: A form of SRM; the wiki has a page on SRM with the Deku Palace guards, but this leftover address was not found there. https://www.zsr.gg/mm/srm/deku-guard-srm"
+ },
+ "c129-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches."
+ },
+ "c023-2": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Needs a wrong warp, which is known; the wrongly cleared temple was not found. https://www.zsr.gg/mm/srm/grotto-overlay-srm"
+ },
+ "c120-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Reaching the caged monkey early is known by other routes; talking to him from the front entrance was not found. https://www.zsr.gg/mm/area/swamp"
+ },
+ "c068-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Getting to Great Bay Temple without the hookshot is known; swimming under the turtle was not found. https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt"
+ },
+ "c007-0": {
+  "novelty": "new",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Not found on the wiki, in the randomizer trick list or in web searches."
+ },
+ "c023-4": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Needs a wrong warp, which is known, and Fierce Deity outside boss rooms is known; this way was not found. https://www.zsr.gg/mm/warpglitches/cutscene-wrong-warp"
+ },
+ "c027-0": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: Same family as the known 4th Day trick, where the 6:00 check is missed; this way was not found. https://www.zsr.gg/mm/misc/4th-day"
+ },
+ "stale-cursor-9": {
+  "novelty": "variant",
+  "wiki": "Checked against the speedrun wiki on 25 December 2026: A use of the known Stale Equip trick; giving one mask twice was not found. https://www.zsr.gg/mm/tech/stale-equip"
+ }
+}

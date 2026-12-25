@@ -1,6 +1,6 @@
 {
- "title": "A computer read all of Majora's Mask, found new glitches, and <mark>played them in the real game</mark>",
- "sub": "Generative artificial intelligence read all 520,000 lines of the game's rebuilt source, looking for glitches nobody has written down. The best ones were then played in the real US game, in an emulator, with nothing but controller buttons. Each was run again without the trick, to be sure the trick is what does it. None has been tried on a console yet.",
+ "title": "Generative AI read all of Majora's Mask and <mark>played the glitches it found</mark> in the real game",
+ "sub": "It read all 520,000 lines of the game's rebuilt source, looking for glitches nobody has written down. The best ones were then played in the real US game, in an emulator, with nothing but controller buttons. Each was run again without the trick, to be sure the trick is what does it. None has been tried on a console yet.",
  "tiles": [
   {
    "value": "{{read}}",
@@ -32,140 +32,6 @@
  "findsLead": "A frame is a twentieth of a second. Distances are in game units: Link is about 45 tall.",
  "finds": [
   {
-   "title": "Win Koume's heart piece again and again",
-   "evidence": "One exact frame, or tap fast and hit it half the time",
-   "ran": true,
-   "doc": "reward-before-record",
-   "paras": [
-    [
-     "You need",
-     "a file where she never gave you a heart piece, full hearts, and the ocarina on a C button. In this cycle, save Koume and beat Woodfall Temple."
-    ],
-    [
-     "Do this.",
-     "Finish a boat ride with a new best score. Close the heart piece text with A, then press the ocarina button 4 frames later. Play the Song of Soaring, walk back in and ride again."
-    ],
-    [
-     "Result.",
-     "Three rides, three heart pieces. Without the trick the second ride pays 50 rupees."
-    ],
-    [
-     "Copy your file first.",
-     "One miss and she notes that you've been paid, for good. Each ride also has to beat your last score, so start at 20. There's room for about 25 heart pieces."
-    ]
-   ],
-   "clip": "reward-before-record",
-   "cap": "Three boat rides, three heart pieces."
-  },
-  {
-   "title": "Turn any item into an empty bottle, and get paid 20 rupees for it",
-   "evidence": "One exact frame, two if you hold R",
-   "ran": true,
-   "doc": "stale-cursor",
-   "paras": [
-    [
-     "Do this.",
-     "Sell Kotake a mushroom. It has to be the second one this cycle, because the first has no gap. Press A to close her last text and START 6 frames later. Put an item you don't need on the C button that showed the mushroom, and close the menu."
-    ],
-    [
-     "Result.",
-     "The item's slot becomes an empty bottle, you get 20 rupees, and you keep the mushroom. So you can do it again: Moon's Tear, Magic Beans and Deku Nuts became three bottles in a row."
-    ],
-    [
-     "What's new.",
-     "Runners call the cursor trick Stale Equip and use it to make bottles. We found no mention of doing it with Kotake's mushroom."
-    ],
-    [
-     "Mind",
-     "that the item is gone for good. Use things you can get again."
-    ]
-   ],
-   "clip": "stale-cursor-2",
-   "cap": "Moon's Tear goes in, an empty bottle comes out."
-  },
-  {
-   "title": "Roll through Twinmold's locked door with no Boss Key",
-   "evidence": "The spot is exact, the timing isn't",
-   "ran": true,
-   "doc": "c014-0",
-   "paras": [
-    [
-     "Do this.",
-     "In the last room of Inverted Stone Tower Temple, as a Goron, walk slowly off the upper floor onto the narrow strip below, a little right of the middle. Take one tiny step so you stand right in front of the wall behind you. Hold the stick towards the door, then hold A."
-    ],
-    [
-     "Result.",
-     "He rolls off the strip, lands at the door and goes straight through, down to Twinmold. You can leave out the Gomess fight that guards the key."
-    ],
-    [
-     "Practise it",
-     "in the Marine Research Lab: roll off the upper floor into the back corner beside the fish tank. 9 of 14 starting spots worked."
-    ],
-    [
-     "Why.",
-     "On the frame he lands, the game notices the floor first and forgets to check the wall."
-    ],
-    [
-     "What's new.",
-     "Runners already skip this key with bombs, the hookshot or a recoil flip. We found no mention of doing it with just the Goron Mask."
-    ]
-   ],
-   "clip": "c014-0",
-   "cap": "Inverted Stone Tower Temple, no Boss Key. The door never opens."
-  },
-  {
-   "title": "Hold a flowerpot that no longer exists, and the moon doesn't fall",
-   "evidence": "The lift is easy. The aim needs a tool",
-   "ran": true,
-   "doc": "bush-srm",
-   "paras": [
-    [
-     "Do this.",
-     "In Mountain Village by day, take the bow in hand at a flowerpot by the smithy door. Hold Z and R, press A just before 18:00, and let go of R once the evening scene has begun. The game deletes the pot, but Link still holds it."
-    ],
-    [
-     "Result.",
-     "The way he faces now writes into memory. Near the owl statue, one exact direction changes the program that runs the clock. At 6:00 the moon stays up and you get another last day. Other directions give a fourth day, or end the night in the Southern Swamp."
-    ],
-    [
-     "The catch.",
-     "The direction has to be exact to 1 in 65,536, so that part is for tool-assisted runs. By hand you can crash the game: carry the pot to the next area and back."
-    ],
-    [
-     "What's new.",
-     "This is Stale Reference Manipulation, which runners already use to change where an owl save wakes you up. We found nothing about stopping the moon with it. No Major Glitches runs ban it."
-    ]
-   ],
-   "clip": "bush-srm-moon",
-   "cap": "After the last night, the last day starts again."
-  },
-  {
-   "title": "Win the Deku Playground the moment it starts",
-   "evidence": "One exact frame, but falling costs nothing",
-   "ran": true,
-   "doc": "",
-   "paras": [
-    [
-     "Do this.",
-     "Before you pay, stand about two steps from one of the scrubs, face away and hold Z. Walk backwards into him, let go of the stick as you step onto his flower, and press A. Launch, fly to the lifts and take all six rupees."
-    ],
-    [
-     "Then",
-     "walk back up the ramp, pay the other scrub and launch. The rupees still count, so the game is over at once with a new record and 50 rupees."
-    ],
-    [
-     "The prize.",
-     "Winning on all three days gives a heart piece. We played it on day 2 only."
-    ],
-    [
-     "What's new.",
-     "Only the way in, as Deku Link through the scrub's own flower. Taking the rupees before you pay is already in the 100% speedrun route."
-    ]
-   ],
-   "clip": "c116-0",
-   "cap": "All six rupees taken before paying. The game ends as it begins."
-  },
-  {
    "title": "Talk to the Milk Bar door and the town's doors open from anywhere",
    "evidence": "0.3 second window",
    "ran": true,
@@ -189,55 +55,12 @@
     ]
    ],
    "clip": "milk-bar-door",
-   "cap": "Halfway up the stairs, the A button says “Open”."
-  },
-  {
-   "title": "Shoot an arrow, and a door far away disappears",
-   "evidence": "Worked 20 times in 20",
-   "ran": true,
-   "doc": "c074-0",
-   "paras": [
-    [
-     "Do this.",
-     "In the Southern Swamp, before Woodfall Temple is beaten, shoot a Fire or Ice Arrow at the small Deku Baba beside the path to the Spider House, and run back over the crossing."
-    ],
-    [
-     "Result.",
-     "The dark opening at the far east end of the swamp is deleted. Swim through where it was, and the area behind never loads: no lily pads, no enemies."
-    ],
-    [
-     "Why.",
-     "The arrow remembers where its glow was kept in memory. By the time it falls into water something else lives there, and that gets deleted."
-    ]
-   ],
-   "clip": "c074-0",
-   "cap": "The black opening at the far end of the swamp is gone."
-  },
-  {
-   "title": "Let Epona push you through a boulder, or through the ice to Snowhead",
-   "evidence": "Exact to the frame between pauses",
-   "ran": true,
-   "doc": "c022-2",
-   "paras": [
-    [
-     "Do this.",
-     "Get off so that you stand between Epona's nose and the boulder or ice, and hold the stick into her head. Press START, then B, then START again as soon as the picture comes back. Hold the stick all the while."
-    ],
-    [
-     "Result.",
-     "Ten pauses put Link through the ice in Termina Field, no bow needed. Sixteen put him past the Milk Road boulder and into Romani Ranch on day 1."
-    ],
-    [
-     "The catch.",
-     "Normally you learn her song after both. You need another way to the song first, or a randomizer."
-    ],
-    [
-     "What's new.",
-     "Players know the push. We add how it stores up over pauses, and the ice."
-    ]
-   ],
-   "clip": "c022-2-ice",
-   "cap": "Ten pauses, then through the ice."
+   "cap": "Halfway up the stairs, the A button says “Open”.",
+   "known": [
+    "We found no mention of it.",
+    "",
+    ""
+   ]
   },
   {
    "title": "Failed Sakon's Hideout? Two game overs put you back inside",
@@ -259,7 +82,12 @@
     ]
    ],
    "clip": "day-three-retries",
-   "cap": "Game over inside, game over outside, and the race starts again."
+   "cap": "Game over inside, game over outside, and the race starts again.",
+   "known": [
+    "We found no mention of the two game overs. Runners who fail soar back to the canyon entrance, and there is also a clip into the hideout.",
+    "https://www.zsr.gg/mm/routes/100-nmg",
+    "100% route"
+   ]
   },
   {
    "title": "Rupees you haven't finished counting turn up in another save file",
@@ -277,7 +105,128 @@
     ]
    ],
    "clip": "new-file-rupees",
-   "cap": "A brand-new file fills up to 99 rupees by itself."
+   "cap": "A brand-new file fills up to 99 rupees by itself.",
+   "known": [
+    "We found no mention of it.",
+    "",
+    ""
+   ]
+  },
+  {
+   "title": "Shoot an arrow, and a door far away disappears",
+   "evidence": "Worked 20 times in 20",
+   "ran": true,
+   "doc": "c074-0",
+   "paras": [
+    [
+     "Do this.",
+     "In the Southern Swamp, before Woodfall Temple is beaten, shoot a Fire or Ice Arrow at the small Deku Baba beside the path to the Spider House, and run back over the crossing."
+    ],
+    [
+     "Result.",
+     "The dark opening at the far east end of the swamp is deleted. Swim through where it was, and the area behind never loads: no lily pads, no enemies."
+    ],
+    [
+     "Why.",
+     "The arrow remembers where its glow was kept in memory. By the time it falls into water something else lives there, and that gets deleted."
+    ]
+   ],
+   "clip": "c074-0",
+   "cap": "The black opening at the far end of the swamp is gone.",
+   "known": [
+    "We found no mention of an arrow doing this. Runners already use the empty swamp, by walking around the loading line. The trick works through a leftover memory address, so it's up to the community whether it counts as Stale Reference Manipulation, which No Major Glitches bans.",
+    "https://www.zsr.gg/mm/area/swamp",
+    "Swamp page"
+   ]
+  },
+  {
+   "title": "Win Koume's heart piece again and again",
+   "evidence": "One exact frame, or tap fast and hit it half the time",
+   "ran": true,
+   "doc": "reward-before-record",
+   "paras": [
+    [
+     "You need",
+     "a file where she never gave you a heart piece, full hearts, and the ocarina on a C button. In this cycle, save Koume and beat Woodfall Temple."
+    ],
+    [
+     "Do this.",
+     "Finish a boat ride with a new best score. Close the heart piece text with A, then press the ocarina button 4 frames later. Play the Song of Soaring, walk back in and ride again."
+    ],
+    [
+     "Result.",
+     "Three rides, three heart pieces. Without the trick the second ride pays 50 rupees."
+    ],
+    [
+     "Copy your file first.",
+     "One miss and she notes that you've been paid, for good. Each ride also has to beat your last score, so start at 20. There's room for about 25 heart pieces."
+    ]
+   ],
+   "clip": "reward-before-record",
+   "cap": "Three boat rides, three heart pieces.",
+   "known": [
+    "The trick is, the use isn't. Runners take out the ocarina on this same free frame to get the Pictograph Box without the boat ride.",
+    "https://www.zsr.gg/mm/area/swamp",
+    "Swamp page"
+   ]
+  },
+  {
+   "title": "Hold a flowerpot that no longer exists, and the moon doesn't fall",
+   "evidence": "The lift is easy. The aim needs a tool",
+   "ran": true,
+   "doc": "bush-srm",
+   "paras": [
+    [
+     "Do this.",
+     "In Mountain Village by day, take the bow in hand at a flowerpot by the smithy door. Hold Z and R, press A just before 18:00, and let go of R once the evening scene has begun. The game deletes the pot, but Link still holds it."
+    ],
+    [
+     "Result.",
+     "The way he faces now writes into memory. Near the owl statue, one exact direction changes the program that runs the clock. At 6:00 the moon stays up and you get another last day. Other directions give a fourth day, or end the night in the Southern Swamp."
+    ],
+    [
+     "The catch.",
+     "The direction has to be exact to 1 in 65,536, so that part is for tool-assisted runs. By hand you can crash the game: carry the pot to the next area and back."
+    ]
+   ],
+   "clip": "bush-srm-moon",
+   "cap": "After the last night, the last day starts again.",
+   "known": [
+    "The glitch is, the effect isn't. This is Stale Reference Manipulation, which No Major Glitches bans. Lifting something as night falls is a known way to start it. We found nothing about stopping the moon.",
+    "https://www.zsr.gg/mm/srm/srm-primer",
+    "SRM primer"
+   ]
+  },
+  {
+   "title": "Roll through Twinmold's locked door with no Boss Key",
+   "evidence": "The spot is exact, the timing isn't",
+   "ran": true,
+   "doc": "c014-0",
+   "paras": [
+    [
+     "Do this.",
+     "In the last room of Inverted Stone Tower Temple, as a Goron, walk slowly off the upper floor onto the narrow strip below, a little right of the middle. Take one tiny step so you stand right in front of the wall behind you. Hold the stick towards the door, then hold A."
+    ],
+    [
+     "Result.",
+     "He rolls off the strip, lands at the door and goes straight through, down to Twinmold. You can leave out the Gomess fight that guards the key."
+    ],
+    [
+     "Practise it",
+     "in the Marine Research Lab: roll off the upper floor into the back corner beside the fish tank. 9 of 14 starting spots worked."
+    ],
+    [
+     "Why.",
+     "On the frame he lands, the game notices the floor first and forgets to check the wall."
+    ]
+   ],
+   "clip": "c014-0",
+   "cap": "Inverted Stone Tower Temple, no Boss Key. The door never opens.",
+   "known": [
+    "The kind of clip is, the place isn't. Players have rolled a Goron through a wall in Snowhead Temple this way for years. Runners pass Twinmold's door with bombs, the hookshot or a recoil flip.",
+    "https://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Wall_Hack_II.html",
+    "Wall Hack II"
+   ]
   },
   {
    "title": "Freeze Great Bay Temple's waterfall without Ice Arrows",
@@ -296,14 +245,69 @@
     [
      "What breaks it.",
      "On your first visit to the room it never works, so do go out and back in."
-    ],
-    [
-     "What's new.",
-     "Players found the bug behind this in October. We found no mention of this use."
     ]
    ],
    "clip": "damage-overwrite",
-   "cap": "A Deku bubble, a bottled fish, and the waterfall turns to ice."
+   "cap": "A Deku bubble, a bottled fish, and the waterfall turns to ice.",
+   "known": [
+    "The bug is, the use isn't. It's called Damage Flag Corruption, and players found it in October. We found no mention of freezing the waterfall.",
+    "https://www.zsr.gg/mm/tech/damage-flag-corruption",
+    "Damage Flag Corruption"
+   ]
+  },
+  {
+   "title": "Let Epona push you through a boulder, or through the ice to Snowhead",
+   "evidence": "Exact to the frame between pauses",
+   "ran": true,
+   "doc": "c022-2",
+   "paras": [
+    [
+     "Do this.",
+     "Get off so that you stand between Epona's nose and the boulder or ice, and hold the stick into her head. Press START, then B, then START again as soon as the picture comes back. Hold the stick all the while."
+    ],
+    [
+     "Result.",
+     "Ten pauses put Link through the ice in Termina Field, no bow needed. Sixteen put him past the Milk Road boulder and into Romani Ranch on day 1."
+    ],
+    [
+     "The catch.",
+     "Normally you learn her song after both. You need another way to the song first, or a randomizer."
+    ]
+   ],
+   "clip": "c022-2-ice",
+   "cap": "Ten pauses, then through the ice.",
+   "known": [
+    "Mostly. It's called Epona Push, and players already use pauses to build it up and get into Romani Ranch. Only the ice on the way to Snowhead is ours.",
+    "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+    "Randomizer trick list"
+   ]
+  },
+  {
+   "title": "Win the Deku Playground the moment it starts",
+   "evidence": "One exact frame, but falling costs nothing",
+   "ran": true,
+   "doc": "",
+   "paras": [
+    [
+     "Do this.",
+     "Before you pay, stand about two steps from one of the scrubs, face away and hold Z. Walk backwards into him, let go of the stick as you step onto his flower, and press A. Launch, fly to the lifts and take all six rupees."
+    ],
+    [
+     "Then",
+     "walk back up the ramp, pay the other scrub and launch. The rupees still count, so the game is over at once with a new record and 50 rupees."
+    ],
+    [
+     "The prize.",
+     "Winning on all three days gives a heart piece. We played it on day 2 only."
+    ]
+   ],
+   "clip": "c116-0",
+   "cap": "All six rupees taken before paying. The game ends as it begins.",
+   "known": [
+    "Yes, apart from the way in. Taking the rupees first is in the 100% route. We found no mention of getting in as Deku Link through the scrub's own flower.",
+    "https://www.zsr.gg/mm/area/clock-town",
+    "Clock Town page"
+   ]
   }
  ],
  "blind": {
@@ -314,91 +318,120 @@
  "epona": {
   "head": "Epona hops a gate she always refuses",
   "doc": "epona-fences",
-  "html": "<div class=\"find\" style=\"display:block;border:0;padding:0\"><div class=\"cols\"><div><p><b>Where.</b> The shut gate of Romani Ranch, on day 1 before you know Epona's Song. Talk to Romani and start her balloon practice. Link is now riding Epona, and gates shut the road out.</p><p><b>Do this.</b> Facing the gate, ride up the grass bank on the right, about 400 units before the gate, and stop. Turn about 30 degrees left of straight at it. Push the stick fully forward and use one carrot at once.</p><p><b>Result.</b> She jumped it on 7 of 24 slightly different lines. On the level road, straight at the gate, she refused all 84 times. Link ends up on Milk Road with the practice clock still running.</p><p><b>A second gate.</b> On Milk Road on night 2, after beating the aliens, the gate to the back of Gorman Track comes back at 5:30 in the morning. Be there before that, and come down the hill on the right at 45 to 55 degrees. That worked 11 times in 24.</p><p><b>Anywhere else?</b> We searched every area she can enter, and these two gates are all we found.</p></div><figure style=\"margin:0\"><video muted loop playsinline preload=\"none\" tabindex=\"0\" title=\"Tap to pause or play\" poster=\"clips/epona-fences.jpg\" src=\"clips/epona-fences.mp4\" aria-label=\"Epona hops the shut gate of Romani Ranch\"></video><figcaption>The shut gate of Romani Ranch, day 1.</figcaption></figure></div></div><p style=\"max-width:72ch;margin-top:22px\"><b>Why it works.</b> Twenty times a second the game draws a line forward from her. Where it hits something, it measures the height 5 units behind the hit. Coming off a slope, the line still points down and meets the gate at its foot. Behind it there is only ground, so the gate counts as 0 tall.</p><div style=\"max-width:640px;margin:14px 0\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" role=\"img\" aria-labelledby=\"epona-t epona-d\" font-family=\"system-ui, sans-serif\" font-size=\"14\" fill=\"currentColor\">\n<title id=\"epona-t\">Why Epona jumps a fence she should refuse, coming down a slope just after a carrot</title>\n<desc id=\"epona-d\">Side view, to scale. Epona has just come off the foot of a slope, 150 to 230 units before the fence. 1: the game's line forward still points down with the slope and meets the fence at ground level. 2: the height is measured 5 units behind the front of the fence, where there is only ground, so the fence counts as 0 tall. 3: there is ground to land on 390 units ahead. So she jumps.</desc>\n<rect x=\"170\" y=\"224\" width=\"80\" height=\"13\" fill=\"var(--mark)\"/>\n<g stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M16 154 220 220H624\"/>\n<path d=\"M400 230V160\" stroke-width=\"5\"/>\n<path d=\"M170 224V237M250 224V237\"/>\n<g transform=\"translate(205 215) rotate(9)\"><path d=\"M-25 -24V-36q0-5 5-5H14L27 -60 43 -52 40 -46 30 -47 20 -31V-24ZM-22 -24-24 0M-15 -24-13 0M10 -24 8 0M17 -24 20 0M-25 -37-33 -23\"/></g>\n<path d=\"M236 202 388 226M407 104V210M595 104V210\" stroke-dasharray=\"7 6\"/>\n<path d=\"M382 219 391 226 381 231M402 210 407 218 412 210M590 210 595 218 600 210\"/>\n</g>\n<text x=\"16\" y=\"24\" font-weight=\"600\">Coming down a slope just after a carrot, the fence reads as 0 tall</text>\n<text x=\"407\" y=\"76\" text-anchor=\"middle\">2. Height is measured 5 units behind</text>\n<text x=\"407\" y=\"94\" text-anchor=\"middle\">the front. Only ground there: 0</text>\n<text x=\"392\" y=\"172\" text-anchor=\"end\">1. The line forward</text>\n<text x=\"392\" y=\"190\" text-anchor=\"end\">still points down</text>\n<text x=\"418\" y=\"176\">Fence</text>\n<text x=\"588\" y=\"150\" text-anchor=\"end\">3. Ground to land on</text>\n<text x=\"170\" y=\"256\">Epona has to be here: 150 to 230 units before the fence</text>\n<text x=\"170\" y=\"276\">(a third to half a second at full speed)</text>\n</svg>\n</div>"
+  "html": "<div class=\"find\" style=\"display:block;border:0;padding:0\"><div class=\"cols\"><div><p><b>Where.</b> The shut gate of Romani Ranch, on day 1 before you know Epona's Song. Talk to Romani and start her balloon practice. Link is now riding Epona, and gates shut the road out.</p><p><b>Do this.</b> Facing the gate, ride up the grass bank on the right, about 400 units before the gate, and stop. Turn about 30 degrees left of straight at it. Push the stick fully forward and use one carrot at once.</p><p><b>Result.</b> She jumped it on 7 of 24 slightly different lines. On the level road, straight at the gate, she refused all 84 times. Link ends up on Milk Road with the practice clock still running.</p><p><b>A second gate.</b> On Milk Road on night 2, after beating the aliens, the gate to the back of Gorman Track comes back at 5:30 in the morning. Be there before that, and come down the hill on the right at 45 to 55 degrees. That worked 11 times in 24.</p><p><b>Known before?</b> We found no mention of either jump. One player on GameFAQs calls the ranch gate unjumpable and got out by hovering on Bombchus.</p><p><b>Anywhere else?</b> We searched every area she can enter, and these two gates are all we found.</p></div><figure style=\"margin:0\"><video muted loop playsinline preload=\"none\" tabindex=\"0\" title=\"Tap to pause or play\" poster=\"clips/epona-fences.jpg\" src=\"clips/epona-fences.mp4\" aria-label=\"Epona hops the shut gate of Romani Ranch\"></video><figcaption>The shut gate of Romani Ranch, day 1.</figcaption></figure></div></div><p style=\"max-width:72ch;margin-top:22px\"><b>Why it works.</b> Twenty times a second the game draws a line forward from her. Where it hits something, it measures the height 5 units behind the hit. Coming off a slope, the line still points down and meets the gate at its foot. Behind it there is only ground, so the gate counts as 0 tall.</p><div style=\"max-width:640px;margin:14px 0\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" role=\"img\" aria-labelledby=\"epona-t epona-d\" font-family=\"system-ui, sans-serif\" font-size=\"14\" fill=\"currentColor\">\n<title id=\"epona-t\">Why Epona jumps a fence she should refuse, coming down a slope just after a carrot</title>\n<desc id=\"epona-d\">Side view, to scale. Epona has just come off the foot of a slope, 150 to 230 units before the fence. 1: the game's line forward still points down with the slope and meets the fence at ground level. 2: the height is measured 5 units behind the front of the fence, where there is only ground, so the fence counts as 0 tall. 3: there is ground to land on 390 units ahead. So she jumps.</desc>\n<rect x=\"170\" y=\"224\" width=\"80\" height=\"13\" fill=\"var(--mark)\"/>\n<g stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M16 154 220 220H624\"/>\n<path d=\"M400 230V160\" stroke-width=\"5\"/>\n<path d=\"M170 224V237M250 224V237\"/>\n<g transform=\"translate(205 215) rotate(9)\"><path d=\"M-25 -24V-36q0-5 5-5H14L27 -60 43 -52 40 -46 30 -47 20 -31V-24ZM-22 -24-24 0M-15 -24-13 0M10 -24 8 0M17 -24 20 0M-25 -37-33 -23\"/></g>\n<path d=\"M236 202 388 226M407 104V210M595 104V210\" stroke-dasharray=\"7 6\"/>\n<path d=\"M382 219 391 226 381 231M402 210 407 218 412 210M590 210 595 218 600 210\"/>\n</g>\n<text x=\"16\" y=\"24\" font-weight=\"600\">Coming down a slope just after a carrot, the fence reads as 0 tall</text>\n<text x=\"407\" y=\"76\" text-anchor=\"middle\">2. Height is measured 5 units behind</text>\n<text x=\"407\" y=\"94\" text-anchor=\"middle\">the front. Only ground there: 0</text>\n<text x=\"392\" y=\"172\" text-anchor=\"end\">1. The line forward</text>\n<text x=\"392\" y=\"190\" text-anchor=\"end\">still points down</text>\n<text x=\"418\" y=\"176\">Fence</text>\n<text x=\"588\" y=\"150\" text-anchor=\"end\">3. Ground to land on</text>\n<text x=\"170\" y=\"256\">Epona has to be here: 150 to 230 units before the fence</text>\n<text x=\"170\" y=\"276\">(a third to half a second at full speed)</text>\n</svg>\n</div>"
  },
  "quick": {
   "head": "Smaller ones that also work",
-  "lead": "All of them played in the real game too.",
+  "lead": "All played in the real game too.",
   "rows": [
    [
     "As Deku Link in the first cycle, walk up to a Clock Town gate along the side wall until the guard stops you. Keep pushing at the gate through 6:00 in the morning.",
-    "Link is outside. It worked at the south, east and north gates. Players already know an easier way, walking backwards past the east guard."
+    "Link is outside. It worked at the south, east and north gates.",
+    [
+     "Only at the east gate, by walking backwards, which is easier.",
+     "https://www.zsr.gg/mm/area/clock-town",
+     "Clock Town page"
+    ]
    ],
    [
     "Get close to Igos du Ikana's guards. Throw a Deku Nut at one as he swings, and slash him once about half a second after he turns blue.",
-    "The other guard stands and stares, for the whole minute we watched. Cut him down in 3 seconds. The one you hit keeps fighting."
+    "The other guard stands and stares, for the whole minute we watched. Cut him down in 3 seconds. The one you hit keeps fighting.",
+    [
+     "No mention found."
+    ]
    ],
    [
     "Stand 75 units from a bronze boulder with your back to it. Do a charged spin attack and open a bottle of spring water 16 frames after letting go of B.",
-    "The boulder breaks, no Goron needed. It worked in the Deku Palace garden and on the Road to Ikana. In the Mountain Village butterflies sometimes spoil it."
+    "The boulder breaks, no Goron needed. It worked in the Deku Palace garden and on the Road to Ikana. In the Mountain Village butterflies sometimes spoil it.",
+    [
+     "On powder keg boulders, yes. Not on bronze ones.",
+     "https://www.zsr.gg/mm/area/mountain",
+     "Mountain page"
+    ]
    ],
    [
     "Shoot a plain arrow just over an unlit torch from 190 units away, press R on the next frame and a bottled fish on the third.",
-    "The torch lights up without fire. In Woodfall Temple that opens the door to the last part."
+    "The torch lights up without fire. In Woodfall Temple that opens the door to the last part.",
+    [
+     "The bug is. No mention of plain arrows or torches.",
+     "https://www.zsr.gg/mm/tech/damage-flag-corruption",
+     "Damage Flag Corruption"
+    ]
    ],
    [
     "Knock down one of Igos' knights with the sword. Shoot it with six quick plain arrows and open a bottle of bugs 3 frames after the last one.",
-    "It dies for good, with no light and no mirrored sunbeam. The king goes the same way."
+    "It dies for good, with no light and no mirrored sunbeam. The king goes the same way.",
+    [
+     "The bug is, and that it can deal light damage. No mention of Igos.",
+     "https://www.zsr.gg/mm/tech/damage-flag-corruption",
+     "Damage Flag Corruption"
+    ]
    ],
    [
     "At midnight in the Stock Pot Inn, show the toilet hand a title deed with the pause cursor left on it. Pause again and press up and C together, 9 frames after START.",
-    "You get the heart piece and the deed is back on C. The scrub in the swamp still takes it."
-   ],
-   [
-    "Give the postman the Letter to Mama with the pause cursor left on it. Then press START, R, and 7 frames later up-right on the stick together with C-Right.",
-    "The letter is back. Madame Aroma still takes it, so one letter gives the Postman's Hat and the bottle of Chateau Romani. It also works with the toilet hand and the Letter to Kafei: you get the heart piece and can still post the letter."
+    "You get the heart piece and the deed is back on C. The scrub in the swamp still takes it.",
+    [
+     "The trick is. No mention of the toilet hand.",
+     "https://www.zsr.gg/mm/tech/stale-equip",
+     "Stale Equip"
+    ]
    ],
    [
     "Do the same cursor trick with an empty slot and a second fairy.",
-    "A fairy revives Link and none is used up: three revives from two fairies."
+    "A fairy revives Link and none is used up: three revives from two fairies.",
+    [
+     "The trick is. No mention of fairies.",
+     "https://www.zsr.gg/mm/tech/stale-equip",
+     "Stale Equip"
+    ]
    ],
    [
     "In Kafei's Mask and with full hearts, give Madame Aroma the Letter to Mama. Close the last text with A, press the ocarina button 4 frames later and play the Song of Time.",
-    "She gives you another bottle in the next cycle."
+    "She gives you another bottle in the next cycle.",
+    [
+     "The free frame is. No mention of this use.",
+     "https://www.zsr.gg/mm/area/swamp",
+     "Swamp page"
+    ]
    ],
    [
     "On day 1, stand at the bank window at 11:49, when the postman runs past. Talk to the banker while the postman is right next to you, and deposit past 200.",
-    "You get the bigger wallet, and the bank forgets it. Next cycle it gives you the one after that."
+    "You get the bigger wallet, and the bank forgets it. Next cycle it gives you the one after that.",
+    [
+     "Getting the wallet twice is, in another way.",
+     "https://www.zsr.gg/mm/area/clock-town",
+     "Clock Town page"
+    ]
    ],
    [
     "Give the postman the Letter to Mama, save at the South Clock Town owl, press RESET and load the file.",
-    "He's ready with the hat at 18:51 instead of 20:13. That saves about 40 seconds."
+    "He's ready with the hat at 18:51 instead of 20:13. That saves about 40 seconds.",
+    [
+     "No mention found."
+    ]
    ],
    [
     "In the Swamp Spider House, pound the ground 25 times as a Goron, once every 9 seconds. Then walk straight at the cursed man from the middle of the room.",
-    "He throws Link out of the front door in one frame."
-   ],
-   [
-    "Save at an owl while sitting on Epona, and load the file. On her back, take out the ocarina and put it away.",
-    "Link hangs in the air and the stick steers her alone. Press A and he's on her back, even from 1,774 units away. Players know the steering; she can also cross an area's exit alone."
-   ],
-   [
-    "Get on Epona through a thin gate: stand level with the middle of her body on the other side and press A.",
-    "Link climbs on through the gate, and can get off on her side."
+    "He throws Link out of the front door in one frame.",
+    [
+     "No mention found."
+    ]
    ],
    [
     "Get jinxed by the Blue Bubble outside the Ghost Hut, run in and start the fight. Tap B whenever no message is showing.",
-    "The countdown all but stops: it lost half a second in 30 while Link kept shooting."
-   ],
-   [
-    "Throw a lit powder keg up to the hungry Goron on the ledge in Mountain Village. Take off the Goron Mask and play the Song of Soaring.",
-    "He was about to eat it. Instead it lands in human Link's hands, still lit, wherever he soars to, and he can carry and throw it."
-   ],
-   [
-    "Hold R and mash the empty bottle's C button as the Curiosity Shop man takes your Gold Dust.",
-    "He pays 200 rupees and you keep the dust, so you can sell it again. Players know this trick. Holding R makes it easier."
-   ],
-   [
-    "Let the giant eel in Pinnacle Rock touch Zora Link, and press the Zora Mask on the very next frame.",
-    "Link is stuck in a Zora body and can't move, while the clock runs. Press the mask again to get out."
-   ],
-   [
-    "Push Mikau almost to the beach, let go, and lift him from his left side with A.",
-    "Carry him up the beach and Link is free 6.5 seconds sooner. Put him down too low and the game locks up, so save first."
+    "The countdown all but stops: it lost half a second in 30 while Link kept shooting.",
+    [
+     "That open text stops the clock is. No mention of using it here.",
+     "https://www.zsr.gg/mm/knowledge/general-tips",
+     "General tips"
+    ]
    ],
    [
     "In Stone Tower Temple's upside-down boss corridor, blow up the Beamos while the hookshot pulls you in.",
-    "Its flying head carries Link more than 200 units up. We found no ledge that needs it."
+    "Its flying head carries Link more than 200 units up. We found no ledge that needs it.",
+    [
+     "No mention found."
+    ]
    ]
   ]
  },
@@ -457,5 +490,83 @@
   "This page was made with generative artificial intelligence. It read the source code, found the glitches, worked out the button presses, played them in an emulator, recorded the clips and wrote the text. No person has replayed them yet.",
   "The footage is real gameplay, not AI-generated video. To save time, items, the time of day and Link's starting place were often set by editing the game's memory. The glitch itself is always done with controller inputs.",
   "What is known and what is new was checked against the speedrun wiki and web searches by the same AI. It can be wrong, so corrections are welcome."
- ]
+ ],
+ "old": {
+  "head": "Tricks players already knew",
+  "lead": "The search found these again by itself. They work, but they aren't ours.",
+  "rows": [
+   [
+    "Turn any item into an empty bottle at Kotake's shop, with a Magic Mushroom.",
+    "Bottle Duplication. Press START 6 frames after closing her last text; holding R helps.",
+    [
+     "",
+     "https://www.zsr.gg/mm/tech/bottle-duplication",
+     "Bottle Duplication"
+    ]
+   ],
+   [
+    "Hold R and mash the empty bottle's C button as the Curiosity Shop man takes your Gold Dust.",
+    "He pays 200 rupees and you keep the dust, so you can sell it again.",
+    [
+     "",
+     "https://www.zsr.gg/mm/tech/bottle-duplication",
+     "Bottle Duplication"
+    ]
+   ],
+   [
+    "Give the postman the Letter to Mama with the pause cursor left on it. Then press START, R, and 7 frames later up-right on the stick together with C-Right.",
+    "The letter is back. Madame Aroma still takes it, so one letter gives the Postman's Hat and the bottle of Chateau Romani. It also works with the toilet hand and the Letter to Kafei: you get the heart piece and can still post the letter.",
+    [
+     "Both letters are recovered this way.",
+     "https://www.zsr.gg/mm/routes/100-nmg",
+     "100% route"
+    ]
+   ],
+   [
+    "Save at an owl while sitting on Epona, and load the file. On her back, take out the ocarina and put it away.",
+    "Link hangs in the air and the stick steers her alone. Press A and he's on her back, even from 1,774 units away.",
+    [
+     "She can also cross an area's exit alone. We found no mention of that part.",
+     "https://zeldacentral.com/?p=1948",
+     "Zelda Central"
+    ]
+   ],
+   [
+    "Get on Epona through a thin gate: stand level with the middle of her body on the other side and press A.",
+    "Link climbs on through the gate, and can get off on her side.",
+    [
+     "",
+     "http://jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches_-_Penetrable_Racetrack.html",
+     "Penetrable Racetrack"
+    ]
+   ],
+   [
+    "Throw a lit powder keg up to the hungry Goron on the ledge in Mountain Village. Take off the Goron Mask and play the Song of Soaring.",
+    "He was about to eat it. Instead it lands in human Link's hands, still lit, wherever he soars to, and he can carry and throw it.",
+    [
+     "Called Powder Keg Storage.",
+     "https://github.com/ZoeyZolotova/mm-rando/blob/dev/MMR.Randomizer/Resources/REQ_GLITCH.txt",
+     "Randomizer trick list"
+    ]
+   ],
+   [
+    "Let the giant eel in Pinnacle Rock touch Zora Link, and press the Zora Mask on the very next frame.",
+    "Link is stuck in a Zora body and can't move, while the clock runs. Press the mask again to get out.",
+    [
+     "Probably what players call Sticky Snake.",
+     "https://www.jaytheham.com/zcw/Majora's_Mask_Miscellaneous_Glitches.html",
+     "ZeldaChaos"
+    ]
+   ],
+   [
+    "Push Mikau almost to the beach, let go, and lift him from his left side with A.",
+    "Carry him up the beach and Link is free 6.5 seconds sooner. Put him down too low and the game locks up, so save first.",
+    [
+     "",
+     "https://www.zsr.gg/mm/area/ocean",
+     "Ocean page"
+    ]
+   ]
+  ]
+ }
 }
