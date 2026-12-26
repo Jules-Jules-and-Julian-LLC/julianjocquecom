@@ -9,10 +9,66 @@
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
   <style>
     body { text-align: center; }
+    .note { max-width: 420px; margin: 40px auto 30px; display: flex; flex-direction: column; gap: 10px; }
+    .note textarea, .note input, .note button {
+      font: inherit; font-size: 16px; color: var(--text); background: var(--card);
+      border: 1px solid var(--line); border-radius: 4px; padding: 10px; box-sizing: border-box; width: 100%;
+    }
+    .note textarea { resize: vertical; min-height: 120px; }
+    .note button { cursor: pointer; color: var(--link-strong); }
+    .note button:hover { color: var(--link-hover); border-color: var(--link); }
+    .note button:disabled { opacity: 0.5; cursor: default; }
+    .note-status { min-height: 1.6em; margin: 0; font-size: 16px; }
   </style>
 </head>
 <body>
 <h2>julian.jocque@gmail.com</h2>
+
+<!-- NOTE BOX: whatever gets typed here lands in your inbox, without the visitor leaving the page.
+     It goes through web3forms.com (free, 250 notes a month). The access_key below is what points it
+     at your email address; it is meant to be public.
+     The words on the box are bare on purpose. They are yours to change: the placeholder on the email
+     field, the word on the button, and the three short messages in the script underneath.
+     Want a line above the box? Fill this in and take the comment marks off: -->
+<!-- <p>WORDS ABOVE THE BOX</p> -->
+<form class="note" id="note">
+  <input type="hidden" name="access_key" value="3bffb0a1-0942-45d4-ab87-230d4faab657">
+  <input type="hidden" name="subject" value="note from julianjocque.com">
+  <!-- A trap for spam programs: people never see this box, programs tick it, ticked notes are thrown away. -->
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display: none;">
+  <textarea name="message" rows="5" required aria-label="note"></textarea>
+  <input type="email" name="email" placeholder="email (optional)" aria-label="email (optional)" autocomplete="email">
+  <button type="submit">send</button>
+  <p class="note-status" id="note-status" role="status" aria-live="polite"></p>
+</form>
+<script>
+(function () {
+  var form = document.getElementById('note'), status = document.getElementById('note-status');
+  var button = form.querySelector('button');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var data = Object.fromEntries(new FormData(form));
+    if (!data.email) delete data.email;
+    button.disabled = true;
+    status.textContent = 'sending';
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (json) {
+        if (!res.ok || json.success === false) throw new Error(json.message || res.status);
+        form.reset();
+        status.textContent = 'sent';
+      });
+    }).catch(function () {
+      status.textContent = "didn't send";
+    }).then(function () {
+      button.disabled = false;
+    });
+  });
+})();
+</script>
 <p><a href="index.html">🏠</a></p>
 <script src="footer.js"></script>
 </body>
