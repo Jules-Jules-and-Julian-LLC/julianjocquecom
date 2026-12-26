@@ -409,3 +409,51 @@ a:hover {
 @media (prefers-reduced-motion: reduce) {
     .coffee button, .coffee .steam i, .coffee.playing .notes b { animation: none; }
 }
+
+/* Projects and Research (programming.html, research.html), brought over from /ai_based.
+   Everything here only applies to a page whose body says class="prose-page". */
+.prose-page { overflow-wrap: break-word; padding-bottom: 80px; }
+.prose-page img, .prose-page video { max-width: 100%; height: auto; }
+.prose-page audio { max-width: 100%; }
+.prose-page .external-link { font-size: 0.9em; margin-bottom: 2em; color: var(--link); }
+.prose-page .external-link a { display: inline-block; margin: 0 1.5em 0.4em 0; }
+/* Running text keeps to a readable width */
+.prose-page main p, .prose-page main blockquote, .prose-page main figure, .prose-page main ul, .prose-page main ol { max-width: 630px; }
+/* Links inside running text get a bar you can see; headings keep the pale one */
+.prose-page main p a, .prose-page blockquote a, .prose-page .note a { border-bottom-color: var(--soft); }
+.prose-page main p a:hover, .prose-page blockquote a:hover, .prose-page .note a:hover { border-bottom-color: var(--link); }
+/* The small grey line under an entry */
+.prose-page .note { font-size: 16px; line-height: 1.5; color: var(--dim); margin: 0 0 20px; }
+.prose-page .date { font-size: 14px; font-style: italic; color: var(--dim); white-space: nowrap; }
+/* Your words, quoted from somewhere else you published them */
+.prose-page blockquote.his { margin: 0 0 30px; padding: 0 0 0 16px; border-left: 2px solid var(--line); }
+.prose-page blockquote.his p { margin-bottom: 16px; }
+.prose-page blockquote.his footer, .prose-page figcaption { font-size: 16px; line-height: 1.5; color: var(--dim); }
+.prose-page figure { margin: 0 0 30px; }
+.prose-page figure img { display: block; }
+.prose-page figcaption { margin-top: 8px; }
+/* A video that shows a picture until it is clicked (yt-facade.js) */
+.prose-page .facade { position: relative; display: block; width: fit-content; border-bottom: none; line-height: 0; }
+.prose-page .facade:hover { border-bottom: none; }
+.prose-page .facade img { display: block; max-width: 100%; }
+.prose-page .facade .play { position: absolute; left: 12px; bottom: 12px; line-height: 1; padding: 6px 12px; background: var(--bg); color: var(--heading); font-size: 16px; }
+.prose-page .facade:hover .play { color: var(--link-hover); background: var(--card); }
+.prose-page iframe.yt { display: block; width: 100%; max-width: 640px; aspect-ratio: 16 / 9; border: 0; }
+/* Lists of entries (the older repositories, the papers) */
+.prose-page .entries > li { margin-bottom: 24px; line-height: 1.5; }
+.prose-page .entries p { font-size: 16px; line-height: 1.5; margin: 4px 0 0; }
+.prose-page .entries > li:target { background: var(--shade); outline: 8px solid var(--shade); }
+.prose-page hr { border: none; border-top: 1px solid var(--rule); margin: 3em 0; }
+.prose-page .colophon { font-size: 14px; line-height: 1.5; color: var(--dim); margin-top: 60px; }
+.prose-page .skip { position: absolute; left: -9999px; top: 8px; z-index: 1001; background: var(--bg); padding: 8px 12px; }
+.prose-page .skip:focus { left: 16px; }
+/* Add #who to the address of one of these pages to outline every sentence the AI agents wrote */
+#who:target ~ main [data-by="agent"] { outline: 1px dashed var(--link); outline-offset: 3px; }
+@media (max-width: 600px) {
+    .prose-page { padding: 28px 16px 80px; }
+    .prose-page h1 { font-size: 28px; }
+}
+/* On a phone the two little links in the corner would sit on top of the reading, so they go to the bottom of the page */
+@media (max-width: 700px) {
+    .prose-page .other-creations { position: static; justify-content: center; margin-top: 40px; }
+}
