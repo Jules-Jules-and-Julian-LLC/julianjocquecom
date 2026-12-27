@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Epona Hopping a Fence - Julian Jocque</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../theme.js"></script>
+  <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
+  <style>
+    body { text-align: center; }
+    /* Each video is as wide as the page allows, without getting taller than the screen. */
+    .screen { width: min(100%, calc(85vh * 16 / 9)); aspect-ratio: 16 / 9; display: block; margin: 0 auto; border: 0; background: #0c1118; }
+    .screen.old { width: min(100%, calc(85vh * 4 / 3)); aspect-ratio: 4 / 3; }
+    h2 { margin-top: 2em; }
+  </style>
+</head>
+<body>
+<main>
+<p><a href="../index.html">🏠</a></p>
+<h1>Epona Hopping a Fence</h1>
+
+<h2>2005</h2>
+<iframe class="screen old" src="https://www.youtube-nocookie.com/embed/UzqLymaZ2ms" title="Epona Hopping a Fence, the original from 2005" loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture"></iframe>
+<!-- Julian: your words about the original go here. Uncomment and fill in.
+<p></p>
+-->
+
+<h2>2026</h2>
+<video class="screen" controls preload="metadata" poster="epona2026-poster.jpg">
+  <source src="epona2026.mp4" type="video/mp4">
+</video>
+
+<p><a href="https://youtu.be/W6QRWyISJww">the uncut version</a></p>
+
+<!-- Julian: your words about it go here. Uncomment and fill in.
+<p></p>
+-->
+
+<!-- The arrow goes back to whichever page you came from. If there is nowhere to go back to, it goes home. -->
+<p><a href="../index.html" onclick="if (history.length > 1) { history.back(); return false; }">←</a> <a href="../index.html">🏠</a></p>
+</main>
+<script src="../footer.js"></script>
+</body>
+</html>

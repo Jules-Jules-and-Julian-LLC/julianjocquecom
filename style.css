@@ -360,8 +360,8 @@ a:hover {
     height: calc(var(--n) * 1lh);
 }
 
-/* The coffee cup on the homepage: steam rises off it all the time, and while its music
-   plays (coffee.js) it sways in time and notes drift up. */
+/* The coffee cup on the homepage: steam rises off it all the time. While its music plays,
+   coffee.js rocks the cup in time with the beat and pops a note off it for every note of the melody. */
 .coffee { position: relative; display: inline-block; margin-top: 18px; }
 .coffee button {
     font: inherit; line-height: 1; color: inherit;
@@ -374,40 +374,34 @@ a:hover {
 .coffee button:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 6px; }
 .coffee .steam { position: absolute; left: 50%; bottom: 88%; width: 28px; height: 30px; margin-left: -14px; pointer-events: none; }
 .coffee .steam i {
-    position: absolute; bottom: 0; width: 3px; height: 14px; border-radius: 3px;
-    background: var(--heading); opacity: 0; filter: blur(1.2px);
+    position: absolute; bottom: 0; width: 4px; height: 16px; border-radius: 4px;
+    background: var(--heading); opacity: 0; filter: blur(1px);
     animation: coffee-steam 3.6s ease-out infinite;
 }
 .coffee .steam i:nth-child(1) { left: 5px; }
 .coffee .steam i:nth-child(2) { left: 13px; animation-delay: 1.2s; }
 .coffee .steam i:nth-child(3) { left: 21px; animation-delay: 2.4s; }
-.coffee .notes { position: absolute; left: 50%; bottom: 25%; width: 0; height: 0; pointer-events: none; }
-.coffee .notes b { position: absolute; left: 0; bottom: 0; font-size: 20px; line-height: 1; font-weight: normal; color: var(--link-strong); opacity: 0; }
-.coffee.playing button { animation: coffee-sway 1.579s ease-in-out infinite; } /* two beats of the music */
+.coffee .notes { position: absolute; left: 50%; bottom: 30%; width: 0; height: 0; pointer-events: none; }
+.coffee .notes b {
+    position: absolute; left: 0; bottom: 0; margin-left: -0.3em;
+    font-size: 22px; line-height: 1; font-weight: normal; color: var(--link-strong);
+    animation: coffee-note 1.4s ease-out forwards;
+}
+.coffee.playing button { animation: none; } /* coffee.js moves it now */
 .coffee.playing .steam i { animation-duration: 2.4s; }
-.coffee.playing .notes b { animation: coffee-note 3.158s ease-out infinite; }
-.coffee.playing .notes b:nth-child(2) { animation-name: coffee-note-left; animation-delay: 1.05s; }
-.coffee.playing .notes b:nth-child(3) { animation-delay: 2.1s; }
 @keyframes coffee-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-@keyframes coffee-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
 @keyframes coffee-steam {
     0% { transform: translateY(6px) scaleY(0.6); opacity: 0; }
-    25% { opacity: 0.6; }
-    60% { transform: translate(2px, -8px) scaleY(1.1); opacity: 0.4; }
-    100% { transform: translate(-2px, -16px) scaleY(1.3); opacity: 0; }
+    25% { opacity: 0.8; }
+    60% { transform: translate(2px, -8px) scaleY(1.1); opacity: 0.5; }
+    100% { transform: translate(-2px, -22px) scaleY(1.4); opacity: 0; }
 }
+/* A note jumps out to one side (--x), then floats up and away (--drift) and fades. */
 @keyframes coffee-note {
-    0% { transform: translate(30px, 0) rotate(0); opacity: 0; }
-    20% { opacity: 0.9; }
-    100% { transform: translate(76px, -34px) rotate(18deg); opacity: 0; }
-}
-@keyframes coffee-note-left {
-    0% { transform: translate(-48px, 0) rotate(0); opacity: 0; }
-    20% { opacity: 0.9; }
-    100% { transform: translate(-94px, -30px) rotate(-18deg); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .coffee button, .coffee .steam i, .coffee.playing .notes b { animation: none; }
+    0% { transform: translate(var(--x), 0) scale(0.3); opacity: 0; }
+    12% { transform: translate(var(--x), -8px) scale(1.25); opacity: 1; }
+    22% { transform: translate(var(--x), -10px) scale(1); opacity: 1; }
+    100% { transform: translate(calc(var(--x) + var(--drift)), -46px) rotate(var(--turn)) scale(1); opacity: 0; }
 }
 
 /* Projects and Research (programming.html, research.html), brought over from /ai_based.
@@ -416,9 +410,17 @@ a:hover {
 .prose-page img, .prose-page video { max-width: 100%; height: auto; }
 .prose-page audio { max-width: 100%; }
 .prose-page .external-link { font-size: 0.9em; margin-bottom: 2em; color: var(--link); }
-.prose-page .external-link a { display: inline-block; margin: 0 1.5em 0.4em 0; }
-/* Running text keeps to a readable width */
-.prose-page main p, .prose-page main blockquote, .prose-page main figure, .prose-page main ul, .prose-page main ol { max-width: 630px; }
+.prose-page .external-link a { display: inline-block; margin: 0 0.75em 0.4em; }
+/* Centered, and as wide as the screen */
+.prose-page main { text-align: center; }
+/* The tabs on Projects (the script at the bottom of programming.html switches them) */
+.prose-page .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 2em; }
+.prose-page .tabs a { padding: 8px 18px; border: 2px solid var(--line); border-radius: 20px; background: var(--card); color: var(--link-strong); }
+.prose-page .tabs a:hover { border-color: var(--mid); }
+.prose-page .tabs a.on { border-color: var(--text); color: var(--link-hover); font-weight: 600; }
+.js-tabs.prose-page section[hidden] { display: none; }
+.prose-page video.gif { display: block; margin: 0 auto; cursor: pointer; }
+.prose-page .nav-line { text-align: center; }
 /* Links inside running text get a bar you can see; headings keep the pale one */
 .prose-page main p a, .prose-page blockquote a, .prose-page .note a { border-bottom-color: var(--soft); }
 .prose-page main p a:hover, .prose-page blockquote a:hover, .prose-page .note a:hover { border-bottom-color: var(--link); }
@@ -426,20 +428,21 @@ a:hover {
 .prose-page .note { font-size: 16px; line-height: 1.5; color: var(--dim); margin: 0 0 20px; }
 .prose-page .date { font-size: 14px; font-style: italic; color: var(--dim); white-space: nowrap; }
 /* Your words, quoted from somewhere else you published them */
-.prose-page blockquote.his { margin: 0 0 30px; padding: 0 0 0 16px; border-left: 2px solid var(--line); }
+.prose-page blockquote.his { margin: 0 0 30px; padding: 0 16px; border-left: 2px solid var(--line); border-right: 2px solid var(--line); }
 .prose-page blockquote.his p { margin-bottom: 16px; }
 .prose-page blockquote.his footer, .prose-page figcaption { font-size: 16px; line-height: 1.5; color: var(--dim); }
 .prose-page figure { margin: 0 0 30px; }
-.prose-page figure img { display: block; }
+.prose-page figure img { display: block; margin: 0 auto; }
 .prose-page figcaption { margin-top: 8px; }
 /* A video that shows a picture until it is clicked (yt-facade.js) */
-.prose-page .facade { position: relative; display: block; width: fit-content; border-bottom: none; line-height: 0; }
+.prose-page .facade { position: relative; display: block; width: fit-content; margin: 0 auto; border-bottom: none; line-height: 0; }
 .prose-page .facade:hover { border-bottom: none; }
 .prose-page .facade img { display: block; max-width: 100%; }
 .prose-page .facade .play { position: absolute; left: 12px; bottom: 12px; line-height: 1; padding: 6px 12px; background: var(--bg); color: var(--heading); font-size: 16px; }
 .prose-page .facade:hover .play { color: var(--link-hover); background: var(--card); }
-.prose-page iframe.yt { display: block; width: 100%; max-width: 640px; aspect-ratio: 16 / 9; border: 0; }
+.prose-page iframe.yt { display: block; width: 100%; max-width: 640px; margin: 0 auto; aspect-ratio: 16 / 9; border: 0; }
 /* Lists of entries (the older repositories, the papers) */
+.prose-page .entries { list-style: none; padding: 0; }
 .prose-page .entries > li { margin-bottom: 24px; line-height: 1.5; }
 .prose-page .entries p { font-size: 16px; line-height: 1.5; margin: 4px 0 0; }
 .prose-page .entries > li:target { background: var(--shade); outline: 8px solid var(--shade); }

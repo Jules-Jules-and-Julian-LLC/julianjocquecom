@@ -35,6 +35,14 @@
 
 <h1>Machine Configurations I Take Particular Pride In</h1>
 
+<!-- One tab per <section>. A project made by AI agents goes in the second one; everything else goes in the first. -->
+<nav class="tabs" id="tabs" aria-label="Projects">
+  <a href="#personal">Personal projects</a>
+  <a href="#ai-generated">AI generated projects</a>
+</nav>
+
+<section id="personal">
+
 <h2 id="srl"><a href="https://chromewebstore.google.com/detail/speedrunslive-stream-view/nphaihpdpkboplhbcdpmlaibainbnjio" rel="noopener">SpeedRunsLive Chrome Extension </a> <a href="https://github.com/okiyama/SRLChromeExtension" rel="noopener">[src]</a></h2>
 <p>In undergrad I got it in my head that the best way to find a job post-graduation was to have a strong portfolio piece,
 ideally with real users. I spent the better part of a summer making this extension, letting myself and users be able to quickly
@@ -50,6 +58,16 @@ and it should be usable by the time you're reading this :)</p>
 <h2 id="pixel-matcher"><a href="https://github.com/okiyama/pixel-matcher" rel="noopener">Pixel Matcher</a></h2>
 <div data-added>
 <p class="his" data-src="13-projects-archive.md">Multi file image differ, with the intent of producing art rather than being technically useful. I'll write up how the algorithm works later.</p>
+<!-- The example from the repo's readme. There it is a 25 MB gif; here it is the same thing as a small video
+     that starts playing when it scrolls into view. Click it to pause. -->
+<p class="his" data-src="url:https://github.com/okiyama/pixel-matcher">Here's an example.</p>
+<figure>
+  <video class="gif" muted loop playsinline preload="none" width="372" height="372" poster="assets/projects/pixel-matcher-example.jpg" src="assets/projects/pixel-matcher-example.mp4" title="Click to pause or play" aria-label="A portrait being corrupted by pixel-matcher, frame after frame"></video>
+</figure>
+<p class="his" data-src="url:https://github.com/okiyama/pixel-matcher">It is corrupting this image:</p>
+<figure>
+  <img src="assets/projects/pixel-matcher-parent.jpg" width="372" height="372" loading="lazy" alt="The image being corrupted: a portrait of a woman, already glitched in bands of colour">
+</figure>
 <blockquote class="his" data-src="repo:blogs.html">
   <p>
     Many years ago I had a thought as I was falling asleep, "Could I pick apart a bunch of images to recreate a particular target?"
@@ -118,13 +136,6 @@ and it should be usable by the time you're reading this :)</p>
 <h2 id="ptatotp"><a href="https://ptatotp.clickclickclickclickclickclickclickclickclickclickclick.click/" rel="noopener">PTATOTP</a> <a href="https://podcasts.apple.com/us/podcast/ptatotp/id1816068898" rel="noopener">[Apple Podcasts]</a> <a href="https://open.spotify.com/show/6N0v1lZSzFGky7FjbcjUld" rel="noopener">[Spotify]</a></h2>
 <p class="note" data-by="agent">A two-episode comedy podcast, May and June 2025.</p>
 
-<h2 id="nanocrick"><a href="https://github.com/okiyama/nanocrick" rel="noopener">nanocrick</a></h2>
-<p class="his" data-src="00-PROFILE-work.md">nanocrick is a "micro Apache Flink" type thing with insane performance and ultra tight error handling characteristics</p>
-<p class="note" data-by="agent">A Rust library and command-line tool for stream processing on one machine. Started in October 2026 and still in daily development in late December. Public on GitHub and not yet released as a crate. Directed by Julian, built with AI coding agents.</p>
-
-<h2 id="wigglesword"><a href="wigglesword/">Wigglesword</a></h2>
-<!-- <p>What it is, in your words.</p> -->
-
 <h2 id="link-bot"><a href="https://github.com/okiyama/link-bot" rel="noopener">Link Bot</a></h2>
 <p class="his" data-src="url:https://www.youtube.com/watch?v=eTEpS-OgUQs">I wrote a small bot that uses Majora's Mask to play MIDI files. The functionality is a bit limited and the MIDI files need to be setup in a pretty particular way, but it's working pretty well.</p>
 <p class="note" data-by="agent">From the video's description, August 2018. A Lua script for the BizHawk emulator.</p>
@@ -160,11 +171,59 @@ and it should be usable by the time you're reading this :)</p>
   <li><a href="https://github.com/okiyama/ThePlaylistWebsite" rel="noopener">ThePlaylistWebsite</a> <span class="date">2018</span><p class="his" data-src="url:https://github.com/okiyama/ThePlaylistWebsite">A simple website for hosting a shared MP3 playlist. No security.</p></li>
 </ul>
 </section>
+</section>
+
+<section id="ai-generated">
+<!-- Built by AI coding agents, directed by you. -->
+<h2 id="nanocrick"><a href="https://github.com/okiyama/nanocrick" rel="noopener">nanocrick</a></h2>
+<p class="his" data-src="00-PROFILE-work.md">nanocrick is a "micro Apache Flink" type thing with insane performance and ultra tight error handling characteristics</p>
+<p class="note" data-by="agent">A Rust library and command-line tool for stream processing on one machine. Started in October 2026 and still in daily development in late December. Public on GitHub and not yet released as a crate. Directed by Julian, built with AI coding agents.</p>
+
+<h2 id="wigglesword"><a href="wigglesword/">Wigglesword</a></h2>
+<!-- <p>What it is, in your words.</p> -->
+<p class="note" data-by="agent">Mixing words together comes naturally to Julian, but nobody understands the blends, so he usually settles for his second-choice word. Wigglesword takes a handful of candidate words and mashes them into one. It began as a way to see at a glance which words a language model was weighing as it wrote, and became a writer's tool that takes the work of blending off him. Behind it is his belief that brevity is worth a lot in writing.</p>
+</section>
+
 <p class="colophon" data-by="agent">Parts of this page were written by AI coding agents in November and December 2026, from Julian's public profiles and files he shared: mostly the small grey notes and captions. The rest is Julian's own words. Add #who to the address to outline every sentence the agents wrote.</p>
 </main>
 <nav class="nav-line" aria-label="Site">
 <p><a href="index.html" aria-label="Home">🏠</a></p>
 </nav>
+<script>
+(function () {
+  // TABS. Show one section at a time. Without JavaScript both just show, one after the other.
+  var tabs = [].slice.call(document.querySelectorAll("#tabs a"));
+  var ids = tabs.map(function (a) { return a.getAttribute("href").slice(1); });
+  document.body.classList.add("js-tabs");
+  var cur = null;
+  function show(scroll) {
+    var id = decodeURIComponent(location.hash.slice(1));
+    // A link to one project (programming.html#nanocrick): open the tab it lives in, then scroll down to it.
+    var el = ids.indexOf(id) < 0 && id ? document.getElementById(id) : null;
+    var home = el && ids.map(function (x) { return document.getElementById(x); }).filter(function (s) { return s.contains(el); })[0];
+    if (home) id = home.id;
+    if (ids.indexOf(id) < 0) { if (cur) return; id = ids[0]; }
+    cur = id;
+    ids.forEach(function (x) { document.getElementById(x).hidden = x !== id; });
+    tabs.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + id); });
+    if (home) el.scrollIntoView();
+    else if (scroll) document.getElementById("tabs").scrollIntoView();
+  }
+  addEventListener("hashchange", function () { show(true); });
+  show(false);
+
+  // The looping example under Pixel Matcher plays while it is on screen, like a gif would. Click to pause.
+  [].forEach.call(document.querySelectorAll("video.gif"), function (v) {
+    var paused = false;
+    v.addEventListener("click", function () { paused = !v.paused; if (v.paused) v.play(); else v.pause(); });
+    if (!("IntersectionObserver" in window)) { v.controls = true; return; }
+    new IntersectionObserver(function (seen) {
+      if (seen[0].isIntersecting) { if (!paused) v.play().catch(function () { v.controls = true; }); }
+      else v.pause();
+    }, { threshold: 0.25 }).observe(v);
+  });
+})();
+</script>
 <script src="footer.js"></script>
 </body>
 </html>
