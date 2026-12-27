@@ -18,7 +18,10 @@ Every page is plain HTML. Each list page has a comment at the top showing exactl
 | An anecdote | `anecdotes/` | Short: straight into `anecdotes/index.html`, an `<h2>` title and paragraphs. Long story: new page from `_template.html`, then link it in `anecdotes/index.html`. |
 | A video | `videos.html` | Copy an `<h2>` line. Videos are listed there and nowhere else, except the speedrunning ones, which are also on `speedrunning/index.html`. |
 | A game | `games.html` | Copy an `<h2>` and the `<p>` under it. |
-| A blog post | `blogs/index.html` | An `<h2>` and paragraphs. Ideas live in the TODO comment. |
+| A blog post | `blog/index.html` | An `<h2 id="short-name">` and paragraphs. Ideas live in the TODO comment. Then run `python3 tools/build_feed.py` so the RSS feed and sitemap pick it up. |
+| A poem | `poetry.html` | Into the tab it belongs to: an `<h1>` title, then the lines. |
+| A new page anywhere | `sitemap.xml` | Run `python3 tools/build_feed.py`. It finds every page you can click to from the front page. |
+| Which bots may visit | `robots.txt` | AI crawlers and agents are turned away, everything else is welcome. How to refresh the list is written at the top of the file. |
 | A feeling | `feelings.html` | An `<h2>` and whatever under it. |
 | Next year's resolutions | `resolutions/` | Copy `2027.html` to `2028.html`, change the year, link it from `thoughts.html`. |
 | Whitespace in a poem or story | right in the text | `some text<gap=64/>oh<gap=256/>my` puts gaps sideways (a line is 1024 wide, so 512 is half; scales with the screen). `<gap=2>` alone on a line is 2 blank lines (never scales). Works on `poetry.html`, the Vane page and anything made from `_template.html`; other pages need `<script src="gap.js"></script>` before `</body>`. |

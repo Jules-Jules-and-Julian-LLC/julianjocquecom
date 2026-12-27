@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Julian Jocque&#x27;s Digital Memoriam</title>
+  <link>https://julianjocque.com/</link>
+  <description>julian davis jocque. welcome to my personal online memoriam stay and explore a little while ☕</description>
+  <language>en</language>
+  <atom:link href="https://julianjocque.com/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>My First Sexile</title>
+    <link>https://julianjocque.com/blog/#my-first-sexile</link>
+    <guid isPermaLink="true">https://julianjocque.com/blog/#my-first-sexile</guid>
+  </item>
+  <item>
+    <title>FooBar and the relentless pessimism of programmers</title>
+    <link>https://julianjocque.com/blog/#foobar-and-the-relentless-pessimism-of-programmers</link>
+    <guid isPermaLink="true">https://julianjocque.com/blog/#foobar-and-the-relentless-pessimism-of-programmers</guid>
+  </item>
+  <item>
+    <title>The Tales of Tigbup</title>
+    <link>https://julianjocque.com/blog/#the-tales-of-tigbup</link>
+    <guid isPermaLink="true">https://julianjocque.com/blog/#the-tales-of-tigbup</guid>
+  </item>
+  <item>
+    <title>To Wreck A Home</title>
+    <link>https://julianjocque.com/blog/#to-wreck-a-home</link>
+    <guid isPermaLink="true">https://julianjocque.com/blog/#to-wreck-a-home</guid>
+  </item>
+  <item>
+    <title>A Beautiful Bug</title>
+    <link>https://julianjocque.com/blog/#a-beautiful-bug</link>
+    <guid isPermaLink="true">https://julianjocque.com/blog/#a-beautiful-bug</guid>
+  </item>
+</channel>
+</rss>
