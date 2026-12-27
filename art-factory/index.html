@@ -15,8 +15,8 @@ p{margin:0}
 .note{margin:10px auto 18px;max-width:36em;font-size:.86rem;color:var(--soft)}
 #stage{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;border-radius:6px;background:#2a1f38}
 .caption{margin:10px 0 0;font-size:.9rem;color:var(--soft)}
-.controls{margin:14px 0 0}
-button{font:inherit;color:inherit;background:var(--btn);border:1px solid var(--line);border-radius:5px;min-height:44px;padding:6px 14px;margin:4px;cursor:pointer}
+.controls{margin:14px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+button{font:inherit;color:inherit;background:var(--btn);border:1px solid var(--line);border-radius:5px;min-height:44px;padding:6px 14px;cursor:pointer}
 button:hover{background:#45304f}
 button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #keep{background:var(--line);border-color:var(--line);color:#1f152b;font-weight:650}
@@ -24,7 +24,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .status{margin:10px 0 0;min-height:1.5em;font-size:.9rem;color:var(--soft)}
 h2{margin:30px 0 10px;font-size:.82rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
 h2 span{letter-spacing:0;font-variant-numeric:tabular-nums;opacity:.8}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin:0}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0}
 .thumb{padding:0;margin:0;background:none;border:1px solid transparent;border-radius:5px;overflow:hidden;aspect-ratio:1/1;width:100%;display:block;line-height:0}
 .thumb:hover{background:none;border-color:var(--line)}
 .thumb[aria-current="true"]{border-color:var(--ink)}
@@ -44,11 +44,13 @@ footer a{color:var(--ink)}
   <p class="caption"><span id="cnum">no. 0000</span> · <span id="crec">-</span> · <span id="cpal">-</span></p>
   <div class="controls">
     <button id="keep" type="button">keep this one (PNG)</button>
+    <button id="link" type="button">link to this one</button>
     <button id="more" type="button">make one now</button>
+    <button id="sheet" type="button">make a sheet (24)</button>
     <button id="toggle" type="button">stop the line</button>
   </div>
   <p id="status" class="status">the line is running.</p>
-  <h2>off the line <span id="count">0</span></h2>
+  <h2>off the line <span id="pagecount">0</span></h2>
   <div id="shelf" class="shelf" aria-label="pieces the line has made this visit"></div>
   <footer><a href="/art.html">← Artistic Endeavors</a></footer>
 </main>
@@ -107,7 +109,7 @@ function ramp(cols, t){
 }
 function lum(c){ return (0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2]) / 255; }
 function shuffle(R, arr){ var a = arr.slice(); for (var i = a.length-1; i > 0; i--){ var j = R.int(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-function pickCols(R, pal, n){ var top = pal.byContrast.slice(pal.byContrast.length - Math.min(4, pal.cols.length)); return shuffle(R, top).slice(0, Math.max(1, Math.min(n, top.length))); }
+function pickCols(R, pal, n){ var k = pal.dark ? 4 : 3; var top = pal.byContrast.slice(pal.byContrast.length - Math.min(k, pal.cols.length)); return shuffle(R, top).slice(0, Math.max(1, Math.min(n, top.length))); }
 function gcd(a,b){ while(b){ var t = b; b = a % b; a = t; } return a; }
 
 // ---------- palettes ----------
@@ -140,16 +142,16 @@ recipes.push({ id:'wind', name:'wind comb', draw: function(g, R, pal){
   var f = R.range(0.0011, 0.0026);
   var swirl = R.range(-1.9, 1.9);
   var cx = R.range(300, 700), cy = R.range(300, 700);
-  var curves = R.int(420, 820);
-  var step = R.range(3.4, 5.4), steps = R.int(80, 210);
+  var curves = R.int(420, 720);
+  var step = R.range(3.4, 5.4), steps = R.int(80, 195);
   var cols = pickCols(R, pal, R.int(2, 3));
-  var lw = R.range(0.9, 1.6);
+  var lw = pal.dark ? R.range(0.9, 1.6) : R.range(1.15, 1.9);
   var useScreen = pal.dark;
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (var c = 0; c < curves; c++){
     var x = R.range(-30, 1030), y = R.range(-30, 1030);
     var col = cols[R.int(0, cols.length - 1)];
-    var a = R.range(0.28, 0.7);
+    var a = pal.dark ? R.range(0.28, 0.7) : R.range(0.42, 0.8);
     g.beginPath(); g.moveTo(x, y);
     for (var s = 0; s < steps; s++){
       var dx = x - cx, dy = y - cy;
@@ -265,13 +267,36 @@ recipes.push({ id:'guilloche', name:'guilloche', draw: function(g, R, pal){
     g.lineWidth = 2.4 - 1.2 * t;
     g.stroke();
   }
+  // an inner rosette, turned the other way, on a little over half of the pieces
+  if (R.chance(0.55)){
+    var Ri = R0 * R.range(0.34, 0.5);
+    var li = R.int(10, 20);
+    var rot2 = rot + R.range(0, 6.283);
+    for (var l2 = 0; l2 < li; l2++){
+      var t2 = l2 / (li - 1);
+      g.beginPath();
+      for (var i2 = 0; i2 <= steps; i2++){
+        var u2 = i2 / steps * 6.28318;
+        var r2 = 1;
+        for (var k3 = 0; k3 < hs.length; k3++){ var h2 = hs[k3]; r2 += h2.amp * 0.9 * Math.cos(h2.k * u2 - h2.ph + t2 * h2.dr * 6.283); }
+        r2 *= 1 + (t2 - 0.5) * spread;
+        var px2 = Math.cos(u2 + rot2) * r2, py2 = Math.sin(u2 + rot2) * r2 * squeeze;
+        var x2 = cx + Ri * px2, y2 = cy + Ri * py2;
+        if (i2) g.lineTo(x2, y2); else g.moveTo(x2, y2);
+      }
+      g.closePath();
+      g.strokeStyle = rgba(mix(cols[1], cols[0], t2), 0.85 - 0.3 * t2);
+      g.lineWidth = 1.6 - 0.9 * t2;
+      g.stroke();
+    }
+  }
 }});
 
 // 4. string envelopes: straight lines between points on a ring, wrapping by a co-prime step
 recipes.push({ id:'strings', name:'string envelopes', draw: function(g, R, pal){
   var layers = R.int(1, 4);
   var cols = pickCols(R, pal, layers);
-  var lw = R.range(0.85, 1.25);
+  var lw = pal.dark ? R.range(0.95, 1.35) : R.range(1.3, 1.85);
   for (var L = 0; L < layers; L++){
     var N = R.pick([96, 120, 150, 180, 210, 240]);
     var kv = R.pick([0.22, 0.27, 0.32, 0.36, 0.4, 0.43, 0.46]);
@@ -294,7 +319,7 @@ recipes.push({ id:'strings', name:'string envelopes', draw: function(g, R, pal){
       var a = pts[j], b = pts[(j + k) % N];
       g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]);
     }
-    g.strokeStyle = rgba(cols[L % cols.length], 0.52);
+    g.strokeStyle = rgba(cols[L % cols.length], pal.dark ? 0.6 : 0.86);
     g.lineWidth = lw; g.stroke();
   }
 }});
@@ -305,6 +330,8 @@ recipes.push({ id:'truchet', name:'truchet tiles', draw: function(g, R, pal){
   var cell = 1000 / n, r = cell / 2;
   var cols = pickCols(R, pal, R.int(2, 3));
   var lw = cell * R.range(0.13, 0.2);
+  var banded = R.chance(0.5);
+  var bx = R.range(0.5, 1.15), by = R.range(0.5, 1.15), bph = R.range(0, 6.283);
   g.lineCap = 'round';
   function arcAt(cx, cy, a0, a1){
     g.moveTo(cx + r * Math.cos(a0), cy + r * Math.sin(a0));
@@ -314,7 +341,11 @@ recipes.push({ id:'truchet', name:'truchet tiles', draw: function(g, R, pal){
     for (var col = 0; col < n; col++){
       var x = col * cell, y = row * cell;
       var flip = R.chance(0.5);
-      var cc = cols[R.int(0, cols.length - 1)];
+      var cc;
+      if (banded){
+        var wv = Math.sin(col * bx + row * by + bph);
+        cc = wv > 0.25 ? cols[0] : (wv < -0.4 ? cols[1] : cols[cols.length - 1]);
+      } else cc = cols[R.int(0, cols.length - 1)];
       g.beginPath();
       if (!flip){ arcAt(x, y, 0, Math.PI / 2); arcAt(x + cell, y + cell, Math.PI, Math.PI * 1.5); }
       else { arcAt(x + cell, y, Math.PI / 2, Math.PI); arcAt(x, y + cell, Math.PI * 1.5, Math.PI * 2); }
@@ -327,7 +358,7 @@ recipes.push({ id:'truchet', name:'truchet tiles', draw: function(g, R, pal){
 // 6. ripple field: overlapping ring systems from close centres, moire where they cross
 recipes.push({ id:'moire', name:'ripple field', draw: function(g, R, pal){
   var sets = R.int(2, 3);
-  var sp = R.range(16, 26);
+  var sp = R.range(13, 21);
   var cols = pickCols(R, pal, sets);
   var x0 = R.range(300, 700), y0 = R.range(300, 700);
   var cxs = [], cys = [], sps = [];
@@ -342,8 +373,8 @@ recipes.push({ id:'moire', name:'ripple field', draw: function(g, R, pal){
   if (pal.dark) g.globalCompositeOperation = 'screen';
   for (var c2 = 0; c2 < sets; c2++){
     var r0 = R.range(0, sps[c2]);
-    var alpha = R.range(0.38, 0.62);
-    var lw = R.range(1.0, 1.5);
+    var alpha = pal.dark ? R.range(0.56, 0.82) : R.range(0.62, 0.9);
+    var lw = pal.dark ? R.range(1.3, 1.85) : R.range(1.35, 1.95);
     g.strokeStyle = rgba(cols[c2], alpha); g.lineWidth = lw;
     for (var r = r0; r < 1500; r += sps[c2]){
       g.beginPath(); g.arc(cxs[c2], cys[c2], r, 0, 6.28318); g.stroke();
@@ -359,8 +390,9 @@ recipes.push({ id:'marble', name:'marble strata', draw: function(g, R, pal){
   var rampCols = pal.lum.slice();
   var H = 1700, h = H / (bands + 1);
   var f1 = R.range(0.0016, 0.0042), A = h * R.range(1.0, 2.4);
+  var f2 = R.range(0.006, 0.013), A2 = h * R.range(0.15, 0.45);
   g.save(); g.translate(500, 500); g.rotate(ang);
-  function yOf(bi, x){ return -H/2 + bi * h + A * (n.fbm(x * f1 + 11.3, bi * h * 0.0021 + 5.1, 3) - 0.5) * 2; }
+  function yOf(bi, x){ return -H/2 + bi * h + A * (n.fbm(x * f1 + 11.3, bi * h * 0.0021 + 5.1, 3) - 0.5) * 2 + A2 * (n.fbm(x * f2 + bi * 3.7, bi * h * 0.009 + 21.2, 2) - 0.5) * 2; }
   for (var b = 0; b < bands; b++){
     g.beginPath();
     for (var x = -900; x <= 900; x += 12){ var y = yOf(b, x); if (x === -900) g.moveTo(x, y); else g.lineTo(x, y); }
@@ -368,6 +400,32 @@ recipes.push({ id:'marble', name:'marble strata', draw: function(g, R, pal){
     g.closePath();
     g.fillStyle = rgba(ramp(rampCols, b / (bands - 1)), 0.96);
     g.fill();
+  }
+  // agate veins: thin bright or dark lines that wander along the band flow
+  var veins = R.int(12, 24);
+  g.lineCap = 'round';
+  for (var v = 0; v < veins; v++){
+    var bi = R.int(0, bands);
+    var off = R.range(-0.3, 0.3) * h;
+    var vc = pal.lum[R.chance(0.5) ? 0 : pal.lum.length - 1];
+    g.beginPath();
+    for (var x3 = -900; x3 <= 900; x3 += 12){ var y3 = yOf(bi, x3) + off; if (x3 === -900) g.moveTo(x3, y3); else g.lineTo(x3, y3); }
+    g.strokeStyle = rgba(vc, R.range(0.10, 0.28));
+    g.lineWidth = R.range(0.9, 2.4);
+    g.stroke();
+  }
+  // grain: short streaks riding the band flow
+  var streaks = R.int(220, 460);
+  for (var i = 0; i < streaks; i++){
+    var sx = R.range(-880, 880);
+    var sb = R.range(0, bands);
+    var sy = -H/2 + sb * h + A * (n.fbm(sx * f1 + 11.3, sb * h * 0.0021 + 5.1, 3) - 0.5) * 2;
+    var len = R.range(10, 54);
+    var sc = pal.lum[R.int(0, pal.lum.length - 1)];
+    g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + len, sy + R.range(-1.8, 1.8));
+    g.strokeStyle = rgba(sc, R.range(0.06, 0.20));
+    g.lineWidth = R.range(0.6, 1.7);
+    g.stroke();
   }
   g.restore();
 }});
@@ -402,10 +460,11 @@ recipes.push({ id:'bokeh', name:'bokeh lights', draw: function(g, R, pal){
     var r = R.range(34, 170) * (R.chance(0.16) ? 1.5 : 1);
     var x = R.range(0, 1000), y = R.range(0, 1000);
     var c = cols[R.int(0, cols.length - 1)];
+    var k = pal.dark ? 1.18 : 1.55;
     var gr = g.createRadialGradient(x, y, r * 0.5, x, y, r);
-    gr.addColorStop(0, rgba(c, R.range(0.05, 0.13)));
-    gr.addColorStop(0.82, rgba(c, R.range(0.08, 0.18)));
-    gr.addColorStop(0.93, rgba(c, R.range(0.2, 0.34)));
+    gr.addColorStop(0, rgba(c, Math.min(0.6, R.range(0.05, 0.13) * k)));
+    gr.addColorStop(0.82, rgba(c, Math.min(0.6, R.range(0.08, 0.18) * k)));
+    gr.addColorStop(0.93, rgba(c, Math.min(0.6, R.range(0.2, 0.34) * k)));
     gr.addColorStop(1, rgba(c, 0));
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
   }
@@ -415,26 +474,381 @@ recipes.push({ id:'bokeh', name:'bokeh lights', draw: function(g, R, pal){
 recipes.push({ id:'aurora', name:'aurora curtain', darkOnly: true, draw: function(g, R, pal){
   var nz = noise(R.int(1, 2000000000));
   var cols = pickCols(R, pal, 3);
-  var ribbons = R.int(3, 6);
+  var ribbons = R.int(5, 9);
   g.globalCompositeOperation = 'screen';
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (var r = 0; r < ribbons; r++){
-    var baseX = R.range(120, 880), amp = R.range(50, 170), freq = R.range(0.0026, 0.007);
-    var ph = R.range(0, 6.28), w = R.range(60, 170);
+    var baseX = R.range(50, 950), amp = R.range(50, 170), freq = R.range(0.0026, 0.007);
+    var ph = R.range(0, 6.28), w = R.range(70, 230);
     var col = cols[R.int(0, cols.length - 1)];
     var pts = [];
-    for (var y = -40; y <= 1040; y += 16){
-      var x = baseX + amp * Math.sin(y * freq + ph) + 160 * (nz.fbm(y * 0.002 + r * 11, r * 7.3, 3) - 0.5);
+    for (var y = -40; y <= 1040; y += 14){
+      var x = baseX + amp * Math.sin(y * freq + ph) + 190 * (nz.fbm(y * 0.002 + r * 11, r * 7.3, 3) - 0.5);
       pts.push([x, y]);
     }
-    for (var k = 0; k < 5; k++){
+    for (var k = 0; k < 6; k++){
       g.beginPath();
       for (var j = 0; j < pts.length; j++){ if (j) g.lineTo(pts[j][0], pts[j][1]); else g.moveTo(pts[j][0], pts[j][1]); }
-      g.strokeStyle = rgba(col, 0.07 + 0.05 * k);
-      g.lineWidth = w * (1 - k * 0.17);
+      g.strokeStyle = rgba(col, 0.055 + 0.04 * k);
+      g.lineWidth = w * (1 - k * 0.15);
       g.stroke();
     }
   }
+}});
+
+// 11. contour map: marching squares over a noise field, like a topographic chart
+recipes.push({ id:'topo', name:'contour map', draw: function(g, R, pal){
+  var nz = noise(R.int(1, 2000000000));
+  var N = R.int(76, 108);
+  var h = 1000 / N;
+  var f = R.range(0.0028, 0.0058);
+  var ang = R.range(0, 6.283), ca = Math.cos(ang), sa = Math.sin(ang);
+  var fy = R.range(0.8, 1.25);
+  var ox = R.range(0, 400), oy = R.range(0, 400);
+  var vals = new Float32Array((N + 1) * (N + 1));
+  var mn = 1e9, mx = -1e9;
+  for (var j = 0; j <= N; j++){
+    for (var i = 0; i <= N; i++){
+      var x = i * h - 500, y = j * h - 500;
+      var rx = x * ca - y * sa, ry = x * sa + y * ca;
+      var v = nz.fbm(rx * f + ox, ry * f * fy + oy, 4);
+      vals[j * (N + 1) + i] = v;
+      if (v < mn) mn = v; if (v > mx) mx = v;
+    }
+  }
+  var levels = R.int(14, 24);
+  var cols = pal.byContrast.slice();
+  // relief wash under the lines: a soft light from the top-left across the same field
+  (function(){
+    var MS = 200;
+    var grid = new Float32Array((MS + 1) * (MS + 1));
+    var span = (mx - mn) || 1;
+    for (var gj = 0; gj <= MS; gj++){
+      for (var gi = 0; gi <= MS; gi++){
+        var gx = gi / MS * 1000 - 500, gy = gj / MS * 1000 - 500;
+        var grx = gx * ca - gy * sa, gry = gx * sa + gy * ca;
+        grid[gj * (MS + 1) + gi] = (nz.fbm(grx * f + ox, gry * f * fy + oy, 4) - mn) / span;
+      }
+    }
+    var off = null;
+    try {
+      if (typeof document !== 'undefined' && document.createElement){
+        off = document.createElement('canvas'); off.width = MS; off.height = MS;
+      } else if (g.canvas && g.canvas.constructor){ off = new g.canvas.constructor(MS, MS); }
+    } catch(e){ off = null; }
+    if (!off) return;
+    var og = off.getContext('2d');
+    var img = og.createImageData(MS, MS);
+    var gain = 7.5;
+    for (var y2 = 0; y2 < MS; y2++){
+      for (var x2 = 0; x2 < MS; x2++){
+        var v00 = grid[y2 * (MS + 1) + x2], v10 = grid[y2 * (MS + 1) + x2 + 1];
+        var v01 = grid[(y2 + 1) * (MS + 1) + x2], v11 = grid[(y2 + 1) * (MS + 1) + x2 + 1];
+        var sdx = (v10 + v11) * 0.5 - (v00 + v01) * 0.5;
+        var sdy = (v01 + v11) * 0.5 - (v00 + v10) * 0.5;
+        var sh = Math.max(-1, Math.min(1, -(sdx + sdy) * gain));
+        var p = (y2 * MS + x2) * 4;
+        if (sh >= 0){ img.data[p] = 255; img.data[p + 1] = 250; img.data[p + 2] = 240; img.data[p + 3] = Math.round(sh * (pal.dark ? 52 : 40)); }
+        else { img.data[p] = 0; img.data[p + 1] = 0; img.data[p + 2] = 0; img.data[p + 3] = Math.round(-sh * (pal.dark ? 54 : 48)); }
+      }
+    }
+    og.putImageData(img, 0, 0);
+    g.save();
+    g.imageSmoothingEnabled = true;
+    try { g.imageSmoothingQuality = 'high'; } catch(e){}
+    g.drawImage(off, 0, 0, 1000, 1000);
+    g.restore();
+  })();
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (var li = 0; li < levels; li++){
+    var thr = mn + (li + 0.5) / levels * (mx - mn);
+    var major = (li % 5 === 2);
+    g.beginPath();
+    for (var jj = 0; jj < N; jj++){
+      for (var ii = 0; ii < N; ii++){
+        var a = vals[jj * (N + 1) + ii], b = vals[jj * (N + 1) + ii + 1];
+        var c = vals[(jj + 1) * (N + 1) + ii + 1], d = vals[(jj + 1) * (N + 1) + ii];
+        var pts = [];
+        if ((a < thr) !== (b < thr)) pts.push([(ii + (thr - a) / (b - a)) * h, jj * h]);
+        if ((b < thr) !== (c < thr)) pts.push([(ii + 1) * h, (jj + (thr - b) / (c - b)) * h]);
+        if ((c < thr) !== (d < thr)) pts.push([(ii + (d - thr) / (d - c)) * h, (jj + 1) * h]);
+        if ((d < thr) !== (a < thr)) pts.push([ii * h, (jj + (a - thr) / (a - d)) * h]);
+        if (pts.length === 2){ g.moveTo(pts[0][0], pts[0][1]); g.lineTo(pts[1][0], pts[1][1]); }
+        else if (pts.length === 4){
+          g.moveTo(pts[0][0], pts[0][1]); g.lineTo(pts[1][0], pts[1][1]);
+          g.moveTo(pts[2][0], pts[2][1]); g.lineTo(pts[3][0], pts[3][1]);
+        }
+      }
+    }
+    g.strokeStyle = rgba(ramp(cols, li / (levels - 1)), major ? 0.96 : (pal.dark ? 0.74 : 0.82));
+    g.lineWidth = major ? 3.0 : 1.5;
+    g.stroke();
+  }
+}});
+
+// 12. cut paper: bold flat shapes cut and layered from the palette
+recipes.push({ id:'cut', name:'cut paper', draw: function(g, R, pal){
+  var cols = pickCols(R, pal, R.int(3, 4));
+  var shapes = R.int(8, 15);
+  for (var i = 0; i < shapes; i++){
+    var c = cols[R.int(0, cols.length - 1)];
+    var cx = R.range(120, 880), cy = R.range(120, 880);
+    var s = R.range(120, 420) * (i === 0 ? 1.35 : 1);
+    var rot = R.range(0, 6.283);
+    var kind = R.int(0, 5);
+    g.save(); g.translate(cx, cy); g.rotate(rot);
+    var paint = rgba(c, R.range(0.7, 0.94));
+    g.fillStyle = paint; g.strokeStyle = paint;
+    if (kind === 0){ g.beginPath(); g.arc(0, 0, s/2, 0, 6.283); g.fill(); }
+    else if (kind === 1){ g.beginPath(); g.arc(0, 0, s/2, 0, Math.PI); g.closePath(); g.fill(); }
+    else if (kind === 2){ g.fillRect(-s/2, -s*0.14, s, s*0.28); }
+    else if (kind === 3){ g.beginPath(); g.moveTo(-s/2, s*0.35); g.lineTo(0, -s*0.45); g.lineTo(s/2, s*0.35); g.closePath(); g.fill(); }
+    else if (kind === 4){ g.lineWidth = s * R.range(0.08, 0.2); g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, s/2, 0, Math.PI * R.range(0.5, 1.4)); g.stroke(); }
+    else { g.lineWidth = s * R.range(0.06, 0.14); g.beginPath(); g.arc(0, 0, s/2, 0, 6.283); g.stroke(); }
+    g.restore();
+  }
+}});
+
+// 13. halftone field: a dotted grid whose dots swell and shrink over a noise field
+recipes.push({ id:'halftone', name:'halftone field', draw: function(g, R, pal){
+  var n = noise(R.int(1, 2000000000));
+  var cell = R.range(13, 24);
+  var f = R.range(0.0016, 0.0040);
+  var ang = R.range(-0.6, 0.6);
+  var cols = pickCols(R, pal, 3);
+  var rampCols = cols.slice().sort(function(a,b){ return lum(a) - lum(b); });
+  var cx = R.range(220, 780), cy = R.range(220, 780);
+  var radial = R.chance(0.5);
+  var radBias = R.range(0.35, 0.95);
+  var pts = [], vals = [];
+  var ext = 720;
+  for (var y = 500 - ext; y <= 500 + ext; y += cell){
+    for (var x = 500 - ext; x <= 500 + ext; x += cell){
+      var v = n.fbm(x * f + 3.1, y * f + 7.7, 3);
+      if (radial){
+        var dx = x - cx, dy = y - cy;
+        var d = Math.sqrt(dx * dx + dy * dy) / 520;
+        v = v * (1 - radBias * Math.min(1, d));
+      }
+      pts.push([x, y, v]); vals.push(v);
+    }
+  }
+  vals.sort(function(a,b){ return a - b; });
+  var qlo = vals[Math.floor(vals.length * R.range(0.22, 0.34))];
+  var qhi = vals[Math.floor(vals.length * R.range(0.80, 0.92))];
+  var span = (qhi - qlo) || 1;
+  g.save();
+  g.translate(500, 500); g.rotate(ang); g.translate(-500, -500);
+  for (var i = 0; i < pts.length; i++){
+    var t = (pts[i][2] - qlo) / span;
+    if (t <= 0.02) continue;
+    if (t > 1) t = 1;
+    var rad = cell * 0.5 * Math.pow(t, pal.dark ? 0.62 : 0.72);
+    if (rad < 0.55) continue;
+    g.beginPath(); g.arc(pts[i][0], pts[i][1], rad, 0, 6.2832);
+    g.fillStyle = rgba(ramp(rampCols, t), 0.94);
+    g.fill();
+  }
+  g.restore();
+}});
+
+// 14. kaleidoscope: a wedge of marks mirrored and turned around the centre
+recipes.push({ id:'kaleido', name:'kaleidoscope', draw: function(g, R, pal){
+  var cols = pickCols(R, pal, 3);
+  var folds = R.int(6, 12);
+  var W = Math.PI / folds;
+  var elems = [];
+  var count = R.int(30, 62);
+  function polar(r, a){ return [Math.cos(a) * r, Math.sin(a) * r]; }
+  for (var i = 0; i < count; i++){
+    var kind = R.int(0, 3);
+    var c = cols[R.int(0, cols.length - 1)];
+    var al = R.range(0.42, 0.9);
+    var lw = R.range(1.1, 3.4);
+    if (kind === 0){
+      var r = R.range(40, 480);
+      var a0 = R.range(0, W * 0.8), a1 = Math.min(W, a0 + R.range(W * 0.12, W));
+      elems.push({k:0, r:r, a0:a0, a1:a1, c:c, al:al, lw:lw});
+    } else if (kind === 1){
+      var dr = R.range(30, 480), da = R.range(0, W);
+      var dp = polar(dr, da);
+      elems.push({k:1, x:dp[0], y:dp[1], rad:R.range(2.6, 15), c:c, al:al});
+    } else if (kind === 2){
+      var x0 = polar(R.range(60, 470), R.range(0, W)), x1 = polar(R.range(60, 470), R.range(0, W));
+      var mx = (x0[0] + x1[0]) / 2, my = (x0[1] + x1[1]) / 2;
+      var ddx = x1[0] - x0[0], ddy = x1[1] - x0[1];
+      var bl = R.range(-0.42, 0.42);
+      elems.push({k:2, x0:x0[0], y0:x0[1], x1:x1[0], y1:x1[1], qx:mx - ddy * bl, qy:my + ddx * bl, c:c, al:al, lw:lw});
+    } else {
+      var sa = R.range(0, W);
+      var sp0 = polar(R.range(30, 250), sa), sp1 = polar(Math.min(500, R.range(120, 500)), sa);
+      elems.push({k:3, x0:sp0[0], y0:sp0[1], x1:sp1[0], y1:sp1[1], c:c, al:al, lw:lw});
+    }
+  }
+  var glow = g.createRadialGradient(500, 500, 30, 500, 500, 520);
+  glow.addColorStop(0, rgba(cols[0], pal.dark ? 0.16 : 0.10));
+  glow.addColorStop(1, rgba(cols[0], 0));
+  g.fillStyle = glow; g.fillRect(0, 0, 1000, 1000);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  var total = folds * 2;
+  for (var t = 0; t < total; t++){
+    var kk = Math.floor(t / 2), mir = t % 2;
+    g.save();
+    g.translate(500, 500);
+    g.rotate(kk * 2 * Math.PI / folds);
+    if (mir) g.scale(1, -1);
+    for (var e = 0; e < elems.length; e++){
+      var el = elems[e];
+      g.strokeStyle = rgba(el.c, el.al); g.fillStyle = rgba(el.c, el.al);
+      if (el.k === 0){ g.beginPath(); g.arc(0, 0, el.r, el.a0, el.a1); g.lineWidth = el.lw; g.stroke(); }
+      else if (el.k === 1){ g.beginPath(); g.arc(el.x, el.y, el.rad, 0, 6.2832); g.fill(); }
+      else if (el.k === 2){ g.beginPath(); g.moveTo(el.x0, el.y0); g.quadraticCurveTo(el.qx, el.qy, el.x1, el.y1); g.lineWidth = el.lw; g.stroke(); }
+      else { g.beginPath(); g.moveTo(el.x0, el.y0); g.lineTo(el.x1, el.y1); g.lineWidth = el.lw; g.stroke(); }
+    }
+    g.restore();
+  }
+}});
+
+// 15. stained glass: jittered sites split the square into voronoi panes, coloured across the field
+recipes.push({ id:'voronoi', name:'stained glass', draw: function(g, R, pal){
+  var nz = noise(R.int(1, 2000000000));
+  var gc = R.int(4, 7);
+  var cs = 1000 / gc;
+  var sites = [];
+  for (var gy = 0; gy < gc; gy++){
+    for (var gx = 0; gx < gc; gx++){
+      sites.push([gx * cs + cs * R.range(0.12, 0.88), gy * cs + cs * R.range(0.12, 0.88)]);
+    }
+  }
+  var cols = pickCols(R, pal, 3);
+  var rampCols = cols.slice().sort(function(a,b){ return lum(a) - lum(b); });
+  var lead = R.range(2.2, 4.6);
+  var jewels = R.chance(0.55);
+  var ff = R.range(0.0014, 0.0030);
+  function clipHalf(poly, px, py, nx, ny){
+    var out = [];
+    for (var i = 0; i < poly.length; i++){
+      var a = poly[i], b = poly[(i + 1) % poly.length];
+      var da = (a[0] - px) * nx + (a[1] - py) * ny;
+      var db = (b[0] - px) * nx + (b[1] - py) * ny;
+      if (da <= 0) out.push(a);
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)){
+        var t = da / (da - db);
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+    }
+    return out;
+  }
+  g.lineJoin = 'round';
+  for (var i = 0; i < sites.length; i++){
+    var sx = sites[i][0], sy = sites[i][1];
+    var poly = [[0, 0], [1000, 0], [1000, 1000], [0, 1000]];
+    for (var j = 0; j < sites.length; j++){
+      if (j === i) continue;
+      var ox = sites[j][0], oy = sites[j][1];
+      var mx = (sx + ox) * 0.5, my = (sy + oy) * 0.5;
+      poly = clipHalf(poly, mx, my, ox - sx, oy - sy);
+      if (poly.length < 3) break;
+    }
+    if (poly.length < 3) continue;
+    var v = nz.fbm(sx * ff + 5.3, sy * ff + 9.1, 3);
+    var t = Math.max(0, Math.min(1, (v - 0.24) / 0.52));
+    g.beginPath();
+    g.moveTo(poly[0][0], poly[0][1]);
+    for (var k = 1; k < poly.length; k++) g.lineTo(poly[k][0], poly[k][1]);
+    g.closePath();
+    g.fillStyle = rgba(ramp(rampCols, t), 0.93);
+    g.fill();
+    g.strokeStyle = rgba(pal.bgRgb, 0.92);
+    g.lineWidth = lead;
+    g.stroke();
+    if (jewels){
+      var inr = 1e9;
+      for (var e = 0; e < poly.length; e++){
+        var p1 = poly[e], p2 = poly[(e + 1) % poly.length];
+        var ex = p2[0] - p1[0], ey = p2[1] - p1[1];
+        var len = Math.sqrt(ex * ex + ey * ey) || 1;
+        var dd = Math.abs(ex * (sy - p1[1]) - ey * (sx - p1[0])) / len;
+        if (dd < inr) inr = dd;
+      }
+      var rad = inr * R.range(0.34, 0.6);
+      if (rad > 3){
+        g.beginPath(); g.arc(sx, sy, rad, 0, 6.2832);
+        g.fillStyle = rgba(mix(ramp(rampCols, t), rampCols[rampCols.length - 1], 0.45), 0.5);
+        g.fill();
+      }
+    }
+  }
+}});
+
+// 16. spiral galaxy: dot arms winding out of a bright core
+recipes.push({ id:'spiral', name:'spiral galaxy', draw: function(g, R, pal){
+  var cols = pickCols(R, pal, 3);
+  var rampCols = cols.slice().sort(function(a,b){ return Math.abs(lum(b) - lum(pal.bgRgb)) - Math.abs(lum(a) - lum(pal.bgRgb)); }); // most contrasting first
+  var arms = R.int(2, 5);
+  var twist = R.range(2.2, 4.8);
+  var maxR = R.range(380, 470);
+  var coreR = R.range(38, 92);
+  var cx = 500 + R.range(-25, 25), cy = 500 + R.range(-25, 25);
+  var rot = R.range(0, 6.283);
+  var dotN = R.int(460, 980);
+  var gc = g.createRadialGradient(cx, cy, 0, cx, cy, coreR * 3.2);
+  gc.addColorStop(0, rgba(rampCols[0], pal.dark ? 0.6 : 0.42));
+  gc.addColorStop(1, rgba(rampCols[0], 0));
+  g.fillStyle = gc; g.beginPath(); g.arc(cx, cy, coreR * 3.2, 0, 6.2832); g.fill();
+  if (pal.dark) g.globalCompositeOperation = 'screen';
+  for (var i = 0; i < dotN; i++){
+    var arm = i % arms;
+    var u = Math.pow(R.next(), 1.3);
+    var rr = coreR + u * (maxR - coreR);
+    var a = rot + (arm / arms) * 6.28318 + twist * (rr / maxR);
+    var spread = 0.1 + 0.5 * (rr / maxR);
+    a += ((R.next() + R.next() + R.next()) - 1.5) * spread * 0.7;
+    var jr = rr * (1 + (R.next() - 0.5) * 0.14);
+    var x = cx + Math.cos(a) * jr, y = cy + Math.sin(a) * jr;
+    var size = ((1 - u) * R.range(1.3, 4.6) + R.range(0.6, 1.5)) * (pal.dark ? 1 : 1.28);
+    var t = Math.min(1, u * 0.82 + R.next() * 0.18);
+    g.beginPath(); g.arc(x, y, size, 0, 6.2832);
+    g.fillStyle = rgba(ramp(rampCols, t), (pal.dark ? 0.4 : 0.52) + 0.5 * (1 - t));
+    g.fill();
+  }
+}});
+
+// 17. warped lattice: a grid of lines bent by a noise field
+recipes.push({ id:'warp', name:'warped lattice', draw: function(g, R, pal){
+  var n = noise(R.int(1, 2000000000));
+  var f = R.range(0.0018, 0.0044);
+  var A = R.range(26, 108);
+  var lines = R.int(28, 52);
+  var cols = pickCols(R, pal, 2);
+  var lw = pal.dark ? R.range(1.0, 1.9) : R.range(1.2, 2.1);
+  var ang = R.range(-0.5, 0.5);
+  var stp = 12;
+  g.save();
+  g.translate(500, 500); g.rotate(ang); g.translate(-500, -500);
+  g.lineCap = 'round';
+  if (pal.dark) g.globalCompositeOperation = 'screen';
+  for (var i = 0; i < lines; i++){
+    var x0 = (i + 0.5) * 1000 / lines;
+    g.beginPath();
+    for (var y = -120; y <= 1120; y += stp){
+      var x = x0 + A * (n.fbm(y * f, i * 3.7, 3) - 0.5) * 2;
+      if (y === -120) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.strokeStyle = rgba(cols[i % cols.length], pal.dark ? 0.85 : 0.9);
+    g.lineWidth = lw; g.stroke();
+  }
+  for (var j = 0; j < lines; j++){
+    var y0 = (j + 0.5) * 1000 / lines;
+    g.beginPath();
+    for (var x2 = -120; x2 <= 1120; x2 += stp){
+      var y2 = y0 + A * (n.fbm(x2 * f + 31.7, j * 2.9 + 50.3, 3) - 0.5) * 2;
+      if (x2 === -120) g.moveTo(x2, y2); else g.lineTo(x2, y2);
+    }
+    g.strokeStyle = rgba(cols[(j + 1) % cols.length], pal.dark ? 0.85 : 0.9);
+    g.lineWidth = lw; g.stroke();
+  }
+  g.restore();
 }});
 
 // ---------- finishing and public API ----------
@@ -477,7 +891,7 @@ function makePiece(n){
   var seed = (Math.imul(n + 7919, 2654435761) ^ 0x5bf03635) >>> 0;
   var R = rng(seed);
   var recipe = (((n * RECIPE_STEP + 3) % recipes.length) + recipes.length) % recipes.length;
-  var palette = (((n * PALETTE_STEP + 1 + Math.floor(n / recipes.length) * 3) % PALETTES.length) + PALETTES.length) % PALETTES.length;
+  var palette = (((recipe * 3 + Math.floor(n / recipes.length) * 7 + 1) % PALETTES.length) + PALETTES.length) % PALETTES.length;
   var rec = recipes[recipe];
   var guard = 0;
   while (((rec.darkOnly && !PALETTES[palette].dark) || (rec.lightOnly && PALETTES[palette].dark)) && guard++ < PALETTES.length){
@@ -493,14 +907,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = AF;
 <script>
 (function(){
 'use strict';
-var STAGE = 1200, THUMB = 240, MAX = 72, EVERY = 4200;
+var STAGE = 1200, THUMB = 240, MAX = 72, EVERY = 4200, SHEET = 24;
 var stage = document.getElementById('stage');
 var sctx = stage.getContext('2d');
 var shelf = document.getElementById('shelf');
 var cnum = document.getElementById('cnum'), crec = document.getElementById('crec'), cpal = document.getElementById('cpal');
 var statusEl = document.getElementById('status');
-var countEl = document.getElementById('count');
+var countEl = document.getElementById('pagecount');
 var keepBtn = document.getElementById('keep'), moreBtn = document.getElementById('more'), toggleBtn = document.getElementById('toggle');
+var linkBtn = document.getElementById('link'), sheetBtn = document.getElementById('sheet');
 var byN = {};
 var state = { n: 1, made: 0, current: null, running: false, timer: null };
 
@@ -584,6 +999,11 @@ shelf.addEventListener('click', function(e){
 });
 
 moreBtn.addEventListener('click', function(){ produce(); });
+
+sheetBtn.addEventListener('click', function(){
+  for (var i = 0; i < SHEET; i++) produce(i === SHEET - 1);
+});
+
 toggleBtn.addEventListener('click', function(){ if (state.running) stopLine(); else startLine(); });
 
 keepBtn.addEventListener('click', function(){
@@ -598,12 +1018,40 @@ keepBtn.addEventListener('click', function(){
   a.remove();
 });
 
-state.n = 1 + Math.floor(Math.random() * 9000);
-for (var i = 0; i < 7; i++) produce(false);
-produce(true);
+var linkTimer = null;
+function copiedFlash(){
+  linkBtn.textContent = 'link copied';
+  clearTimeout(linkTimer);
+  linkTimer = setTimeout(function(){ linkBtn.textContent = 'link to this one'; }, 1800);
+}
+function pieceUrl(piece){ return location.href.split('#')[0].split('?')[0] + '?no=' + piece.n; }
+linkBtn.addEventListener('click', function(){
+  var p = state.current;
+  if (!p) return;
+  var url = pieceUrl(p);
+  function fallback(){ if (window.prompt) window.prompt('link to this piece:', url); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(copiedFlash, fallback);
+  } else fallback();
+});
+
+// boot: a piece number in the address (art-factory?no=5031) opens that piece with the line stopped
+var linked = null;
+var m = /[?&]no=(\d{1,7})/.exec(location.search || '');
+if (m && parseInt(m[1], 10) > 0) linked = parseInt(m[1], 10);
+if (linked){
+  var first = Math.max(1, linked - 7);
+  state.n = first;
+  while (state.n < linked) produce(false);
+  produce(true);
+} else {
+  state.n = 1 + Math.floor(Math.random() * 9000);
+  for (var i = 0; i < 7; i++) produce(false);
+  produce(true);
+}
 
 var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (calm){
+if (calm || linked){
   toggleBtn.textContent = 'start the line';
   setStatus();
 } else {
