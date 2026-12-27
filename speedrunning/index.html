@@ -11,35 +11,53 @@
   <style>
     body { text-align: center; }
     h2 { margin-top: 1.6em; text-wrap: balance; }
+    .thumb { display: block; width: 240px; max-width: 100%; margin: 2.4em auto 0; border: 0; text-decoration: none; }
+    .thumb img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: var(--card); }
+    .thumb img.px { image-rendering: pixelated; } /* old game footage: keep the pixels sharp */
+    .thumb + h2 { margin-top: 0.5em; }
   </style>
 </head>
 <body>
 <main>
 <h1>Speedrunning</h1>
 
-<!-- A new game: copy a block (h2 and p). No pictures on this page: either every entry gets one or none does. -->
+<!-- A new entry: copy a block (the picture line, the h2, and the p if it has words).
+     Every entry has a picture, all the same size: 480 by 270 in the thumbs folder, shown at half that.
+     The one for the Narcissa shout out is the video's own thumbnail, loaded from YouTube. -->
 
+<a class="thumb" href="../epona/" tabindex="-1" aria-hidden="true"><img src="thumbs/epona.jpg" width="240" height="135" loading="lazy" alt=""></a>
 <h2><a href="../epona/">Epona Hopping a Fence</a></h2>
 
+<a class="thumb" href="../before-speedruncom/" tabindex="-1" aria-hidden="true"><img src="thumbs/before-speedruncom.jpg" width="240" height="135" loading="lazy" alt=""></a>
 <h2><a href="../before-speedruncom/">Before speedrun.com</a></h2>
 
 <!-- The words under these five are yours, said out loud and tidied a little. -->
+<a class="thumb" href="https://forum.speeddemosarchive.com/profile/okiyama.html" tabindex="-1" aria-hidden="true"><img src="thumbs/speed-demos-archive.jpg" width="240" height="135" loading="lazy" alt=""></a>
 <h2><a href="https://forum.speeddemosarchive.com/profile/okiyama.html">My Speed Demos Archive profile</a></h2>
 
+<a class="thumb" href="https://speeddemosarchive.com/SlyCooper.html" tabindex="-1" aria-hidden="true"><img src="thumbs/sly-cooper.jpg" width="240" height="135" loading="lazy" alt=""></a>
 <h2><a href="https://speeddemosarchive.com/SlyCooper.html">Sly Cooper</a></h2>
 <p>TriHex and I worked on the Sly Cooper speedrun together. He was doing work, but I did the verification and I got a shout out there.</p>
 
+<a class="thumb" href="https://www.youtube.com/watch?v=ExYMuBYkY5o" tabindex="-1" aria-hidden="true"><img class="px" src="thumbs/stuck.png" width="240" height="135" loading="lazy" alt=""></a>
 <h2><a href="https://www.youtube.com/watch?v=ExYMuBYkY5o">Stuck</a></h2>
 <p>An example of when I found a Super Mario Bros. glitch. It only works on the PAL, the European version of the game, but still I'm pretty proud of the fact that I found a novel glitch for Super Mario Bros. so long ago.</p>
 
+<a class="thumb" href="https://www.youtube.com/watch?v=5JovXlPygKg" tabindex="-1" aria-hidden="true"><img src="thumbs/wheres-waldo.jpg" width="240" height="135" loading="lazy" alt=""></a>
 <h2><a href="https://www.youtube.com/watch?v=5JovXlPygKg">TAS: NES Where's Waldo</a></h2>
 <p>The first ever TAS uploaded to YouTube. I'm quite proud of the fact that I uploaded the first ever TAS to YouTube. I would encourage any readers of the website to try to find an earlier example, so that I know for sure I am actually the first one to upload a TAS to YouTube.</p>
 
+<a class="thumb" href="https://youtu.be/aq6pGJbd6Iw?t=1466" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/aq6pGJbd6Iw/mqdefault.jpg" width="240" height="135" loading="lazy" alt="" referrerpolicy="no-referrer"></a>
 <h2><a href="https://youtu.be/aq6pGJbd6Iw?t=1466">A shout out from Narcissa Wright</a></h2>
 <p>I get a shout out from Narcissa Wright in one of the most legendary speedruns of all time, the Ocarina of Time 18:10 "any% is dead" speedrun.</p>
 
-<h2><a href="../programming.html">SpeedRunsLive extension and Animal Crossing code optimizer</a></h2>
+<a class="thumb" href="../programming.html#srl" tabindex="-1" aria-hidden="true"><img src="thumbs/speedrunslive-extension.jpg" width="240" height="135" loading="lazy" alt=""></a>
+<h2><a href="../programming.html#srl">SpeedRunsLive extension</a></h2>
 
+<a class="thumb" href="../programming.html#animal-crossing" tabindex="-1" aria-hidden="true"><img class="px" src="thumbs/animal-crossing.png" width="240" height="135" loading="lazy" alt=""></a>
+<h2><a href="../programming.html#animal-crossing">Animal Crossing code optimizer</a></h2>
+
+<a class="thumb" href="MM/" tabindex="-1" aria-hidden="true"><img src="thumbs/majoras-mask.jpg" width="240" height="135" loading="lazy" alt=""></a>
 <h2><a href="MM/">Majora's Mask: glitches found by generative artificial intelligence</a></h2>
 <p>It read the whole game's source code, then played what it found in the real game. Clips, steps, and what was already known.</p>
 
