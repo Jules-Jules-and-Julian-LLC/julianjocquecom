@@ -42,8 +42,8 @@ section > p.lead { margin: 0 0 18px; max-width: 72ch; }
 .find p { margin: 0 0 10px; max-width: 70ch; }
 .find p b { color: var(--max); }
 .find figure { margin: 0; }
-.find video, #epona video { cursor: pointer; background: #000; aspect-ratio: 832 / 720; }
-.find svg, .find img, .find video, #epona video, .fig svg { width: 100%; height: auto; display: block; }
+.find video, #epona video, #ask video { cursor: pointer; background: #000; aspect-ratio: 832 / 720; }
+.find svg, .find img, .find video, #epona video, #ask video, .fig svg { width: 100%; height: auto; display: block; }
 figcaption { color: var(--dim); font-size: 13.5px; margin-top: 6px; }
 .ev { font-family: var(--display); font-size: 13.5px; display: inline-block; margin: 0 0 10px; padding: 2px 8px; border: 1px solid var(--line); color: var(--dim); }
 .ev.ran { background: var(--mark); color: var(--mark-ink); border-color: var(--mark); }
@@ -112,6 +112,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   </header>
   <section id="eponaBox" hidden><h2 id="eponaHead"></h2><div id="epona" class="fig"></div></section>
   <section id="findsBox" hidden><h2 id="findsHead">Try these first</h2><p class="lead" id="findsLead"></p><div id="finds"></div></section>
+  <section id="askBox" hidden><h2 id="askHead"></h2><div id="ask" class="fig"></div></section>
   <section id="quickBox" hidden><h2 id="quickHead"></h2><p class="lead" id="quickLead"></p><div class="scroll"><table class="t three" id="quickTable"></table></div></section>
   <section id="oldBox" hidden><h2 id="oldHead"></h2><p class="lead" id="oldLead"></p><div class="scroll"><table class="t three" id="oldTable"></table></div></section>
   <section id="nmgBox" hidden><h2 id="nmgHead"></h2><div id="nmg" class="plain"></div></section>
@@ -153,9 +154,10 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   [['quick', 'Known before?'], ['old', 'Its name, and where it is written down']].forEach(([k, th]) => { const q = S[k]; if (!q) return; $(k + 'Box').hidden = false; $(k + 'Head').textContent = q.head; $(k + 'Lead').textContent = q.lead; $(k + 'Table').innerHTML = `<tr><th>Do this</th><th>You should see</th><th>${th}</th></tr>` + q.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2][0])}${src(r[2])}</td></tr>`).join(''); });
   if (S.nmg) { $('nmgBox').hidden = false; $('nmgHead').textContent = S.nmg.head; $('nmg').innerHTML = S.nmg.html; }
   if (S.blind) { $('blindBox').hidden = false; $('blindHead').textContent = S.blind.head; $('blind').innerHTML = S.blind.html + docBtn(S.blind.doc); }
+  if (S.ask) { $('askBox').hidden = false; $('askHead').textContent = S.ask.head; $('ask').innerHTML = S.ask.html; }
   if (S.epona) { $('eponaBox').hidden = false; $('eponaHead').textContent = S.epona.head; $('epona').innerHTML = S.epona.html + docBtn(S.epona.doc); }
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && !v.dataset.off) v.play().catch(() => { v.controls = true; }); else v.pause(); }), { threshold: .5 });
-  document.querySelectorAll('.find video, #epona video').forEach(v => { if (calm) { v.controls = true; return; } seen.observe(v); const flip = () => { if (v.paused) { delete v.dataset.off; v.play().catch(() => {}); } else { v.dataset.off = 1; v.pause(); } }; v.onclick = flip; v.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }; });
+  document.querySelectorAll('.find video, #epona video, #ask video').forEach(v => { if (calm) { v.controls = true; return; } seen.observe(v); const flip = () => { if (v.paused) { delete v.dataset.off; v.play().catch(() => {}); } else { v.dataset.off = 1; v.pause(); } }; v.onclick = flip; v.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }; });
   if ((S.need || []).length) { $('need').hidden = false; $('needList').innerHTML = S.need.map(n => `<li>${n}</li>`).join(''); }
   if ((S.machine || []).length) { $('machine').hidden = false; $('machineLead').textContent = S.machineLead || ''; $('machineTable').innerHTML = '<tr><th>Part</th><th>What it does</th><th>Measured</th></tr>' + S.machine.map(m => `<tr><td>${esc(m.part)}</td><td>${esc(m.state)}</td><td>${esc(m.measured)}</td></tr>`).join(''); }
   $('ledgerLead').textContent = S.ledgerLead || ''; $('foot').textContent = S.foot || '';

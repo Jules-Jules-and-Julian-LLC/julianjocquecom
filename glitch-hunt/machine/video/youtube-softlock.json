@@ -1,0 +1,174 @@
+{
+ "title": "Majora's Mask: a softlock in the Curiosity Shop, found with generative artificial intelligence",
+ "short": "Made with generative artificial intelligence. Real gameplay in an emulator, not tried on a console.",
+ "lead": 3.5,
+ "reading": 0.25,
+ "open": {
+  "title": "A softlock in the Curiosity Shop",
+  "how": [
+   "Majora's Mask, N64.",
+   "Asked for by @Valientlink."
+  ],
+  "parts": [
+   [
+    19.4,
+    24.2,
+    1,
+    "Link talks to the shopkeeper as the thief walks in, and freezes",
+    "curiosity-softlock"
+   ]
+  ]
+ },
+ "disclosure": {
+  "head": "AI disclosure",
+  "chapter": "AI disclosure",
+  "seconds": 18,
+  "text": [
+   "A viewer, @Valientlink, described a softlock they had hit twice in the Curiosity Shop and asked whether it could be found. Generative artificial intelligence looked for it by reading a public reconstruction of the game's source code and playing the real US game in an emulator. It worked out the button presses, recorded them and edited this video.",
+   "The footage is real gameplay, not AI-generated video.",
+   "The day, the time of night, the rupees and the missing sword were set up by editing the game's memory. The softlock itself uses controller buttons only. It has not been tried on a console."
+  ]
+ },
+ "clips": [
+  {
+   "card": "Asked for by @Valientlink",
+   "text": "They hit a softlock here twice, once on an emulator and once on an N64, and could never do it again. This may be theirs or a close relative: the sound of Link holding out an item, which they remember, is not in this one.",
+   "seconds": 11,
+   "chapter": "Asked for by @Valientlink"
+  },
+  {
+   "clip": "curiosity-softlock",
+   "title": "Talk as the thief walks in: Link freezes",
+   "chapter": "The softlock",
+   "how": [
+    "Night of the Second Day. The thief was not stopped the night before.",
+    "At 12:45 AM he walks in to sell the stolen Bomb Bag.",
+    "Press A to talk to the shopkeeper on that exact frame, 1/20 of a second.",
+    "No text box comes. No button works. The clock stays at 12:45."
+   ],
+   "status": "We found no mention of it",
+   "parts": [
+    [
+     0.6,
+     5.4,
+     1,
+     "Night 2, just before 12:45 AM. Talk to the shopkeeper"
+    ],
+    [
+     5.4,
+     12.6,
+     1,
+     "Check the bargain. The stolen sword is 50 rupees, Link has 10"
+    ],
+    [
+     12.6,
+     19.2,
+     1,
+     "Quit shopping"
+    ],
+    [
+     19.2,
+     24.3,
+     1,
+     "Press A to talk again on the frame the thief walks in"
+    ],
+    [
+     24.3,
+     34.3,
+     1,
+     "No text box. A, B, C and START do nothing"
+    ]
+   ]
+  },
+  {
+   "card": "Why",
+   "text": "Link has started talking to the shopkeeper. On the same frame the shopkeeper turns to haggle with the thief, so he never answers. The thief can't speak either, because Link is busy talking. Nobody ever opens a text box.",
+   "seconds": 11,
+   "chapter": "Why it happens"
+  },
+  {
+   "clip": "curiosity-softlock-control",
+   "title": "One frame earlier: nothing goes wrong",
+   "chapter": "One frame earlier: nothing goes wrong",
+   "how": [
+    "The same buttons, with the last A press one frame sooner.",
+    "The shopkeeper answers. The thief waits beside Link.",
+    "Leave the conversation and the thief's own scene plays.",
+    "One frame later than the softlock, his scene plays at once."
+   ],
+   "status": "The check that the timing is what does it",
+   "parts": [
+    [
+     14.0,
+     19.2,
+     1,
+     "The same visit, up to the last A press"
+    ],
+    [
+     19.2,
+     23.6,
+     1,
+     "A, one frame earlier: the shopkeeper answers as usual"
+    ],
+    [
+     23.6,
+     34.6,
+     1,
+     "Leave the conversation"
+    ],
+    [
+     34.6,
+     46.2,
+     1,
+     "The thief's own scene plays, as it should"
+    ]
+   ]
+  }
+ ],
+ "end": {
+  "head": "Steps and details:",
+  "link": "julianjocque.com/speedrunning/MM",
+  "chapter": "Steps and details",
+  "seconds": 10
+ },
+ "thumb": {
+  "film": "curiosity-softlock",
+  "at": 26.0,
+  "lines": [
+   "Softlock",
+   "found",
+   "Curiosity Shop",
+   "Majora's Mask"
+  ],
+  "marked": 0,
+  "small": "Found with generative artificial intelligence. Real gameplay."
+ },
+ "description": [
+  "A softlock in the Curiosity Shop of The Legend of Zelda: Majora's Mask (N64, US).",
+  "",
+  "Thanks to @Valientlink, who asked for this. They hit a softlock in this shop twice, once on an emulator and once on an N64, and described it in a comment. This may be theirs or a close relative: the sound of Link holding out an item, which they remember, is not in this one.",
+  "",
+  "How to do it",
+  "1. Don't stop the thief on the first night. On the night of the Second Day he comes to the Curiosity Shop at 12:45 AM to sell the stolen Bomb Bag.",
+  "2. Stand at the counter, not in a text box, as 12:45 comes. The clock stops while you talk to the shopkeeper, so this can be right after you leave a conversation.",
+  "3. Press A to talk to the shopkeeper on the exact frame the thief appears at the counter (1/20 of a second).",
+  "Link freezes with no text box, no button does anything and the clock stays at 12:45. Reset to get out.",
+  "One frame earlier the shopkeeper answers as usual. One frame later the thief's scene plays as usual. On an emulator, save at the counter at about 12:44 and use frame advance.",
+  "",
+  "Steps and details: https://julianjocque.com/speedrunning/MM",
+  "",
+  "{disclosure}",
+  "The sound is the game's own, recorded from the same runs.",
+  "",
+  "Corrections welcome: if this is already known, please say so.",
+  "",
+  "Chapters",
+  "{chapters}",
+  "",
+  "Credits",
+  "Asked for by @Valientlink.",
+  "The game's source code was read in the public reconstruction by the zeldaret/mm project: https://github.com/zeldaret/mm",
+  "The Legend of Zelda: Majora's Mask belongs to Nintendo. This is a fan project."
+ ],
+ "reword": {}
+}

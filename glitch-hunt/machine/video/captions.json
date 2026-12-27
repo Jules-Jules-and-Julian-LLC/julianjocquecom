@@ -41,5 +41,7 @@
  "damage-overwrite-3": "A plain arrow and a bottled fish light the torch",
  "damage-overwrite-4": "Spin attack and spring water break the bronze boulder",
  "damage-overwrite-4-arrow": "A plain arrow and bugs break the bronze boulder",
- "epona-fences-milk": "Milk Road, night 2, just after 5:30: Epona jumps the gate"
+ "epona-fences-milk": "Milk Road, night 2, just after 5:30: Epona jumps the gate",
+ "curiosity-softlock": "Curiosity Shop, night 2: talk on the frame the thief walks in and Link freezes for good",
+ "curiosity-softlock-control": "One frame earlier: the shopkeeper answers and the thief waits his turn"
 }

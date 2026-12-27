@@ -7,7 +7,8 @@ Only clip and title are needed. The cut comes from web_cuts.json unless the entr
 description when it should differ from the title, "section" a small line above the number. {"card": "...", "text": "...", "seconds": 4, "chapter": "..."} between clips is a card of its own.
 "reword" changes captions of web_cuts.json for this film. A held picture carries a "paused" mark: the first one
 lasts "lead" seconds, later ones appear where a caption would go by too fast to read.
-Output: $GH_YOUTUBE/mm-glitches.mp4 (1920x1080, 60 fps, h264, no sound; sound.py adds it), thumb.jpg, description.txt."""
+Output: $GH_YOUTUBE/mm-glitches.mp4 (1920x1080, 60 fps, h264, no sound; sound.py adds it), thumb.jpg, description.txt.
+$GH_YOUTUBE_JSON names another film's settings in place of youtube.json; give that film its own $GH_YOUTUBE."""
 import concurrent.futures, hashlib, json, math, os, subprocess, sys, tempfile
 
 from PIL import Image, ImageDraw, ImageFont
@@ -176,7 +177,7 @@ def clock(s): s = math.ceil(s - .01); return f"{s // 60}:{s % 60:02d}"
 
 def plan(only=()):
     """Render what is missing. Gives back the settings, [(files, seconds)] in the order of the film, and a function that fills in the number of clips."""
-    Y = json.load(open(HERE + "/youtube.json")); cuts = json.load(open(HERE + "/web_cuts.json")); short = Y["short"]; os.makedirs(WORK, exist_ok=True)
+    Y = json.load(open(os.environ.get("GH_YOUTUBE_JSON", HERE + "/youtube.json"))); cuts = json.load(open(HERE + "/web_cuts.json")); short = Y["short"]; os.makedirs(WORK, exist_ok=True)
     def clip(n, c):
         w = cuts.get(c["clip"], {}); parts = [(list(p) + [None] * 4)[:7] for p in c.get("parts") or w["parts"]]
         for q, p in zip([[None] * 3 + [w.get("caption", c["title"])]] + parts, parts): p[3] = p[3] or q[3]; p[3] = Y.get("reword", {}).get(p[3], p[3]); p[4] = p[4] or w.get("clip", c["clip"])

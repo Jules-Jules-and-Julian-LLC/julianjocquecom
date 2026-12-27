@@ -1379,5 +1379,55 @@
    ]
   ],
   "hold": 1.2
+ },
+ "curiosity-softlock": {
+  "caption": "Talk as the thief walks in and Link freezes for good",
+  "poster": 16.5,
+  "parts": [
+   [
+    0.6,
+    5.4,
+    2,
+    "Night 2, just before 12:45. Talk to the shopkeeper"
+   ],
+   [
+    5.4,
+    12.6,
+    2,
+    "Check the bargain. The stolen sword is 50 rupees, Link has 10"
+   ],
+   [
+    12.6,
+    19.2,
+    2,
+    "Quit shopping"
+   ],
+   [
+    19.2,
+    24.3,
+    1,
+    "Press A to talk again on the frame the thief walks in"
+   ],
+   [
+    24.3,
+    33.0,
+    2,
+    "No text box. No button does anything"
+   ],
+   [
+    19.2,
+    23.6,
+    1,
+    "One frame earlier: the shopkeeper answers as usual",
+    "curiosity-softlock-control"
+   ],
+   [
+    31.3,
+    44.0,
+    2,
+    "And the thief's own scene plays afterwards",
+    "curiosity-softlock-control"
+   ]
+  ]
  }
 }
