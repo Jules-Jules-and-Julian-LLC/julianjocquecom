@@ -1,14 +1,14 @@
 # Machinist rebuild: handoff notes
 
-Written 2026-12-25 by a Claude Code cloud session, at the end of its first working turn.
+Written 2026-12-25 by generative artificial intelligence: an AI coding agent working at the owner's request. The AI read this site's Machinist page, screenshots and trailer and wrote everything below. The rules, architecture and build order are its proposals, and the owner has not reviewed them.
 
-**Status: no game code exists yet.** This file keeps the reconnaissance, the decisions and the build plan, so the next session can start building straight away instead of repeating them.
+**Status: shelved on 2026-12-27. No game code was written.** The owner has the original source on another computer and will pick the project up from there, so the rebuild described below is on hold. If work continues on the original, read the rest as observations and proposals to port into it.
 
 ## Situation
 
 - The original Machinist source (C++20, integer-only simulation, 134 commits) was never pushed to GitHub. It is in no repository the cloud session could reach, and no computer was attached to the session.
 - If a working copy still exists on the owner's computer, pushing it to a private repository is still the best outcome. Everything below then becomes "port this content into the original" instead of "rebuild".
-- The owner's instruction after hearing that: do your best without it. So the plan is a rebuild from what this repository shows of the game.
+- The owner's first instruction after hearing that was to do the best possible without it, which led to the rebuild plan below. Two days later the owner shelved the work until back at the computer that has the original code.
 - The full brief is `briefs/03.md` in the artifact the owner linked in the session. Its goals and its list of things needed from the owner are not repeated here.
 - New game source should not be committed to this repository, which is public. It needs a private repository of its own (to be asked of the owner).
 
