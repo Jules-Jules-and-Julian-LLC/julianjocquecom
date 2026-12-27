@@ -58,14 +58,20 @@ and it should be usable by the time you're reading this :)</p>
 <h2 id="pixel-matcher"><a href="https://github.com/okiyama/pixel-matcher" rel="noopener">Pixel Matcher</a></h2>
 <div data-added>
 <p class="his" data-src="13-projects-archive.md">Multi file image differ, with the intent of producing art rather than being technically useful. I'll write up how the algorithm works later.</p>
-<!-- The example from the repo's readme. There it is a 25 MB gif; here it is the same thing as a small video
-     that starts playing when it scrolls into view. Click it to pause. -->
+<!-- The example from the repo's readme: the very same gif file, straight from the pixel-matcher repo on GitHub,
+     so not one pixel is changed. It is 25 MB, so it only loads when someone taps it. Until then the page shows
+     its first frame, saved as a PNG (also exact). Both are drawn with hard-edged pixels and never shrunk
+     unless the screen is narrower than the picture.
+     If the gif ever moves, change the address in data-gif. -->
 <p class="his" data-src="url:https://github.com/okiyama/pixel-matcher">Here's an example.</p>
-<figure>
-  <video class="gif" muted loop playsinline preload="none" width="372" height="372" poster="assets/projects/pixel-matcher-example.jpg" src="assets/projects/pixel-matcher-example.mp4" title="Click to pause or play" aria-label="A portrait being corrupted by pixel-matcher, frame after frame"></video>
+<figure class="exact">
+  <button class="gif-load" type="button" data-gif="https://raw.githubusercontent.com/okiyama/pixel-matcher/master/gifs/ezgif.com-optimize.gif">
+    <img src="assets/projects/pixel-matcher-example-first-frame.png" width="372" height="372" alt="A portrait being corrupted by pixel-matcher, frame after frame">
+    <span class="play" data-by="agent">▶ tap to load the gif (25 MB)</span>
+  </button>
 </figure>
 <p class="his" data-src="url:https://github.com/okiyama/pixel-matcher">It is corrupting this image:</p>
-<figure>
+<figure class="exact">
   <img src="assets/projects/pixel-matcher-parent.jpg" width="372" height="372" loading="lazy" alt="The image being corrupted: a portrait of a woman, already glitched in bands of colour">
 </figure>
 <blockquote class="his" data-src="repo:blogs.html">
@@ -212,15 +218,18 @@ and it should be usable by the time you're reading this :)</p>
   addEventListener("hashchange", function () { show(true); });
   show(false);
 
-  // The looping example under Pixel Matcher plays while it is on screen, like a gif would. Click to pause.
-  [].forEach.call(document.querySelectorAll("video.gif"), function (v) {
-    var paused = false;
-    v.addEventListener("click", function () { paused = !v.paused; if (v.paused) v.play(); else v.pause(); });
-    if (!("IntersectionObserver" in window)) { v.controls = true; return; }
-    new IntersectionObserver(function (seen) {
-      if (seen[0].isIntersecting) { if (!paused) v.play().catch(function () { v.controls = true; }); }
-      else v.pause();
-    }, { threshold: 0.25 }).observe(v);
+  // The Pixel Matcher example: the gif is big, so it is only fetched when its picture is tapped.
+  [].forEach.call(document.querySelectorAll(".gif-load"), function (btn) {
+    var img = btn.querySelector("img"), label = btn.querySelector(".play"), words = label.textContent;
+    btn.addEventListener("click", function () {
+      if (btn.classList.contains("loaded") || btn.classList.contains("loading")) return;
+      btn.classList.add("loading");
+      label.textContent = "loading 25 MB…";
+      var gif = new Image();
+      gif.onload = function () { img.src = gif.src; btn.classList.remove("loading"); btn.classList.add("loaded"); };
+      gif.onerror = function () { btn.classList.remove("loading"); label.textContent = "didn't load. " + words; };
+      gif.src = btn.getAttribute("data-gif");
+    });
   });
 })();
 </script>

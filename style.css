@@ -419,7 +419,13 @@ a:hover {
 .prose-page .tabs a:hover { border-color: var(--mid); }
 .prose-page .tabs a.on { border-color: var(--text); color: var(--link-hover); font-weight: 600; }
 .js-tabs.prose-page section[hidden] { display: none; }
-.prose-page video.gif { display: block; margin: 0 auto; cursor: pointer; }
+/* The Pixel Matcher example. Its whole point is single pixels, so: hard-edged pixels, never blurred, and at its real size. */
+.prose-page figure.exact img { image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
+.prose-page .gif-load { position: relative; display: block; margin: 0 auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 0; cursor: pointer; }
+.prose-page .gif-load .play { position: absolute; left: 12px; bottom: 12px; line-height: 1; padding: 6px 12px; background: var(--bg); color: var(--heading); font-size: 16px; }
+.prose-page .gif-load:hover .play { color: var(--link-hover); background: var(--card); }
+.prose-page .gif-load.loaded { cursor: default; }
+.prose-page .gif-load.loaded .play { display: none; }
 .prose-page .nav-line { text-align: center; }
 /* Links inside running text get a bar you can see; headings keep the pale one */
 .prose-page main p a, .prose-page blockquote a, .prose-page .note a { border-bottom-color: var(--soft); }
@@ -454,6 +460,7 @@ a:hover {
 #who:target ~ main [data-by="agent"] { outline: 1px dashed var(--link); outline-offset: 3px; }
 @media (max-width: 600px) {
     .prose-page { padding: 28px 16px 80px; }
+    .prose-page figure.exact { margin-left: -16px; margin-right: -16px; } /* so a 372-wide picture is not shrunk on a 390-wide phone */
     .prose-page h1 { font-size: 28px; }
 }
 /* On a phone the two little links in the corner would sit on top of the reading, so they go to the bottom of the page */
