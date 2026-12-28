@@ -344,3 +344,71 @@ a:focus-visible { color: var(--link-hover); border-bottom-color: var(--link); ou
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ===== Additions, December 2026. The main site went dark by default (with a light switch on its
+   front page), centered every page and let pages use the full width. This version follows it.
+   The switch's cookie is read by ../theme.js, the same file the main site uses. ===== */
+:root {
+    color-scheme: dark;
+    --page: #141414;
+    --card: #0d0d0d;
+    --ink: #bbb;
+    --head: #ccc;
+    --link: #999;
+    --link-hover: #ddd;
+    --rule: #333;
+    --rule-prose: #606060;
+    --quiet: #8a8a8a;
+    --date: #8a8a8a;
+    --faint: #1e1e1e;
+    --soda-red: #e26a6a;
+}
+:root.light {
+    color-scheme: light;
+    --page: #f8f8f8;
+    --card: #fff;
+    --ink: #444;
+    --head: #333;
+    --link: #666;
+    --link-hover: #222;
+    --rule: #ddd;
+    --rule-prose: #909090;
+    --quiet: #666;
+    --date: #727272;
+    --faint: #eee;
+    --soda-red: #c00;
+}
+body { background-color: var(--page); color: var(--ink); text-align: center; }
+h1 { color: var(--head); }
+a { color: var(--link); border-bottom-color: var(--rule); }
+a:hover { color: var(--link-hover); border-color: var(--link); }
+.writeshite-text { color: var(--head); }
+.ptatotp-mini { --ptatotp-bg: var(--page); --ptatotp-text: var(--head); }
+.facade:hover .play { background: var(--card); }
+.external-link { color: var(--quiet); }
+.external-link a { margin: 0 0.75em 0.4em; }
+/* Centered, full width: the measure is gone, blocks sit in the middle */
+main.prose p, main.prose blockquote, main.prose figure, main.prose ul, main.prose ol { max-width: none; }
+main section { max-width: none !important; }
+main.prose .gallery { justify-content: center; }
+figure img, figure video, .facade, .thumb-link, iframe.yt { margin-left: auto; margin-right: auto; }
+blockquote.his { padding: 0 16px; border-right: 2px solid var(--rule); }
+ul.years { display: inline-block; text-align: left; max-width: 44em !important; }
+/* Tabs on Projects, as on the main site (the script at the bottom of programming.html switches them) */
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 2em; }
+.tabs a { padding: 8px 18px; border: 2px solid var(--rule); border-radius: 20px; background: var(--card); }
+.tabs a.on { border-color: var(--ink); color: var(--link-hover); font-weight: 600; }
+.js-tabs section[hidden] { display: none; }
+/* The Pixel Matcher example: exact pixels, and a gif that loads on tap */
+figure.exact img { image-rendering: pixelated; }
+.gif-load { position: relative; display: block; margin: 0 auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 0; cursor: pointer; }
+.gif-load .play { position: absolute; left: 12px; bottom: 12px; line-height: 1; padding: 6px 12px; background: var(--page); color: var(--head); font-size: 16px; }
+.gif-load.loaded { cursor: default; }
+.gif-load.loaded .play { display: none; }
+/* Speedrunning: one same-sized picture per entry, as on the main site */
+a.thumb { display: block; width: fit-content; margin: 2em auto 0; border-bottom: none; line-height: 0; }
+a.thumb + h2 { margin-top: 0.5em; }
+a.thumb img.px { image-rendering: pixelated; }
+@media (max-width: 600px) {
+    figure.exact { margin-left: -16px; margin-right: -16px; }
+}

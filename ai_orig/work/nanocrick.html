@@ -39,7 +39,7 @@
     <div class="spread__main">
       <p class="lede">A stream-processing engine in Rust for a single machine, built so that every run is byte-identical: integer-only arithmetic, fixed-width records and crash-safe savepoints. Stream processing is also Julian’s day job, on Apache Flink.</p>
       <p>Julian’s idea, brief and decisions; the code was written by AI coding agents working under Julian’s direction.</p>
-      <p>Public on GitHub, about two weeks of work in October and November 2026; not yet released as a crate.</p>
+      <p>Public on GitHub since October 2026: 716 commits on its main branch by December 24, 2026, made on 14 separate days. Version 0.1.0 is written up in the repository and not yet published as a crate.</p>
       <ul class="link-row">
         <li><a href="https://github.com/okiyama/nanocrick" rel="noopener">Source on GitHub</a></li>
       </ul>
@@ -47,10 +47,30 @@
     <div class="spread__aside">
       <figure class="note">
         <blockquote class="his" data-src="00-PROFILE-work.md#nanocrick"><p>nanocrick is a "micro Apache Flink" type thing with insane performance and ultra tight error handling characteristics</p></blockquote>
-        <figcaption>Julian, the whole README of the public repository, 2026</figcaption>
+        <figcaption>Julian, the repository’s About line on GitHub, still there in December 2026. In November it was also the whole README.</figcaption>
       </figure>
     </div>
   </div>
+
+  <section aria-labelledby="card-year">
+    <h2 id="card-year">The card year</h2>
+    <p class="label"><time datetime="2026-12">December 2026</time> · Designed and directed by Julian, built with AI coding agents · Public code</p>
+    <p>On December 23 and 24, 2026, in 391 commits, the repository gained what its README now calls its showpiece. The card year runs synthetic US credit card accounts through authorization, the issuer’s decision, clearing and monthly statements, in one process, from a seeded stream that can be replayed. Its README is plain about what it is not: no real banks, no real networks, no real data, and nothing certified.</p>
+    <p>It exists to be attacked. One command runs January 2028 for 1,000 accounts and prints a digest of all output and final state. A second kills the same run 25 times on a seeded schedule, resumes it each time, and prints the same digest. Every break found along the way is kept in a file named BREAKS.md, 71 entries long, with nothing deleted.</p>
+    <dl class="facts">
+      <div><dt>Measured</dt><dd>About 33,400 authorizations a second, the median of three whole-process runs on the development machine, files read and written (the repository’s RESULTS.md, December 24, 2026).</dd></div>
+      <div><dt>Not attacked</dt><dd>The README lists that too.</dd></div>
+    </dl>
+    <ul class="link-row">
+      <li><a href="https://github.com/okiyama/nanocrick/tree/main/gym/card-year" rel="noopener">The card year on GitHub</a></li>
+      <li><a href="https://github.com/okiyama/nanocrick/blob/main/gym/card-year/BREAKS.md" rel="noopener">BREAKS.md</a></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="readme-now">
+    <h2 id="readme-now">What the README says now</h2>
+    <p>The one-line README of November has become a full one. It describes an embeddable Rust crate and a command-line tool with 128-byte records, 64-byte slots of state, savepoints checked by a hash tree, and a process that can be killed at any instruction and resume from its last committed state with byte-identical output. Two more crates are marked in development: one for reading Parquet and JSON, one for testing the engine against simulated disk faults. The showcase folder holds two simulations, a war between two ant colonies and the petri dish below. Dual-licensed MIT or Apache-2.0.</p>
+  </section>
 
   <section data-review="R-40" aria-labelledby="petri">
     <h2 id="petri">A petri dish</h2>
@@ -89,10 +109,10 @@
   </section>
 
   <h2>Where it stands</h2>
-  <p>The public repository is the engine as of November 2026; a packaged release has not been made.</p>
+  <p>The public repository is the engine as of December 24, 2026; a packaged release has not been made.</p>
   <dl class="facts">
     <div><dt>Made</dt><dd>Designed and directed by Julian, built with AI coding agents</dd></div>
-    <div><dt>When</dt><dd>October to November 2026</dd></div>
+    <div><dt>When</dt><dd>October to December 2026</dd></div>
     <div><dt>Built with</dt><dd>Rust</dd></div>
     <div><dt>State</dt><dd>Public code</dd></div>
     <div><dt>Links</dt><dd><a href="https://github.com/okiyama/nanocrick" rel="noopener">Source on GitHub</a></dd></div>
@@ -119,7 +139,7 @@
     <li><a href="https://www.linkedin.com/in/julian-jocque-52095655/" rel="noopener">LinkedIn</a></li>
     <li><a href="https://www.youtube.com/@julian1000" rel="noopener">YouTube</a></li>
   </ul>
-  <p class="colophon">Text on yellow is Julian’s own, exactly as written. The rest of this site was written by AI coding agents at Julian’s request, from Julian’s files and public profiles, in November 2026. <a href="../about.html#colophon">Colophon</a></p>
+  <p class="colophon">Text on yellow is Julian’s own, exactly as written. The rest of this site was written by AI coding agents at Julian’s request, from Julian’s files and public profiles, in November 2026, and updated in December 2026 from his own site and his GitHub repositories. <a href="../about.html#colophon">Colophon</a></p>
 </footer>
 </body>
 </html>
