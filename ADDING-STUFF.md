@@ -6,6 +6,8 @@ Every page is plain HTML. Each list page has a comment at the top showing exactl
 |---|---|---|
 | A changelog line | `index.html` | Copy the commented `<li>` in the changelog, fill in date and words. Newest on top. |
 | A new current favorite poem | `index.html` | Change the title in the `<h4>` (delete that line if there is none) and replace what's between the POEM START and POEM END comments. `<br/>` at the end of every line. |
+| A question | `questions.html` | Copy the `<h2>` and `<p>` from the comment at the top. |
+| An unsent letter | `unsent-letters.html` | Copy the `<h2>` and `<p>` from the comment at the top. |
 | An opinion | `opinions.html` | Copy the `<li>` from the comment into the list. |
 | Wisdom | `wisdom.html` | Copy the `<li>` from the comment into the list, newest on top. |
 | A mania / psychosis / addiction thought | `mania-psychosis-addiction.html` | One line per thought inside the `<pre>`. "X is Y" lines link up automatically. |
