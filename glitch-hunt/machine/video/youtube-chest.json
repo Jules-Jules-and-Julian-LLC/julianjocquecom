@@ -24,9 +24,9 @@
   "chapter": "AI disclosure",
   "seconds": 18,
   "text": [
-   "A viewer, @Valientlink, remembered a softlock they caused in 2009 by opening a chest as Anju and Kafei reunite. Generative artificial intelligence reproduced it by reading a public reconstruction of the game's source code and playing the real US game in an emulator. It worked out the button presses, recorded them and edited this video.",
+   "A viewer, @Valientlink, remembered a softlock they caused in 2009. Generative artificial intelligence reproduced it by reading a public reconstruction of the game's code and playing the real US game in an emulator. It chose the button presses, recorded them and edited this video.",
    "The footage is real gameplay, not AI-generated video.",
-   "The night, the time, the finished quest and Link's place at the chest were set up by editing the game's memory. The softlock itself uses controller buttons only. It has not been tried on a console."
+   "The night, the time, the finished quest and Link's place at the chest were set by editing the game's memory. The softlock itself uses buttons only. Not tried on a console."
   ]
  },
  "clips": [
@@ -127,7 +127,7 @@
   {
    "card": "Is there a way out?",
    "text": "We found none. 120 rounds of random button mashing changed nothing. With no items there is no ocarina and no Song of Time, so the moon falls at 6:00.",
-   "seconds": 9,
+   "seconds": 11,
    "chapter": "Is there a way out?"
   }
  ],
