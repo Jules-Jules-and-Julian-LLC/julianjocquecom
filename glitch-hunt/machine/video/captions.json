@@ -43,5 +43,7 @@
  "damage-overwrite-4-arrow": "A plain arrow and bugs break the bronze boulder",
  "epona-fences-milk": "Milk Road, night 2, just after 5:30: Epona jumps the gate",
  "curiosity-softlock": "Curiosity Shop, night 2: talk on the frame the thief walks in and Link freezes for good",
- "curiosity-softlock-control": "One frame earlier: the shopkeeper answers and the thief waits his turn"
+ "curiosity-softlock-control": "One frame earlier: the shopkeeper answers and the thief waits his turn",
+ "anju-chest-softlock": "Stock Pot Inn, final night: A at the chest one frame after the reunion begins, and Link is stuck for good",
+ "anju-chest-softlock-early": "One frame earlier: the reunion is over in 4 seconds and there is no Couple's Mask"
 }

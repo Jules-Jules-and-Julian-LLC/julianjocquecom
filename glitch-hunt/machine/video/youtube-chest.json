@@ -1,0 +1,180 @@
+{
+ "title": "Majora's Mask softlock: open a chest as Anju and Kafei reunite (generative artificial intelligence)",
+ "short": "Made with generative artificial intelligence. Real gameplay in an emulator, not tried on a console.",
+ "lead": 3.5,
+ "reading": 0.25,
+ "open": {
+  "title": "A softlock in the Stock Pot Inn",
+  "how": [
+   "Majora's Mask, N64.",
+   "First found by @Valientlink in 2009."
+  ],
+  "parts": [
+   [
+    94.6,
+    100.6,
+    1,
+    "After the reunion: no items, no door, and Link hops up onto the bed",
+    "anju-chest-softlock"
+   ]
+  ]
+ },
+ "disclosure": {
+  "head": "AI disclosure",
+  "chapter": "AI disclosure",
+  "seconds": 18,
+  "text": [
+   "A viewer, @Valientlink, remembered a softlock they caused in 2009 by opening a chest as Anju and Kafei reunite. Generative artificial intelligence reproduced it by reading a public reconstruction of the game's source code and playing the real US game in an emulator. It worked out the button presses, recorded them and edited this video.",
+   "The footage is real gameplay, not AI-generated video.",
+   "The night, the time, the finished quest and Link's place at the chest were set up by editing the game's memory. The softlock itself uses controller buttons only. It has not been tried on a console."
+  ]
+ },
+ "clips": [
+  {
+   "card": "Remembered by @Valientlink",
+   "text": "In July 2009 they opened the Silver Rupee chest on the frame the reunion of Anju and Kafei started. Link could no longer use items or leave the room, and they lost the whole cycle. They wondered whether there is a way out.",
+   "seconds": 11,
+   "chapter": "Remembered by @Valientlink"
+  },
+  {
+   "clip": "anju-chest-softlock",
+   "title": "A at the chest as the reunion begins: Link is stuck",
+   "chapter": "The softlock",
+   "how": [
+    "Stock Pot Inn staff room, the Final Day's night, about 4:30 AM.",
+    "Press A at the chest one frame after the reunion begins, 1/20 of a second.",
+    "The reunion plays in full and Link gets the Couple's Mask.",
+    "Afterwards: no items, no door, no talking. The clock keeps running."
+   ],
+   "status": "Found by @Valientlink in 2009. We found no write-up",
+   "parts": [
+    [
+     0.4,
+     4.6,
+     1,
+     "Link is at the chest. A, one frame after the reunion begins"
+    ],
+    [
+     4.6,
+     49.6,
+     8,
+     "The reunion plays in full"
+    ],
+    [
+     49.6,
+     70.4,
+     2,
+     "Link is given the Couple's Mask"
+    ],
+    [
+     70.4,
+     78.8,
+     1,
+     "Afterwards B, C, Z, R and A do nothing"
+    ],
+    [
+     78.8,
+     94.6,
+     1,
+     "The door will not open. The couple can't be spoken to. START still pauses"
+    ],
+    [
+     94.6,
+     101.5,
+     1,
+     "He hops straight up onto the bed"
+    ]
+   ]
+  },
+  {
+   "card": "Why",
+   "text": "Starting to open a chest marks Link as getting an item and as carrying something. Here the reunion takes hold of him first, so the chest never gets its turn. When the reunion lets go, both marks are still on, and with them on the game refuses items, doors and talking.",
+   "seconds": 12,
+   "chapter": "Why it happens"
+  },
+  {
+   "clip": "anju-chest-softlock-early",
+   "title": "One frame earlier: no Couple's Mask",
+   "chapter": "One frame earlier: no Couple's Mask",
+   "how": [
+    "The same start, with A pressed one frame sooner.",
+    "The reunion is over in 4 seconds, with no dialogue.",
+    "The chest opens from across the room.",
+    "Link is free, but gets no Couple's Mask and no notebook entry."
+   ],
+   "status": "The window is two frames, and each does something different",
+   "parts": [
+    [
+     0.4,
+     6.6,
+     1,
+     "A on the very frame the reunion begins: it is over in 4 seconds"
+    ],
+    [
+     6.6,
+     12.0,
+     1,
+     "The chest opens from across the room"
+    ],
+    [
+     12.0,
+     20.0,
+     1,
+     "Link is free. No Couple's Mask, no notebook entry"
+    ]
+   ]
+  },
+  {
+   "card": "Is there a way out?",
+   "text": "We found none. 120 rounds of random button mashing changed nothing. With no items there is no ocarina and no Song of Time, so the moon falls at 6:00.",
+   "seconds": 9,
+   "chapter": "Is there a way out?"
+  }
+ ],
+ "end": {
+  "head": "Steps and details:",
+  "link": "julianjocque.com/speedrunning/MM",
+  "chapter": "Steps and details",
+  "seconds": 10
+ },
+ "thumb": {
+  "film": "anju-chest-softlock",
+  "at": 99.0,
+  "lines": [
+   "Softlock",
+   "reproduced",
+   "Stock Pot Inn",
+   "Majora's Mask"
+  ],
+  "marked": 0,
+  "small": "Reproduced with generative artificial intelligence. Real gameplay."
+ },
+ "description": [
+  "A softlock in the Stock Pot Inn of The Legend of Zelda: Majora's Mask (N64, US 1.0), reproduced with button presses.",
+  "",
+  "Thanks to @Valientlink, who found this in July 2009 and described it from memory: open the Silver Rupee chest on the frame the reunion of Anju and Kafei starts, and Link can no longer use items or leave the room.",
+  "",
+  "How to do it",
+  "1. Finish the Anju and Kafei quest up to the reunion. On the Final Day's night Anju waits in the staff room upstairs in the Stock Pot Inn, and Kafei walks in at about 4:30 AM.",
+  "2. Stand at the Silver Rupee chest in that room.",
+  "3. Press A to open it one frame after the reunion begins (1/20 of a second).",
+  "The reunion plays in full and Link gets the Couple's Mask. Afterwards the chest is still shut, B, C, Z, R and A do nothing, the door will not open and the couple can't be spoken to. Link can walk, and hops straight up onto the bed. START still pauses and the clock keeps running. We found no way out before the moon falls.",
+  "One frame earlier, on the very frame the reunion begins: the reunion is over in 4 seconds, the chest opens from across the room and Link is free, but he gets no Couple's Mask and no notebook entry. Earlier than that the chest just opens first; later, A does nothing. On an emulator, save at the chest at about 4:25 AM and use frame advance.",
+  "",
+  "Steps and details: https://julianjocque.com/speedrunning/MM",
+  "",
+  "{disclosure}",
+  "The sound is the game's own, recorded from the same runs.",
+  "",
+  "Corrections welcome: if this is written down somewhere, please say so.",
+  "",
+  "Chapters",
+  "{chapters}",
+  "",
+  "Credits",
+  "Found by @Valientlink in 2009.",
+  "The game's source code was read in the public reconstruction by the zeldaret/mm project: https://github.com/zeldaret/mm",
+  "The Legend of Zelda: Majora's Mask belongs to Nintendo. This is a fan project."
+ ],
+ "reword": {}
+}

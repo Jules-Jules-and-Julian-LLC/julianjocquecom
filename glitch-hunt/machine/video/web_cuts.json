@@ -1429,5 +1429,61 @@
     "curiosity-softlock-control"
    ]
   ]
+ },
+ "anju-chest-softlock": {
+  "caption": "A at the chest as the reunion begins, and Link is stuck for good",
+  "poster": 23.0,
+  "parts": [
+   [
+    0.4,
+    4.6,
+    1,
+    "Link is at the chest. A, one frame after the reunion begins"
+   ],
+   [
+    4.6,
+    49.6,
+    15,
+    "The reunion plays in full"
+   ],
+   [
+    49.6,
+    70.4,
+    4,
+    "Link is given the Couple's Mask"
+   ],
+   [
+    70.4,
+    78.8,
+    1,
+    "Afterwards B, C, Z, R and A do nothing"
+   ],
+   [
+    78.8,
+    94.6,
+    2,
+    "The door will not open. The couple can't be spoken to"
+   ],
+   [
+    94.6,
+    101.0,
+    1,
+    "He hops straight up onto the bed"
+   ],
+   [
+    0.4,
+    6.6,
+    1,
+    "One frame earlier: the reunion is over in 4 seconds",
+    "anju-chest-softlock-early"
+   ],
+   [
+    6.6,
+    16.0,
+    2,
+    "The chest opens from across the room. No Couple's Mask",
+    "anju-chest-softlock-early"
+   ]
+  ]
  }
 }
