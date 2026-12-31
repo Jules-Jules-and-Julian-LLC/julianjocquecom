@@ -9,6 +9,7 @@ and put links (YouTube, Vimeo, anything) one per line in memes/links.txt.
 Lines starting with # in links.txt are ignored.
 
 Then run:   python3 tools/build_memes.py
+To link to one YouTube meme, use its video id: memes/#crv99-LT4j8
 Newest first, by when each file (or links.txt line) was first committed.
 Only the part of memes/index.html between the MEMES markers gets rewritten.
 """
@@ -81,7 +82,7 @@ def card_for_url(u):
     ext = os.path.splitext(urlparse(u).path)[1].lower()
     yt = youtube_id(u)
     if yt:
-        return f'<div class="m embed"><iframe src="https://www.youtube-nocookie.com/embed/{html.escape(yt)}" loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture"></iframe></div>'
+        return f'<div class="m embed" id="{html.escape(yt)}"><iframe src="https://www.youtube-nocookie.com/embed/{html.escape(yt)}" loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture"></iframe></div>'
     vm = vimeo_id(u)
     if vm:
         return f'<div class="m embed"><iframe src="https://player.vimeo.com/video/{vm}" loading="lazy" allowfullscreen></iframe></div>'
